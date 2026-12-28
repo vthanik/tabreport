@@ -469,3 +469,50 @@ def test_a_row_that_has_fewer_cells_is_filled_up():
     made = from_html("<table><tr><td>a</td></tr><tr><td>b</td><td>c</td></tr></table>")
     (table,) = lay_out(made, Settings(columns=(), page=made.page))
     assert [len(row.cells) for row in table.body] == [2, 2]
+
+
+def _grouped(sizes, **options):
+    rows = [
+        (f"group {g}", f"{g}.{i}", i) for g, n in enumerate(sizes) for i in range(n)
+    ]
+    data = pd.DataFrame(rows, columns=["g", "x", "n"])
+    table = GT(data, rowname_col="x", groupname_col="g").tab_options(**options)
+    return table.grand_summary_rows(fns={"All": lambda d: d.sum(numeric_only=True)})
+
+
+@pytest.mark.parametrize("beside", [False, True])
+def test_groups_stay_whole_on_a_page(beside):
+    table = _grouped([8] * 9, row_group_as_column=beside)
+    page = {"orientation": "landscape", "font_size": 10}
+    whole = tr.Report(table).page(keep_together=True, **page)
+    body = whole._paged(whole._says)[0].body
+    size = 8 if beside else 9  # with its heading
+    free = [i for i, row in enumerate(body, 1) if not row.keep]
+    assert free[:9] == [size * k for k in range(1, 10)]
+    file = io.BytesIO()
+    whole.save(file, format="pdf")
+    with pdfplumber.open(file) as pdf:
+        words = [page.extract_text() for page in pdf.pages]
+    assert len(words) > 1
+    for text in words:
+        found = re.findall(r"\b(\d)\.\d\b", text)
+        assert {found.count(g) for g in found} <= {8}
+    # Without it, the first page is full and ends inside a group.
+    loose = tr.Report(table).page(**page)
+    rows = loose._paged(loose._says)[0].body
+    if not beside:
+        assert not any(row.keep for row in rows[1:8])
+
+
+def test_a_page_can_end_inside_a_long_group_if_you_say_so():
+    report = tr.Report(_grouped([8, 8])).page(
+        keep_together=True, keep_rows={"before": 3, "after": 2}
+    )
+    body = report._paged(report._says)[0].body
+    # The heading counts as the first of the three.
+    assert [row.keep for row in body[:9]] == [True] * 2 + [False] * 5 + [True, False]
+
+
+def test_a_great_tables_table_keeps_its_own_groups_only():
+    with pytest.raises(tr.TabularReportError, match="keep_together=True"):
+        tr.Report(_grouped([2])).page(keep_together="g")

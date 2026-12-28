@@ -423,3 +423,13 @@ def test_a_wrong_border_says_what_a_border_is(text):
     says = f"style.*border.*{text.split()[-1]}.*'1pt'.*solid.*dashed.*'navy'"
     with pytest.raises(tr.TabularReportError, match=says):
         tr.Report(groups(1)).style(border=text)
+
+
+def test_keep_together_true_means_the_groups_of_the_table():
+    data = groups(*[7] * 8)
+    named = tr.Report(data, columns=["x"]).groups("g").page(keep_together="g")
+    short = tr.Report(data, columns=["x"]).groups("g").page(keep_together=True)
+    assert made(short) == made(named)
+    assert short.page(keep_together=False)._says.keep_together == ()
+    with pytest.raises(tr.TabularReportError, match=r"\.groups\(\)"):
+        made(tr.Report(data).page(keep_together=True))

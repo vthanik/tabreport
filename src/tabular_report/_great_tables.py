@@ -7,6 +7,7 @@ from collections import Counter
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, replace
 from functools import lru_cache
+from itertools import pairwise
 from typing import Any
 
 from ._bands import bands
@@ -30,6 +31,7 @@ from ._model import (
     Text,
 )
 from ._picture import drawn
+from ._resolve import together
 from ._settings import Settings
 from ._text import line
 
@@ -395,6 +397,8 @@ class _Sheet:
             made = list(self.rows(part, widths))
             head = tuple(row for tag, row in made if tag == "thead")
             body = [row for tag, row in made if tag == "tbody"]
+            if says.keep_together:
+                body = self.grouped(body)
             foot = [row for tag, row in made if tag == "tfoot"]
             for note in says.notes:
                 own = Look(align="left", pad_top=2.0, pad_left=0.0, pad_right=0.0)
@@ -415,6 +419,17 @@ class _Sheet:
                 )
             )
         return tuple(out)
+
+    def grouped(self, body: Sequence[Row]) -> list[Row]:
+        """The rows, with each group on one page, and the summary of all rows."""
+        source = [row for row in self.html.rows if row.part == "tbody"]
+        starts = [i for i, row in enumerate(source) if _begins(row)]
+        out = list(body)
+        for start, stop in pairwise([*starts, len(source)]):
+            kept = together(stop - start, self.says.keep_rows)
+            for i, keep in enumerate(kept, start):
+                out[i] = replace(out[i], keep=keep or out[i].keep)
+        return out
 
     def rows(
         self, part: Sequence[int], widths: Sequence[float]
@@ -446,6 +461,12 @@ class _Sheet:
             group = "gt_group_heading_row" in row.classes
             yield row.part, Row(tuple(cells), _kind(row), group, height)
             down += [c for c in row.cells if c.rows > 1]
+
+
+def _begins(row: HtmlRow) -> bool:
+    """Is it the first row of a group, or of the summary of all rows?"""
+    named = {"gt_group_heading_row", "gt_row_group_first"} & set(row.classes)
+    return bool(named) or row.grand
 
 
 def _kind(row: HtmlRow) -> Kind:

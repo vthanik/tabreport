@@ -496,7 +496,10 @@ def _kept(
     keep = [False] * len(order)
     if not says.keep_together:
         return keep
-    blocks = [data.columns[name] for name in says.keep_together]
+    names = says.groups if says.keep_together is True else says.keep_together
+    if not names:
+        raise InputError("page(keep_together=True) needs groups: add .groups() first.")
+    blocks = [data.columns[name] for name in names]
     keys = [tuple(column[i] for column in blocks) for i in order]
     for part in sections:
         start = part.start
@@ -504,11 +507,15 @@ def _kept(
             stop = start + 1
             while stop < part.stop and keys[stop] == keys[start]:
                 stop += 1
-            first, last = says.keep_rows or (stop - start, 1)
-            for i in range(start, stop - 1):
-                keep[i] = i < start + first - 1 or i >= stop - last
+            keep[start:stop] = together(stop - start, says.keep_rows)
             start = stop
     return keep
+
+
+def together(size: int, keep_rows: tuple[int, int] | None) -> list[bool]:
+    """Which rows of one block stay with the next one."""
+    first, last = keep_rows or (size, 1)
+    return [i < first - 1 or i >= size - last for i in range(size - 1)] + [False]
 
 
 def _aligned(
