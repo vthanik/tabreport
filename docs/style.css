@@ -54,6 +54,10 @@ html { font-size: 118.75% !important; }
 .md-typeset table:not([class]):not([data-quarto-disable-processing]) th { font-weight: 600; min-width: 0; padding-left: 0; }
 .md-typeset table:not([class]):not([data-quarto-disable-processing]) td { padding-left: 0; }
 .md-typeset table:not([class]) td:last-child a code { white-space: nowrap; }
+/* Code in a table starts below its heading and never breaks inside a word. */
+.md-typeset table:not([class]):not([data-quarto-disable-processing]) code { background: none; padding: 0; overflow-wrap: normal; word-break: normal; }
+.md-typeset table:not([class]):not([data-quarto-disable-processing]) td:first-child code { white-space: nowrap; }
+.md-typeset table:not([class]):not([data-quarto-disable-processing]) tr:hover { background: none; }
 
 /* What the package makes stands on the page itself. Colours in it have a light and a
    dark value, see _night() in tools/build_site.py. */
@@ -82,10 +86,10 @@ html { font-size: 118.75% !important; }
 .long:has(input:checked) > :is(.made, .highlight) { max-height: none; mask-image: none; }
 .long:has(input:checked) label { display: none; }
 
-.md-typeset .admonition { border: 0; border-left: 3px solid var(--green); border-radius: 0; box-shadow: none; background: none; font-size: inherit; padding: 0 0 0 .9rem; }
-.md-typeset .admonition-title { background: none !important; padding: 0; margin: 0; }
+.md-typeset .admonition.admonition { border: 0; border-left: 3px solid var(--green); border-radius: 0; box-shadow: none; background: var(--wash); font-size: inherit; padding: .6rem .9rem; max-width: 38rem; }
+html .md-typeset .admonition .admonition-title { background: none; padding: 0; margin: 0; }
 .md-typeset .admonition-title::before { display: none; }
-.md-typeset .admonition p:not(.admonition-title) { margin-top: .2rem; }
+.md-typeset .admonition p:not(.admonition-title) { margin: .2rem 0 0; }
 
 /* Files to take away */
 .md-typeset .files a { margin-right: 1.1rem; font-weight: 500; }
