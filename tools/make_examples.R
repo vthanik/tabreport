@@ -46,15 +46,6 @@ for (file in files) {
       value = TRUE
     )
     utils::unzip(docx, parts, exdir = to, junkpaths = TRUE)
-    jsonlite::write_json(
-      lapply(x@data, \(v) {
-        if (is.character(v)) sub(.tabular_md_marker, "", v, fixed = TRUE) else v
-      }),
-      file.path(to, "data.json"),
-      na = "null",
-      digits = NA,
-      auto_unbox = FALSE
-    )
     invisible()
   }
   code <- code[!grepl("^library\\(tabular\\)", code)]

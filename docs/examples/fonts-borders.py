@@ -1,0 +1,54 @@
+"""Fonts, colours and borders
+
+`.page()` sets the look of the whole table. `.style()` changes the cells you choose.
+"""
+
+import pandas as pd
+
+import tabular_report as tr
+
+data = pd.DataFrame(
+    columns=["stat_label", "placebo", "drug_50", "drug_100", "Total"],
+    data=[
+        ("Any TEAE",                     "65 (75.6)", "84 (87.5)", "68 (94.4)", "217 (85.4)"),
+        ("Any Serious AE (SAE)",         "0 (0.0)",   "2 (2.1)",   "1 (1.4)",   "3 (1.2)"),
+        ("Any AE Related to Study Drug", "43 (50.0)", "77 (80.2)", "64 (88.9)", "184 (72.4)"),
+        ("Any AE Leading to Death",      "2 (2.3)",   "1 (1.0)",   "0 (0.0)",   "3 (1.2)"),
+        ("Any AE Recovered / Resolved",  "47 (54.7)", "61 (63.5)", "49 (68.1)", "157 (61.8)"),
+        ("  Maximum severity: Mild",     "36 (41.9)", "21 (21.9)", "20 (27.8)", "77 (30.3)"),
+        ("  Maximum severity: Moderate", "24 (27.9)", "47 (49.0)", "40 (55.6)", "111 (43.7)"),
+        ("  Maximum severity: Severe",   "5 (5.8)",   "16 (16.7)", "8 (11.1)",  "29 (11.4)"),
+    ],
+)  # fmt: skip
+
+report = (
+    tr.Report(
+        data,
+        columns={
+            "stat_label": "Subjects with",
+            "placebo": "Placebo",
+            "drug_50": "Drug 50",
+            "drug_100": "Drug 100",
+            "Total": "Total",
+        },
+    )
+    .title("Table 14.3.1", "Overview of Adverse Events", "Safety Population")
+    .style(
+        columns=["placebo", "drug_50", "drug_100", "Total"], align="decimal", width=0.9
+    )
+    .page(font="Arial", font_size=10, lines="grid")
+    .style(part="header", color="white", background="navy")
+    .style(rows={"stat_label": "Any TEAE"}, bold=True)
+    .style(
+        rows={"stat_label": "Any Serious AE (SAE)"},
+        columns="drug_50",
+        color="firebrick",
+        underline=True,
+    )
+    .style(columns="Total", background="#f2f2f2")
+    .style(columns="Total", border_left="1pt double navy")
+)
+
+report.save(
+    "fonts-borders.pdf", "fonts-borders.docx", "fonts-borders.rtf", "fonts-borders.md"
+)

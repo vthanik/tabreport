@@ -1,0 +1,45 @@
+---
+title: Jupyter and Quarto
+toc: true
+---
+
+You do not have to save a file to see a table. End a cell with the report, and the table
+is shown below it.
+
+## In Jupyter
+
+```{.python .screen}
+import tabular_report as tr
+
+demo = tr.data.demographics()
+
+(
+    tr.Report(
+        demo,
+        columns={"stat_label": "Statistic", "placebo": "Placebo", "drug_50": "Drug 50"},
+    )
+    .title("Demographics")
+    .big_n({"placebo": 86, "drug_50": 96})
+    .groups("variable")
+)
+```
+
+This is the view for a screen: one long table without pages. To see the pages, save a PDF.
+A `great_tables` table looks here as it does on its pages, with its own colours and fonts.
+
+If you want the file and not the view, end the cell with `.save("demo.pdf");`. The
+semicolon at the end hides the view.
+
+## In a Quarto document
+
+Write the same code in a Python cell. What arrives depends on the kind of document:
+
+| Quarto makes | What you get |
+|---|---|
+| a web page | the view above |
+| Word | a real Word table that you can edit, with bold text, colours and indents |
+| PDF, with `format: typst` | a table with bold text, colours and lines, but without indents |
+| PDF, with `format: pdf` (LaTeX) | words, headings and lines only, and a warning |
+
+For a PDF with the full look, save the table with `.save("demo.pdf")` and send that file
+beside the document.
