@@ -4,7 +4,7 @@ import re
 
 BORDER = r"(?:\\brdr[a-z]+(?:\d+|<[^>]*>)?)+"
 ROW_LINE = r"\\trbrdr([lr])(" + BORDER + ")"
-PROGRAM = r"(?:\w+\.(?:R|py)|&lt;interactive&gt;|<interactive>)"
+PROGRAM = r"(?:\w+\.(?:R|py)|pytest|&lt;interactive&gt;|<interactive>)"
 STAMP = PROGRAM + r" \d{2}[A-Z]{3}\d{4} \d\d:\d\d:\d\d"
 
 

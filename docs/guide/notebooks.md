@@ -38,5 +38,7 @@ Write the same code in a Python cell. What arrives depends on the kind of docume
 | PDF, with `format: typst` | a table with bold text, colours and lines, but without indents |
 | PDF, with `format: pdf` (LaTeX) | words, headings and lines only, and a warning |
 
-For a PDF with the full look, save the table with `.save("demo.pdf")` and send that file
+A [figure](figures.md) arrives as a picture in all of them, with its titles and notes.
+
+For a PDF with the full look of a table, save it with `.save("demo.pdf")` and send that file
 beside the document.

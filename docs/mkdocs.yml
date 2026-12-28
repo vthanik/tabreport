@@ -68,6 +68,7 @@ nav:
           - guide/placeholders.md
           - guide/styling.md
           - guide/great-tables.md
+          - guide/figures.md
       - The paper:
           - guide/pages.md
           - guide/house-style.md
@@ -82,8 +83,9 @@ nav:
       - reference/index.md
       - The report:
           - reference/report.md
-          - ".save() one table": reference/save.md
-          - "tr.save() several tables": reference/save_all.md
+          - reference/figure.md
+          - ".save() one table or figure": reference/save.md
+          - "tr.save() several in one file": reference/save_all.md
       - Steps:
           - reference/title.md
           - reference/big_n.md

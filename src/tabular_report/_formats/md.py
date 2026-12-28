@@ -13,7 +13,7 @@ from dataclasses import replace
 from html import escape
 from itertools import groupby
 
-from .._model import PLAIN, Band, Cell, Look, Piece, Row, Table, Text
+from .._model import PLAIN, Band, Cell, Image, Look, Piece, Row, Table, Text
 from .._text import markdown, merge, pieces
 
 _RULE = ["", "----", ""]
@@ -57,6 +57,8 @@ def _table(sections: list[Table]) -> list[str]:
         out += ["# " + _text(text, replace(look, bold=None)) for text, look in titles]
         # Without titles of our own no gap is set, but a table needs one.
         out += [""] * (first.gaps.title_below if first.titles else 1)
+    if any(row.kind == "figure" for row in first.body):
+        return [*out, *_figure(first.body[0].cells[0]), *_end(first)]
     heads = [_labels(table) for table in sections]
     # A number of subjects for each section stands in the section, not above all.
     same = [_common(column) for column in zip(*heads, strict=True)]
@@ -73,6 +75,12 @@ def _table(sections: list[Table]) -> list[str]:
             out += ["", f'<div align="center">{message}</div>']
         else:
             out += [_row(row, len(table.widths)) for row in table.body]
+    return out + _end(first)
+
+
+def _end(first: Table) -> list[str]:
+    """The notes and the lines at the bottom of the page."""
+    out: list[str] = []
     if first.notes:
         out += [""] * (1 + first.gaps.notes_above)
         for note in first.notes:
@@ -81,6 +89,31 @@ def _table(sections: list[Table]) -> list[str]:
     if first.page_footer:
         out += [*_RULE, *map(_band, first.page_footer)]
     return out
+
+
+def _figure(cell: Cell) -> list[str]:
+    pictures = "".join(_picture(p.image) for p in cell.text if p.image)
+    return [f'<div align="{cell.look.align}">{pictures}</div>']
+
+
+def figures(tables: Sequence[Table]) -> str:
+    """Figures for a file that Quarto makes. Its other formats know no HTML."""
+    out = []
+    for table in tables:
+        lines = "\\\n".join(_text(one.text, one.look) for one in table.titles)
+        image = table.body[0].cells[0].text[0].image
+        if image is None:  # A page with notes.
+            out.append("\n\n".join(_text(r.cells[0].text, PLAIN) for r in table.body))
+            continue
+        data = base64.b64encode(image.data).decode("ascii")
+        about = _plain(Piece(image.alt)).replace('"', "&quot;")
+        out += [
+            f'::: {{style="text-align: center"}}\n{lines}\n:::' if lines else "",
+            f"![](data:image/{image.kind};base64,{data})"
+            f'{{width={image.width / 72:.2f}in fig-align="center" fig-alt="{about}"}}',
+            *(_start(_text(note.text, note.look)) for note in table.notes),
+        ]
+    return "\n\n".join(part for part in out if part)
 
 
 def _is_empty(table: Table) -> bool:
@@ -261,12 +294,7 @@ def _wrapped(inner: str, kind: str, piece: Piece, marks: dict[str, str]) -> str:
 
 def _plain(piece: Piece, code: bool = False) -> str:
     if piece.image:
-        data = base64.b64encode(piece.image.data).decode("ascii")
-        alt = escape(piece.image.alt).replace("|", "&#124;")
-        return (
-            f'<img src="data:image/{piece.image.kind};base64,{data}" alt="{alt}" '
-            f'width="{piece.image.width * 96 / 72:.0f}">'
-        )
+        return _picture(piece.image)
     if code:
         # Nothing acts in here but the bar of a table.
         return piece.text.replace("|", r"\|").replace(_SPACE, "\u00a0")
@@ -274,6 +302,15 @@ def _plain(piece: Piece, code: bool = False) -> str:
         _escape(piece.text, bool(piece.link))
         .replace(_SPACE, _HOLD)
         .replace("\n", "<br/>")
+    )
+
+
+def _picture(image: Image) -> str:
+    data = base64.b64encode(image.data).decode("ascii")
+    alt = escape(image.alt).replace("|", "&#124;")
+    return (
+        f'<img src="data:image/{image.kind};base64,{data}" alt="{alt}" '
+        f'width="{image.width * 96 / 72:.0f}">'
     )
 
 

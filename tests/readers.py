@@ -44,7 +44,8 @@ def docx_rows(raw: bytes) -> list[list[str]]:
 def docx_parts(raw: bytes) -> dict[str, str]:
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         assert archive.testzip() is None
-        return {n: archive.read(n).decode("utf-8") for n in archive.namelist()}
+        names = [n for n in archive.namelist() if not n.startswith("word/media/")]
+        return {n: archive.read(n).decode("utf-8") for n in names}
 
 
 def pdf_words(raw: bytes) -> list[list[dict]]:

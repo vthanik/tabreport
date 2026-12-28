@@ -12,7 +12,7 @@ from typing import Literal
 
 Align = Literal["left", "center", "right"]
 VAlign = Literal["top", "middle", "bottom"]
-Kind = Literal["body", "group", "blank", "spanner", "section", "title"]
+Kind = Literal["body", "group", "blank", "spanner", "section", "title", "figure"]
 Script = Literal["super", "sub"]
 Field = Literal["page", "npages"]
 
@@ -116,14 +116,16 @@ class Row:
 
     In the header, ``"spanner"`` is a row of headings over several columns and
     ``"section"`` the line that names a section. ``"title"`` is a title that is part
-    of the table, as ``great_tables`` has it.
+    of the table, as ``great_tables`` has it. A ``"figure"`` is a row with one cell
+    that holds a plot, and is all that stands in the body.
     """
 
     cells: tuple[Cell, ...]
     kind: Kind = "body"
     keep: bool = False
     height: float | None = None
-    """Least height in points. None is one line of the font of the page."""
+    """Least height in points. None is one line of the font of the page. A figure has
+    this height exactly."""
 
 
 @dataclass(frozen=True, slots=True)
