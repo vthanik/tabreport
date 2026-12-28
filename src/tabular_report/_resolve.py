@@ -123,7 +123,6 @@ def resolve(data: Frame, says: Settings) -> tuple[Table, ...]:
     titles = [line(t, "The title") for t in says.titles]
     if titles:
         titles[-1] = marks.add(titles[-1], "title")
-    bold = Look(bold=True, align="center")
     notes = [line(t, "The footnote") for t in says.notes]
     notes += [one.text for one in marks.notes]
 
@@ -134,17 +133,8 @@ def resolve(data: Frame, says: Settings) -> tuple[Table, ...]:
         return _lines(texts, looks, lines.get("footnote"))
 
     fills = _stripes(says, len(order))
-    base = Table(
-        page=page,
-        widths=(),
-        titles=_lines(titles, line_looks(says, "title", bold, len(titles))),
-        page_header=bands(
-            says.page_header, "page_header", part_look(says, "page_header", PLAIN)
-        ),
-        page_footer=bands(
-            says.page_footer, "page_footer", part_look(says, "page_footer", PLAIN)
-        ),
-        gaps=_gaps(says),
+    base = replace(
+        frame(says, titles),
         indent=em(INDENT, page.font) * page.font_size / 1000,
         continuation=says.continuation,
         place=says.place or "center",
@@ -167,6 +157,26 @@ def resolve(data: Frame, says: Settings) -> tuple[Table, ...]:
                 table = replace(base, widths=widths[number], header=header, body=body)
                 out.append(replace(table, notes=feet(part), panel=number + more))
     return tuple(out)
+
+
+def frame(says: Settings, titles: Sequence[Text], notes: Sequence[Text] = ()) -> Table:
+    """What stands around a table or a figure, with nothing in it yet."""
+    bold = Look(bold=True, align="center")
+    plain = Look(align="left")
+    looks = line_looks(says, "footnote", plain, len(notes)) if notes else []
+    return Table(
+        page=says.page,
+        widths=(),
+        titles=_lines(titles, line_looks(says, "title", bold, len(titles))),
+        notes=_lines(notes, looks, table_lines(says).get("footnote")),
+        page_header=bands(
+            says.page_header, "page_header", part_look(says, "page_header", PLAIN)
+        ),
+        page_footer=bands(
+            says.page_footer, "page_footer", part_look(says, "page_footer", PLAIN)
+        ),
+        gaps=_gaps(says),
+    )
 
 
 def notes_page(says: Settings, table: Table) -> Table:

@@ -24,10 +24,13 @@ from html import escape
 from pathlib import Path
 from unittest import mock
 
+import matplotlib
 import pypdfium2
 from PIL import Image, ImageChops
 
 import tabular_report as tr
+
+matplotlib.use("Agg")  # Plots need no window.
 
 ROOT = Path(__file__).parents[1]
 DOCS, SITE = ROOT / "docs", ROOT / "site"
@@ -48,6 +51,7 @@ EXAMPLES = {
     "Listings": "listing listing-pages column-pages",
     "Page and layout": "spanning-headers spanning-headers-2 footnotes-symbols "
     "fonts-borders header-line page-header page-by wide-table no-data",
+    "Figures": "figure several-outputs",
     "A table from great_tables": "timetable",
 }
 KINDS = {"pdf": "PDF", "docx": "Word", "rtf": "RTF", "md": "Markdown"}
@@ -109,18 +113,20 @@ def listing(code: str) -> str:
     return part(block, "lines") if code.count("\n") > LONG else block
 
 
-def view(report: tr.Report, stem: Path) -> str:
+def view(report: tr.Report | list[tr.Report], stem: Path) -> str:
     """The table, or its pages if it says something that only pages have."""
+    if isinstance(report, list):
+        return sheets(report, stem)
     says = report._says
     pages = says.page_header or says.page_footer or says.continuation
     pages = pages or says.own_notes or says.rows_per_page or says.panels != 1
     return sheets(report, stem) if pages else table(report)
 
 
-def sheets(report: tr.Report, stem: Path) -> str:
+def sheets(report: tr.Report | list[tr.Report], stem: Path) -> str:
     """Pictures of the first pages, without the empty edges."""
     pdf = io.BytesIO()
-    report.save(pdf, format="pdf")
+    tr.save(report if isinstance(report, list) else [report], pdf, format="pdf")
     file = pypdfium2.PdfDocument(pdf.getvalue())
     out = []
     for i in range(min(len(file), PAGES)):
@@ -180,16 +186,21 @@ def example(name: str) -> tuple[str, str, str, Made]:
     title, _, words = (ast.get_docstring(ast.parse(code)) or "").partition("\n\n")
     code = code.split('"""', 2)[2].strip()
     into, made = OUT / "examples", Made()
-    saved: list[tr.Report] = []
-    save = tr.Report.save
+    saved: list[tr.Report | list[tr.Report]] = []
+    save, save_all = tr.Report.save, tr.save
 
     def keep(self: tr.Report, *files: str) -> tr.Report:
         saved.append(self)
         return save(self, *files)
 
+    def keep_all(reports: list[tr.Report], *files: str) -> None:
+        saved.append(reports)
+        save_all(reports, *files)
+
     with contextlib.chdir(into), warnings.catch_warnings(record=True) as seen:
         warnings.simplefilter("always")
-        with mock.patch.object(tr.Report, "save", keep):
+        one = mock.patch.object(tr.Report, "save", keep)
+        with one, mock.patch.object(tr, "save", keep_all):
             runpy.run_path(str(source), run_name=name)
     told = [str(w.message) for w in seen if w.category is tr.TabularReportWarning]
     card((into / f"{name}.pdf").read_bytes(), into / f"{name}-card.png")
@@ -205,7 +216,8 @@ def example(name: str) -> tuple[str, str, str, Made]:
     data, cut, chain = code.rpartition("\nreport = (")
     parts = [f"---\nhide: [toc]\n---\n\n# {title}", words]
     if cut:
-        parts += [listing(data), "Make the table:"]
+        what = "figure" if "tr.figure(" in chain else "table"
+        parts += [listing(data), f"Make the {what}:"]
     parts.append(listing(cut + chain))
     parts.append(made.put(view(saved[-1], into / name), f"examples-{name}"))
     parts.append(files)

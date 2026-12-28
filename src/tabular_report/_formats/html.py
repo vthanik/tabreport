@@ -18,6 +18,7 @@ from . import above, inset
 
 _GENERIC = {"sans": "sans-serif", "serif": "serif", "mono": "monospace"}
 _SIDES = ("top", "right", "bottom", "left")
+_OWN_WIDTH = "width:auto;table-layout:auto;"
 _TITLES = "caption-side:top;padding:0;color:inherit;text-align:inherit"
 
 
@@ -45,6 +46,7 @@ def fragment(tables: Sequence[Table], converted: bool = False) -> str:
 
 def _table(table: Table, converted: bool, below: bool) -> str:
     page = table.page
+    figure = any(row.kind == "figure" for row in table.body)
     font = _css({"font-family": _font(page.font), "font-size": f"{page.font_size:g}pt"})
     # White like paper, so that it can be read in a dark notebook.
     # A table that is too wide can be moved sideways, but shows no bar for it.
@@ -54,10 +56,12 @@ def _table(table: Table, converted: bool, below: bool) -> str:
     )
     if below:  # Else its title touches the table before it.
         box = f"margin-top:3em;{box}"
+    if figure:  # As wide as on paper, or less if the screen has less room.
+        box += f";max-width:{page.available:g}in;margin-left:auto;margin-right:auto"
     margin = {"left": "0 auto 0 0", "right": "0 0 0 auto"}.get(table.place, "0 auto")
     look = (
-        f"border-collapse:collapse;border:0;margin:{margin};width:auto;"
-        "table-layout:auto;"
+        f"border-collapse:collapse;border:0;margin:{margin};"
+        f"{'width:100%;table-layout:fixed;' if figure else _OWN_WIDTH}"
         f"background:#FFFFFF;color:#000000;line-height:1.2;{font}"
     )
     columns = "".join(f'<col style="width:{width:.3f}in">' for width in table.widths)
@@ -79,9 +83,11 @@ def _table(table: Table, converted: bool, below: bool) -> str:
         caption = f'<caption style="{_TITLES}">{caption}</caption>'
     short = not converted
     head = "".join(_row(row, table, "th", short and inset(row)) for row in header)
-    inner = "".join(_row(row, table, "td") for row in body)
+    inner = "".join(
+        _figure(row.cells[0]) if figure else _row(row, table, "td") for row in body
+    )
     notes = _notes(table)
-    parts = [caption, f"<colgroup>{columns}</colgroup>"]
+    parts = [caption, "" if figure else f"<colgroup>{columns}</colgroup>"]
     parts += [f'<thead style="border:0;">{head}</thead>'] if head else []
     parts.append(f"<tbody>{inner}</tbody>")
     parts += [f"<tfoot>{notes}</tfoot>"] if notes else []
@@ -93,6 +99,13 @@ def _table(table: Table, converted: bool, below: bool) -> str:
     )
     # For PDF, Quarto takes no border for a black one.
     return re.sub(r"(?<=[;\"])border:0;", "", out) if converted else out
+
+
+def _figure(cell: Cell) -> str:
+    """A picture that gets smaller on a small screen, and keeps its shape."""
+    pictures = "".join(_image(p.image, True) for p in cell.text if p.image)
+    look = f"padding:0;border:0;text-align:{cell.look.align}"
+    return f'<tr style="background:none"><td style="{look}">{pictures}</td></tr>'
 
 
 def _spaced(row: Row) -> Row:
@@ -270,9 +283,10 @@ def _piece(piece: Piece, around: Look) -> str:
     return out
 
 
-def _image(image: Image) -> str:
+def _image(image: Image, fluid: bool = False) -> str:
     data = base64.b64encode(image.data).decode("ascii")
-    size = f"width:{image.width:g}pt;height:{image.height:g}pt;vertical-align:middle"
+    high = "auto;max-width:100%" if fluid else f"{image.height:g}pt"
+    size = f"width:{image.width:g}pt;height:{high};vertical-align:middle"
     return (
         f'<img src="data:image/{image.kind};base64,{data}" alt="{escape(image.alt)}" '
         f'style="{size}">'

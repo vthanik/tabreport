@@ -1,6 +1,6 @@
 # `tr.save()`
 
-This puts several tables into one file. To save one table, end its chain with
+This puts several tables and figures into one file. To save one table, end its chain with
 [`.save()`](save.md).
 
 {{signature}}
@@ -15,5 +15,7 @@ vitals = tr.Report(tr.data.vital_signs()).title("Table 2", "Vital signs")
 
 tr.save([demo, vitals], "all.docx", "all.pdf")
 ```
+
+A [figure](figure.md) can stand in the same list.
 
 A single table has [`.save()`](save.md), which stands at the end of the chain.

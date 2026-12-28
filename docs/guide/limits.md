@@ -9,5 +9,6 @@
   Chinese, Japanese or Korean. You get a warning. Use the Word file for these.
 - In Word and RTF files, Word makes the page breaks, unless you use `rows_per_page=`.
 - PDF files have no marks for screen readers. Give readers who need them the Word file.
-- It has no figures yet. They are planned.
+- Plots are pictures in every file, with 300 dots for an inch. They are not vector
+  graphics.
 - This is a first version. Names can still change until version 1.0.

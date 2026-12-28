@@ -7,16 +7,18 @@ import tempfile
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
-from typing import IO, Any, Final, Literal
+from typing import IO, Any, Final, Literal, get_args
 
+from . import _figure
 from ._bands import as_band
 from ._colors import as_hex
 from ._errors import InputError, TabularReportError, warn
+from ._figure import Figure
 from ._frame import Frame
 from ._great_tables import Styled, from_great_tables, lay_out
 from ._lines import as_border, as_lines
 from ._measure import FAMILIES, family
-from ._model import Table
+from ._model import Align, Table, VAlign
 from ._quarto import quarto_target
 from ._resolve import notes_page, resolve
 from ._settings import (
@@ -58,6 +60,8 @@ _ACCEPTS: dict[Part, tuple[str, ...]] = {
 """What ``style()`` can change in each part."""
 _WITH_ROWS = ("body", "group", "section")
 _WITH_COLUMNS = ("body", "header", "spanner", "group")
+_AROUND = ("title", "footnote", "page_header", "page_footer")
+"""The parts that a figure has too."""
 
 
 class Report:
@@ -84,13 +88,14 @@ class Report:
             name. Without it, every column is printed.
     """
 
-    __slots__ = ("_frame", "_says", "_styled")
+    __slots__ = ("_figure", "_frame", "_says", "_styled")
 
     def __init__(
         self,
         data: Any,
         columns: Mapping[str, str] | Sequence[str] | None = None,
     ) -> None:
+        self._figure: Figure | None = None
         if type(data).__module__.split(".")[0] == "great_tables":
             if columns is not None:
                 raise _styled("Report(columns=)")
@@ -122,28 +127,31 @@ class Report:
 
     def _with(self, **changes: Any) -> Report:
         new = object.__new__(type(self))
-        new._styled = self._styled
-        if self._styled is None:
+        new._styled, new._figure = self._styled, self._figure
+        if self._styled is None and self._figure is None:
             new._frame = self._frame
         new._says = replace(self._says, **changes)
         return new
 
     @property
     def _data(self) -> Frame:
-        if self._styled is not None:
-            raise _styled("This step")
+        self._need_frame("This step")
         return self._frame
 
     def _need_frame(self, step: str) -> None:
         if self._styled is not None:
             raise _styled(step)
+        if self._figure is not None:
+            raise InputError(f"{step} is for a table, and this is a figure.")
 
     def __repr__(self) -> str:
         says = self._says
-        if self._styled is not None:
-            return "\n".join(
-                [f"<Report: {self._styled}>", *(f"  {t}" for t in says.titles)]
-            )
+        what = self._styled and str(self._styled)
+        if self._figure is not None:
+            count = len(self._figure.plots)
+            what = f"{count} figures" if count > 1 else "1 figure"
+        if what:
+            return "\n".join([f"<Report: {what}>", *(f"  {t}" for t in says.titles)])
         shown = says.shown
         used = {*shown, *says.groups, says.split.column if says.split else None}
         lines = [f"<Report: {self._data.height} rows, {len(shown)} columns>"]
@@ -393,7 +401,8 @@ class Report:
                 value. For whole columns.
             missing: The text for a missing value. For whole columns.
         """
-        self._need_frame("style()")
+        if self._figure is None or part not in _AROUND:
+            self._need_frame(f"style({'' if part is None else f'part={part!r}'})")
         said = {
             "bold": bold,
             "italic": italic,
@@ -584,7 +593,8 @@ class Report:
             ("footnote_marks", footnote_marks),
             ("empty_text", empty_text),
         ):
-            if value is not _NOT_SAID:
+            # A house style for tables can be used for a figure, which has no rows.
+            if value is not _NOT_SAID and self._figure is None:
                 self._need_frame(f"page({name}=)")
         changes: dict[str, Any] = {}
         if size is not _NOT_SAID:
@@ -789,12 +799,16 @@ class Report:
         """The table for a screen, which has no pages and so no panels."""
         says = self._says
         says = replace(says, notes=(*says.notes, *says.own_notes), own_notes=())
+        if self._figure is not None:
+            return _figure.lay_out(self._figure, says)
         if self._styled is not None:
             return lay_out(self._styled, says, screen=True)
         return resolve(self._data, replace(says, panels=1, rows_per_page=None))
 
     def _paged(self, says: Settings) -> tuple[Table, ...]:
-        if self._styled is not None:
+        if self._figure is not None:
+            tables = _figure.lay_out(self._figure, says)
+        elif self._styled is not None:
             tables = lay_out(self._styled, says)
         else:
             tables = resolve(self._data, says)
@@ -807,7 +821,9 @@ class Report:
         from ._formats.html import fragment
 
         target = quarto_target()
-        if target == "docx":
+        if self._figure is not None:
+            _figure.close(self._figure)
+        if target == "docx" or (self._figure and target not in ("", "html")):
             return None
         if target in ("pdf", "latex", "beamer"):
             warn(
@@ -817,14 +833,18 @@ class Report:
         return fragment(self._whole(), converted=target not in ("", "html"))
 
     def _repr_markdown_(self) -> str | None:
-        """A real Word table, if Quarto makes a Word file."""
-        if quarto_target() != "docx":
+        """A real Word table, if Quarto makes a Word file. A figure for all files."""
+        target = quarto_target()
+        if target in ("", "html") or (self._figure is None and target != "docx"):
             return None
         from ._formats.docx import fragment
+        from ._formats.md import figures
 
         # Quarto's own page is upright, with the same margins as ours.
         page = replace(self._says.page, orientation="portrait")
         tables = self._paged(replace(self._says, page=page))
+        if self._figure is not None:
+            return figures(tables)
         return f"```{{=openxml}}\n{fragment(tables)}\n```"
 
     def save(
@@ -846,14 +866,64 @@ class Report:
         return self
 
 
+def figure(
+    plot: Any,
+    *,
+    width: float | None = None,
+    height: float | None = None,
+    align: Literal["left", "center", "right"] = "center",
+    valign: Literal["top", "middle", "bottom"] = "middle",
+    dpi: float = 300,
+    alt: str | None = None,
+) -> Report:
+    """Put a plot or a picture on a page, with titles, notes and page lines around it.
+
+    What comes back is a report, so the steps are the same as for a table::
+
+        tr.figure(plot).title("Figure 1").footnote("A note.").save("figure.pdf")
+
+    ``.title()``, ``.footnote("text")``, ``.page()``, ``.pipe()``, ``.save()`` and
+    ``.style()`` with ``part=`` work on it. The other steps are for tables.
+
+    A plot is drawn when the file is made, at the size that it has on the page, so its
+    letters keep their size.
+
+    Args:
+        plot: A matplotlib figure or its axes, as pandas and seaborn make them too. A
+            plotnine plot. The name of a PNG or JPEG file, or its bytes. Or a list of
+            these, for one page each with the same titles.
+        width: In inches. Default: as large as fits on the page. The height follows, so
+            the plot keeps its shape.
+        height: In inches. With both, the plot gets a new shape. Default: follows from
+            the width.
+        align: Where the plot stands between the margins. Default: ``"center"``.
+        valign: Where it stands between the titles and the notes. Default:
+            ``"middle"``.
+        dpi: How many dots an inch has. A picture from a file stays as it is. Default:
+            ``300``.
+        alt: What the plot shows, in words, for people who cannot see it. Default: the
+            titles.
+    """
+    for value, name in ((width, "width"), (height, "height"), (dpi, "dpi")):
+        if value is not None or name == "dpi":
+            _figure.checked(value, name)
+    _figure.one_of(align, get_args(Align), "align")
+    _figure.one_of(valign, get_args(VAlign), "valign")
+    new = object.__new__(Report)
+    new._styled = None
+    new._figure = Figure(_figure.as_plots(plot), width, height, align, valign, dpi, alt)
+    new._says = Settings(columns=())
+    return new
+
+
 def save(
     reports: Sequence[Report],
     *files: str | os.PathLike[str] | IO[bytes],
     format: Literal["rtf", "docx", "pdf", "html", "md"] | None = None,
 ) -> None:
-    """Write several tables to one file: ``tr.save([first, second], "all.docx")``.
+    """Write several tables and figures to one file: ``tr.save([a, b], "all.docx")``.
 
-    Each table starts a page, and keeps its own paper, font, titles and notes. The
+    Each one starts a page, and keeps its own paper, font, titles and notes. The
     page numbers go on from table to table.
 
     Args:

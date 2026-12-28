@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable, Sequence
 from dataclasses import replace
+from textwrap import wrap
 
 from .._measure import FAMILIES, generic
 from .._model import (
@@ -69,7 +70,10 @@ class _Writer:
         self.row = self.start(row_height(page.font_size))
 
     def start(self, height: float) -> str:
-        """What every row says first. ``height`` is the least, in points."""
+        """What every row says first. ``height`` is the least, in points.
+
+        Less than 0 is an exact height.
+        """
         return (
             f"\\trgaph108\\trq{self.table.place[0]}\\trrh{round(height * 20)}"
             "\\trpaddt0\\trpaddft3\\trpaddb0\\trpaddfb3"
@@ -210,7 +214,10 @@ class _Writer:
 
     def cells(self, row: Row, header: bool) -> list[str]:
         start = "\\trowd\\trhdr" if header else "\\trowd"
-        start += self.row if row.height is None else self.start(row.height)
+        if row.height is None:
+            start += self.row
+        else:
+            start += self.start(-row.height if row.kind == "figure" else row.height)
         out = [start + ("\\trkeep" if row.keep else "")]
         texts = []
         edges = iter(self.table.edges)
@@ -381,7 +388,9 @@ def _colors(look: Look) -> Iterable[str]:
 
 def _picture(image: Image) -> str:
     size = f"\\picwgoal{round(image.width * 20)}\\pichgoal{round(image.height * 20)}"
-    return f"{{\\pict\\{image.kind}blip{size} {image.data.hex()}}}"
+    # In short lines, because some programs cannot read a very long one.
+    data = "\n".join(wrap(image.data.hex(), 128))
+    return f"{{\\pict\\{image.kind}blip{size}\n{data}}}"
 
 
 def _rgb(color: str) -> str:

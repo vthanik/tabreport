@@ -29,7 +29,8 @@ class Frame:
         except TypeError:
             raise InputError(
                 f"Report() needs a data frame (pandas, Polars, ...) or a "
-                f"great_tables table, not {type(data).__name__!r}."
+                f"great_tables table, not {type(data).__name__!r}. For a plot, use "
+                "tr.figure()."
             ) from None
         self.native: Any = data
         labels = getattr(data, "attrs", {}).get("labels")

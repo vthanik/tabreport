@@ -368,7 +368,8 @@ class _Writer:
             at += cell.columns
             out.append(self.cell(cell, width, header, row))
         height = round((row.height or 0) * 20)
-        high = f'<w:trHeight w:val="{height}" w:hRule="atLeast"/>' if height else ""
+        rule = "exact" if row.kind == "figure" else "atLeast"
+        high = f'<w:trHeight w:val="{height}" w:hRule="{rule}"/>' if height else ""
         return f"<w:tr><w:trPr><w:{kind}/>{high}</w:trPr>{''.join(out)}</w:tr>"
 
     def cell(self, cell: Cell, width: int, header: bool, row: Row) -> str:
