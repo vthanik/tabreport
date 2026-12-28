@@ -120,9 +120,11 @@ class _Writer:
         for cell in row.cells:
             look = self.cell(cell.look)
             spanner = row.kind == "spanner"
+            down = "" if cell.rows == 1 else "\\clvmgf" if cell.rows else "\\clvmrg"
             for i in range(cell.columns):
                 merge = "" if cell.columns == 1 else "\\clmrg" if i else "\\clmgf"
                 borders, pads, valign = look
+                valign = down + valign
                 parts = (
                     (valign, borders, pads, merge)
                     if spanner

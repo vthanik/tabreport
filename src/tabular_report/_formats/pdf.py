@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import io
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 from typing import TypeVar
 
 from reportlab.pdfgen.canvas import Canvas
@@ -69,17 +69,19 @@ class _Pen:
     def __init__(self, canvas: Canvas) -> None:
         self.canvas = canvas
 
-    def bands(self, bands: Iterable[Band], x: float, y: float) -> None:
+    def bands(self, bands: Sequence[Band], x: float, y: float) -> None:
         """Draw rows from ``y`` down. Lines come last, on top of the colours."""
         lines = []
-        for band in bands:
+        for i, band in enumerate(bands):
             low = y - band.height
             fills = [(b.left, b.right, b.look.background) for b in band.boxes]
             for start, end, color in _runs(fills):
                 self.canvas.setFillColor(color)
                 self.canvas.rect(x + start, low, end - start, band.height, 0, 1)
             for box in band.boxes:
-                self.box(box, x, y, band.height)
+                if box.rows:
+                    under = bands[i : i + box.rows]
+                    self.box(box, x, y, sum(b.height for b in under))
             lines.append((band, y, low))
             y = low
         for band, high, low in lines:
@@ -91,6 +93,8 @@ class _Pen:
                 ]
                 for start, end, border in _runs(edges):
                     self.rule(border, x + start, at, x + end, at)
+        # After all others, else the next row cuts them.
+        for band, high, low in lines:
             for box in band.boxes:
                 if box.look.border_left:
                     self.rule(

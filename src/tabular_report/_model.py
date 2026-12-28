@@ -70,10 +70,17 @@ Text = tuple[Piece, ...]
 
 @dataclass(frozen=True, slots=True)
 class Cell:
+    """One cell. ``columns`` and ``rows`` say how many of each it covers.
+
+    A row lists the cells that come down from an upper row too. They have the
+    same look and columns, no text, and ``rows`` is 0.
+    """
+
     text: Text = ()
     look: Look = PLAIN
     columns: int = 1
     indent: int = 0
+    rows: int = 1
 
     @property
     def plain(self) -> str:

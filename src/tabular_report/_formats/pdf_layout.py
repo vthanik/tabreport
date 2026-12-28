@@ -58,6 +58,8 @@ class Box:
     pad_top: float
     pad_bottom: float
     lines: tuple[TextLine, ...]
+    rows: int = 1
+    """How many rows it covers. 0 if it comes down from an upper row."""
 
     @property
     def text_height(self) -> float:
@@ -111,10 +113,10 @@ def lay_out(table: Table) -> Layout:
             for row in rows
         ]
         done += [row for row in table.header if row.kind != "section"]
-        return tuple(_band(row, edges, table, least) for row in done)
+        return tuple(_spans([_band(row, edges, table, least) for row in done]))
 
     first, later = head(table.panel > 0), head(True)
-    body = [_band(row, edges, table, least) for row in table.body]
+    body = _spans([_band(row, edges, table, least) for row in table.body])
     top, right, bottom, left = (m / 20 for m in page.margin_twips)
     width, height = (t / 20 for t in page.twips)
     wide = [0.0, width - left - right]
@@ -148,11 +150,39 @@ def _band(row: Row, edges: Sequence[float], table: Table, least: float) -> Band:
                 pad_top=_PAD if look.pad_top is None else look.pad_top,
                 pad_bottom=_PAD if look.pad_bottom is None else look.pad_bottom,
                 lines=break_lines(cell.text, look, table, text_right - text_left),
+                rows=cell.rows,
             )
         )
-    height = max(least, *(box.height for box in boxes))
+    height = max(least, *(box.height for box in boxes if box.rows == 1), 0.0)
     trim = table.page.pad_side if row.kind == "spanner" else 0.0
     return Band(tuple(boxes), height, row.kind == "blank", row.keep, trim)
+
+
+def _spans(bands: list[Band]) -> list[Band]:
+    """Make room for cells that cover several rows, and keep those rows together."""
+    for i, band in enumerate(bands):
+        for box in band.boxes:
+            if box.rows < 2:
+                continue
+            last = i + box.rows - 1
+            more = box.height - sum(b.height for b in bands[i : last + 1])
+            if more > 0:
+                bands[last] = replace(bands[last], height=bands[last].height + more)
+            for k in range(i, last + 1):
+                bands[k] = _inside(bands[k], box, k == i, k == last)
+    return bands
+
+
+def _inside(band: Band, over: Box, first: bool, last: bool) -> Band:
+    """One of the rows under a cell: no lines run through the cell."""
+    boxes = []
+    for box in band.boxes:
+        if box.left == over.left:
+            look = box.look if first else replace(box.look, border_top=None)
+            look = look if last else replace(look, border_bottom=None)
+            box = replace(box, look=look)
+        boxes.append(box)
+    return replace(band, boxes=tuple(boxes), keep=band.keep or not last)
 
 
 # ---- pages ------------------------------------------------------------------

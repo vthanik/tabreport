@@ -182,9 +182,12 @@ class _Writer:
             f"{self.text(line.text, own)}</w:p>"
         )
 
-    def span(self, count: int | None) -> str:
+    def span(self, count: int | None, rows: int = 1) -> str:
         count = len(self.widths) if count is None else count
-        return f'<w:gridSpan w:val="{count}"/>' if count > 1 else ""
+        over = f'<w:gridSpan w:val="{count}"/>' if count > 1 else ""
+        if rows == 1:
+            return over
+        return over + ('<w:vMerge w:val="restart"/>' if rows else "<w:vMerge/>")
 
     def row(self, row: Row, header: bool) -> str:
         kind = "tblHeader" if header else "cantSplit"
@@ -240,7 +243,7 @@ class _Writer:
         )
         return (
             f'<w:tc><w:tcPr><w:tcW w:w="{width}" w:type="dxa"/>'
-            f"{self.span(cell.columns)}"
+            f"{self.span(cell.columns, cell.rows)}"
             f"{borders}{shade}"
             f"<w:tcMar>{margins}</w:tcMar>{valign}</w:tcPr>"
             f"{'<w:p/>' if empty else paragraph}</w:tc>"
