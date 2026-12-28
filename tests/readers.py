@@ -103,9 +103,12 @@ class _Html(HTMLParser):
             self.cell.append(data)
 
     def handle_endtag(self, tag):
-        if tag not in ("td", "th"):
+        if tag not in ("tr", "td", "th"):
             return
         at, row = len(self.rows) - 1, self.rows[-1]
+        if tag == "tr":
+            row |= {j: text for (i, j), text in self.down.items() if i == at}
+            return
         text = "".join(self.cell)
         column = 0
         while column in row or (at, column) in self.down:
