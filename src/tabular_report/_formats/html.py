@@ -47,7 +47,11 @@ def _table(table: Table, converted: bool = False) -> str:
     page = table.page
     font = _css({"font-family": _font(page.font), "font-size": f"{page.font_size:g}pt"})
     # White like paper, so that it can be read in a dark notebook.
-    box = f"overflow-x:auto;background:#FFFFFF;color:#000000;padding:4px;{font}"
+    # A table that is too wide can be moved sideways, but shows no bar for it.
+    box = (
+        "overflow-x:auto;scrollbar-width:none;"
+        f"background:#FFFFFF;color:#000000;padding:4px;{font}"
+    )
     margin = {"left": "0 auto 0 0", "right": "0 0 0 auto"}.get(table.place, "0 auto")
     look = (
         f"border-collapse:collapse;border:0;margin:{margin};width:auto;"

@@ -81,6 +81,8 @@ def table(report: tr.Report) -> str:
     """The table as it is, on the background of the site."""
     html = str(report._repr_html_()).replace("background:#FFFFFF;color:#000000;", "")
     html = re.sub(r"([\w-]+):([^;\"]*?)(#[0-9A-F]{6})", _night, html)
+    # Without a class, the site puts a table in a box of its own, with a scrollbar.
+    html = html.replace("<table ", '<table class="is-made" ')
     html = f'<div class="made">{html}</div>'
     return part(html, "rows") if html.count("<tr") > LONG else html
 
@@ -309,7 +311,9 @@ def page(path: Path) -> Made:
     for name in re.findall(r"^\{\{(.+\.svg)\}\}$", text, re.M):
         # In the page itself, so that it has the colours of the page.
         picture = (DOCS / path.parent / name).read_text("utf-8")
-        text = text.replace(f"{{{{{name}}}}}", made.put(picture, stem))
+        text = text.replace(
+            f"{{{{{name}}}}}", made.put(f'<div class="made">{picture}</div>', stem)
+        )
     (OUT / path).write_text(text, "utf-8")
     return made
 
