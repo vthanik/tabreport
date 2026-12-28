@@ -36,8 +36,8 @@ def _rtf_text(cell: str) -> str:
 
 def docx_rows(raw: bytes) -> list[list[str]]:
     """The text of every table row of a Word file, read by python-docx."""
-    table = docx.Document(io.BytesIO(raw)).tables[0]
-    return [[cell.text for cell in row.cells] for row in table.rows]
+    tables = docx.Document(io.BytesIO(raw)).tables
+    return [[c.text for c in row.cells] for table in tables for row in table.rows]
 
 
 def docx_parts(raw: bytes) -> dict[str, str]:

@@ -23,6 +23,6 @@ def test_decimals_as_in_r(case):
     report = report.page(font=case["font"])
     if case["grouped"]:
         report = report.groups("g")
-    table = resolve(report._data, report._says)
+    table = resolve(report._data, report._says)[0]
     got = [row.cells[-1].plain for row in table.body if row.kind == "body"]
     assert got == case["aligned"]

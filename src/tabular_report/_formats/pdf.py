@@ -22,15 +22,13 @@ _DASHES = {
 }
 
 
-def render(table: Table) -> bytes:
-    layout = lay_out(table)
+def render(tables: Sequence[Table]) -> bytes:
+    table = tables[0]
     page = table.page
-    width, height = (t / 20 for t in page.twips)
-    top, right, bottom, left = (m / 20 for m in page.margin_twips)
     out = io.BytesIO()
     canvas = Canvas(
         out,
-        pagesize=(width, height),
+        pagesize=tuple(t / 20 for t in page.twips),
         pageCompression=1,
         invariant=1,
         # Else ReportLab names Helvetica, which is then not inside the file.
@@ -43,17 +41,26 @@ def render(table: Table) -> bytes:
     canvas.setCreator("tabular-report")
     canvas.setAuthor("")
     canvas.setSubject("")
+    for table in tables:
+        _draw(table, canvas)
+    canvas.save()
+    return out.getvalue()
+
+
+def _draw(table: Table, canvas: Canvas) -> None:
+    layout = lay_out(table)
+    width, height = (t / 20 for t in table.page.twips)
+    top, right, bottom, left = (m / 20 for m in table.page.margin_twips)
     pen = _Pen(canvas)
     free = width - left - right - table.edges[-1] / 20
     # A table that is too wide starts at the margin, so nothing is lost on the left.
     x = left + max(0.0, free / 2)
     foot = bottom + sum(band.height for band in layout.notes)
-    for rows in layout.pages:
-        pen.bands([*layout.head, *rows], x, height - top)
+    for i, rows in enumerate(layout.pages):
+        head = layout.head_later if i else layout.head
+        pen.bands([*head, *rows], x, height - top)
         pen.bands(layout.notes, left, foot)
         canvas.showPage()
-    canvas.save()
-    return out.getvalue()
 
 
 class _Pen:
@@ -77,8 +84,9 @@ class _Pen:
             y = low
         for band, high, low in lines:
             for side, at in (("top", high), ("bottom", low)):
+                trim = band.trim if side == "bottom" else 0.0
                 edges = [
-                    (b.left, b.right, getattr(b.look, f"border_{side}"))
+                    (b.left + trim, b.right - trim, getattr(b.look, f"border_{side}"))
                     for b in band.boxes
                 ]
                 for start, end, border in _runs(edges):

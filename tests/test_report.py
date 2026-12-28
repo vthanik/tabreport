@@ -28,7 +28,7 @@ SCORES = {
 
 
 def table_of(report):
-    return resolve(report._data, report._says)
+    return resolve(report._data, report._says)[0]
 
 
 def texts(report):
@@ -409,8 +409,6 @@ def test_page_changes_only_what_it_names():
 @pytest.mark.parametrize(
     "step",
     [
-        lambda r: r.spanners({"A": ["a"]}),
-        lambda r: r.split_by("a"),
         lambda r: r.groups("a", display="column"),
         lambda r: r.footnote("x", columns="a"),
         lambda r: r.style(part="header", bold=True),

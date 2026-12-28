@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import io
 import zipfile
+from collections.abc import Sequence
 from importlib.resources import files
 from itertools import pairwise
 from xml.sax.saxutils import escape, quoteattr
 
 from .._measure import FAMILIES, family
 from .._model import Border, Cell, Line, Look, Page, Piece, Row, Table, Text
+from . import above
 
 _XML = '<?xml version="1.0" encoding="UTF-8"?>\n'
 _OFFICE = "http://schemas.openxmlformats.org/officeDocument/2006"
@@ -48,8 +50,9 @@ _VALIGN = {"top": "top", "middle": "center", "bottom": "bottom"}
 _ORDER = ("rStyle", "rFonts", "b", "i", "strike", "color", "sz", "szCs", "u")
 
 
-def render(table: Table) -> bytes:
-    writer = _Writer(table)
+def render(tables: Sequence[Table]) -> bytes:
+    writer = _Writer(tables)
+    table = tables[0]
     parts = {
         "[Content_Types].xml": _content_types(bool(table.notes)),
         "_rels/.rels": _root_links(),
@@ -84,9 +87,9 @@ def render(table: Table) -> bytes:
 
 
 class _Writer:
-    def __init__(self, table: Table) -> None:
-        self.table = table
-        self.widths = [b - a for a, b in pairwise((0, *table.edges))]
+    def __init__(self, tables: Sequence[Table]) -> None:
+        self.tables = tables
+        self.use(tables[0])
         self.links: list[tuple[str, str, str]] = [
             ("styles", "styles.xml", ""),
             ("settings", "settings.xml", ""),
@@ -94,28 +97,45 @@ class _Writer:
             ("fontTable", "fontTable.xml", ""),
             ("webSettings", "webSettings.xml", ""),
         ]
-        if table.notes:
+        if self.table.notes:
             self.links.append(("footer", "footer1.xml", ""))
         self.footer_links: list[tuple[str, str, str]] = []
         self.current = self.links
 
+    def use(self, table: Table) -> None:
+        self.table = table
+        self.widths = [b - a for a, b in pairwise((0, *table.edges))]
+
     # ---- parts --------------------------------------------------------------
 
     def document(self) -> str:
+        parts: list[str] = []
+        for table in self.tables:
+            self.use(table)
+            # The end of a section stands in the paragraph after its table.
+            if parts:
+                section = self.section(table.page)
+                parts.append(f"<w:p><w:pPr>{section}</w:pPr></w:p>")
+            parts.append(self.one())
+        parts.append(self.section(self.table.page))
+        return (
+            f"{_XML}<w:document {_NAMES}><w:body>{''.join(parts)}</w:body></w:document>"
+        )
+
+    def one(self) -> str:
         table = self.table
-        total = sum(self.widths)
         grid = "".join(f'<w:gridCol w:w="{w}"/>' for w in self.widths)
-        rows = []
-        if table.titles:
-            blank = Line(())
-            rows += [self.title(t) for t in (blank, *table.titles, blank)]
-        rows += [self.row(row, header=True) for row in table.header]
+        rows = [
+            self.row(line, header=True) if isinstance(line, Row) else self.title(line)
+            for line in above(table, continued=True)
+        ]
+        header = (row for row in table.header if row.kind != "section")
+        rows += [self.row(row, header=True) for row in header]
         rows += [self.row(row, header=False) for row in table.body]
         return (
-            f"{_XML}<w:document {_NAMES}><w:body><w:tbl><w:tblPr>"
-            f'<w:tblW w:w="{total}" w:type="dxa"/><w:jc w:val="center"/>'
-            f'<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>{grid}</w:tblGrid>'
-            f"{''.join(rows)}</w:tbl>{self.section(table.page)}</w:body></w:document>"
+            f'<w:tbl><w:tblPr><w:tblW w:w="{sum(self.widths)}" w:type="dxa"/>'
+            '<w:jc w:val="center"/><w:tblLayout w:type="fixed"/></w:tblPr>'
+            f"<w:tblGrid>{grid}</w:tblGrid>{''.join(rows)}</w:tbl>"
         )
 
     def section(self, page: Page) -> str:
@@ -173,10 +193,13 @@ class _Writer:
         for cell in row.cells:
             width = sum(self.widths[at : at + cell.columns])
             at += cell.columns
-            out.append(self.cell(cell, width, header, row.keep))
+            empty = row.kind == "spanner" and not cell.text
+            out.append(self.cell(cell, width, header, row.keep, empty))
         return f"<w:tr><w:trPr><w:{kind}/></w:trPr>{''.join(out)}</w:tr>"
 
-    def cell(self, cell: Cell, width: int, header: bool, keep: bool) -> str:
+    def cell(
+        self, cell: Cell, width: int, header: bool, keep: bool, empty: bool
+    ) -> str:
         look = cell.look
         space = 'w:space="0" ' if header else ""
         borders = "".join(
@@ -211,14 +234,16 @@ class _Writer:
         left = f'<w:ind w:left="{indent}"/>' if indent else ""
         align = f'<w:jc w:val="{look.align}"/>' if look.align else ""
         text = cell.text or (Piece("" if look.align else " "),)
+        paragraph = (
+            f"<w:p><w:pPr>{'<w:keepNext/>' if keep else ''}{left}{align}</w:pPr>"
+            f"{self.text(text, _props(look))}</w:p>"
+        )
         return (
             f'<w:tc><w:tcPr><w:tcW w:w="{width}" w:type="dxa"/>'
             f"{self.span(cell.columns)}"
             f"{borders}{shade}"
-            f"<w:tcMar>{margins}</w:tcMar>{valign}</w:tcPr><w:p><w:pPr>"
-            f"{'<w:keepNext/>' if keep else ''}"
-            f"{left}"
-            f"{align}</w:pPr>{self.text(text, _props(look))}</w:p></w:tc>"
+            f"<w:tcMar>{margins}</w:tcMar>{valign}</w:tcPr>"
+            f"{'<w:p/>' if empty else paragraph}</w:tc>"
         )
 
     # ---- text ---------------------------------------------------------------

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from dataclasses import replace
 from functools import lru_cache
 from typing import TYPE_CHECKING
@@ -48,19 +49,33 @@ def pieces(text: str, where: str) -> Text:
     return (Piece(done),) if done else ()
 
 
-def line(text: str, where: str) -> Text:
-    """As `pieces`, for text that can hold ``{name}``. ``{{`` prints ``{``."""
+def line(text: str, where: str, values: Mapping[str, str] | None = None) -> Text:
+    """As `pieces`, for text that can hold ``{name}``. ``{{`` prints ``{``.
+
+    What stands for a name is put in last, so it is never read as Markdown.
+    """
+    known = values or {}
+    used: list[str] = []
 
     def swap(found: re.Match[str]) -> str:
         if found[0] in ("{{", "}}"):
             return found[0][0]
+        if found[0][1:-1] in known:
+            used.append(known[found[0][1:-1]])
+            return "\ue000"
         raise InputError(
             f"{where} has {found[0]!r}, which is not known here. "
             f"To print a curly bracket, write it twice."
         )
 
     done = re.sub(r"\{\{|\}\}|\{[^{}]*\}?|\}", swap, text)
-    return pieces(markdown(done) if isinstance(text, markdown) else done, where)
+    out = pieces(markdown(done) if isinstance(text, markdown) else done, where)
+    if not used:
+        return out
+    left = iter(used)
+    return tuple(
+        replace(p, text=re.sub("\ue000", lambda _: next(left), p.text)) for p in out
+    )
 
 
 # ---- Markdown ---------------------------------------------------------------
