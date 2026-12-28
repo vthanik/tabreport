@@ -1,6 +1,4 @@
----
-title: ".page()"
----
+# `.page()`
 
 {{signature}}
 
@@ -8,7 +6,7 @@ title: ".page()"
 
 Paper, font and page header:
 
-```{.python .whole}
+```python
 import tabular_report as tr
 
 demo = tr.data.demographics()
@@ -26,7 +24,9 @@ report.page(
 Lines and stripes:
 
 ```python
-report.page(lines={"top": "1.5pt solid navy", "header": "1pt solid navy"}, stripe="#eef3fa")
+report.page(
+    lines={"top": "1.5pt solid navy", "header": "1pt solid navy"}, stripe="#eef3fa"
+)
 ```
 
 A table as wide as the page:
@@ -37,6 +37,6 @@ report.page(full_width=True, lines="grid")
 
 A wide table in two parts, each with the first column:
 
-```{.python .whole}
+```python
 report.title("Demographics").page(panels=2, continuation="(continued)")
 ```

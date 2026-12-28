@@ -1,6 +1,4 @@
----
-title: "tr.Report()"
----
+# `tr.Report()`
 
 {{signature}}
 

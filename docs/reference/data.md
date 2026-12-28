@@ -1,6 +1,4 @@
----
-title: "tr.data"
----
+# `tr.data`
 
 Four small tables from the public CDISC pilot study. Each function gives a pandas data
 frame, or a Polars one if pandas is not installed.

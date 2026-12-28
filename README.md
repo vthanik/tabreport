@@ -24,7 +24,6 @@ pip install "tabular-report[great-tables] @ git+https://github.com/vthanik/tabul
 
 ## Work on the package
 
-- **Website:** run `python tools/build_site.py`, then open `site/_site/index.html`. This
-  needs [Quarto](https://quarto.org). The build runs every example, and stops at the
-  first error.
+- **Website:** run `python tools/build_site.py`, then open `site/_site/index.html`. The
+  build runs every example, and stops at the first error.
 - **Tests:** `pytest -n 6`.

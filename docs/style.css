@@ -1,0 +1,117 @@
+/* Ink, one green, and the colour of the page. Tables stand on the page itself. */
+:root, [data-md-color-scheme="default"] {
+  --paper: #ffffff; --ink: #1c2321; --soft: #5a6662; --hair: #dfe5e2;
+  --green: #17693f; --wash: #eef5f1; --code: #f5f7f6;
+}
+[data-md-color-scheme="slate"] {
+  --paper: #171b1a; --ink: #e6ebe9; --soft: #9ba8a3; --hair: #2e3634;
+  --green: #6fcf9b; --wash: #1f2a25; --code: #1f2523;
+}
+[data-md-color-scheme] {
+  --md-default-bg-color: var(--paper);
+  --md-default-fg-color: var(--ink);
+  --md-default-fg-color--light: var(--soft);
+  --md-typeset-color: var(--ink);
+  --md-typeset-a-color: var(--green);
+  --md-primary-fg-color: var(--paper);
+  --md-primary-fg-color--dark: var(--paper);
+  --md-primary-bg-color: var(--ink);
+  --md-primary-bg-color--light: var(--soft);
+  --md-accent-fg-color: var(--green);
+  --md-accent-fg-color--transparent: var(--wash);
+  --md-code-bg-color: var(--code);
+  --md-code-fg-color: var(--ink);
+  --md-code-hl-color: var(--green);
+  --md-code-hl-color--light: var(--wash);
+  --md-footer-bg-color: var(--paper);
+  --md-footer-bg-color--dark: var(--paper);
+  --md-footer-fg-color: var(--ink);
+  --md-footer-fg-color--light: var(--soft);
+  --md-footer-fg-color--lighter: var(--soft);
+}
+.md-grid { max-width: 72rem; }
+.md-header { box-shadow: 0 1px 0 var(--hair) !important; }
+.md-tabs { box-shadow: 0 1px 0 var(--hair); }
+.md-tabs__link { font-weight: 500; }
+.md-tabs__item--active .md-tabs__link { color: var(--green); }
+.md-search__form { background: var(--code) !important; border-radius: .3rem; }
+.md-search__input::placeholder, .md-search__icon { color: var(--soft) !important; }
+.md-footer { border-top: 1px solid var(--hair); }
+
+.md-typeset { font-size: .8rem; line-height: 1.65; }
+.md-typeset h1 { color: var(--ink); font-weight: 600; font-size: 1.75rem; letter-spacing: -.015em; margin-bottom: 1rem; }
+.md-typeset h1 code { background: none; padding: 0; font-size: .95em; }
+.md-typeset h2 { font-weight: 600; font-size: 1.2rem; letter-spacing: -.01em; margin-top: 2.4rem; }
+.md-typeset h3 { font-weight: 600; font-size: .95rem; }
+.md-typeset p, .md-typeset li, .md-typeset dd { max-width: 38rem; }
+.md-typeset pre > code { font-size: .72rem; line-height: 1.6; border-radius: .3rem; }
+.md-typeset table:not([class]):not([data-quarto-disable-processing]) { border: 0; font-size: .74rem; }
+.md-typeset table:not([class]):not([data-quarto-disable-processing]) th { font-weight: 600; min-width: 0; padding-left: 0; }
+.md-typeset table:not([class]):not([data-quarto-disable-processing]) td { padding-left: 0; }
+.md-typeset table:not([class]) td:last-child a code { white-space: nowrap; }
+
+/* What the package makes stands on the page itself. Colours in it have a light and a
+   dark value, see _night() in tools/build_site.py. */
+[data-md-color-scheme="default"] { color-scheme: light; }
+[data-md-color-scheme="slate"] { color-scheme: dark; }
+.made { margin: 1.4rem 0 1.8rem; overflow-x: auto; }
+.made .tabular-report { overflow: visible !important; padding: 0 !important; }
+.md-typeset .made table { margin: 0 !important; display: table; max-width: none; border: 0; background: none; }
+.md-typeset .made table tr:hover { background: none !important; box-shadow: none; }
+.md-typeset .made :is(th, td) { min-width: 0; }
+.md-typeset .made a { color: inherit; text-decoration: underline; }
+.sheet, .card img { mix-blend-mode: multiply; }
+[data-md-color-scheme="slate"] :is(.sheet, .card img) { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; }
+.md-typeset .sheet { display: block; max-width: 100%; margin: 1.4rem 0 2.4rem; }
+.md-typeset .says { border-left: 3px solid var(--green); padding: .1rem 0 .1rem .9rem; font: .72rem/1.6 var(--md-code-font-family); color: var(--soft); max-width: none; }
+
+/* The picture of the parts of a table */
+.parts { display: block; width: 100%; min-width: 38rem; max-width: 44rem; }
+
+/* The top of something long, with a button for the rest */
+.md-typeset .long > p:has(> input) { margin: 0; height: 0; }
+.long input { position: absolute; opacity: 0; }
+.long > :is(.made, .highlight) { max-height: 27rem; overflow: hidden; margin-bottom: 0; mask-image: linear-gradient(#000 78%, transparent); }
+.md-typeset .long label { color: var(--green); cursor: pointer; font-weight: 500; }
+.long:has(input:focus-visible) label { outline: 2px solid var(--green); outline-offset: 3px; }
+.long:has(input:checked) > :is(.made, .highlight) { max-height: none; mask-image: none; }
+.long:has(input:checked) label { display: none; }
+
+.md-typeset .admonition { border: 0; border-left: 3px solid var(--green); border-radius: 0; box-shadow: none; background: none; font-size: inherit; padding: 0 0 0 .9rem; }
+.md-typeset .admonition-title { background: none !important; padding: 0; margin: 0; }
+.md-typeset .admonition-title::before { display: none; }
+.md-typeset .admonition p:not(.admonition-title) { margin-top: .2rem; }
+
+/* Files to take away */
+.md-typeset .files a { margin-right: 1.1rem; font-weight: 500; }
+.md-typeset .files { max-width: none; }
+
+/* A list of settings */
+.md-typeset .settings dt { margin-top: 1.1rem; }
+.md-typeset .settings dt > code { font-weight: 600; background: none; padding: 0; font-size: .78rem; color: var(--ink); }
+.md-typeset .settings dt .kind code { background: none; padding: 0; font-size: 1em; }
+.md-typeset .settings dt .kind { color: var(--soft); font-size: .7rem; margin-left: .6rem; }
+.md-typeset .settings dd { margin: .15rem 0 0 1.2rem; }
+
+/* Galleries */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 2rem 1.8rem; margin: 1.2rem 0 2.5rem; }
+.md-typeset .card { color: inherit; display: block; text-decoration: none; }
+.md-typeset .card img { display: block; width: 100%; aspect-ratio: 2; object-fit: cover; object-position: top; mask-image: linear-gradient(#000 72%, transparent); }
+.md-typeset .card b { display: block; margin-top: .5rem; font-weight: 600; }
+.md-typeset .card:is(:hover, :focus-visible) b { color: var(--green); text-decoration: underline; }
+.md-typeset .card span { display: block; color: var(--soft); font-size: .7rem; line-height: 1.5; }
+
+/* First page */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3rem; align-items: center; padding: 1.6rem 0 2.6rem; }
+.md-typeset .hero h1 { font-size: 2.5rem; line-height: 1.12; letter-spacing: -.03em; margin: 0 0 1rem; }
+.md-typeset .hero p { font-size: .95rem; color: var(--soft); max-width: 27rem; }
+.md-typeset .hero .go p { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.4rem; }
+.md-typeset .hero .md-button { color: var(--ink); border: 1px solid var(--soft); background: none; font-size: .78rem; border-radius: .3rem; padding: .5em 1.2em; }
+.md-typeset .hero .md-button--primary { color: var(--paper); background: var(--green); border-color: var(--green); }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+.pair .made { margin-top: .6rem; }
+.md-typeset .tabbed-labels > label { font-size: .78rem; font-weight: 500; }
+@media (max-width: 60em) {
+  .hero, .pair { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .md-typeset .hero h1 { font-size: 1.9rem; }
+}

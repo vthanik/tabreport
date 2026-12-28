@@ -1,6 +1,4 @@
----
-title: ".save()"
----
+# `.save()`
 
 {{signature}}
 

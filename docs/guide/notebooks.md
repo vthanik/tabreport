@@ -1,14 +1,11 @@
----
-title: Jupyter and Quarto
-toc: true
----
+# Jupyter and Quarto
 
-You do not have to save a file to see a table. End a cell with the report, and the table
-is shown below it.
+You do not have to save a file to see a table. End a cell with the report, and the table is
+shown below it. The tables on this site are made in this way.
 
 ## In Jupyter
 
-```{.python .screen}
+```python
 import tabular_report as tr
 
 demo = tr.data.demographics()
@@ -25,7 +22,6 @@ demo = tr.data.demographics()
 ```
 
 This is the view for a screen: one long table without pages. To see the pages, save a PDF.
-A `great_tables` table looks here as it does on its pages, with its own colours and fonts.
 
 If you want the file and not the view, end the cell with `.save("demo.pdf");`. The
 semicolon at the end hides the view.

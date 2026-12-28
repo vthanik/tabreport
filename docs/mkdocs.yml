@@ -1,0 +1,93 @@
+site_name: tabular-report
+site_url: https://vthanik.github.io/tabular-report/
+site_description: Lay out a data frame or a great_tables table on pages, as PDF, Word and RTF.
+repo_url: https://github.com/vthanik/tabular-report
+repo_name: vthanik/tabular-report
+copyright: MIT licence. Vignesh Thanikachalam.
+docs_dir: pages
+site_dir: _site
+use_directory_urls: false
+strict: true
+
+theme:
+  name: material
+  custom_dir: ../docs/theme
+  font: { text: IBM Plex Sans, code: IBM Plex Mono }
+  icon: { logo: tables, repo: fontawesome/brands/github }
+  favicon: favicon.svg
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.indexes
+    - navigation.footer
+    - navigation.top
+    - toc.follow
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme)"
+      primary: custom
+      accent: custom
+      toggle: { icon: material/brightness-auto, name: Switch to light mode }
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-sunny, name: Switch to dark mode }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-night, name: Use the setting of the computer }
+
+extra_css: [style.css]
+plugins: [search]
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - md_in_html
+  - tables
+  - toc: { permalink: true, toc_depth: 3 }
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed: { alternate_style: true }
+
+nav:
+  - Home: index.md
+  - Guide:
+      - guide/start.md
+      - guide/parts.md
+      - The table:
+          - guide/columns.md
+          - guide/groups.md
+          - guide/headings.md
+          - guide/notes.md
+          - guide/styling.md
+      - The paper:
+          - guide/pages.md
+          - guide/house-style.md
+      - Where it goes:
+          - guide/files.md
+          - guide/notebooks.md
+      - When it does not work:
+          - guide/errors.md
+          - guide/limits.md
+  # lists
+  - Reference:
+      - reference/index.md
+      - The report: [reference/report.md, reference/save.md]
+      - Steps:
+          - reference/title.md
+          - reference/big_n.md
+          - reference/groups.md
+          - reference/spanners.md
+          - reference/style.md
+          - reference/footnote.md
+          - reference/split_by.md
+          - reference/page.md
+          - reference/pipe.md
+      - Helpers: [reference/journal.md, reference/markdown.md, reference/data.md]

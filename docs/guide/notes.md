@@ -1,0 +1,64 @@
+# Titles, numbers of subjects and notes
+
+## Titles
+
+Each text is one line. The titles are printed again on every page.
+
+```python
+import tabular_report as tr
+
+demo = tr.data.demographics().head(5)
+columns = {"stat_label": "Statistic", "placebo": "Placebo", "Total": "Total"}
+
+report = tr.Report(demo, columns=columns).title(
+    "Table 14.1.1", "Demographics", "Safety Population"
+)
+report
+```
+
+They stand in the middle. `.style(part="title", align="left")` moves them.
+
+## The number of subjects
+
+`.big_n()` prints the number below the column label. `text=` changes how it is written.
+
+```python
+report = report.big_n({"placebo": 86, "Total": 254}, text="(N={n})")
+report
+```
+
+## Notes
+
+Text alone is a plain line below the table. With a place, the note gets a mark.
+
+```python
+report = (
+    report.footnote("Source: the public CDISC pilot study.")
+    .footnote("All arms together.", columns="Total")
+    .footnote("Standard deviation.", rows={"stat_label": "Mean (SD)"})
+)
+report
+```
+
+| To mark | Write |
+|---|---|
+| a column header | `columns="Total"` |
+| the first cell of a row | `rows={"stat_label": "Mean (SD)"}` |
+| one cell | both of them |
+| a heading over columns | `spanner="Active drug"` |
+| the title | `part="title"` |
+
+The marks are letters. `.page(footnote_marks="numbers")` or `"symbols"` changes them:
+
+```python
+report.page(footnote_marks="symbols")
+```
+
+## Bold, italic, raised and lowered text
+
+Text is printed as you type it, so `p*` stays `p*`. Use `tr.markdown()` where you want a
+different look:
+
+```python
+report.title(tr.markdown("**AUC~0-24~** in *mg/m^2^*"))
+```

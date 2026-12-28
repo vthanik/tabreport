@@ -1,6 +1,4 @@
----
-title: ".pipe()"
----
+# `.pipe()`
 
 {{signature}}
 
