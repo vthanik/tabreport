@@ -51,10 +51,10 @@ is one row of the table.
 
 ## Install it
 
-The package is not on PyPI yet. Install it from its folder:
+The package is not on PyPI yet. Install it from GitHub:
 
 ```{.bash}
-pip install "./tabular-report[great-tables]"
+pip install "tabular-report[great-tables] @ git+https://github.com/vthanik/tabular-report"
 ```
 
 Leave out `[great-tables]` if you only use data frames.

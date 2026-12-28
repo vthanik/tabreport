@@ -9,6 +9,10 @@ license-files = ["LICENSE"]
 authors = [{ name = "Vignesh Thanikachalam", email = "about.vignesh@gmail.com" }]
 dependencies = ["narwhals>=2.0", "reportlab>=4.2", "markdown-it-py>=3.0"]
 
+[project.urls]
+Homepage = "https://vthanik.github.io/tabular-report/"
+Repository = "https://github.com/vthanik/tabular-report"
+
 [project.optional-dependencies]
 great-tables = ["great-tables>=1.3", "css-inline>=0.14", "resvg-py>=0.2"]
 

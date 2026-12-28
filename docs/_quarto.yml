@@ -19,6 +19,7 @@ project:
 
 website:
   title: tabular-report
+  site-url: https://vthanik.github.io/tabular-report/
   search: true
   navbar:
     left:
@@ -27,6 +28,8 @@ website:
       - { text: great_tables, href: great_tables.qmd }
       - { text: Jupyter and Quarto, href: notebooks.qmd }
       - { text: Reference, href: reference/index.qmd }
+    right:
+      - { icon: github, href: https://github.com/vthanik/tabular-report, aria-label: GitHub }
   page-navigation: true
   sidebar:
     # lists

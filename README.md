@@ -14,7 +14,15 @@ import tabular_report as tr
 )
 ```
 
-It is not published yet.
+**[See the website](https://vthanik.github.io/tabular-report/)** for a start guide, 60 examples and the reference.
+
+It is a first version and not on PyPI yet. Install it from GitHub:
+
+```sh
+pip install "tabular-report[great-tables] @ git+https://github.com/vthanik/tabular-report"
+```
+
+## Work on the package
 
 - **Website:** run `python tools/build_site.py`, then open `site/_site/index.html`. This
   needs [Quarto](https://quarto.org). The build runs every example, and stops at the
