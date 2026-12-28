@@ -47,17 +47,7 @@ EXAMPLES = {
     "Listings": "listing",
     "Page and layout": "spanning-headers spanning-headers-2 footnotes-symbols "
     "fonts-borders header-line page-header page-by wide-table no-data",
-}
-GREAT_TABLES = {
-    "Arts and business": "cannes-directors cannes-films pizza-sizes pizza-week",
-    "Chemistry and physics": "arrhenius-parameters photolysis-spectra voc-lifetimes "
-    "half-lives si-constants solar-zenith-angles stable-isotopes",
-    "Computing, earth and engineering": "datasets every-locale gibraltar-week "
-    "paris-metro spec-correlations supercar-specs",
-    "Finance and medicine": "sp500-calendar sp500-decades cohort-characteristics "
-    "lab-results",
-    "Countries and people": "most-populous-countries oceania-populations "
-    "ontario-municipalities",
+    "A table from great_tables": "timetable",
 }
 KINDS = {"pdf": "PDF", "docx": "Word", "rtf": "RTF", "md": "Markdown"}
 
@@ -171,14 +161,13 @@ def card(pdf: bytes, file: Path) -> None:
 # ---- examples ---------------------------------------------------------------
 
 
-def example(job: tuple[str, str]) -> tuple[str, str, str, Made]:
+def example(name: str) -> tuple[str, str, str, Made]:
     """Run one file, and write its page. Gives title, first words, warnings, HTML."""
-    folder, name = job
-    source = DOCS / folder / f"{name}.py"
+    source = DOCS / "examples" / f"{name}.py"
     code = source.read_text("utf-8")
     title, _, words = (ast.get_docstring(ast.parse(code)) or "").partition("\n\n")
     code = code.split('"""', 2)[2].strip()
-    into, made = OUT / folder, Made()
+    into, made = OUT / "examples", Made()
     saved: list[tr.Report] = []
     save = tr.Report.save
 
@@ -202,22 +191,13 @@ def example(job: tuple[str, str]) -> tuple[str, str, str, Made]:
     if cut:
         parts += [listing(data), "Make the table:"]
     parts.append(listing(cut + chain))
-    parts.append(made.put(table(saved[-1]), f"{folder}-{name}"))
+    parts.append(made.put(table(saved[-1]), f"examples-{name}"))
     parts.append(f"Download it as {files}\n{{: .files }}")
     if told:
         lines = "\n".join(f"- {_plain(text)}" for text in dict.fromkeys(told))
         parts.append(f"## What the package warns about\n\n{lines}")
-    if folder == "great_tables":
-        parts.append(
-            f"The table was made by the authors of `great_tables`, and is in "
-            f"[their gallery]({GALLERY}). Only the line with `tr.Report()` is new. "
-            f"[MIT licence](LICENSE.txt)."
-        )
     (into / f"{name}.md").write_text("\n\n".join(parts), "utf-8")
     return title, _first(words), "; ".join(told), made
-
-
-GALLERY = "https://posit-dev.github.io/great-tables/examples/"
 
 
 def _plain(text: str) -> str:
@@ -247,10 +227,10 @@ def gallery(groups: dict[str, str], made: dict[str, tuple]) -> str:
     return "\n".join(out)
 
 
-def menu(label: str, folder: str, groups: dict[str, str]) -> str:
-    out = [f"  - {label}:\n      - {folder}/index.md\n"]
+def menu(groups: dict[str, str]) -> str:
+    out = ["  - Examples:\n      - examples/index.md\n"]
     for group, names in groups.items():
-        files = ", ".join(f"{folder}/{name}.md" for name in names.split())
+        files = ", ".join(f"examples/{name}.md" for name in names.split())
         out.append(f'      - "{group}": [{files}]\n')
     return "".join(out)
 
@@ -401,30 +381,25 @@ def main() -> None:
     shutil.rmtree(SITE, ignore_errors=True)
     skip = shutil.ignore_patterns("*.py", "LICENSE", "theme", "mkdocs.yml")
     shutil.copytree(DOCS, OUT, ignore=skip)
-    sets = {"examples": EXAMPLES, "great_tables": GREAT_TABLES}
-    for folder, groups in sets.items():
-        (OUT / folder).mkdir(exist_ok=True)
-        files = {path.stem for path in (DOCS / folder).glob("*.py")}
-        if files != set(_names(groups)):
-            sys.exit(f"Not in a group of {folder}: {files ^ set(_names(groups))}")
-    shutil.copy(DOCS / "great_tables/LICENSE", OUT / "great_tables/LICENSE.txt")
-    jobs = [(f, n) for f, groups in sets.items() for n in _names(groups)]
+    (OUT / "examples").mkdir(exist_ok=True)
+    names = _names(EXAMPLES)
+    files = {path.stem for path in (DOCS / "examples").glob("*.py")}
+    if files != set(names):
+        sys.exit(f"Not in a group of examples: {files ^ set(names)}")
     pages = [path.relative_to(DOCS) for path in DOCS.rglob("*.md")]
     made = Made()
     with ProcessPoolExecutor(6) as pool:
         done = pool.map(page, pages)
-        shown = dict(zip(jobs, pool.map(example, jobs), strict=True))
+        shown = dict(zip(names, pool.map(example, names), strict=True))
         for more in (*done, *(one[3] for one in shown.values())):
             made.update(more)
-    for (folder, name), one in shown.items():
+    for name, one in shown.items():
         if one[2]:
-            print(f"{folder}/{name}: {one[2][:200]}")
-    for folder, groups in sets.items():
-        file = OUT / folder / "index.md"
-        cards = gallery(groups, {n: v for (f, n), v in shown.items() if f == folder})
-        file.write_text(file.read_text("utf-8").replace("{{gallery}}", cards), "utf-8")
-    lists = menu("Examples", "examples", EXAMPLES)
-    lists += menu("great_tables", "great_tables", GREAT_TABLES)
+            print(f"{name}: {one[2][:200]}")
+    file = OUT / "examples/index.md"
+    cards = gallery(EXAMPLES, shown)
+    file.write_text(file.read_text("utf-8").replace("{{gallery}}", cards), "utf-8")
+    lists = menu(EXAMPLES)
     config = (DOCS / "mkdocs.yml").read_text("utf-8").replace("  # lists\n", lists)
     (SITE / "mkdocs.yml").write_text(config, "utf-8")
     built = subprocess.run(

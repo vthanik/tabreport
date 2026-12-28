@@ -105,5 +105,5 @@ on each page of the files. The view on this site has no pages, so you do not see
 
 - [Columns and numbers](columns.md) is about labels, widths, number formats and missing
   values.
-- [Examples](../examples/index.md) has 36 finished clinical tables. Start from the one that is
+- [Examples](../examples/index.md) has finished clinical tables. Start from the one that is
   closest to yours.

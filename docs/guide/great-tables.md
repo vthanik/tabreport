@@ -1,6 +1,4 @@
-# Tables made with great_tables
-
-All 24 tables of the `great_tables` gallery, saved as PDF, Word, RTF and Markdown.
+# Tables from great_tables
 
 `great_tables` is a Python package that makes tables for web pages. Give a finished table
 to `tr.Report()`, and save it with `.save("table.pdf", "table.docx")`:
@@ -20,10 +18,13 @@ table = (
 tr.Report(table)
 ```
 
+A larger one, with sideways text and a coloured title: [a train
+timetable](../examples/timetable.md).
+
 ## What is kept, and what is not
 
-- **Kept:** fonts, sizes, colours, lines, stripes, spacing, groups, summary rows, notes,
-  pictures and small charts.
+- Fonts, sizes, colours, lines, stripes, spacing, groups, summary rows, notes, pictures and
+  small charts are kept.
 - Change labels, formats and cell styles in `great_tables`. On the report you can still
   use `.title()`, `.footnote("text")`, `.page()`, `.pipe()` and `.save()`.
 - Sorting and searching in a web page cannot be printed. An interactive table is saved
@@ -31,8 +32,3 @@ tr.Report(table)
 - Arabic, Hebrew and Hindi are not right in the PDF yet. You get a message. Use the
   Word or RTF file for these.
 - Markdown holds only the words, with bold and italic text and links.
-
-{{gallery}}
-
-The tables in this gallery were made by the authors of `great_tables` and are used under
-its [MIT licence](LICENSE.txt). The titles and descriptions are theirs too.
