@@ -264,6 +264,9 @@ class _Writer:
     def read(self, node: Node) -> list[Run]:
         self.walk(node, self.base, None, None)
         self.trim(" \n")
+        for run in self.out:
+            if self.base.wrap and not run.style.wrap:
+                run.text = run.text.replace(" ", "\u00a0")
         shown = any(run.image or not run.style.hidden for run in self.out)
         return self.out if shown else []
 
@@ -317,6 +320,10 @@ class _Writer:
         block = not box and (
             tag in _BLOCKS if not display else display not in ("inline", "contents")
         )
+        if pair := _stacked(node, css):
+            self.text(pair[0], at, "super", link)
+            self.text(pair[1], at, "sub", link)
+            return
         if block:
             self.edge()
         elif box:
@@ -437,6 +444,22 @@ def _only(css: Css, *starts: str) -> Css:
 def _in_row(css: Css) -> bool:
     flow = css.get("flex-direction", "") + css.get("flex-flow", "")
     return css.get("display") in ("flex", "inline-flex") and "column" not in flow
+
+
+def _stacked(node: Node, css: Css) -> tuple[str, str] | None:
+    """Two small numbers above each other, as the two of an isotope."""
+    up, *rest = node.children or [""]
+    if (
+        css.get("display") == "inline-block"
+        and _raised(css.get("vertical-align", "")) == "sub"
+        and isinstance(up, str)
+        and len(rest) == 2
+        and isinstance(rest[0], Node)
+        and rest[0].tag == "br"
+        and isinstance(rest[1], str)
+    ):
+        return up.strip(), rest[1].strip()
+    return None
 
 
 def _raised(value: str) -> Script | None:

@@ -233,6 +233,26 @@ def address(data, kind="png"):
     return f"data:image/{kind};base64,{base64.b64encode(data).decode()}"
 
 
+def test_a_mass_number_above_an_atomic_number():
+    # So great_tables writes the numbers of an isotope.
+    pair = (
+        "<span style='display:inline-block;font-size:60%;vertical-align:-0.25em;'>"
+        "14<br>6</span>C"
+    )
+    runs = cell(pair)[0]
+    assert [(r.text, r.script) for r in runs] == [
+        *(("14", "super"), ("6", "sub"), ("C", None)),
+    ]
+    assert {r.style.size for r in runs} == {runs[-1].style.size}
+    level = pair.replace("vertical-align:-0.25em;", "")
+    assert text(level) == "14\n6C"
+
+
+def test_text_that_may_not_wrap_has_spaces_that_do_not():
+    assert text("a b <span style='white-space:nowrap'>c d </span>") == "a b c\u00a0d"
+    assert text("c d", "white-space:nowrap") == "c d"
+
+
 def test_a_picture_and_its_size():
     data = png(40, 20)
     for size, points in [

@@ -273,3 +273,19 @@ def test_dashes_and_links_reach_the_pdf():
     assert link["uri"] == "https://example.org"
     assert link["x0"] == pytest.approx(word["x0"], abs=0.1)
     assert link["top"] <= word["bottom"] and link["bottom"] >= word["top"]
+
+
+def test_letters_that_a_pdf_cannot_join_are_named():
+    words = ["\u0645\u0631\u062d\u0628\u0627", "\u05e9\u05dc\u05d5\u05dd", "plain"]
+    report = tr.Report(pd.DataFrame({"word": [*words, "\u0939\u093f\u0928\u094d"]}))
+    with pytest.warns(tr.TabularReportWarning) as seen:
+        report.save(io.BytesIO(), format="pdf")
+    said = [str(w.message) for w in seen if "joins" in str(w.message)]
+    assert len(said) == 1
+    assert "Arabic, Hebrew, Devanagari" in said[0]
+
+
+def test_other_letters_have_no_such_warning(recwarn):
+    data = pd.DataFrame({"word": ["\u0395\u03bb\u03bb\u03ac\u03b4\u03b1", "Zażółć"]})
+    tr.Report(data).save(io.BytesIO(), format="pdf")
+    assert not [w for w in recwarn if "joins" in str(w.message)]

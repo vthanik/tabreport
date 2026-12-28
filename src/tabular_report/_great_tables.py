@@ -59,10 +59,13 @@ def from_great_tables(table: Any) -> Styled:
     if not hasattr(table, "as_raw_html"):
         kind = type(table).__name__
         raise InputError(f"Report() takes a great_tables GT table, not {kind!r}.")
-    if table._options.ihtml_active.value:
+    from great_tables import GT
+
+    if type(table) is GT and table._options.ihtml_active.value:
         table = table.opt_interactive(active=False)
     try:
-        html = table.as_raw_html(inline_css=True)
+        # Of GT, because the interactive GTI has its own, without the styles.
+        html = GT.as_raw_html(table, inline_css=True)
     except ImportError as error:
         raise InputError(
             "To read a great_tables table, 'css-inline' is needed: "
