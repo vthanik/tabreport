@@ -20,7 +20,8 @@ They stand in the middle. `.style(part="title", align="left")` moves them.
 
 ## The number of subjects
 
-`.big_n()` prints the number below the column label. `text=` changes how it is written.
+`.big_n()` prints the number below the column label. `text=` changes how it is written, and
+`{n}` stands for [the number](placeholders.md).
 
 ```python
 report = report.big_n({"placebo": 86, "Total": 254}, text="(N={n})")

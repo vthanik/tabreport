@@ -21,6 +21,9 @@ report.page(
 )
 ```
 
+`{page}` and the other [words in curly brackets](../guide/placeholders.md) are explained in
+the guide.
+
 Lines and stripes:
 
 ```python

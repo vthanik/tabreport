@@ -15,7 +15,7 @@ tr.Report(demo, columns={"stat_label": "Statistic", **arms}).big_n(
 )
 ```
 
-`text=` changes how the number is printed:
+`text=` changes how the number is printed. `{n}` [stands for it](../guide/placeholders.md):
 
 ```python
 tr.Report(demo, columns={"stat_label": "Statistic", **arms}).big_n(
