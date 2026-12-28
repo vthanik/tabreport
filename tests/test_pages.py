@@ -142,7 +142,10 @@ def test_keep_rows_takes_two_numbers():
     free = report.page(keep_rows=(2, 4))._says
     keep = [r.keep for r in report._paged(free)[0].body]
     assert keep == [True, *[False] * 4, True, True, True, False]
-    for bad in (1, (1,), (0, 2), "some", (1.5, 2)):
+    named = report.page(keep_rows={"after": 4, "before": 2})
+    assert named._says == report.page(keep_rows=[2, 4])._says == free
+    wrong = ({"before": 3}, {"before": 3, "below": 2}, {"before": 0, "after": 2}, {})
+    for bad in (1, (1,), (0, 2), "some", (1.5, 2), *wrong):
         with pytest.raises(tr.TabularReportError, match="keep_rows="):
             report.page(keep_rows=bad)
 

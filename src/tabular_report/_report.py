@@ -495,7 +495,7 @@ class Report:
         font_size: float = _NOT_SAID,
         rows_per_page: int | None = _NOT_SAID,
         keep_together: str | Sequence[str] | None = _NOT_SAID,
-        keep_rows: tuple[int, int] | Literal["all"] = _NOT_SAID,
+        keep_rows: Mapping[str, int] | Sequence[int] | Literal["all"] = _NOT_SAID,
         continuation: str | None = _NOT_SAID,
         panels: int | Sequence[Sequence[str]] | None = _NOT_SAID,
         repeat_columns: str | Sequence[str] | None = _NOT_SAID,
@@ -529,9 +529,10 @@ class Report:
             keep_together: A column, or several. Rows with the same value in it stay on
                 one page: a page ends only between two groups. A group that is longer
                 than a page is still split. Default: no column.
-            keep_rows: Lets a page end inside a group of ``keep_together=``. ``(3, 2)``
-                does it if at least 3 rows of the group stand before the break and 2
-                after it. Default: ``"all"``.
+            keep_rows: Lets a page end inside a group of ``keep_together=``.
+                ``{"before": 3, "after": 2}`` does it if at least 3 rows of the group
+                stay before the break and at least 2 come after it. ``[3, 2]`` is short
+                for the same. Default: ``"all"``.
             continuation: Text such as ``"(continued)"`` for the pages on which a table
                 goes on. Word breaks the pages of Word and RTF files itself, so there it
                 is printed only with ``rows_per_page=`` and ``panels=``. Default: no
@@ -951,12 +952,17 @@ def _padding(value: Any) -> dict[str, float | None]:
 
 
 def _two(value: Any) -> tuple[int, int]:
+    if isinstance(value, Mapping) and set(value) == {"before", "after"}:
+        value = value["before"], value["after"]
     if (
         not isinstance(value, Sequence)
         or len(value) != 2
         or not all(map(_is_count, value))
     ):
-        raise InputError("page(): keep_rows= is 'all', or two whole numbers: (3, 2).")
+        raise InputError(
+            "page(): keep_rows= is 'all', or the least rows of a group on each side of "
+            "a page break: {'before': 3, 'after': 2}."
+        )
     return value[0], value[1]
 
 
