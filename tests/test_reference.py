@@ -1,9 +1,11 @@
-"""RTF and Word files are the same as those of the R package.
+"""RTF, Word and Markdown files are the same as those of the R package.
 
 The only differences allowed here are the name of the program that made the file,
-and "(continued)" on the second panel of a wide table in Word.
+"(continued)" on the second panel of a wide table in Word, and the names of panels
+in Markdown, which has no pages.
 """
 
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -51,6 +53,13 @@ def test_word_is_the_same_as_r(name, made):
             second = second.replace(">Table 14.1.1<", ">Table 14.1.1 (continued)<")
             text = f"{first}</w:tbl>{second}"
         assert ours[part].rstrip("\n") == text.rstrip("\n"), part
+
+
+@pytest.mark.parametrize("name", TABLES)
+def test_markdown_is_the_same_as_r(name, made):
+    file = HERE / f"{name}.md"
+    theirs = re.sub(r"\*Panel \d\*<br/>", "", file.read_text("utf-8"))
+    assert made(TABLES[name](), "md").decode("utf-8") == theirs
 
 
 @pytest.mark.parametrize("table", [sales, styled])

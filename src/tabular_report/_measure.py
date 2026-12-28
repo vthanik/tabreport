@@ -34,6 +34,15 @@ MIN_WIDTH = 0.3
 """Narrowest measured column in inches."""
 
 
+def generic(font: str) -> tuple[str, str] | None:
+    """The name we use for a font, and its family. None if it is not one of ours."""
+    low = font.lower()
+    for key, names in FAMILIES.items():
+        if low == key or low in (name.lower() for name in names):
+            return names[0], key
+    return None
+
+
 def family(font: str) -> str:
     """``"sans"``, ``"serif"`` or ``"mono"`` for a font name."""
     name = _GENERIC.get(font, font)
@@ -76,22 +85,34 @@ def _em(text: str, table: str) -> int:
     return total
 
 
-def em(text: str, font: str, bold: bool = False, italic: bool = False) -> int:
+def em(text: str, font: str, bold: bool = False, italic: bool = False) -> float:
     """Width of one line of text in 1/1000 of the font size."""
-    return _em(text, _TABLES[family(font)][bold + 2 * italic])
+    kind = _kind(font)
+    if kind is None:
+        # Another font of this computer, which only a great_tables table can have.
+        from ._formats.pdf_fonts import face
+
+        return face(font, bold, italic).width(text)
+    return _em(text, _TABLES[kind][bold + 2 * italic])
 
 
-def widest_line(texts: Sequence[str], font: str, bold: bool, italic: bool) -> int:
+@lru_cache(maxsize=256)
+def _kind(font: str) -> str | None:
+    known = generic(_GENERIC.get(font, font))
+    return known[1] if known else None
+
+
+def widest_line(texts: Sequence[str], font: str, bold: bool, italic: bool) -> float:
     lines = {line for text in texts for line in text.split("\n")}
     return max((em(line, font, bold, italic) for line in lines), default=0)
 
 
-def widest_word(texts: Sequence[str], font: str, bold: bool, italic: bool) -> int:
+def widest_word(texts: Sequence[str], font: str, bold: bool, italic: bool) -> float:
     words = {word for text in texts for word in text.replace("\t", " ").split(" ")}
     return widest_line(list(words), font, bold, italic)
 
 
-def widest_part(labels: Sequence[str], font: str, bold: bool, italic: bool) -> int:
+def widest_part(labels: Sequence[str], font: str, bold: bool, italic: bool) -> float:
     """As `widest_word` for labels, where Word breaks a line only at one space.
 
     Spaces at the ends, and all but the last of several, stay with their word.

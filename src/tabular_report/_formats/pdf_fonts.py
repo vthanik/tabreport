@@ -12,6 +12,7 @@ import re
 import sys
 from collections.abc import Iterator
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from threading import RLock
 
@@ -19,7 +20,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFError, TTFont
 
 from .._errors import TabularReportError, warn
-from .._measure import FAMILIES, family
+from .._measure import FAMILIES, generic
 
 # Names of the files for normal, bold, italic, and bold italic. Written without
 # case, spaces, "-" and "_".
@@ -75,6 +76,10 @@ _INSTEAD: dict[int, str] = {
 }
 
 
+# Fonts with many signs: of a Mac, of Windows, and of Linux.
+_SPARE = ("Arial Unicode", "Segoe UI Symbol", "seguisym", "DejaVu Sans")
+
+
 @dataclass(frozen=True, slots=True)
 class Face:
     """One font of the PDF. Widths are in 1/1000 of the size."""
@@ -99,19 +104,41 @@ class Face:
             for char in text
         )
 
+    def split(self, text: str) -> list[tuple[Face, str]]:
+        """``text`` by font: signs that this one has not come from another."""
+        if all(ord(char) in self.widths for char in text):
+            return [(self, text)]
+        out: list[tuple[Face, str]] = []
+        for char in text:
+            own = self._other(char) or self
+            if out and out[-1][0] is own:
+                char = out.pop()[1] + char
+            out.append((own, char))
+        return out
+
+    def _other(self, char: str) -> Face | None:
+        """Another font for a character, as Word does it by itself."""
+        if ord(char) in self.widths or ord(char) in _INSTEAD or char == "\n":
+            return None
+        spare = (_spare(name) for name in _SPARE)
+        return next((f for f in spare if f and ord(char) in f.widths), None)
+
     def check(self, text: str) -> None:
         """Warn about characters that cannot be shown."""
         known = self.widths
         lost = [
             char
             for char in dict.fromkeys(text)
-            if ord(char) not in known and ord(char) not in _INSTEAD and char != "\n"
+            if ord(char) not in known
+            and ord(char) not in _INSTEAD
+            and char != "\n"
+            and not self._other(char)
         ]
         if lost:
             names = ", ".join(f"{c} (U+{ord(c):04X})" for c in lost)
             warn(
-                f"The font {self.name.split(':')[1]} has no {names}. "
-                f"The PDF shows '?' instead."
+                f"The font {self.name.split(':')[1]} has no {names}, and no other "
+                f"font of this computer has it for a PDF. It shows '?' instead."
             )
 
 
@@ -120,7 +147,8 @@ _FACES: dict[tuple[str, bool, bool], Face] = {}
 
 
 def face(font: str, bold: bool, italic: bool) -> Face:
-    key = (family(font), bold, italic)
+    known = generic(font)
+    key = (known[1] if known else font, bold, italic)
     if key not in _FACES:
         with _LOCK:
             if key not in _FACES:
@@ -128,10 +156,16 @@ def face(font: str, bold: bool, italic: bool) -> Face:
     return _FACES[key]
 
 
+def _spare(name: str) -> Face | None:
+    return face(name, False, False) if installed(name) else None
+
+
 def _load(kind: str, bold: bool, italic: bool) -> Face:
-    path = _find(kind)[bold + 2 * italic]
+    ours = kind in FAMILIES
+    path = (_find(kind) if ours else installed(kind) or ())[bold + 2 * italic]
     # A name of our own, so that nothing changes for the rest of the program.
-    name = f"tabular-report:{FAMILIES[kind][0]}:{bold:d}{italic:d}"
+    named = FAMILIES[kind][0] if ours else kind
+    name = f"tabular-report:{named}:{bold:d}{italic:d}"
     try:
         font = TTFont(name, str(path))
     except TTFError as error:
@@ -139,7 +173,51 @@ def _load(kind: str, bold: bool, italic: bool) -> Face:
     pdfmetrics.registerFont(font)
     known = font.face.charWidths
     widths = {code: known[code] for code in font.face.charToGlyph if code in known}
-    return Face(name, widths, *_HEIGHTS[kind])
+    if ours:
+        return Face(name, widths, *_HEIGHTS[kind])
+    return Face(name, widths, font.face.ascent / 1000, -font.face.descent / 1000, 0.0)
+
+
+@lru_cache(maxsize=256)
+def installed(font: str) -> tuple[Path, ...] | None:
+    """The files of another font, if this computer has it in a form for PDF.
+
+    A font without a file for bold or italic is shown without it.
+    """
+    stem = _stem(font)
+    found = _files()
+    for ends in (
+        ("", "bold", "italic", "bolditalic"),
+        ("regular", "bold", "italic", "bolditalic"),
+        ("", "b", "i", "z"),
+    ):
+        plain = found.get(stem + ends[0])
+        if plain is None:
+            continue
+        four = tuple(found.get(stem + end, plain) for end in ends)
+        if four[1:] == (plain,) * 3 and ends[1] == "bold":
+            four = tuple(found.get(stem + end, plain) for end in ("", "b", "i", "z"))
+        try:
+            for path in dict.fromkeys(four):
+                TTFont("tabular-report", str(path))
+        except TTFError:
+            return None
+        return four
+    return None
+
+
+@lru_cache(maxsize=1)
+def _files() -> dict[str, Path]:
+    out: dict[str, Path] = {}
+    for folder in _folders():
+        for path in folder.rglob("*"):
+            if path.suffix.lower() == ".ttf":
+                out.setdefault(_stem(path.stem), path)
+    return out
+
+
+def _stem(name: str) -> str:
+    return re.sub(r"[\s_-]", "", name.lower())
 
 
 def _find(kind: str) -> tuple[Path, ...]:
@@ -147,7 +225,7 @@ def _find(kind: str) -> tuple[Path, ...]:
     for folder in _folders():
         for path in folder.rglob("*"):
             if path.suffix.lower() == ".ttf":
-                found.setdefault(re.sub(r"[\s_-]", "", path.stem.lower()), path)
+                found.setdefault(_stem(path.stem), path)
         for names in _FILES[kind]:
             if all(name in found for name in names):
                 return tuple(found[name] for name in names)

@@ -1,8 +1,10 @@
 """The tables of the 36 example articles of the R package are the same in Python.
 
-The only differences allowed are "(continued)" on the second panel in Word, and two
-colours that R loses.
+Two differences are allowed: "(continued)" on the second panel in Word, and no
+names of panels in Markdown, which has no pages.
 """
+
+import re
 
 import pytest
 import same
@@ -22,13 +24,7 @@ pytestmark = pytest.mark.filterwarnings("ignore:.*wider than:UserWarning")
 def test_rtf_is_the_same_as_r(folder, made):
     ours = made(ALL[folder](), "rtf").decode("ascii")
     theirs = (folder / "table.rtf").read_text("ascii")
-    ours, theirs = same.rtf(ours), same.rtf(theirs)
-    if folder.name == "parts":
-        # R loses the colour of the line under a title.
-        red = "\\brdrcf<\\red255\\green0\\blue0>"
-        assert red not in "".join(theirs)
-        ours = [line.replace(red, "") for line in ours]
-    assert ours == theirs
+    assert same.rtf(ours) == same.rtf(theirs)
 
 
 @each
@@ -41,15 +37,20 @@ def test_word_is_the_same_as_r(folder, made):
     if folder.name == "wide-table":
         assert ours["document.xml"].count(" (continued)<") == 1
         ours["document.xml"] = ours["document.xml"].replace(" (continued)<", "<")
-    if folder.name == "parts":
-        # R loses the colour of the text in a page header.
-        grey = '<w:rPr><w:color w:val="808080"/></w:rPr>'
-        counts = [part["header1.xml"].count(grey) for part in (ours, theirs)]
-        assert counts == [4, 2]
-        for part in (ours, theirs):
-            part["header1.xml"] = part["header1.xml"].replace(grey, "")
     for part, text in theirs.items():
         assert same.word(ours[part]) == same.word(text), part
+
+
+@each
+def test_markdown_is_the_same_as_r(folder, made):
+    ours = made(ALL[folder](), "md").decode("utf-8")
+    theirs = (folder / "table.md").read_text("utf-8")
+    if folder.name == "wide-table":
+        assert theirs.count("*Panel 1*<br/>") == 2
+        theirs = re.sub(r"\*Panel \d\*<br/>", "", theirs)
+    # The name of the program and the time.
+    stamp = r"(?m)^\S+ \d{2}[A-Z]{3}\d{4} \d\d:\d\d:\d\d"
+    assert re.sub(stamp, "", ours) == re.sub(stamp, "", theirs)
 
 
 def test_every_example_is_here():

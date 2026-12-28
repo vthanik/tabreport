@@ -11,11 +11,13 @@ from typing import IO, Any, Final, Literal
 
 from ._bands import as_band
 from ._colors import as_hex
-from ._errors import InputError, NotAvailableYet, TabularReportError
+from ._errors import InputError, TabularReportError, warn
 from ._frame import Frame
+from ._great_tables import Styled, from_great_tables, lay_out
 from ._lines import as_border, as_lines
 from ._measure import FAMILIES, family
 from ._model import Table
+from ._quarto import quarto_target
 from ._resolve import resolve
 from ._settings import (
     COLUMN_ONLY,
@@ -36,7 +38,6 @@ class _NotSaid:
 
 
 _NOT_SAID: Final[Any] = _NotSaid()
-_LATER = {".html": "HTML", ".md": "Markdown"}
 
 _SIDES = ("top", "bottom", "left", "right")
 _EDGES = tuple(f"border_{side}" for side in _SIDES)
@@ -59,12 +60,16 @@ _WITH_COLUMNS = ("body", "header", "spanner", "group")
 
 
 class Report:
-    """Lay out a data frame on pages.
+    """Lay out a data frame or a ``great_tables`` table on pages.
 
     ``data`` is a pandas, Polars or other data frame with one row for each row of
     the table. ``columns`` picks the columns, their order and their labels:
     ``{"name in the data": "Label"}``, or a list of names. Without it every column
     is shown.
+
+    ``data`` can also be a ``great_tables`` table. It keeps its look, and
+    ``.title()``, ``.footnote("text")``, ``.page()``, ``.pipe()`` and ``.save()`` work
+    on it. Labels, cell styles and groups are changed in ``great_tables``.
 
     Every step returns a new report, so steps can be chained::
 
@@ -75,7 +80,7 @@ class Report:
         )
     """
 
-    __slots__ = ("_data", "_says")
+    __slots__ = ("_frame", "_says", "_styled")
 
     def __init__(
         self,
@@ -83,8 +88,13 @@ class Report:
         columns: Mapping[str, str] | Sequence[str] | None = None,
     ) -> None:
         if type(data).__module__.split(".")[0] == "great_tables":
-            raise NotAvailableYet("great_tables tables are not available yet.")
-        self._data = Frame(data)
+            if columns is not None:
+                raise _styled("Report(columns=)")
+            self._styled: Styled | None = from_great_tables(data)
+            self._says = Settings(columns=(), page=self._styled.page)
+            return
+        self._styled = None
+        self._frame = Frame(data)
         if columns is None:
             labels = {name: name for name in self._data.names}
         elif isinstance(columns, Mapping):
@@ -105,12 +115,28 @@ class Report:
 
     def _with(self, **changes: Any) -> Report:
         new = object.__new__(type(self))
-        new._data = self._data
+        new._styled = self._styled
+        if self._styled is None:
+            new._frame = self._frame
         new._says = replace(self._says, **changes)
         return new
 
+    @property
+    def _data(self) -> Frame:
+        if self._styled is not None:
+            raise _styled("This step")
+        return self._frame
+
+    def _need_frame(self, step: str) -> None:
+        if self._styled is not None:
+            raise _styled(step)
+
     def __repr__(self) -> str:
         says = self._says
+        if self._styled is not None:
+            return "\n".join(
+                [f"<Report: {self._styled}>", *(f"  {t}" for t in says.titles)]
+            )
         shown = says.shown
         used = {*shown, *says.groups, says.split.column if says.split else None}
         lines = [f"<Report: {self._data.height} rows, {len(shown)} columns>"]
@@ -161,6 +187,7 @@ class Report:
             raise InputError(
                 "footnote(): part= is 'header', 'group', 'section' or 'title'."
             )
+        self._need_frame("footnote() with a place")
         if part is None and rows is None and spanner is None:
             part = "header"
         place = self._place("footnote()", rows, columns, spanner, part)
@@ -197,6 +224,7 @@ class Report:
         ``counts`` is ``{"placebo": 86, ...}``. ``text`` is what is printed, with
         ``{n}`` for the number. A second call changes only what it names.
         """
+        self._need_frame("big_n()")
         shown = [name for name, _ in self._says.columns]
         for name in counts:
             self._data.check(name, "big_n()")
@@ -222,6 +250,7 @@ class Report:
         once, as in a listing. ``blank_line`` puts an empty line between two
         groups. If you do not say, there is one between groups with headings.
         """
+        self._need_frame("groups()")
         if not columns:
             raise InputError("groups() needs the name of a column.")
         for name in columns:
@@ -293,6 +322,7 @@ class Report:
         the level of each row), ``format`` (a number format or a function) and
         ``missing`` (text for a missing value) are for whole columns.
         """
+        self._need_frame("style()")
         said = {
             "bold": bold,
             "italic": italic,
@@ -435,6 +465,19 @@ class Report:
         needed if the numbers do not make it clear. ``empty_text`` is printed when
         there are no rows.
         """
+        for name, value in (
+            ("keep_together", keep_together),
+            ("repeat_columns", repeat_columns),
+            ("lines", lines),
+            ("spacing", spacing),
+            ("stripe", stripe),
+            ("full_width", full_width),
+            ("decimal_mark", decimal_mark),
+            ("footnote_marks", footnote_marks),
+            ("empty_text", empty_text),
+        ):
+            if value is not _NOT_SAID:
+                self._need_frame(f"page({name}=)")
         changes: dict[str, Any] = {}
         if size is not _NOT_SAID:
             changes["size"] = _one_of(size, ("letter", "a4"), "size")
@@ -511,6 +554,7 @@ class Report:
         ``{"Treatment": ["placebo", {"Active drug": ["drug_50", "drug_100"]}]}``.
         A second call replaces the first. ``None`` takes the headings away.
         """
+        self._need_frame("spanners()")
         if spanners is not None and not isinstance(spanners, Mapping):
             raise InputError('spanners() needs a dictionary: {"Heading": ["column"]}.')
         tree = tuple(self._spanner(k, v) for k, v in (spanners or {}).items())
@@ -550,6 +594,7 @@ class Report:
         over ``.big_n()``. A second call replaces the first, and ``None`` takes the
         sections away.
         """
+        self._need_frame("split_by()")
         if column is None:
             return self._with(split=None)
         self._data.check(column, "split_by()")
@@ -587,15 +632,53 @@ class Report:
 
     # ---- files --------------------------------------------------------------
 
+    def _whole(self) -> tuple[Table, ...]:
+        """The table for a screen, which has no pages and so no panels."""
+        if self._styled is not None:
+            return lay_out(self._styled, self._says, screen=True)
+        return resolve(self._data, replace(self._says, panels=1))
+
+    def _paged(self, says: Settings) -> tuple[Table, ...]:
+        if self._styled is not None:
+            return lay_out(self._styled, says)
+        return resolve(self._data, says)
+
+    def _repr_html_(self) -> str | None:
+        """What Jupyter and Quarto show when a cell ends with the report."""
+        from ._formats.html import fragment
+
+        target = quarto_target()
+        if target == "docx":
+            return None
+        if target in ("pdf", "latex", "beamer"):
+            warn(
+                "Quarto keeps only words and lines of this table in a PDF made with "
+                "LaTeX. Use 'format: typst' for the PDF, or 'format: docx'."
+            )
+        return fragment(self._whole(), converted=target not in ("", "html"))
+
+    def _repr_markdown_(self) -> str | None:
+        """A real Word table, if Quarto makes a Word file."""
+        if quarto_target() != "docx":
+            return None
+        from ._formats.docx import fragment
+
+        # Quarto's own page is upright, with the same margins as ours.
+        page = replace(self._says.page, orientation="portrait")
+        tables = self._paged(replace(self._says, page=page))
+        return f"```{{=openxml}}\n{fragment(tables)}\n```"
+
     def save(
         self,
         *files: str | os.PathLike[str] | IO[bytes],
-        format: Literal["rtf", "docx", "pdf"] | None = None,
+        format: Literal["rtf", "docx", "pdf", "html", "md"] | None = None,
     ) -> Report:
         """Write one or more files. The ending decides the format.
 
         ``.save(buffer, format="pdf")`` writes to memory. Everything is made before
         the first file is written, so an error leaves no half-finished files.
+        A Markdown file (``.md``) holds the words of the table, with bold, italic,
+        links and raised text. It has no colours, fonts or lines.
         """
         if not files:
             raise InputError("save() needs the name of a file, such as 'table.pdf'.")
@@ -603,13 +686,28 @@ class Report:
         paths = [t.resolve() for t, _ in targets if isinstance(t, Path)]
         if len(set(paths)) < len(paths):
             raise InputError("save(): the same file is named twice.")
-        tables = resolve(self._data, self._says)
+        tables: tuple[Table, ...] = ()
         made: dict[str, bytes] = {}
         for _, kind in targets:
-            if kind not in made:
+            if kind == "html":
+                made[kind] = _render(self._whole(), kind)
+            elif kind == "md":
+                # Numbers are lined up by counting characters, not by a font.
+                page = replace(self._says.page, font="Courier New")
+                text = self._with(page=page)
+                made[kind] = _render(text._whole(), kind)
+            elif kind not in made:
+                tables = tables or self._paged(self._says)
                 made[kind] = _render(tables, kind)
         _write([(target, made[kind]) for target, kind in targets])
         return self
+
+
+def _styled(step: str) -> InputError:
+    return InputError(
+        f"{step} is for a data frame. This table comes from great_tables and is "
+        "already finished: change its labels, styles and groups there."
+    )
 
 
 def _spacing(
@@ -669,11 +767,10 @@ def _target(
         if format is None:
             raise InputError("To write to memory, name the format: format='pdf'.")
         ending, target = "." + format, file
-    if ending in _LATER:
-        raise NotAvailableYet(f"{_LATER[ending]} files are not available yet.")
-    if ending not in (".rtf", ".docx", ".pdf"):
+    if ending not in (".rtf", ".docx", ".pdf", ".html", ".md"):
         raise InputError(
-            f"save() does not know the ending {ending!r}. Use .rtf, .docx or .pdf."
+            f"save() does not know the ending {ending!r}. Use .rtf, .docx, .pdf, "
+            ".html or .md."
         )
     return target, ending[1:]
 
@@ -684,6 +781,10 @@ def _render(tables: Sequence[Table], kind: str) -> bytes:
         from ._formats.rtf import render
     elif kind == "docx":
         from ._formats.docx import render
+    elif kind == "html":
+        from ._formats.html import render
+    elif kind == "md":
+        from ._formats.md import render
     else:
         from ._formats.pdf import render
     return render(tables)

@@ -12,6 +12,7 @@ from .._model import Band as Edge
 from .._model import (
     Border,
     Cell,
+    Image,
     Line,
     Look,
     Piece,
@@ -37,6 +38,8 @@ class Span:
     """Text in one font."""
 
     text: str
+    font: str
+    """The font it was measured with."""
     face: Face
     size: float
     look: Look
@@ -46,6 +49,7 @@ class Span:
     """Width in the font of the PDF."""
     measure: float
     """Width as the columns were measured."""
+    image: Image | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,7 +84,10 @@ class Box:
 
     @property
     def height(self) -> float:
-        return self.pad_top + self.text_height + self.pad_bottom
+        text = self.text_height
+        if self.look.rotate:
+            text = max((line.width for line in self.lines), default=0.0)
+        return self.pad_top + text + self.pad_bottom
 
 
 @dataclass(frozen=True, slots=True)
@@ -91,8 +98,8 @@ class Band:
     height: float
     blank: bool = False
     keep: bool = False
-    trim: float = 0.0
-    """Points the rule below is shorter at both ends of each box."""
+    inset: bool = False
+    """The rule below each box is as wide as the room for its text."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -143,7 +150,8 @@ def lay_out(table: Table) -> Layout:
     top, right, bottom, left = (m / 20 for m in page.margin_twips)
     width, height = (t / 20 for t in page.twips)
     # A table that is too wide starts at the margin, so nothing is lost on the left.
-    start = max(0.0, (width - left - right - edges[-1]) / 2)
+    free = max(0.0, width - left - right - edges[-1])
+    start = {"left": 0.0, "right": free}.get(table.place, free / 2)
     notes = _notes(table, start, edges[-1])
     # The page header stands in the margin. If that is too small, the table moves
     # down, as in Word.
@@ -225,6 +233,7 @@ def _band(row: Row, edges: Sequence[float], table: Table, least: float) -> Band:
         text_left = left + (side if look.pad_left is None else look.pad_left)
         text_left += cell.indent * table.indent
         text_right = right - (side if look.pad_right is None else look.pad_right)
+        room = 1e6 if look.rotate else text_right - text_left
         boxes.append(
             Box(
                 look=look,
@@ -234,15 +243,16 @@ def _band(row: Row, edges: Sequence[float], table: Table, least: float) -> Band:
                 text_right=text_right,
                 pad_top=_PAD if look.pad_top is None else look.pad_top,
                 pad_bottom=_PAD if look.pad_bottom is None else look.pad_bottom,
-                lines=break_lines(cell.text, look, table, text_right - text_left),
+                lines=break_lines(cell.text, look, table, room),
                 rows=cell.rows,
             )
         )
+    least = least if row.height is None else row.height
     height = max(least, *(box.height for box in boxes if box.rows == 1), 0.0)
     # A line between the columns would not meet a rule that is shorter.
     lines = any(c.look.border_left or c.look.border_right for c in row.cells)
-    trim = table.page.pad_side if row.kind == "spanner" and not lines else 0.0
-    return Band(tuple(boxes), height, row.kind == "blank", row.keep, trim)
+    inset = row.kind == "spanner" and not lines
+    return Band(tuple(boxes), height, row.kind == "blank", row.keep, inset)
 
 
 def _spans(bands: list[Band]) -> list[Band]:
@@ -414,6 +424,11 @@ def break_lines(
                 close()
             gap.clear()
             for span in word:
+                if span.image:
+                    if line and not fits([*line, span]):
+                        close()
+                    line.append(span)
+                    continue
                 rest = span.text
                 while not fits([*line, _again(span, rest)]):
                     count = len(rest) - 1
@@ -442,36 +457,58 @@ def _line(spans: Sequence[Span], base: Span) -> TextLine:
             joined[-1] = _again(span, joined[-1].text + span.text)
         else:
             joined.append(span)
-    return TextLine(
-        tuple(joined),
-        max(s.face.above * s.size for s in all_),
-        max((s.face.above + s.face.below + s.face.gap) * s.size for s in all_),
-    )
+    above = max(s.face.above * s.size for s in all_)
+    height = max((s.face.above + s.face.below + s.face.gap) * s.size for s in all_)
+    for span in spans:
+        if span.image:
+            # A picture stands with its middle at the middle of the letters.
+            low = height - above
+            above = max(above, span.image.height / 2 + MIDDLE * base.size)
+            low = max(low, span.image.height / 2 - MIDDLE * base.size)
+            height = above + low
+    return TextLine(tuple(joined), above, height)
 
 
 def _same(a: Span, b: Span) -> bool:
-    return a.face is b.face and (a.size, a.look, a.script, a.link) == (
-        b.size,
-        b.look,
-        b.script,
-        b.link,
+    return (
+        not (a.image or b.image)
+        and a.face is b.face
+        and (a.size, a.look, a.script, a.link)
+        == (
+            b.size,
+            b.look,
+            b.script,
+            b.link,
+        )
     )
 
 
 def _words(text: Text, look: Look, table: Table) -> list[list[Span]]:
     """Words, spaces and line breaks. A word can have several looks."""
     out: list[list[Span]] = []
+    around = replace(look, background=None)
     for piece in text:
-        own = merge(look, piece.look)
+        own = merge(around, piece.look)
         base = _span("", own, table, piece.script, piece.link)
-        base.face.check(piece.text)
-        for part in re.findall(r"\n|[ \t]+|[^ \t\n]+", piece.text):
-            span = _again(base, part)
-            word = part[0] not in " \t\n"
-            if word and out and out[-1][0].text[0] not in " \n":
+        if piece.image:
+            wide = piece.image.width
+            span = replace(
+                base, text="\ufffc", image=piece.image, width=wide, measure=wide
+            )
+            if out and out[-1][0].text[0] not in " \n":
                 out[-1].append(span)
             else:
                 out.append([span])
+            continue
+        base.face.check(piece.text)
+        for part in re.findall(r"\n|[ \t]+|[^ \t\n]+", piece.text):
+            for own_face, some in base.face.split(part):
+                span = _again(replace(base, face=own_face), some)
+                word = part[0] not in " \t\n"
+                if word and out and out[-1][0].text[0] not in " \n":
+                    out[-1].append(span)
+                else:
+                    out.append([span])
     return out
 
 
@@ -481,7 +518,7 @@ def _span(
     font = look.font or table.page.font
     size = look.size or table.page.font_size
     own = face(font, bool(look.bold), bool(look.italic))
-    empty = Span("", own, size, look, script, link, 0.0, 0.0)
+    empty = Span("", font, own, size, look, script, link, 0.0, 0.0)
     return _again(empty, text)
 
 
@@ -491,8 +528,7 @@ def _again(span: Span, text: str) -> Span:
         return replace(span, text=text)
     size = span.size * (SCRIPT_SIZE if span.script else 1)
     look = span.look
-    kind = span.face.name.split(":")[1]
-    measured = em(text, kind, bool(look.bold), bool(look.italic))
+    measured = em(text, span.font, bool(look.bold), bool(look.italic))
     return replace(
         span,
         text=text,
@@ -501,5 +537,7 @@ def _again(span: Span, text: str) -> Span:
     )
 
 
+MIDDLE = 0.3
+"""The middle of the letters above the line they stand on, for 1 pt text."""
 SCRIPT_SIZE = 0.65
 """Raised and lowered text, as a part of the normal size."""

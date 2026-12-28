@@ -532,16 +532,12 @@ def test_words_of_every_extra_table_are_in_the_pdf(made):
 
 def test_the_rule_under_a_spanner_meets_the_lines_of_a_grid():
     report = small().spanners({"Both": ["id", "n"]})
-    trims = [
-        [
-            band.trim
-            for band in lay_out(table_of(r)).head
-            if any(b.lines for b in band.boxes)
-        ]
+    plain, grid = (
+        [band.inset for band in lay_out(table_of(r)).head]
         for r in (report, report.page(lines="grid"))
-    ]
-    assert max(trims[0]) > 0
-    assert max(trims[1]) == 0
+    )
+    assert any(plain)
+    assert not any(grid)
 
 
 def test_two_parts_that_ask_for_lines_share_them():

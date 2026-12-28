@@ -3,8 +3,7 @@
 # Demographics
 # Safety Population
 
-|  | *Panel 1* | *Panel 1* | *Panel 2* | *Panel 2* |
-| Statistic | Placebo | Drug 50 | Drug 100 | Total |
+| Statistic | *Panel 1*<br/>Placebo | *Panel 1*<br/>Drug 50 | *Panel 2*<br/>Drug 100 | *Panel 2*<br/>Total |
 | :--- | :---: | :---: | :---: | :---: |
 | **Age (years)** | &nbsp; | &nbsp; | &nbsp; | &nbsp; |
 | &nbsp;&nbsp;n | 86          | 96          | 72          | 254          |

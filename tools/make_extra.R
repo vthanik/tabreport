@@ -97,6 +97,7 @@ for (name in names(tables)) {
   to <- file.path(out, name)
   dir.create(to)
   emit(tables[[name]], file.path(to, "table.rtf"))
+  emit(tables[[name]], file.path(to, "table.md"))
   docx <- tempfile(fileext = ".docx")
   emit(tables[[name]], docx)
   parts <- utils::unzip(docx, list = TRUE)$Name

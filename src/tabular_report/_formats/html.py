@@ -1,0 +1,262 @@
+"""Write the finished table as HTML: for notebooks, Quarto and web pages.
+
+Every look stands in a ``style`` attribute. Notebooks and Quarto drop or change
+style sheets, but they keep these.
+"""
+
+from __future__ import annotations
+
+import base64
+import re
+from collections.abc import Sequence
+from dataclasses import replace
+from html import escape
+
+from .._measure import FAMILIES, generic
+from .._model import Border, Cell, Image, Line, Look, Piece, Row, Table, Text
+from . import above
+
+_GENERIC = {"sans": "sans-serif", "serif": "serif", "mono": "monospace"}
+_SIDES = ("top", "right", "bottom", "left")
+_TITLES = "caption-side:top;padding:0;color:inherit;text-align:inherit"
+
+
+def render(tables: Sequence[Table]) -> bytes:
+    """A page of its own, which needs no other file."""
+    name = tables[0].name or "Table"
+    return (
+        '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        f"<title>{escape(name)}</title>\n</head>\n"
+        f'<body style="margin:24px;background:#FFFFFF">\n{fragment(tables)}\n'
+        "</body>\n</html>\n"
+    ).encode()
+
+
+def fragment(tables: Sequence[Table], converted: bool = False) -> str:
+    """The tables alone, to stand in another page.
+
+    ``converted``: Quarto makes another format out of it. That loses space inside
+    cells and gives a caption its own look, so indents become spaces and titles
+    rows.
+    """
+    return "\n".join(_table(table, converted) for table in tables)
+
+
+def _table(table: Table, converted: bool = False) -> str:
+    page = table.page
+    font = _css({"font-family": _font(page.font), "font-size": f"{page.font_size:g}pt"})
+    # White like paper, so that it can be read in a dark notebook.
+    box = f"overflow-x:auto;background:#FFFFFF;color:#000000;padding:4px;{font}"
+    margin = {"left": "0 auto 0 0", "right": "0 0 0 auto"}.get(table.place, "0 auto")
+    look = (
+        f"border-collapse:collapse;border:0;margin:{margin};width:auto;"
+        "table-layout:auto;"
+        f"background:#FFFFFF;color:#000000;line-height:1.2;{font}"
+    )
+    columns = "".join(f'<col style="width:{width:.3f}in">' for width in table.widths)
+    lines = [
+        Line(row.cells[0].text, row.cells[0].look) if isinstance(row, Row) else row
+        for row in above(table, continued=True)
+    ]
+    if table.gaps.title_above and lines:
+        del lines[: table.gaps.title_above if table.titles else 0]
+    caption = ""
+    header = [row for row in table.header if row.kind != "section"]
+    body = table.body
+    if converted:
+        titles = (Row((Cell(x.text, x.look, len(table.widths)),)) for x in lines)
+        header = [_spaced(row) for row in (*titles, *header)]
+        body = tuple(map(_spaced, body))
+    elif lines:
+        caption = "".join(_line(line) for line in lines)
+        caption = f'<caption style="{_TITLES}">{caption}</caption>'
+    head = "".join(_row(row, table, "th") for row in header)
+    inner = "".join(_row(row, table, "td") for row in body)
+    notes = _notes(table)
+    parts = [caption, f"<colgroup>{columns}</colgroup>"]
+    parts += [f'<thead style="border:0;">{head}</thead>'] if head else []
+    parts.append(f"<tbody>{inner}</tbody>")
+    parts += [f"<tfoot>{notes}</tfoot>"] if notes else []
+    # Quarto would put its own look on a table that it reads.
+    alone = "" if converted else ' data-quarto-disable-processing="true"'
+    out = (
+        f'<div class="tabular-report" style="{box}"><table{alone} style="{look}">'
+        f"{''.join(parts)}</table></div>"
+    )
+    # For PDF, Quarto takes no border for a black one.
+    return re.sub(r"(?<=[;\"])border:0;", "", out) if converted else out
+
+
+def _spaced(row: Row) -> Row:
+    """Indents as spaces that stay."""
+    cells = (
+        replace(c, indent=0, text=(Piece("\u00a0" * 2 * c.indent), *c.text))
+        if c.indent
+        else c
+        for c in row.cells
+    )
+    return replace(row, cells=tuple(cells))
+
+
+def _notes(table: Table) -> str:
+    if not table.notes:
+        return ""
+    lines = [*[Line(())] * table.gaps.notes_above, *table.notes]
+    text = "".join(
+        _line(replace(n, look=replace(n.look, border_top=None, border_bottom=None)))
+        for n in lines
+    )
+    look = {"padding": "3px 0 0", "border": "0", "text-align": "left"}
+    for side, border in (
+        ("top", table.notes[0].look.border_top),
+        ("bottom", table.notes[-1].look.border_bottom),
+    ):
+        if border:
+            look[f"border-{side}"] = _border(border)
+    return (
+        f'<tr style="background:none"><td colspan="{len(table.widths)}" '
+        f'style="{_css(look)}">{text}</td></tr>'
+    )
+
+
+def _line(line: Line) -> str:
+    look = {"min-height": "1.2em", "white-space": "pre-wrap"} | _look(line.look)
+    look.setdefault("text-align", "left")
+    return f'<div style="{_css(look)}">{_text(line.text, line.look)}</div>'
+
+
+def _row(row: Row, table: Table, tag: str) -> str:
+    cells = "".join(_cell(cell, row, table, tag) for cell in row.cells if cell.rows > 0)
+    return f'<tr style="background:none">{cells}</tr>'
+
+
+def _cell(cell: Cell, row: Row, table: Table, tag: str) -> str:
+    own = cell.look
+    side = table.page.pad_side
+    pads = [
+        1.0 if own.pad_top is None else own.pad_top,
+        side if own.pad_right is None else own.pad_right,
+        1.0 if own.pad_bottom is None else own.pad_bottom,
+        (side if own.pad_left is None else own.pad_left) + cell.indent * table.indent,
+    ]
+    look = {
+        "padding": " ".join(f"{pad:g}pt" for pad in pads),
+        "border": "0",
+        "text-align": "left",
+        "vertical-align": "top",
+        "font-weight": "normal",
+        "white-space": "pre-wrap",
+        **_look(own),
+    }
+    if row.height:
+        look["height"] = f"{row.height:g}pt"
+    elif row.height is None and (row.kind == "blank" or not cell.text):
+        look["height"] = "1.2em"
+    spans = f' colspan="{cell.columns}"' if cell.columns > 1 else ""
+    spans += f' rowspan="{cell.rows}"' if cell.rows > 1 else ""
+    if tag == "th":
+        spans += f' scope="{"colgroup" if cell.columns > 1 else "col"}"'
+    return f'<{tag}{spans} style="{_css(look)}">{_text(cell.text, own)}</{tag}>'
+
+
+# ---- looks ------------------------------------------------------------------
+
+
+def _css(look: dict[str, str]) -> str:
+    return ";".join(f"{name}:{value}" for name, value in look.items())
+
+
+def _font(font: str) -> str:
+    known = generic(font)
+    if known is None:
+        return f"'{font}'"
+    kind = known[1]
+    names = dict.fromkeys((font, *FAMILIES[kind]))
+    quoted = (f"'{name}'" if " " in name else name for name in names)
+    return ",".join((*quoted, _GENERIC[kind]))
+
+
+def _border(border: Border) -> str:
+    # CSS counts both lines and the gap, and has no line of dashes and dots.
+    width = border.width * 3 if border.style == "double" else border.width
+    style = "dashed" if border.style == "dashdot" else border.style
+    # Browsers do not draw a line that is thinner than one pixel.
+    return f"{max(width, 0.75):g}pt {style} {border.color}"
+
+
+def _look(look: Look) -> dict[str, str]:
+    out = _run(look)
+    if look.background:
+        out["background-color"] = look.background
+    if look.align:
+        out["text-align"] = look.align
+    if look.valign:
+        out["vertical-align"] = look.valign
+    if look.rotate:
+        out["writing-mode"] = "sideways-lr" if look.rotate == 90 else "vertical-rl"
+    for side in _SIDES:
+        if border := getattr(look, f"border_{side}"):
+            out[f"border-{side}"] = _border(border)
+    return out
+
+
+def _run(look: Look) -> dict[str, str]:
+    """What a look says about text."""
+    out = {}
+    if look.font:
+        out["font-family"] = _font(look.font)
+    if look.size:
+        out["font-size"] = f"{look.size:g}pt"
+    if look.color:
+        out["color"] = look.color
+    if look.bold is not None:
+        out["font-weight"] = "bold" if look.bold else "normal"
+    if look.italic is not None:
+        out["font-style"] = "italic" if look.italic else "normal"
+    lines = [
+        name
+        for name, on in (("underline", look.underline), ("line-through", look.strike))
+        if on
+    ]
+    if lines:
+        out["text-decoration"] = " ".join(lines)
+    return out
+
+
+# ---- text -------------------------------------------------------------------
+
+
+def _text(text: Text, look: Look) -> str:
+    return "".join(_piece(piece, look) for piece in text)
+
+
+def _piece(piece: Piece, around: Look) -> str:
+    if piece.image:
+        return _image(piece.image)
+    out = escape(piece.text).replace("\n", "<br>")
+    if piece.look is not None:
+        own = _run(piece.look)
+        if piece.look.background:
+            own["background-color"] = piece.look.background
+        if piece.look.underline is False and around.underline:
+            # A line under the cell also runs under its parts.
+            own["display"] = "inline-block"
+            own["text-decoration"] = "none"
+        if own:
+            out = f'<span style="{_css(own)}">{out}</span>'
+    if piece.script:
+        tag = "sup" if piece.script == "super" else "sub"
+        out = f'<{tag} style="font-size:65%;line-height:0">{out}</{tag}>'
+    if piece.link:
+        out = f'<a href="{escape(piece.link)}">{out}</a>'
+    return out
+
+
+def _image(image: Image) -> str:
+    data = base64.b64encode(image.data).decode("ascii")
+    size = f"width:{image.width:g}pt;height:{image.height:g}pt;vertical-align:middle"
+    return (
+        f'<img src="data:image/{image.kind};base64,{data}" alt="{escape(image.alt)}" '
+        f'style="{size}">'
+    )
