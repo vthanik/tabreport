@@ -1,0 +1,146 @@
+"""The finished table: everything that every file format is written from.
+
+Nothing here knows about data frames, and nothing after here may ask for one.
+``None`` in a `Look` means "as the page says". Lengths are in points, column
+widths in inches.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Literal
+
+Align = Literal["left", "center", "right"]
+VAlign = Literal["top", "middle", "bottom"]
+Kind = Literal["body", "group", "blank"]
+Script = Literal["super", "sub"]
+
+INK = "#212529"
+"""Colour of the rules. Formats that have an automatic colour may use that."""
+
+
+@dataclass(frozen=True, slots=True)
+class Border:
+    style: Literal["solid", "dashed", "dotted", "double", "dashdot"] = "solid"
+    width: float = 0.5
+    color: str = INK
+
+
+@dataclass(frozen=True, slots=True)
+class Look:
+    """How a cell, a line or a piece of text looks."""
+
+    font: str | None = None
+    size: float | None = None
+    color: str | None = None
+    background: str | None = None
+    bold: bool | None = None
+    italic: bool | None = None
+    underline: bool | None = None
+    strike: bool | None = None
+    align: Align | None = None
+    valign: VAlign | None = None
+    border_top: Border | None = None
+    border_bottom: Border | None = None
+    border_left: Border | None = None
+    border_right: Border | None = None
+    pad_top: float | None = None
+    pad_bottom: float | None = None
+    pad_left: float | None = None
+    pad_right: float | None = None
+
+
+PLAIN = Look()
+
+
+@dataclass(frozen=True, slots=True)
+class Piece:
+    """Text with one look. A line break in the text starts a new line."""
+
+    text: str
+    look: Look | None = None
+    script: Script | None = None
+    link: str | None = None
+
+
+Text = tuple[Piece, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Cell:
+    text: Text = ()
+    look: Look = PLAIN
+    columns: int = 1
+    indent: int = 0
+
+    @property
+    def plain(self) -> str:
+        return "".join(p.text for p in self.text)
+
+
+@dataclass(frozen=True, slots=True)
+class Row:
+    """One row. ``keep``: it stays on the page of the next row."""
+
+    cells: tuple[Cell, ...]
+    kind: Kind = "body"
+    keep: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class Page:
+    """Paper and base font. Margins are top, right, bottom, left in inches."""
+
+    size: Literal["letter", "a4"] = "letter"
+    orientation: Literal["landscape", "portrait"] = "landscape"
+    margins: tuple[float, float, float, float] = (1.0, 1.0, 1.0, 1.0)
+    font: str = "Courier New"
+    font_size: float = 10.0
+    pad_side: float = 5.4
+
+    @property
+    def twips(self) -> tuple[int, int]:
+        """Width and height of the paper in 1/20 pt."""
+        short, long = {"letter": (12240, 15840), "a4": (11906, 16838)}[self.size]
+        return (long, short) if self.orientation == "landscape" else (short, long)
+
+    @property
+    def margin_twips(self) -> tuple[int, int, int, int]:
+        top, right, bottom, left = (round(m * 1440) for m in self.margins)
+        return top, right, bottom, left
+
+    @property
+    def available(self) -> float:
+        """Room for the columns in inches."""
+        paper = {"letter": (8.5, 11.0), "a4": (8.27, 11.69)}[self.size]
+        width = paper[1] if self.orientation == "landscape" else paper[0]
+        return width - self.margins[1] - self.margins[3]
+
+
+@dataclass(frozen=True, slots=True)
+class Line:
+    """One line above or below the table."""
+
+    text: Text
+    look: Look = PLAIN
+
+
+@dataclass(frozen=True, slots=True)
+class Table:
+    page: Page
+    widths: tuple[float, ...]
+    header: tuple[Row, ...] = ()
+    body: tuple[Row, ...] = ()
+    titles: tuple[Line, ...] = ()
+    notes: tuple[Line, ...] = ()
+    indent: float = field(default=12.0)
+    """Points for one level of indent."""
+
+    @property
+    def edges(self) -> tuple[int, ...]:
+        """Right edge of each column in 1/20 pt, the same for every format."""
+        out, at = [], 0.0
+        for width in self.widths:
+            at += width * 1440
+            out.append(round(at))
+        return tuple(out)

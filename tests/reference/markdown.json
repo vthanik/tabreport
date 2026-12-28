@@ -1,0 +1,641 @@
+[
+  {
+    "text": "plain",
+    "runs": [
+      [
+        "plain",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "**bold**",
+    "runs": [
+      [
+        "bold",
+        [
+          "bold"
+        ],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "__bold__",
+    "runs": [
+      [
+        "bold",
+        [
+          "bold"
+        ],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "*it*",
+    "runs": [
+      [
+        "it",
+        [
+          "italic"
+        ],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "_it_",
+    "runs": [
+      [
+        "it",
+        [
+          "italic"
+        ],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "***both***",
+    "runs": [
+      [
+        "both",
+        [
+          "bold",
+          "italic"
+        ],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "**a *b* c**",
+    "runs": [
+      [
+        "a ",
+        [
+          "bold"
+        ],
+        null
+      ],
+      [
+        "b",
+        [
+          "bold",
+          "italic"
+        ],
+        null
+      ],
+      [
+        " c",
+        [
+          "bold"
+        ],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "a **b** c",
+    "runs": [
+      [
+        "a ",
+        [],
+        null
+      ],
+      [
+        "b",
+        [
+          "bold"
+        ],
+        null
+      ],
+      [
+        " c",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "`code`",
+    "runs": [
+      [
+        "code",
+        [
+          "code"
+        ],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "`a **b**`",
+    "runs": [
+      [
+        "a **b**",
+        [
+          "code"
+        ],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "x^2^",
+    "runs": [
+      [
+        "x",
+        [],
+        null
+      ],
+      [
+        "2",
+        [
+          "sup"
+        ],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "H~2~O",
+    "runs": [
+      [
+        "H",
+        [],
+        null
+      ],
+      [
+        "2",
+        [
+          "sub"
+        ],
+        null
+      ],
+      [
+        "O",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "10^-3^ mol",
+    "runs": [
+      [
+        "10",
+        [],
+        null
+      ],
+      [
+        "-3",
+        [
+          "sup"
+        ],
+        null
+      ],
+      [
+        " mol",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "~~gone~~",
+    "runs": [
+      [
+        "gone",
+        [
+          "strike"
+        ],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "[site](https://example.org)",
+    "runs": [
+      [
+        "site",
+        [],
+        "https://example.org"
+      ]
+    ]
+  },
+  {
+    "text": "[**b**](https://example.org)",
+    "runs": [
+      [
+        "b",
+        [
+          "bold"
+        ],
+        "https://example.org"
+      ]
+    ]
+  },
+  {
+    "text": "[mail](mailto:a@example.org)",
+    "runs": [
+      [
+        "mail",
+        [],
+        "mailto:a@example.org"
+      ]
+    ]
+  },
+  {
+    "text": "[bad](javascript:alert)",
+    "runs": [
+      [
+        "bad",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "line<br>two",
+    "runs": [
+      [
+        "line\ntwo",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "a<br/>b",
+    "runs": [
+      [
+        "a\nb",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "one\ntwo",
+    "runs": [
+      [
+        "one\ntwo",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "one  \ntwo",
+    "runs": [
+      [
+        "one\ntwo",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "one\n\ntwo",
+    "runs": [
+      [
+        "one\ntwo",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "2 * 3 * 4",
+    "runs": [
+      [
+        "2 * 3 * 4",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "a_b_c",
+    "runs": [
+      [
+        "a_b_c",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "\\*not\\*",
+    "runs": [
+      [
+        "*not*",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "a & b",
+    "runs": [
+      [
+        "a & b",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "&lt;5",
+    "runs": [
+      [
+        "<5",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "<b>x<\/b>",
+    "runs": [
+      [
+        "x",
+        [
+          "bold"
+        ],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "<i>x<\/i>",
+    "runs": [
+      [
+        "x",
+        [
+          "italic"
+        ],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "<u>x<\/u>",
+    "runs": [
+      [
+        "x",
+        [
+          "underline"
+        ],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "<sup>1<\/sup>",
+    "runs": [
+      [
+        "1",
+        [
+          "sup"
+        ],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "<sub>1<\/sub>",
+    "runs": [
+      [
+        "1",
+        [
+          "sub"
+        ],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "x^a b^",
+    "runs": [
+      [
+        "x^a b^",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "~",
+    "runs": [
+      [
+        "~",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "5 < 6",
+    "runs": [
+      [
+        "5 < 6",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "p*",
+    "runs": [
+      [
+        "p*",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "**open",
+    "runs": [
+      [
+        "**open",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "<span>x<\/span>",
+    "runs": [
+      [
+        "x",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "**a** ^b^ *c*",
+    "runs": [
+      [
+        "a",
+        [
+          "bold"
+        ],
+        null
+      ],
+      [
+        " ",
+        [],
+        null
+      ],
+      [
+        "b",
+        [
+          "sup"
+        ],
+        null
+      ],
+      [
+        " ",
+        [],
+        null
+      ],
+      [
+        "c",
+        [
+          "italic"
+        ],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "",
+    "runs": []
+  },
+  {
+    "text": " lead",
+    "runs": [
+      [
+        "lead",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "https://example.org",
+    "runs": [
+      [
+        "https://example.org",
+        [],
+        "https://example.org"
+      ]
+    ]
+  },
+  {
+    "text": "see https://example.org/a_b.",
+    "runs": [
+      [
+        "see ",
+        [],
+        null
+      ],
+      [
+        "https://example.org/a_b",
+        [],
+        "https://example.org/a_b"
+      ],
+      [
+        ".",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "(https://example.org)",
+    "runs": [
+      [
+        "(",
+        [],
+        null
+      ],
+      [
+        "https://example.org",
+        [],
+        "https://example.org"
+      ],
+      [
+        ")",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "<https://example.org>",
+    "runs": [
+      [
+        "https://example.org",
+        [],
+        "https://example.org"
+      ]
+    ]
+  },
+  {
+    "text": "www.example.org x",
+    "runs": [
+      [
+        "www.example.org",
+        [],
+        "http://www.example.org"
+      ],
+      [
+        " x",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "a@example.org x",
+    "runs": [
+      [
+        "a@example.org",
+        [],
+        "mailto:a@example.org"
+      ],
+      [
+        " x",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "one<br>\ntwo",
+    "runs": [
+      [
+        "one\ntwo",
+        [],
+        null
+      ]
+    ]
+  },
+  {
+    "text": "one\\\ntwo",
+    "runs": [
+      [
+        "one\ntwo",
+        [],
+        null
+      ]
+    ]
+  }
+]

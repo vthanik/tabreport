@@ -1,0 +1,52 @@
+"""RTF and Word files are the same as those of the R package.
+
+The only difference allowed here is the name of the program that made the file.
+"""
+
+from pathlib import Path
+
+import pandas as pd
+import polars as pl
+import pytest
+from readers import docx_parts
+from tables import TABLES, sales, styled
+
+HERE = Path(__file__).parent / "reference"
+
+
+# The same look, written in another way.
+SAME_IN_RTF = [
+    (r"{\i {\b both}} {\f1 code}", r"{\b \i both} code"),
+]
+
+
+@pytest.mark.parametrize("name", TABLES)
+def test_rtf_is_the_same_as_r(name, made):
+    ours = made(TABLES[name](), "rtf").decode("ascii")
+    theirs = (HERE / f"{name}.rtf").read_text()
+    for r, python in SAME_IN_RTF:
+        assert (r in theirs) == (name == "marked")
+        theirs = theirs.replace(r, python)
+    assert ours.splitlines() == theirs.splitlines()
+
+
+@pytest.mark.parametrize("name", TABLES)
+def test_word_is_the_same_as_r(name, made):
+    ours = docx_parts(made(TABLES[name](), "docx"))
+    folder = HERE / f"{name}_docx"
+    theirs = {
+        str(p.relative_to(folder)): p.read_text("utf-8")
+        for p in folder.rglob("*")
+        if p.is_file()
+    }
+    assert sorted(ours) == sorted(theirs)
+    for part, text in theirs.items():
+        text = text.replace("tabular (R package)", "tabular-report (Python)")
+        text = text.replace("<dc:creator>tabular<", "<dc:creator>tabular-report<")
+        assert ours[part].rstrip("\n") == text.rstrip("\n"), part
+
+
+@pytest.mark.parametrize("table", [sales, styled])
+@pytest.mark.parametrize("kind", ["rtf", "docx"])
+def test_pandas_and_polars_give_the_same_file(table, kind, made):
+    assert made(table(pd.DataFrame), kind) == made(table(pl.DataFrame), kind)

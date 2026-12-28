@@ -1,0 +1,158 @@
+"""Draw the finished table as a PDF, with ReportLab."""
+
+from __future__ import annotations
+
+import io
+from collections.abc import Iterable, Sequence
+from typing import TypeVar
+
+from reportlab.pdfgen.canvas import Canvas
+
+from .._model import Border, Table
+from .pdf_fonts import face
+from .pdf_layout import SCRIPT_SIZE, Band, Box, TextLine, lay_out
+
+T = TypeVar("T")
+
+_BLACK = "#000000"
+_DASHES = {
+    "dashed": (3.0, 2.0),
+    "dotted": (1.0, 1.0),
+    "dashdot": (3.0, 1.5, 1.0, 1.5),
+}
+
+
+def render(table: Table) -> bytes:
+    layout = lay_out(table)
+    page = table.page
+    width, height = (t / 20 for t in page.twips)
+    top, right, bottom, left = (m / 20 for m in page.margin_twips)
+    out = io.BytesIO()
+    canvas = Canvas(
+        out,
+        pagesize=(width, height),
+        pageCompression=1,
+        invariant=1,
+        # Else ReportLab names Helvetica, which is then not inside the file.
+        initialFontName=face(page.font, False, False).name,
+        initialFontSize=page.font_size,
+    )
+    canvas.setTitle(
+        "".join(p.text for p in table.titles[0].text) if table.titles else "Table"
+    )
+    canvas.setCreator("tabular-report")
+    canvas.setAuthor("")
+    canvas.setSubject("")
+    pen = _Pen(canvas)
+    free = width - left - right - table.edges[-1] / 20
+    # A table that is too wide starts at the margin, so nothing is lost on the left.
+    x = left + max(0.0, free / 2)
+    foot = bottom + sum(band.height for band in layout.notes)
+    for rows in layout.pages:
+        pen.bands([*layout.head, *rows], x, height - top)
+        pen.bands(layout.notes, left, foot)
+        canvas.showPage()
+    canvas.save()
+    return out.getvalue()
+
+
+class _Pen:
+    """Draws, and says a colour or width only when it changes."""
+
+    def __init__(self, canvas: Canvas) -> None:
+        self.canvas = canvas
+
+    def bands(self, bands: Iterable[Band], x: float, y: float) -> None:
+        """Draw rows from ``y`` down. Lines come last, on top of the colours."""
+        lines = []
+        for band in bands:
+            low = y - band.height
+            fills = [(b.left, b.right, b.look.background) for b in band.boxes]
+            for start, end, color in _runs(fills):
+                self.canvas.setFillColor(color)
+                self.canvas.rect(x + start, low, end - start, band.height, 0, 1)
+            for box in band.boxes:
+                self.box(box, x, y, band.height)
+            lines.append((band, y, low))
+            y = low
+        for band, high, low in lines:
+            for side, at in (("top", high), ("bottom", low)):
+                edges = [
+                    (b.left, b.right, getattr(b.look, f"border_{side}"))
+                    for b in band.boxes
+                ]
+                for start, end, border in _runs(edges):
+                    self.rule(border, x + start, at, x + end, at)
+            for box in band.boxes:
+                if box.look.border_left:
+                    self.rule(
+                        box.look.border_left, x + box.left, high, x + box.left, low
+                    )
+                if box.look.border_right:
+                    self.rule(
+                        box.look.border_right, x + box.right, high, x + box.right, low
+                    )
+
+    def box(self, box: Box, x: float, y: float, height: float) -> None:
+        free = height - box.height
+        at = y - box.pad_top
+        if box.look.valign == "bottom":
+            at -= free
+        elif box.look.valign == "middle":
+            at -= free / 2
+        for line in box.lines:
+            room = box.text_right - box.text_left - line.width
+            shift = {"center": room / 2, "right": room}.get(box.look.align or "", 0.0)
+            self.line(line, x + box.text_left + shift, at - line.above)
+            at -= line.height
+
+    def line(self, line: TextLine, x: float, y: float) -> None:
+        canvas = self.canvas
+        for span in line.spans:
+            size = span.size
+            base = y
+            if span.script:
+                base += size * (0.35 if span.script == "super" else -0.12)
+                size *= SCRIPT_SIZE
+            color = span.look.color or _BLACK
+            canvas.setFillColor(color)
+            canvas.setFont(span.face.name, size)
+            canvas.drawString(x, base, span.face.shown(span.text))
+            for on, shift in ((span.look.underline, -0.12), (span.look.strike, 0.25)):
+                if on:
+                    at = base + shift * size
+                    self.rule(
+                        Border("solid", size * 0.05, color), x, at, x + span.width, at
+                    )
+            if span.link and not span.link.startswith("#"):
+                area = (x, base - size * 0.2, x + span.width, base + size * 0.8)
+                canvas.linkURL(span.link, area)
+            x += span.width
+
+    def rule(self, border: Border, x0: float, y0: float, x1: float, y1: float) -> None:
+        canvas = self.canvas
+        canvas.setStrokeColor(border.color)
+        canvas.setLineWidth(border.width)
+        dash = _DASHES.get(border.style, ())
+        canvas.setDash([d * border.width for d in dash])
+        if border.style != "double":
+            canvas.line(x0, y0, x1, y1)
+            return
+        for shift in (-border.width, border.width):
+            dx, dy = (0.0, shift) if y0 == y1 else (shift, 0.0)
+            canvas.line(x0 + dx, y0 + dy, x1 + dx, y1 + dy)
+
+
+def _runs(
+    parts: Sequence[tuple[float, float, T | None]],
+) -> list[tuple[float, float, T]]:
+    """Neighbours with the same value as one, without those that have none."""
+    out: list[tuple[float, float, T]] = []
+    for start, end, value in parts:
+        if value is None:
+            continue
+        if out and out[-1][1] == start and out[-1][2] == value:
+            out[-1] = (out[-1][0], end, value)
+        else:
+            out.append((start, end, value))
+    return out

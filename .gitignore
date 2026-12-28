@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+out/
+.DS_Store
+.env
+.env.*
+tests/great_tables/sweep*.json
+!src/tabular_report/_data/*.csv

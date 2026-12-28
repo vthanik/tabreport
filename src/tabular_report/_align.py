@@ -1,0 +1,210 @@
+"""Line numbers up on their decimal mark, with spaces that do not break.
+
+A cell is split into its numbers and the text between them. The cells of a
+column that share the most numbers decide where each number stands; every other
+cell puts its first number under theirs.
+"""
+
+from __future__ import annotations
+
+import re
+from collections import Counter
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+
+NBSP = "\u00a0"
+MARKERS = frozenset({"NR", "NE", "NC", "ND", "BLQ"})
+"""Texts that stand for a number and are never split."""
+
+_NUMBER = re.compile(
+    r"[<>=]?(?:(?<![0-9])[-+\u2212]?)"
+    r"(?:(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]*)?|\.[0-9]+)"
+)
+_PARTS = re.compile(
+    r"([<>=]?[-+\u2212]?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)?)(?:(\.)([0-9]*))?"
+)
+_SWAP = str.maketrans(".,", ",.")
+
+Measure = Callable[[str], int]
+
+
+@dataclass(slots=True)
+class _Number:
+    whole: str
+    mark: str
+    decimals: str
+
+
+@dataclass(slots=True)
+class _Split:
+    numbers: list[_Number]
+    between: tuple[str, ...]
+    raw: list[str]
+
+    @property
+    def key(self) -> tuple[str, ...]:
+        return self.between
+
+
+@dataclass(slots=True)
+class _Shape:
+    key: tuple[str, ...]
+    whole: list[int]
+    decimals: list[int]
+    marked: list[bool]
+
+
+def align(
+    values: Sequence[str], sections: Sequence[int], measure: Measure
+) -> list[str]:
+    """Pad ``values`` so that their numbers line up.
+
+    ``sections`` numbers the block of rows each value is in. Every block lines
+    up on its own, and the first numbers of all blocks line up together.
+    ``measure`` gives the width of a text in spaces.
+    """
+    if any("\n" in v for v in values):
+        return _align_lines(values, sections, measure)
+    texts = [re.sub(rf"[ {NBSP}]+", " ", v) for v in values]
+    texts = [re.sub(r"([(\[]) ", r"\1", t).strip() for t in texts]
+    comma = _decimal_comma(texts)
+    if comma:
+        texts = [t.translate(_SWAP) for t in texts]
+    splits = [_split(t) for t in texts]
+    floor = max((measure(s.numbers[0].whole) for s in splits if s.numbers), default=0)
+    out = [""] * len(texts)
+    blocks: dict[int, list[int]] = {}
+    for i, block in enumerate(sections):
+        blocks.setdefault(block, []).append(i)
+    for rows in blocks.values():
+        shape = _shape([splits[i] for i in rows], floor, measure)
+        for i in rows:
+            out[i] = _render(splits[i], shape, measure)
+    widths = [measure(t) for t in out]
+    widest = max(widths, default=0)
+    out = [t + NBSP * (widest - w) for t, w in zip(out, widths, strict=True)]
+    out = _trim(out)
+    return [t.translate(_SWAP) for t in out] if comma else out
+
+
+def _align_lines(
+    values: Sequence[str], sections: Sequence[int], measure: Measure
+) -> list[str]:
+    lines = [v.replace("\r\n", "\n").split("\n") for v in values]
+    flat = [line for own in lines for line in own]
+    where = [s for own, s in zip(lines, sections, strict=True) for _ in own]
+    done = iter(align(flat, where, measure))
+    return ["\n".join(next(done) for _ in own) for own in lines]
+
+
+def _decimal_comma(texts: Sequence[str]) -> bool:
+    def decimal(mark: str) -> bool:
+        pattern = re.compile(rf"[0-9]{mark}(?![0-9]{{3}}(?![0-9]))[0-9]")
+        return any(pattern.search(t) for t in texts)
+
+    return decimal(",") and not decimal(r"\.")
+
+
+def _split(text: str) -> _Split:
+    if text in MARKERS or re.search(r"[0-9][eE][+-]?[0-9]", text):
+        return _Split([], (text,), [])
+    found = list(_NUMBER.finditer(text))
+    if not found:
+        return _Split([], (text,), [])
+    between, at = [], 0
+    for one in found:
+        between.append(text[at : one.start()])
+        at = one.end()
+    between.append(text[at:])
+    numbers = []
+    for one in found:
+        parts = _PARTS.fullmatch(one[0])
+        assert parts is not None
+        numbers.append(_Number(parts[1], parts[2] or "", parts[3] or ""))
+    if len(numbers) == 1 and between[0] in ("(", "["):
+        numbers[0].whole = between[0] + numbers[0].whole
+        between[0] = ""
+    return _Split(numbers, tuple(between), [one[0] for one in found])
+
+
+def _shape(splits: Sequence[_Split], floor: int, measure: Measure) -> _Shape | None:
+    counts = Counter(s.key for s in splits if s.numbers)
+    if not counts:
+        return None
+    # max() keeps the first of equals, as R's order() does.
+    key = max(counts, key=lambda k: (len(k), counts[k]))
+    count = len(key) - 1
+    shape = _Shape(key, [0] * count, [0] * count, [False] * count)
+    for split in splits:
+        own = split.numbers if split.key == key else split.numbers[:1]
+        for k, number in enumerate(own):
+            shape.whole[k] = max(shape.whole[k], measure(number.whole))
+            if number.mark:
+                shape.marked[k] = True
+                shape.decimals[k] = max(shape.decimals[k], measure(number.decimals))
+    shape.whole[0] = max(shape.whole[0], floor)
+    return shape
+
+
+def _slot(number: _Number, k: int, shape: _Shape, measure: Measure) -> str:
+    text = NBSP * (shape.whole[k] - measure(number.whole)) + number.whole
+    if not shape.marked[k]:
+        return text
+    if not number.mark:
+        return text + NBSP * (1 + shape.decimals[k])
+    pad = shape.decimals[k] - measure(number.decimals)
+    return text + number.mark + number.decimals + NBSP * pad
+
+
+def _render(split: _Split, shape: _Shape | None, measure: Measure) -> str:
+    if not split.numbers or shape is None:
+        return split.between[0]
+    count = len(split.numbers)
+    close = ""
+    after = split.between[1]
+    if count == 1 and after[:1] in ("]", ")"):
+        close, after = after, ""
+    if split.key == shape.key and not close:
+        out = split.between[0]
+        for k, number in enumerate(split.numbers):
+            out += _before_comma(
+                _slot(number, k, shape, measure), number, split.between[k + 1], False
+            )
+        return out
+    rest = after + "".join(
+        raw + text for raw, text in zip(split.raw[1:], split.between[2:], strict=True)
+    )
+    first = split.numbers[0]
+    out = split.between[0] + _before_comma(
+        _slot(first, 0, shape, measure), first, rest, True
+    )
+    if close:
+        bare = out.rstrip(NBSP)
+        out = bare + close + out[len(bare) :]
+    return out
+
+
+def _before_comma(slot: str, number: _Number, rest: str, after_space: bool) -> str:
+    """A comma stands right after its number; the padding goes behind it."""
+    if number.decimals or rest[:1] not in (",", ";"):
+        return slot + rest
+    bare = slot.rstrip(NBSP)
+    gap = slot[len(bare) :]
+    if not after_space:
+        return bare + rest + gap
+    lead = re.match(rf"[,;][ {NBSP}]*", rest)
+    assert lead is not None
+    return bare + lead[0] + gap + rest[lead.end() :]
+
+
+def _trim(texts: list[str]) -> list[str]:
+    """Take away one space on each side that every cell has."""
+    if any(len(t) <= 1 for t in texts):
+        return texts
+    if all(t[0] == NBSP for t in texts):
+        texts = [t[1:] for t in texts]
+    if any(len(t) <= 1 for t in texts):
+        return texts
+    if all(t[-1] == NBSP for t in texts):
+        texts = [t[:-1] for t in texts]
+    return texts

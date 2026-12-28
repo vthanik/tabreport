@@ -1,0 +1,140 @@
+"""Widths of text and of columns, with the letter widths R uses."""
+
+from __future__ import annotations
+
+import json
+import unicodedata
+from collections.abc import Sequence
+from functools import lru_cache
+from importlib.resources import files
+
+from ._errors import InputError, warn
+
+FAMILIES = {
+    "sans": ("Arial", "Helvetica", "Nimbus Sans", "Liberation Sans"),
+    "serif": ("Times New Roman", "Times", "Nimbus Roman", "Liberation Serif"),
+    "mono": ("Courier New", "Courier", "Nimbus Mono PS", "Liberation Mono"),
+}
+"""The first name is what the files say, the rest is what to use instead."""
+
+_TABLES = {
+    "sans": (
+        "Helvetica",
+        "Helvetica-Bold",
+        "Helvetica-Oblique",
+        "Helvetica-BoldOblique",
+    ),
+    "serif": ("Times-Roman", "Times-Bold", "Times-Italic", "Times-BoldItalic"),
+    "mono": ("Courier", "Courier-Bold", "Courier-Oblique", "Courier-BoldOblique"),
+}
+_GENERIC = {"sans-serif": "sans", "monospace": "mono"}
+
+MIN_WIDTH = 0.3
+"""Narrowest measured column in inches."""
+
+
+def family(font: str) -> str:
+    """``"sans"``, ``"serif"`` or ``"mono"`` for a font name."""
+    name = _GENERIC.get(font, font)
+    if name in FAMILIES:
+        return name
+    for key, names in FAMILIES.items():
+        if name in names:
+            return key
+    known = ", ".join(repr(names[0]) for names in FAMILIES.values())
+    raise InputError(f"The font {font!r} cannot be used yet. Use one of {known}.")
+
+
+@lru_cache(maxsize=1)
+def _load() -> dict[str, dict[int, int]]:
+    raw = files("tabular_report").joinpath("_data/font_widths.json").read_text("utf-8")
+    return {
+        font: {int(point): width for point, width in table.items()}
+        for font, table in json.loads(raw).items()
+    }
+
+
+@lru_cache(maxsize=1 << 16)
+def _em(text: str, table: str) -> int:
+    widths = _load()[table]
+    total = 0
+    for char in text:
+        point = ord(char)
+        width = widths.get(point)
+        if width is None:
+            if point < 32:
+                width = widths[32]
+            elif unicodedata.east_asian_width(char) in "WF":
+                width = 1000
+            elif unicodedata.category(char) in ("Mn", "Me", "Cf"):
+                width = 0
+            else:
+                width = widths[48]
+            widths[point] = width
+        total += width
+    return total
+
+
+def em(text: str, font: str, bold: bool = False, italic: bool = False) -> int:
+    """Width of one line of text in 1/1000 of the font size."""
+    return _em(text, _TABLES[family(font)][bold + 2 * italic])
+
+
+def widest_line(texts: Sequence[str], font: str, bold: bool, italic: bool) -> int:
+    lines = {line for text in texts for line in text.split("\n")}
+    return max((em(line, font, bold, italic) for line in lines), default=0)
+
+
+def widest_word(texts: Sequence[str], font: str, bold: bool, italic: bool) -> int:
+    words = {word for text in texts for word in text.replace("\t", " ").split(" ")}
+    return widest_line(list(words), font, bold, italic)
+
+
+def _room(widths: Sequence[float], available: float) -> float:
+    """Up to 1 pt more for each column, from free room only.
+
+    A column exactly as wide as its text gets a second line in Word.
+    """
+    return min(1 / 72, max(0.0, available - sum(widths)) / len(widths))
+
+
+def fit(
+    natural: Sequence[float],
+    least: Sequence[float],
+    fixed: Sequence[bool],
+    available: float,
+) -> tuple[float, ...]:
+    """Column widths in inches that fit on the page.
+
+    ``natural`` is the width of a column with every text on one line, ``least``
+    the width it can be wrapped to. A ``fixed`` column keeps its width.
+    """
+    out = list(natural)
+    loose = [i for i, f in enumerate(fixed) if not f]
+    if not loose:
+        if sum(out) > available + 1e-6:
+            _too_wide(sum(out), available)
+        return tuple(out)
+    remaining = available - sum(out[i] for i, f in enumerate(fixed) if f)
+    if sum(out[i] for i in loose) > remaining:
+        low = [min(least[i], out[i]) for i in loose]
+        spare = [out[i] - low[k] for k, i in enumerate(loose)]
+        free = remaining - sum(low)
+        if free < -1e-6:
+            _too_wide(available - free, available)
+        share = max(0.0, free) / sum(spare) if sum(spare) > 0 else 0.0
+        for k, i in enumerate(loose):
+            out[i] = low[k] + spare[k] * share
+        return tuple(out)
+    more = _room([out[i] for i in loose], remaining)
+    for i in loose:
+        out[i] += more
+    return tuple(out)
+
+
+def _too_wide(needs: float, available: float) -> None:
+    warn(
+        f"The table is wider than the page, even with its text wrapped: it needs "
+        f"{needs:.2f} in, the page has {available:.2f} in. Use a smaller font, "
+        f"smaller margins or fewer columns."
+    )

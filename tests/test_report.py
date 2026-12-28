@@ -1,0 +1,542 @@
+"""The steps, their checks, and what a table looks like after them."""
+
+import ast
+import datetime as dt
+import io
+import pickle
+import warnings
+from pathlib import Path
+
+import narwhals as nw
+import pandas as pd
+import polars as pl
+import polars.selectors as cs
+import pytest
+from tables import ARMS, demo
+
+import tabular_report as tr
+from tabular_report._formats import pdf_fonts
+from tabular_report._measure import em
+from tabular_report._resolve import resolve
+
+SCORES = {
+    "country": ["A", "B", "C"],
+    "2022": [1, -2, 3],
+    "2023": [4, None, 6],
+    "2024": [None, 8, -9],
+}
+
+
+def table_of(report):
+    return resolve(report._data, report._says)
+
+
+def texts(report):
+    """The text of every body cell, without the spaces that line numbers up."""
+    return [
+        [c.plain.replace("\u00a0", "").strip() for c in row.cells]
+        for row in table_of(report).body
+    ]
+
+
+def looks(report, name):
+    """One setting of every body cell."""
+    return [[getattr(c.look, name) for c in row.cells] for row in table_of(report).body]
+
+
+def small(**columns):
+    return tr.Report(pd.DataFrame(columns or {"a": ["x", "y"], "n": [1, 2]}))
+
+
+# ---- columns ----------------------------------------------------------------
+
+
+def test_columns_pick_order_and_label():
+    report = tr.Report(pd.DataFrame(SCORES), columns={"2023": "Now", "country": "Land"})
+    table = table_of(report)
+    assert [c.plain for c in table.header[0].cells] == ["Now", "Land"]
+    assert texts(report)[0] == ["4", "A"]
+    assert "not shown: 2022, 2024" in repr(report)
+
+
+def test_wrong_names_say_what_was_meant():
+    data = tr.data.demographics()
+    with pytest.raises(ValueError, match="Did you mean 'placebo'"):
+        tr.Report(data, columns=["placbo"])
+    with pytest.raises(tr.TabularReportError, match="The columns are"):
+        tr.Report(pd.DataFrame({"a": [1]})).groups("zzzz")
+    with pytest.raises(ValueError, match=r"columns=\['a'\]"):
+        tr.Report(pd.DataFrame({"a": [1]}), columns="a")
+
+
+@pytest.mark.parametrize(
+    ("data", "message"),
+    [
+        (pd.DataFrame(), "no columns"),
+        ([1, 2], "needs a data frame"),
+        (
+            pd.DataFrame([[1, 2]], columns=pd.MultiIndex.from_tuples([(1, 2), (1, 3)])),
+            "several levels",
+        ),
+        (pd.DataFrame({"a": [1]}, index=["row name"]), "reset_index"),
+        (pd.DataFrame({"a": [1]}).rename_axis("id"), "reset_index"),
+        (pd.DataFrame([[1, 2]], columns=["a", "a"]), "a"),
+        (pd.DataFrame([[1, 2]], columns=[0, 1]), "text"),
+    ],
+)
+def test_data_that_cannot_be_printed(data, message):
+    with pytest.raises(tr.TabularReportError, match=message):
+        tr.Report(data)
+
+
+def test_a_filtered_frame_needs_no_reset_index():
+    data = pd.DataFrame({"a": [3, 1, 2]}).sort_values("a").query("a > 1")
+    assert texts(tr.Report(data)) == [["2"], ["3"]]
+
+
+def test_the_data_is_copied():
+    data = pd.DataFrame({"a": ["x"]})
+    report = tr.Report(data)
+    data.loc[0, "a"] = "changed"
+    assert texts(report) == [["x"]]
+    assert looks(report.style(rows=lambda df: df["a"] == "x", bold=True), "bold") == [
+        [True]
+    ]
+
+
+# ---- values -----------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("value", "text"),
+    [
+        (5988.0, "5988"),
+        (100000.0, "100000"),
+        (0.1 + 0.2, "0.3"),
+        (1 / 3, "0.333333333333333"),
+        (-0.0, "0"),
+        (1e15, "1000000000000000"),
+        (123456789012345678, "123456789012345678"),
+        (True, "True"),
+        (dt.date(2026, 1, 3), "2026-01-03"),
+        (dt.datetime(2026, 1, 3), "2026-01-03"),
+        (dt.datetime(2026, 1, 3, 4, 5), "2026-01-03 04:05:00"),
+        ("p*", "p*"),
+    ],
+)
+def test_how_a_value_prints(value, text):
+    assert texts(tr.Report(pd.DataFrame({"a": [value]}))) == [[text]]
+    assert texts(tr.Report(pl.DataFrame({"a": [value]}))) == [[text]]
+
+
+def test_a_short_float_prints_the_digits_it_has():
+    data = pd.DataFrame({"a": [0.1, 2.5, None]}, dtype="float32")
+    assert texts(tr.Report(data)) == [["0.1"], ["2.5"], [""]]
+
+
+@pytest.mark.parametrize("missing", [None, float("nan"), pd.NaT, pd.NA])
+def test_every_missing_value_prints_as_missing(missing):
+    data = pd.DataFrame({"a": pd.Series([missing, "x"], dtype=object)})
+    assert texts(tr.Report(data)) == [[""], ["x"]]
+    assert texts(tr.Report(data).style(missing="-")) == [["-"], ["x"]]
+
+
+def test_whole_numbers_beside_a_missing_value_stay_whole():
+    assert texts(tr.Report(pd.DataFrame({"a": [1, None]}))) == [["1"], [""]]
+
+
+def test_format():
+    data = pd.DataFrame({"a": [0.125, 1234.5], "b": ["x", "y"]})
+    report = tr.Report(data).style(columns="a", format=",.2f")
+    assert texts(report) == [["0.12", "x"], ["1,234.50", "y"]]
+    upper = tr.Report(data).style(columns="b", format=str.upper)
+    assert texts(upper)[0][1] == "X"
+    with pytest.raises(ValueError, match="column 'b' on the value 'x'") as caught:
+        table_of(tr.Report(data).style(columns="b", format=".2f"))
+    assert isinstance(caught.value.__cause__, ValueError)
+
+
+def test_control_characters_are_removed_with_a_warning():
+    with pytest.warns(tr.TabularReportWarning, match="column 'a'"):
+        assert texts(small(a=["x\x07y"])) == [["xy"]]
+
+
+def test_markdown_only_where_asked():
+    report = small(a=["**b**"])
+    assert texts(report) == [["**b**"]]
+    marked = table_of(report.style(columns="a", format=tr.markdown))
+    (piece,) = marked.body[0].cells[0].text
+    assert (piece.text, piece.look.bold) == ("b", True)
+
+
+def test_no_rows():
+    report = tr.Report(pd.DataFrame({"a": [], "b": []}))
+    assert texts(report) == [["No data available to report"]]
+    assert table_of(report).body[0].cells[0].columns == 2
+
+
+# ---- title, footnote, big_n, groups -----------------------------------------
+
+
+def test_titles_replace_and_notes_add():
+    report = small().title("one").title("two", "three")
+    report = report.footnote("a").footnote("b", "c")
+    table = table_of(report)
+    assert [t.text[0].text for t in table.titles] == ["two", "three"]
+    assert [n.text[0].text for n in table.notes] == ["a", "b", "c"]
+
+
+def test_braces():
+    assert table_of(small().title("{{x}}")).titles[0].text[0].text == "{x}"
+    with pytest.raises(ValueError, match="write it twice"):
+        table_of(small().title("{x}"))
+
+
+def test_big_n():
+    report = tr.Report(tr.data.demographics(), columns=ARMS)
+    first = report.big_n({"placebo": 86, "drug_50": 96}, text="(N={n})")
+    table = table_of(first.big_n({"drug_50": 97}))
+    assert [c.plain for c in table.header[0].cells] == [
+        "Placebo\n(N=86)",
+        "Drug 50\n(N=97)",
+        "Drug 100",
+        "Total",
+    ]
+    with pytest.raises(ValueError, match="is not shown"):
+        report.big_n({"variable": 1})
+    with pytest.raises(ValueError, match=r"must hold \{n\}"):
+        report.big_n({"placebo": 1}, text="N")
+
+
+def test_groups():
+    report = small(g=["A", "A", "B", "", "D"], x=["1", "2", "B", "z", "w"])
+    report = report.groups("g")
+    table = table_of(report)
+    assert texts(report) == [
+        ["A"],
+        ["1"],
+        ["2"],
+        [""],
+        ["B"],
+        [""],
+        ["z"],
+        [""],
+        ["D"],
+        ["w"],
+    ]
+    assert [r.kind for r in table.body] == [
+        "group",
+        "body",
+        "body",
+        "blank",
+        "body",
+        "blank",
+        "body",
+        "blank",
+        "group",
+        "body",
+    ]
+    assert [r.cells[0].indent for r in table.body if r.kind == "body"] == [
+        1,
+        1,
+        0,
+        0,
+        1,
+    ]
+    close = report.groups("g", blank_line=False)
+    assert "blank" not in [r.kind for r in table_of(close).body]
+
+
+# ---- style ------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        {"country": "B"},
+        {"country": ["B", "Z"]},
+        nw.col("country") == "B",
+        lambda df: df["country"] == "B",
+    ],
+)
+@pytest.mark.parametrize("frame", [pd.DataFrame, pl.DataFrame])
+def test_rows(rows, frame):
+    report = tr.Report(frame(SCORES)).style(rows=rows, columns="2022", bold=True)
+    assert looks(report, "bold") == [[None] * 4, [None, True, None, None], [None] * 4]
+
+
+def test_rows_with_the_conditions_of_each_library():
+    want = [[None], [True], [True]]
+    pandas = tr.Report(pd.DataFrame({"n": [1, 2, 3]}))
+    assert looks(pandas.style(rows=pd.col("n") > 1, bold=True), "bold") == want
+    polars = tr.Report(pl.DataFrame({"n": [1, 2, 3]}))
+    assert looks(polars.style(rows=pl.col("n") > 1, bold=True), "bold") == want
+
+
+@pytest.mark.parametrize(
+    "cells",
+    [
+        [pl.col(col).is_null() for col in ["2023", "2024"]],
+        pl.col("2023", "2024").is_null(),
+        cs.last().is_null() | cs.last().is_null(),
+        lambda df: df[["2023", "2024"]].select(pl.all().is_null()),
+    ],
+)
+def test_cells_in_polars(cells):
+    report = tr.Report(pl.DataFrame(SCORES)).style(cells=cells, background="lightgray")
+    got = looks(report, "background")
+    assert got[0][3] == "#D3D3D3"
+    assert got[0][:3] == [None] * 3
+
+
+def test_cells_in_pandas():
+    report = tr.Report(pd.DataFrame(SCORES)).style(
+        cells=lambda df: df[["2022", "2023", "2024"]] < 0, color="red"
+    )
+    assert looks(report, "color") == [
+        [None] * 4,
+        [None, "#FF0000", None, None],
+        [None, None, None, "#FF0000"],
+    ]
+
+
+@pytest.mark.parametrize(
+    ("frame", "place", "message"),
+    [
+        (pd.DataFrame, {"rows": pl.col("2022") > 1}, "Use a function"),
+        (pd.DataFrame, {"cells": pl.col("2022") > 1}, "Use a function"),
+        (pd.DataFrame, {"rows": pd.Series([True, False, True])}, "worked out before"),
+        (pd.DataFrame, {"cells": pd.DataFrame(SCORES).isna()}, "worked out before"),
+        (pl.DataFrame, {"rows": pl.Series([True, False, True])}, "worked out before"),
+        (pd.DataFrame, {"cells": {"country": "A"}}, "use rows="),
+        (pd.DataFrame, {"cells": lambda df: df[["2022"]]}, "true or false"),
+        (pd.DataFrame, {"cells": lambda df: df["2022"] < 0}, "names of the columns"),
+        (pd.DataFrame, {"rows": lambda df: [True]}, "1 values for 3 rows"),
+        (pd.DataFrame, {"rows": lambda df: df["zz"] > 1}, "rows= failed"),
+        (pd.DataFrame, {"rows": {"zz": 1}}, "no column 'zz'"),
+        (pd.DataFrame, {"cells": lambda df: df < 0, "columns": "2022"}, "used alone"),
+        (pl.DataFrame, {"rows": pl.col("2022", "2023") > 0}, "one condition"),
+    ],
+)
+def test_wrong_places(frame, place, message):
+    with pytest.raises(tr.TabularReportError, match=message):
+        tr.Report(frame(SCORES)).style(**place, bold=True)
+
+
+def test_no_match_warns_for_rows_and_not_for_cells():
+    report = tr.Report(pl.DataFrame(SCORES))
+    with pytest.warns(tr.TabularReportWarning, match="matches no row") as caught:
+        report.style(rows={"country": "Z"}, bold=True)
+    assert caught[0].filename == __file__
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        report.style(cells=pl.col("2022") > 100, bold=True)
+
+
+def test_the_later_style_wins_and_none_takes_away():
+    report = small().style(bold=True, color="red").style(columns="n", color="blue")
+    assert looks(report, "color")[0] == ["#FF0000", "#0000FF"]
+    assert looks(report, "bold")[0] == [True, True]
+    assert looks(report.style(bold=None), "bold")[0] == [None, None]
+
+
+@pytest.mark.parametrize(
+    ("settings", "message"),
+    [
+        ({}, "needs a setting"),
+        ({"color": "reddish"}, "not a colour"),
+        ({"bold": "yes"}, "True, False or None"),
+        ({"align": "middle"}, "align="),
+        ({"width": "4"}, "width="),
+        ({"width": "0%"}, "width="),
+        ({"width": -1}, "width="),
+        ({"indent_by": "a"}, "must hold numbers"),
+        ({"rows": {"a": "x"}, "width": 1}, "whole columns"),
+        ({"cells": lambda df: df == 1, "format": ".1f"}, "whole columns"),
+        ({"columns": "zz", "bold": True}, "no column 'zz'"),
+    ],
+)
+def test_wrong_settings(settings, message):
+    with pytest.raises(ValueError, match=message):
+        small().style(**settings)
+
+
+def test_every_step_returns_a_new_report():
+    first = small()
+    before = table_of(first)
+    first.title("t").style(bold=True).page(font_size=8).footnote("n").groups("a")
+    assert table_of(first) == before
+
+
+# ---- widths and page --------------------------------------------------------
+
+
+def test_text_wraps_when_the_table_is_too_wide():
+    long = "many words that go on " * 12
+    table = table_of(small(a=[long], b=[long], c=["x"]))
+    assert sum(table.widths) == pytest.approx(9.0)
+    assert table.widths[2] == pytest.approx(0.3)
+
+
+def test_a_warning_when_it_cannot_fit():
+    with pytest.warns(tr.TabularReportWarning, match="wider than the page"):
+        table_of(small(a=["x" * 60], b=["y" * 60]))
+
+
+def test_widths_you_set():
+    table = table_of(
+        small().style(columns="a", width="50%").style(columns="n", width=1)
+    )
+    assert table.widths == (4.5, 1)
+
+
+def test_page_changes_only_what_it_names():
+    report = small().page(font="Arial", margins=0.5).page(font_size=8, size="a4")
+    page = table_of(report).page
+    assert (page.font, page.font_size, page.margins) == ("Arial", 8.0, (0.5,) * 4)
+    for wrong in (
+        {"font": "Comic"},
+        {"size": "a3"},
+        {"margins": 6},
+        {"font_size": 0},
+        {"margins": (1, 2)},
+        {"orientation": "up"},
+    ):
+        with pytest.raises(ValueError):
+            small().page(**wrong)
+
+
+@pytest.mark.parametrize(
+    "step",
+    [
+        lambda r: r.spanners({"A": ["a"]}),
+        lambda r: r.split_by("a"),
+        lambda r: r.groups("a", display="column"),
+        lambda r: r.footnote("x", columns="a"),
+        lambda r: r.style(part="header", bold=True),
+        lambda r: r.page(stripe=True),
+        lambda r: r.save("x.html"),
+        lambda r: r.save("x.md"),
+    ],
+)
+def test_what_is_not_built_yet_says_so(step):
+    with pytest.raises(NotImplementedError, match="not available yet"):
+        step(small())
+
+
+# ---- pipe and save ----------------------------------------------------------
+
+
+def test_pipe():
+    assert "t" in repr(small().pipe(lambda r, t: r.title(t), "t"))
+    with pytest.raises(ValueError, match="must return the report"):
+        small().pipe(lambda r: None)
+
+
+def test_save_writes_every_format(tmp_path):
+    report = small()
+    files = [tmp_path / "a.PDF", str(tmp_path / "b.rtf"), tmp_path / "c.docx"]
+    assert report.save(*files) is report
+    starts = [Path(f).read_bytes()[:4] for f in files]
+    assert starts == [b"%PDF", b"{\\rt", b"PK\x03\x04"]
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["a.PDF", "b.rtf", "c.docx"]
+
+
+def test_save_to_memory():
+    out = io.BytesIO()
+    small().save(out, format="rtf")
+    assert out.getvalue().startswith(b"{\\rtf1")
+    with pytest.raises(ValueError, match="name the format"):
+        small().save(io.BytesIO())
+
+
+def test_wrong_files(tmp_path):
+    with pytest.raises(ValueError, match="does not exist"):
+        small().save(tmp_path / "no" / "a.rtf")
+    with pytest.raises(ValueError, match="named twice"):
+        small().save(tmp_path / "a.rtf", tmp_path / "." / "a.rtf")
+    with pytest.raises(ValueError, match=r"Use \.rtf, \.docx or \.pdf"):
+        small().save(tmp_path / "a.xls")
+    with pytest.raises(ValueError, match="name of a file"):
+        small().save()
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_an_error_leaves_the_old_files(tmp_path, monkeypatch):
+    old = tmp_path / "a.rtf"
+    old.write_text("old")
+    monkeypatch.setattr(pdf_fonts, "_FACES", {})
+    monkeypatch.setattr(pdf_fonts, "_folders", lambda: iter([]))
+    with pytest.raises(tr.TabularReportError):
+        small().save(old, tmp_path / "a.pdf")
+    assert old.read_text() == "old"
+    assert [p.name for p in tmp_path.iterdir()] == ["a.rtf"]
+
+
+def test_a_file_that_cannot_be_replaced_is_named(tmp_path):
+    (tmp_path / "b.rtf").mkdir()
+    with pytest.raises(
+        tr.TabularReportError, match=r"Not saved: .*b\.rtf.*Saved: .*a\.rtf"
+    ):
+        small().save(tmp_path / "a.rtf", tmp_path / "b.rtf")
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["a.rtf", "b.rtf"]
+
+
+def test_a_report_can_go_to_another_process():
+    report = demo()
+    again = pickle.loads(pickle.dumps(report))
+    assert table_of(again) == table_of(report)
+
+
+# ---- how the package is built -----------------------------------------------
+
+
+def test_writers_know_only_the_finished_table():
+    folder = Path(tr.__file__).parent / "_formats"
+    allowed = {"_model", "_measure", "_errors", "_text", "", "pdf_fonts", "pdf_layout"}
+    for file in folder.glob("*.py"):
+        for node in ast.walk(ast.parse(file.read_text("utf-8"))):
+            if isinstance(node, ast.ImportFrom) and node.level:
+                assert (node.module or "") in allowed, file.name
+
+
+def test_importing_loads_neither_reportlab_nor_a_data_library():
+    import subprocess
+    import sys
+
+    code = (
+        "import sys, tabular_report; "
+        "print([m for m in ('reportlab', 'pandas', 'polars', 'markdown_it') "
+        "if m in sys.modules])"
+    )
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    assert done.stdout.strip() == "[]"
+
+
+@pytest.mark.parametrize(
+    "wrong",
+    [
+        lambda: tr.Report(pd.DataFrame({"a": [1]}), columns=["a", "a"]),
+        lambda: tr.Report(pd.DataFrame({"a": [1]}), columns=[]),
+        lambda: tr.Report(pd.DataFrame({"a": [1]}), columns={"a": 1}),
+        lambda: small().groups(),
+        lambda: tr.Report(pd.DataFrame({"a": [1]})).groups("a"),
+        lambda: small().title(3),
+        lambda: small().style(rows=True, bold=True),
+    ],
+)
+def test_other_wrong_input(wrong):
+    with pytest.raises(ValueError):
+        wrong()
+
+
+@pytest.mark.parametrize("color", ["red", "RED", "#f00", "#FF0000"])
+def test_a_colour_in_each_way_of_writing(color):
+    assert looks(small().style(color=color), "color")[0][0] == "#FF0000"
+
+
+@pytest.mark.parametrize(
+    ("text", "width"), [("漢字", 2000), ("e\u0301", 556), ("\u0e01", 556)]
+)
+def test_a_letter_outside_the_width_table_gets_a_near_width(text, width):
+    assert em(text, "Arial") == width
