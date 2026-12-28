@@ -176,7 +176,7 @@ A report is one chain. Each step adds one thing. The new lines are marked.
     )
     ```
 
-    Say which cells, then how they look. The paper has its own step.
+    Say which cells, then how they look. The page layout has its own step.
 
     </div>
     <div markdown>
@@ -219,7 +219,7 @@ Every part of the page has a name, and one step makes it.
 ## Keep the tables you already have
 
 A finished `great_tables` table keeps its fonts, colours, lines and groups. You add the
-paper.
+page layout: paper size, margins, and lines at the top and bottom of each page.
 
 ```python
 from great_tables import GT, loc, style

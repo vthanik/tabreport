@@ -85,7 +85,7 @@ report = (
 report
 ```
 
-## 5. Set up the paper and save
+## 5. Set up the page and save
 
 ```python
 report = report.page(
