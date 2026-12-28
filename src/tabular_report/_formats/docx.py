@@ -91,9 +91,29 @@ def render(tables: Sequence[Table]) -> bytes:
     return out.getvalue()
 
 
+def fragment(tables: Sequence[Table]) -> str:
+    """The tables alone, to stand in another Word file.
+
+    They bring their own font, because that file has none of our styles, and the
+    notes stand under the table and not at the bottom of the page.
+    """
+    writer = _Writer(tables, embedded=True)
+    parts = []
+    for table in tables:
+        writer.use(table)
+        parts.append(writer.one())
+    return "<w:p/>".join(parts)
+
+
+_TIGHT = '<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>'
+
+
 class _Writer:
-    def __init__(self, tables: Sequence[Table]) -> None:
+    def __init__(self, tables: Sequence[Table], embedded: bool = False) -> None:
         self.tables = tables
+        self.embedded = embedded
+        self.tight = _TIGHT if embedded else ""
+        self.empty = f"<w:p><w:pPr>{_TIGHT}</w:pPr></w:p>" if embedded else "<w:p/>"
         self.use(tables[0])
         self.links: list[tuple[str, str, str]] = [
             ("styles", "styles.xml", ""),
@@ -141,6 +161,8 @@ class _Writer:
         header = (row for row in table.header if row.kind != "section")
         rows += [self.row(row, header=True) for row in header]
         rows += [self.row(row, header=False) for row in table.body]
+        if self.embedded:
+            rows += [self.title(note, head=False) for note in table.notes]
         return (
             f'<w:tbl><w:tblPr><w:tblW w:w="{sum(self.widths)}" w:type="dxa"/>'
             '<w:jc w:val="center"/><w:tblLayout w:type="fixed"/></w:tblPr>'
@@ -231,8 +253,9 @@ class _Writer:
 
     # ---- rows ---------------------------------------------------------------
 
-    def title(self, line: Line) -> str:
-        paragraph = self.paragraph("TabularTitle", line) if line.text else "<w:p/>"
+    def title(self, line: Line, head: bool = True) -> str:
+        style = "TabularTitle" if head else "TabularFoot"
+        paragraph = self.paragraph(style, line) if line.text else self.empty
         borders = "".join(
             f'<w:{side} w:space="0" {_border(border)}/>'
             for side in ("top", "bottom")
@@ -240,20 +263,23 @@ class _Writer:
         )
         borders = f"<w:tcBorders>{borders}</w:tcBorders>" if borders else ""
         return (
-            "<w:tr><w:trPr><w:tblHeader/></w:trPr><w:tc><w:tcPr>"
+            f"<w:tr><w:trPr><w:{'tblHeader' if head else 'cantSplit'}/></w:trPr>"
+            "<w:tc><w:tcPr>"
             f'<w:tcW w:w="{sum(self.widths)}" w:type="dxa"/>{self.span(None)}'
             f"{borders}{_shade(line.look)}</w:tcPr>{paragraph}</w:tc></w:tr>"
         )
 
     def paragraph(self, style: str, line: Line) -> str:
-        base = Look(bold=True) if style == "TabularTitle" else Look()
-        plain = "center" if style == "TabularTitle" else "left"
+        titled = style == "TabularTitle" and not self.embedded
+        base = Look(bold=True) if titled else Look()
+        plain = "center" if titled else "left"
         align = line.look.align or plain
         jc = f'<w:jc w:val="{align}"/>' if align != plain else ""
         own = _props(line.look, base)
         shade = "" if style == "TabularTitle" else _shade(line.look)
+        named = "" if self.embedded else f'<w:pStyle w:val="{style}"/>'
         return (
-            f'<w:p><w:pPr><w:pStyle w:val="{style}"/>{shade}{jc}'
+            f"<w:p><w:pPr>{named}{shade}{self.tight}{jc}"
             f"</w:pPr>"
             f"{self.text(line.text, own)}</w:p>"
         )
@@ -311,7 +337,8 @@ class _Writer:
         if not text and not header:
             text = (Piece("" if look.align else " "),)
         paragraph = (
-            f"<w:p><w:pPr>{'<w:keepNext/>' if keep else ''}{left}{align}</w:pPr>"
+            f"<w:p><w:pPr>{'<w:keepNext/>' if keep else ''}"
+            f"{self.tight}{left}{align}</w:pPr>"
             f"{self.text(text, _props(look))}</w:p>"
         )
         return (
@@ -319,7 +346,7 @@ class _Writer:
             f"{self.span(cell.columns, cell.rows)}"
             f"{borders}{_shade(look)}"
             f"<w:tcMar>{margins}</w:tcMar>{valign}</w:tcPr>"
-            f"{'<w:p/>' if empty else paragraph}</w:tc>"
+            f"{self.empty if empty else paragraph}</w:tc>"
         )
 
     # ---- text ---------------------------------------------------------------
@@ -328,6 +355,9 @@ class _Writer:
         return "".join(self.piece(piece, props) for piece in text)
 
     def piece(self, piece: Piece, props: dict[str, str]) -> str:
+        if self.embedded:
+            page = self.table.page
+            props = _props(Look(font=page.font, size=page.font_size)) | props
         if piece.look is not None:
             props = props | _props(piece.look)
         if piece.link:
@@ -350,6 +380,9 @@ class _Writer:
         if piece.link.startswith("#"):
             anchor = escape(piece.link[1:], {'"': "&quot;"})
             return f'<w:hyperlink w:anchor="{anchor}">{runs}</w:hyperlink>'
+        if self.embedded:
+            code = quoteattr(f' HYPERLINK "{piece.link.replace(chr(34), "%22")}" ')
+            return f"<w:fldSimple w:instr={code}>{runs}</w:fldSimple>"
         entry = ("hyperlink", piece.link, ' TargetMode="External"')
         if entry not in self.current:
             self.current.append(entry)

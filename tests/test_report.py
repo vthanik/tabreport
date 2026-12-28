@@ -409,7 +409,6 @@ def test_page_changes_only_what_it_names():
 @pytest.mark.parametrize(
     "step",
     [
-        lambda r: r.save("x.html"),
         lambda r: r.save("x.md"),
     ],
 )
@@ -449,7 +448,7 @@ def test_wrong_files(tmp_path):
         small().save(tmp_path / "no" / "a.rtf")
     with pytest.raises(ValueError, match="named twice"):
         small().save(tmp_path / "a.rtf", tmp_path / "." / "a.rtf")
-    with pytest.raises(ValueError, match=r"Use \.rtf, \.docx or \.pdf"):
+    with pytest.raises(ValueError, match=r"Use \.rtf, \.docx, \.pdf or \.html"):
         small().save(tmp_path / "a.xls")
     with pytest.raises(ValueError, match="name of a file"):
         small().save()

@@ -1,0 +1,142 @@
+"""The view for notebooks, Quarto and the web."""
+
+import io
+import json
+
+import pandas as pd
+import pytest
+from examples import EXAMPLES
+from readers import docx_rows, html_read, html_rows, plain
+from tables import by_sex, demo
+
+import tabular_report as tr
+
+SMALL = pd.DataFrame({"a": ["x < y & z", "two\nlines"], "b": [1, 2]})
+
+
+def words(rows):
+    return [[plain(cell) for cell in row] for row in rows]
+
+
+@pytest.mark.parametrize("name", EXAMPLES)
+def test_the_view_has_the_rows_of_the_word_file(name):
+    report = EXAMPLES[name]().page(panels=1)
+    raw = io.BytesIO()
+    report.save(raw, format="docx")
+    want = words(docx_rows(raw.getvalue()))
+    got = words(html_rows(report._repr_html_()))
+    # Titles and notes stand apart from the rows, and Word has the notes elsewhere.
+    lines = len(report._says.titles)
+    if report._says.split is None:
+        want = want[lines + 2 :] if lines else want
+        assert got[: len(want)] == want
+    else:
+        rows = iter(want)
+        assert len(got) > 20 and all(row in rows for row in got)
+
+
+def test_text_is_never_markup():
+    view = tr.Report(SMALL).title("<script>1</script>")._repr_html_()
+    assert "<script" not in view
+    assert html_rows(view)[1:] == [["x < y & z", "1"], ["two\nlines", "2"]]
+
+
+def test_the_look_stands_in_the_cells():
+    view = (
+        tr.Report(SMALL)
+        .style(rows={"b": 1}, columns="a", color="red", border_left="1pt double navy")
+        .style(columns="b", bold=True)
+        .style(rows={"b": 2}, columns="a", underline=True, italic=True)
+        ._repr_html_()
+    )
+    cells = [a["style"] for t, a in html_read(view).tags if t == "td"]
+    assert "color:#FF0000" in cells[0]
+    assert "border-left:3pt double #000080" in cells[0]
+    assert "color:#FF0000" not in cells[2]
+    assert "font-weight:bold" in cells[1]
+    assert "text-decoration:underline" in cells[2] and "font-style:italic" in cells[2]
+
+
+def test_pieces_of_a_text_and_the_line_over_the_notes():
+    data = pd.DataFrame({"a": ["[site](https://example.org) and **bold** x^2^"]})
+    report = (
+        tr.Report(data)
+        .style(columns="a", format=tr.markdown)
+        .footnote("One.", "Two.")
+        .page(lines={"footnote": "1pt solid navy"}, spacing={"footnote": (1, 0)})
+        .page(font="Arial")
+    )
+    view = report._repr_html_()
+    assert '<a href="https://example.org">site</a>' in view
+    assert '<span style="font-weight:bold">bold</span>' in view
+    assert ">2</sup>" in view
+    assert "font-family:Arial,Helvetica," in view
+    assert view.count("border-top:1pt solid #000080") == 1
+    assert html_rows(view)[-1] == ["One.Two."]
+
+
+def test_a_link_in_a_word_table_for_quarto(quarto):
+    quarto("docx")
+    data = pd.DataFrame({"a": ["[site](https://example.org)"]})
+    report = tr.Report(data).style(columns="a", format=tr.markdown)
+    assert 'HYPERLINK "https://example.org"' in report._repr_markdown_()
+
+
+def test_panels_are_one_table_on_a_screen():
+    report = demo().page(panels=2)
+    assert report._repr_html_().count("<table") == 1
+    assert by_sex()._repr_html_().count("<table") == 2
+
+
+def test_a_file_is_a_whole_page(tmp_path):
+    demo().save(tmp_path / "t.html")
+    page = (tmp_path / "t.html").read_text("utf-8")
+    assert page.startswith("<!DOCTYPE html>") and page.count("<table") == 1
+    assert "<title>Table 14.1.1</title>" in page
+
+
+@pytest.fixture
+def quarto(tmp_path, monkeypatch):
+    def say(target):
+        path = tmp_path / "info.json"
+        told = {"format": {"identifier": {"base-format": target}}}
+        path.write_text(json.dumps(told) if target else "{")
+        monkeypatch.setenv("QUARTO_EXECUTE_INFO", str(path))
+
+    return say
+
+
+@pytest.mark.parametrize("target", ["html", "revealjs", None])
+def test_quarto_leaves_our_table_alone_on_the_web(quarto, target):
+    quarto(target)
+    assert "data-quarto-disable-processing" in demo()._repr_html_()
+    assert demo()._repr_markdown_() is None
+
+
+def test_quarto_gets_a_word_table_for_word(quarto):
+    quarto("docx")
+    report = demo().style(columns="placebo", color="navy")
+    assert report._repr_html_() is None
+    block = report._repr_markdown_()
+    assert block.startswith("```{=openxml}\n<w:tbl>") and block.endswith("\n```")
+    # The other file has no style, link or note of ours.
+    assert "w:pStyle" not in block and "r:id" not in block
+    assert 'w:ascii="Courier New"' in block and 'w:val="000080"' in block
+    assert "Percentages are based" in block
+    # It fits between the margins of an upright page.
+    width = int(block.split('<w:tblW w:w="')[1].split('"')[0])
+    assert width <= 6.5 * 1440
+
+
+def test_quarto_gets_indents_as_spaces_for_typst(quarto):
+    quarto("typst")
+    view = demo()._repr_html_()
+    assert "data-quarto-disable-processing" not in view
+    assert "border:0" not in view and "<caption" not in view
+    assert ">\u00a0\u00a0Mean (SD)<" in view
+
+
+def test_quarto_warns_about_latex(quarto):
+    quarto("pdf")
+    with pytest.warns(tr.TabularReportWarning, match="format: typst"):
+        demo()._repr_html_()

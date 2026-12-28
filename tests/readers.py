@@ -3,6 +3,7 @@
 import io
 import re
 import zipfile
+from html.parser import HTMLParser
 
 import docx
 import pdfplumber
@@ -75,3 +76,53 @@ def pdf_lines(raw: bytes) -> list[list[str]]:
 def plain(text: str) -> str:
     """Without the spaces that line numbers up."""
     return re.sub(r"[\s\u00a0]+", "", text)
+
+
+class _Html(HTMLParser):
+    """Rows of cells, a merged cell once for each place that it covers."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.rows: list[dict[int, str]] = []
+        self.tags: list[tuple[str, dict[str, str | None]]] = []
+        self.cell: list[str] | None = None
+        self.down: dict[tuple[int, int], str] = {}
+
+    def handle_starttag(self, tag, attrs):
+        self.tags.append((tag, dict(attrs)))
+        if tag == "tr":
+            self.rows.append({})
+        elif tag in ("td", "th"):
+            self.span = dict(attrs)
+            self.cell = []
+        elif tag == "br" and self.cell is not None:
+            self.cell.append("\n")
+
+    def handle_data(self, data):
+        if self.cell is not None:
+            self.cell.append(data)
+
+    def handle_endtag(self, tag):
+        if tag not in ("td", "th"):
+            return
+        at, row = len(self.rows) - 1, self.rows[-1]
+        text = "".join(self.cell)
+        column = 0
+        while column in row or (at, column) in self.down:
+            row.setdefault(column, self.down.get((at, column), ""))
+            column += 1
+        for i in range(int(self.span.get("colspan", 1))):
+            row[column + i] = text
+            for k in range(1, int(self.span.get("rowspan", 1))):
+                self.down[at + k, column + i] = text
+        self.cell = None
+
+
+def html_read(text: str) -> _Html:
+    reader = _Html()
+    reader.feed(text)
+    return reader
+
+
+def html_rows(text: str) -> list[list[str]]:
+    return [[row[k] for k in sorted(row)] for row in html_read(text).rows]

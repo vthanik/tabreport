@@ -15,9 +15,9 @@ from pathlib import Path
 
 import pdfplumber
 import pytest
-from readers import docx_parts
+from readers import docx_parts, html_rows
 
-from tabular_report._formats import docx, pdf, rtf
+from tabular_report._formats import docx, html, pdf, rtf
 from tabular_report._formats.pdf_layout import lay_out
 from tabular_report._model import Border, Cell, Line, Look, Page, Piece, Row, Table
 
@@ -228,3 +228,13 @@ def test_rows_under_a_merged_cell_stay_on_one_page():
     pages = heights(spanning(100, "a"))
     assert sum(len(p) for p in pages) == 100
     assert len(pages) == 3
+
+
+def test_a_cell_over_rows_in_the_view_for_a_screen():
+    table = merged_table()
+    view = html.fragment([table])
+    long = [c for r in (*table.header, *table.body) for c in r.cells if c.rows > 1]
+    assert long and view.count("rowspan=") == len(long)
+    # Every row reaches the last column, and none goes over it.
+    rows = html_rows(view)[: len(table.header) + len(table.body)]
+    assert {len(row) for row in rows} == {len(table.widths)}

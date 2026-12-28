@@ -11,11 +11,12 @@ from typing import IO, Any, Final, Literal
 
 from ._bands import as_band
 from ._colors import as_hex
-from ._errors import InputError, NotAvailableYet, TabularReportError
+from ._errors import InputError, NotAvailableYet, TabularReportError, warn
 from ._frame import Frame
 from ._lines import as_border, as_lines
 from ._measure import FAMILIES, family
 from ._model import Table
+from ._quarto import quarto_target
 from ._resolve import resolve
 from ._settings import (
     COLUMN_ONLY,
@@ -36,7 +37,7 @@ class _NotSaid:
 
 
 _NOT_SAID: Final[Any] = _NotSaid()
-_LATER = {".html": "HTML", ".md": "Markdown"}
+_LATER = {".md": "Markdown"}
 
 _SIDES = ("top", "bottom", "left", "right")
 _EDGES = tuple(f"border_{side}" for side in _SIDES)
@@ -587,10 +588,39 @@ class Report:
 
     # ---- files --------------------------------------------------------------
 
+    def _whole(self) -> tuple[Table, ...]:
+        """The table for a screen, which has no pages and so no panels."""
+        return resolve(self._data, replace(self._says, panels=1))
+
+    def _repr_html_(self) -> str | None:
+        """What Jupyter and Quarto show when a cell ends with the report."""
+        from ._formats.html import fragment
+
+        target = quarto_target()
+        if target == "docx":
+            return None
+        if target in ("pdf", "latex", "beamer"):
+            warn(
+                "Quarto keeps only words and lines of this table in a PDF made with "
+                "LaTeX. Use 'format: typst' for the PDF, or 'format: docx'."
+            )
+        return fragment(self._whole(), converted=target not in ("", "html"))
+
+    def _repr_markdown_(self) -> str | None:
+        """A real Word table, if Quarto makes a Word file."""
+        if quarto_target() != "docx":
+            return None
+        from ._formats.docx import fragment
+
+        # Quarto's own page is upright, with the same margins as ours.
+        page = replace(self._says.page, orientation="portrait")
+        tables = resolve(self._data, replace(self._says, page=page))
+        return f"```{{=openxml}}\n{fragment(tables)}\n```"
+
     def save(
         self,
         *files: str | os.PathLike[str] | IO[bytes],
-        format: Literal["rtf", "docx", "pdf"] | None = None,
+        format: Literal["rtf", "docx", "pdf", "html"] | None = None,
     ) -> Report:
         """Write one or more files. The ending decides the format.
 
@@ -607,7 +637,7 @@ class Report:
         made: dict[str, bytes] = {}
         for _, kind in targets:
             if kind not in made:
-                made[kind] = _render(tables, kind)
+                made[kind] = _render(self._whole() if kind == "html" else tables, kind)
         _write([(target, made[kind]) for target, kind in targets])
         return self
 
@@ -671,9 +701,10 @@ def _target(
         ending, target = "." + format, file
     if ending in _LATER:
         raise NotAvailableYet(f"{_LATER[ending]} files are not available yet.")
-    if ending not in (".rtf", ".docx", ".pdf"):
+    if ending not in (".rtf", ".docx", ".pdf", ".html"):
         raise InputError(
-            f"save() does not know the ending {ending!r}. Use .rtf, .docx or .pdf."
+            f"save() does not know the ending {ending!r}. Use .rtf, .docx, .pdf or "
+            ".html."
         )
     return target, ending[1:]
 
@@ -684,6 +715,8 @@ def _render(tables: Sequence[Table], kind: str) -> bytes:
         from ._formats.rtf import render
     elif kind == "docx":
         from ._formats.docx import render
+    elif kind == "html":
+        from ._formats.html import render
     else:
         from ._formats.pdf import render
     return render(tables)
