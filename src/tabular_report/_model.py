@@ -14,6 +14,7 @@ Align = Literal["left", "center", "right"]
 VAlign = Literal["top", "middle", "bottom"]
 Kind = Literal["body", "group", "blank", "spanner", "section"]
 Script = Literal["super", "sub"]
+Field = Literal["page", "npages"]
 
 INK = "#212529"
 """Colour of the rules. Formats that have an automatic colour may use that."""
@@ -57,12 +58,16 @@ PLAIN = Look()
 
 @dataclass(frozen=True, slots=True)
 class Piece:
-    """Text with one look. A line break in the text starts a new line."""
+    """Text with one look. A line break in the text starts a new line.
+
+    A ``field`` is a number that is only known on the page, and has no text.
+    """
 
     text: str
     look: Look | None = None
     script: Script | None = None
     link: str | None = None
+    field: Field | None = None
 
 
 Text = tuple[Piece, ...]
@@ -139,6 +144,37 @@ class Line:
 
 
 @dataclass(frozen=True, slots=True)
+class Band:
+    """One line at the top or bottom of the paper."""
+
+    left: Text = ()
+    center: Text = ()
+    right: Text = ()
+    look: Look = PLAIN
+
+    @property
+    def slots(self) -> tuple[tuple[Align, Text], ...]:
+        """The places that hold text."""
+        every: tuple[tuple[Align, Text], ...] = (
+            ("left", self.left),
+            ("center", self.center),
+            ("right", self.right),
+        )
+        return tuple(slot for slot in every if slot[1])
+
+
+@dataclass(frozen=True, slots=True)
+class Gaps:
+    """Empty lines around the parts of a table."""
+
+    title_above: int = 1
+    title_below: int = 1
+    section_above: int = 1
+    section_below: int = 1
+    notes_above: int = 0
+
+
+@dataclass(frozen=True, slots=True)
 class Table:
     """One table that starts on a page of its own. A file holds one or more."""
 
@@ -148,6 +184,9 @@ class Table:
     body: tuple[Row, ...] = ()
     titles: tuple[Line, ...] = ()
     notes: tuple[Line, ...] = ()
+    page_header: tuple[Band, ...] = ()
+    page_footer: tuple[Band, ...] = ()
+    gaps: Gaps = field(default_factory=Gaps)
     indent: float = field(default=12.0)
     """Points for one level of indent."""
     continuation: str = ""

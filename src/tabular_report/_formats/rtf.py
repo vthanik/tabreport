@@ -4,9 +4,22 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Sequence
+from dataclasses import replace
 
 from .._measure import FAMILIES, family
-from .._model import INK, Border, Cell, Line, Look, Page, Piece, Row, Table, Text
+from .._model import (
+    INK,
+    Band,
+    Border,
+    Cell,
+    Line,
+    Look,
+    Page,
+    Piece,
+    Row,
+    Table,
+    Text,
+)
 from . import above, row_height
 
 _CLASS = {"sans": "fswiss\\fprq2", "serif": "froman\\fprq2", "mono": "fmodern\\fprq1"}
@@ -19,6 +32,7 @@ _BORDER = {
     "double": "\\brdrdb",
     "dashdot": "\\brdrdashd",
 }
+_FIELDS = {"page": "PAGE", "npages": "NUMPAGES"}
 _SIDES = ("top", "bottom", "left", "right")
 
 
@@ -64,9 +78,21 @@ class _Writer:
         """One table in a section of its own."""
         table = self.table
         out = [self.section(table.page)]
-        if table.notes:
+        if table.page_header:
+            out.append("{\\header")
+            for band in table.page_header:
+                out += self.band(band, "bottom")
+            out.append("}")
+        if table.notes or table.page_footer:
             out.append("{\\footer")
-            out += [self.note(note) for note in table.notes]
+            if table.notes:
+                gap = f"\\pard\\plain{self.size}\\par"
+                out += [gap] * table.gaps.notes_above
+                out += self.rule(table.notes[0].look.border_top)
+                out += [self.note(note) for note in table.notes]
+                out += self.rule(table.notes[-1].look.border_bottom)
+            for band in table.page_footer:
+                out += self.band(band, "top")
             out.append("}")
         for line in above(table, continued=True):
             if isinstance(line, Row):
@@ -84,32 +110,78 @@ class _Writer:
         width, height = page.twips
         top, right, bottom, left = page.margin_twips
         turned = "\\lndscpsxn" if page.orientation == "landscape" else ""
-        foot = f"\\footery{bottom}" if self.table.notes else ""
+        head = ""
+        if count := len(self.table.page_header):
+            head = f"\\headery{max(360, top - round(page.font_size * 28) * count)}"
+        foot = ""
+        if self.table.notes or self.table.page_footer:
+            foot = f"\\footery{bottom}"
         return (
             f"\\sectd\\sbkpage{turned}\\pgwsxn{width}\\pghsxn{height}"
-            f"\\margt{top}\\margb{bottom}\\margl{left}\\margr{right}{foot}"
+            f"\\margt{top}\\margb{bottom}\\margl{left}\\margr{right}{head}{foot}"
         )
 
-    # ---- rows ---------------------------------------------------------------
+    # ---- lines of text ------------------------------------------------------
+
+    def band(self, band: Band, side: str) -> list[str]:
+        """A line at the edge of the paper: a table with a cell for each side."""
+        page = self.table.page
+        _, right, _, left = page.margin_twips
+        width = page.twips[0] - left - right
+        look = band.look
+        line = self.border(getattr(look, f"border_{side}"))
+        others = [s[0] for s in _SIDES if s != side]
+        borders = "".join(f"\\clbrdr{s}\\brdrnone" for s in others)
+        borders += f"\\clbrdr{side[0]}{line}{self.shade(look)}"
+        slots = band.slots
+        out = ["\\trowd\\trgaph0\\trleft0"]
+        for i in range(1, len(slots) + 1):
+            edge = width if i == len(slots) else width // len(slots) * i
+            out.append(f"{borders}\\cellx{edge}")
+        for align, text in slots:
+            props = "".join(self.tokens(look))
+            out.append(
+                f"\\pard\\plain\\intbl{self.size} {_ALIGN[align]}{props} "
+                f"{self.text(text)}\\cell"
+            )
+        return [*out, "\\row"]
 
     def title(self, line: Line) -> list[str]:
-        edges = self.table.edges
-        out = [f"\\trowd\\trhdr{self.row}"]
-        merges = ["\\clmgf", *["\\clmrg"] * (len(edges) - 1)]
-        out += [f"{m}\\cellx{e}" for m, e in zip(merges, edges, strict=True)]
+        look = line.look
+        borders = "".join(
+            f"\\clbrdr{side[0]}{self.border(border)}"
+            for side in _SIDES[:2]
+            if (border := getattr(look, f"border_{side}"))
+        )
+        text = ""
         if line.text:
-            text = self.wrapped(line.text, line.look)
-            align = _ALIGN[line.look.align or "left"]
-            out.append(f"\\pard\\plain\\intbl{self.size}{align} {text}\\cell")
-        else:
-            out.append(f"\\pard\\plain\\intbl{self.size}\\cell")
+            props, inner = self.wrapped(line.text, look)
+            text = f"{_ALIGN[look.align or 'left']}{props} {inner}"
+        return self.merged(f"{borders}{self.shade(look)}", text, "\\trhdr")
+
+    def merged(self, cell: str, text: str, kind: str = "") -> list[str]:
+        """A row with one cell as wide as the table."""
+        edges = self.table.edges
+        out = [f"\\trowd{kind}{self.row}"]
+        merges = ["\\clmgf", *["\\clmrg"] * (len(edges) - 1)]
+        out += [f"{cell}{m}\\cellx{e}" for m, e in zip(merges, edges, strict=True)]
+        out.append(f"\\pard\\plain\\intbl{self.size}{text}\\cell")
         out += ["\\pard\\plain\\intbl\\cell"] * (len(edges) - 1)
         return [*out, "\\row"]
 
+    def rule(self, border: Border | None) -> list[str]:
+        """A line beside the notes, as wide as the table and not as the page."""
+        return self.merged(f"\\clbrdrt{self.border(border)}", "") if border else []
+
     def note(self, line: Line) -> str:
-        align = _ALIGN[line.look.align or "left"]
-        text = self.wrapped(line.text, line.look)
-        return f"\\pard\\plain{align}{self.size} {text}\\par"
+        look = line.look
+        align = _ALIGN[look.align or "left"]
+        size = f"\\fs{round((look.size or self.table.page.font_size) * 2)}"
+        props = "".join(self.tokens(replace(look, size=None)))
+        fill = self.shade(look, "\\cbpat")
+        return f"\\pard\\plain{align}{fill}{size}{props} {self.text(line.text)}\\par"
+
+    # ---- rows ---------------------------------------------------------------
 
     def cells(self, row: Row, header: bool) -> list[str]:
         start = "\\trowd\\trhdr" if header else "\\trowd"
@@ -118,12 +190,16 @@ class _Writer:
         edges = iter(self.table.edges)
         keep = "\\keepn" if row.keep else ""
         for cell in row.cells:
-            look = self.cell(cell.look)
             spanner = row.kind == "spanner"
             down = "" if cell.rows == 1 else "\\clvmgf" if cell.rows else "\\clvmrg"
             for i in range(cell.columns):
                 merge = "" if cell.columns == 1 else "\\clmrg" if i else "\\clmgf"
-                borders, pads, valign = look
+                look = cell.look
+                if i:
+                    look = replace(look, border_left=None)
+                if i < cell.columns - 1:
+                    look = replace(look, border_right=None)
+                borders, pads, valign = self.cell(look)
                 valign = down + valign
                 parts = (
                     (valign, borders, pads, merge)
@@ -132,21 +208,20 @@ class _Writer:
                 )
                 out.append(f"{''.join(parts)}\\cellx{next(edges)}")
             align = _ALIGN[cell.look.align or "left"]
+            indent = round(cell.indent * self.table.indent * 20)
+            left = f"\\li{indent}" if indent else ""
+            props, text = self.wrapped(cell.text, cell.look)
             if cell.columns > 1 or spanner:
-                text = self.wrapped(cell.text, cell.look)
-                text = f" {text}" if text or spanner else ""
+                text = f"{props} {text}" if text or spanner else ""
                 texts.append(
-                    f"\\pard\\plain\\intbl{self.size}{keep}{align}{text}\\cell"
+                    f"\\pard\\plain\\intbl{self.size}{keep}{left}{align}{text}\\cell"
                 )
                 texts += ["\\pard\\plain\\intbl\\cell"] * (cell.columns - 1)
                 continue
-            indent = round(cell.indent * self.table.indent * 20)
-            left = f"\\li{indent}" if indent else ""
-            text = (
-                self.wrapped(cell.text, cell.look)
-                if header
-                else self.props(cell.look) + self.text(cell.text)
-            )
+            if header:
+                align += props
+            else:
+                text = self.props(cell.look) + self.text(cell.text)
             texts.append(
                 f"\\pard\\plain\\intbl {self.size}{keep}{left}{align} {text}\\cell"
             )
@@ -157,9 +232,7 @@ class _Writer:
             f"\\clbrdr{side[0]}{self.border(getattr(look, f'border_{side}'))}"
             for side in _SIDES
         )
-        rest = ""
-        if look.background:
-            rest += f"\\clcbpat{self.color(look.background)}"
+        rest = self.shade(look)
         # Word reads the top padding under the name of the left one, and back.
         for name, letter in (
             ("top", "l"),
@@ -171,6 +244,9 @@ class _Writer:
             if pad is not None:
                 rest += f"\\clpad{letter}{round(pad * 20)}\\clpadf{letter}3"
         return borders, rest, _VALIGN[look.valign] if look.valign else ""
+
+    def shade(self, look: Look, word: str = "\\clcbpat") -> str:
+        return f"{word}{self.color(look.background)}" if look.background else ""
 
     def border(self, border: Border | None) -> str:
         if border is None:
@@ -185,6 +261,9 @@ class _Writer:
         return self.colors.index(color) + 1
 
     def props(self, look: Look) -> str:
+        return "".join(f"{token} " for token in self.tokens(look))
+
+    def tokens(self, look: Look) -> list[str]:
         tokens = [
             word
             for word, on in (
@@ -201,12 +280,14 @@ class _Writer:
             tokens.append(f"\\cf{self.color(look.color)}")
         if look.font and look.font != self.fonts[0]:
             tokens.append(f"\\f{self.fonts.index(look.font)}")
-        return "".join(f"{t} " for t in tokens)
+        return tokens
 
-    def wrapped(self, text: Text, look: Look) -> str:
-        props = self.props(look)
+    def wrapped(self, text: Text, look: Look) -> tuple[str, str]:
+        """What the paragraph says, and the text. Only the text is bold."""
         inner = self.text(text)
-        return f"{{{props}{inner}}}" if props and inner else inner
+        if look.bold and inner:
+            inner = f"{{\\b {inner}}}"
+        return "".join(self.tokens(replace(look, bold=None))), inner
 
     def text(self, text: Text) -> str:
         out = []
@@ -223,6 +304,8 @@ class _Writer:
             for count in [len(lines) - 1]
             for i, line in enumerate(lines)
         )
+        if piece.field:
+            text = f"{{\\field{{\\*\\fldinst {_FIELDS[piece.field]}}}}}"
         if piece.look is not None and (props := self.props(piece.look)):
             text = f"{{{props}{text}}}"
         if piece.script:
@@ -242,6 +325,10 @@ def _looks(table: Table) -> Iterable[Look]:
                 yield from _of(row.cells[column])
     for line in (*table.titles, *table.notes):
         yield from _of(line)
+    for band in (*table.page_header, *table.page_footer):
+        yield band.look
+        for _, text in band.slots:
+            yield from (p.look for p in text if p.look is not None)
 
 
 def _of(thing: Cell | Line) -> Iterable[Look]:

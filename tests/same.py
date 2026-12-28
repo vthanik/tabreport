@@ -1,0 +1,79 @@
+"""Write the files of R and Python in one way, to see only real differences."""
+
+import re
+
+BORDER = r"(?:\\brdr[a-z]+(?:\d+|<[^>]*>)?)+"
+ROW_LINE = r"\\trbrdr([lr])(" + BORDER + ")"
+PROGRAM = r"(?:\w+\.(?:R|py)|&lt;interactive&gt;|<interactive>)"
+STAMP = PROGRAM + r" \d{2}[A-Z]{3}\d{4} \d\d:\d\d:\d\d"
+
+
+def rtf(text: str) -> list[str]:
+    """The lines of an RTF file.
+
+    - Colours are named by their value. The order in the colour table is free.
+    - The outer lines of a row are on its first and last cell. R writes them on
+      the row, where a cell that says "no line" hides them in Word.
+    - A side without a line is not said.
+    """
+    text = re.sub(r"(?m)^\\cell$", r"\\pard\\plain\\intbl\\fs20\\cell", text)
+    text = re.sub(STAMP, "PROGRAM TIME", text)
+    table = re.search(r"\{\\colortbl;(.*?)\}\n", text)
+    colors = table[1].split(";") if table else []
+    text = text.replace(table[0], "") if table else text
+    text = re.sub(
+        r"\\(cf|clcbpat|cbpat|brdrcf)(\d+)",
+        lambda m: f"\\{m[1]}<{colors[int(m[2]) - 1]}>",
+        text,
+    )
+    out: list[str] = []
+    outer: dict[str, str] = {}
+    cells: list[int] = []
+    for line in text.splitlines():
+        if line.startswith("\\trowd"):
+            outer = dict(re.findall(ROW_LINE, line))
+            line = re.sub(ROW_LINE, "", line)
+            cells = []
+        elif "\\cellx" in line:
+            cells.append(len(out))
+        elif cells:
+            for side, at in (("l", cells[0]), ("r", cells[-1])):
+                if side in outer:
+                    out[at] = _with_line(out[at], side, outer[side])
+            cells = []
+        out.append(line)
+    return [_ordered(line) for line in out]
+
+
+def _with_line(cell: str, side: str, line: str) -> str:
+    cell = cell.replace(f"\\clbrdr{side}\\brdrnone", "")
+    return cell if f"\\clbrdr{side}" in cell else f"\\clbrdr{side}{line}{cell}"
+
+
+def _ordered(line: str) -> str:
+    """The borders of a cell in one order, without those that are not there."""
+    if "\\cellx" not in line:
+        return line
+    border = r"\\clbrdr[tblr]" + BORDER
+    if "\\clmrg" in line:
+        # A line inside a merged cell is not drawn.
+        line = re.sub(r"\\clbrdrl" + BORDER, "", line)
+    found = sorted(b for b in re.findall(border, line) if "brdrnone" not in b)
+    rest = re.sub(border, "", line)
+    merged = "".join(re.findall(r"\\clm(?:gf|rg)", rest))
+    return "".join(found) + merged + re.sub(r"\\clm(?:gf|rg)", "", rest)
+
+
+def word(text: str) -> list[str]:
+    """The elements of a part of a Word file, without what says nothing."""
+    text = re.sub(STAMP, "PROGRAM TIME", text)
+    text = text.replace(' w:space="0"', "").replace("<w:rPr></w:rPr>", "")
+    text = re.sub(r'<w:szCs w:val="\d+"/>', "", text)  # For Arabic and Hebrew only.
+    text = text.replace('w:color="auto"', 'w:color="212529"')
+    # The space at the sides of a cell that Word takes by itself.
+    text = text.replace(
+        '<w:tcMar><w:left w:w="108" w:type="dxa"/><w:right w:w="108" w:type="dxa"/>'
+        "</w:tcMar>",
+        "",
+    )
+    return text.replace("><", ">\n<").splitlines()

@@ -1,0 +1,1 @@
+{"model":["ANCOVA","MMRM","Cox PH","Bootstrap (1000 reps)"],"estimate":[-2.31,-2.45,0.81,-2.29],"lower_ci":[-3.42,null,0.68,-3.5],"upper_ci":[-1.2,null,0.97,-1.1],"p_value":[0.0042,0.0061,0.0087,0.005]}

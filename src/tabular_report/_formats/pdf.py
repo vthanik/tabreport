@@ -10,7 +10,7 @@ from reportlab.pdfgen.canvas import Canvas
 
 from .._model import Border, Table
 from .pdf_fonts import face
-from .pdf_layout import SCRIPT_SIZE, Band, Box, TextLine, lay_out
+from .pdf_layout import SCRIPT_SIZE, Band, Box, Layout, TextLine, lay_out, page_edge
 
 T = TypeVar("T")
 
@@ -41,25 +41,32 @@ def render(tables: Sequence[Table]) -> bytes:
     canvas.setCreator("tabular-report")
     canvas.setAuthor("")
     canvas.setSubject("")
-    for table in tables:
-        _draw(table, canvas)
+    layouts = [lay_out(table) for table in tables]
+    total = sum(len(layout.pages) for layout in layouts)
+    number = 1
+    for table, layout in zip(tables, layouts, strict=True):
+        _draw(table, layout, canvas, number, total)
+        number += len(layout.pages)
     canvas.save()
     return out.getvalue()
 
 
-def _draw(table: Table, canvas: Canvas) -> None:
-    layout = lay_out(table)
-    width, height = (t / 20 for t in table.page.twips)
-    top, right, bottom, left = (m / 20 for m in table.page.margin_twips)
+def _draw(
+    table: Table, layout: Layout, canvas: Canvas, number: int, total: int
+) -> None:
+    height = table.page.twips[1] / 20
+    _, _, bottom, left = (m / 20 for m in table.page.margin_twips)
     pen = _Pen(canvas)
-    free = width - left - right - table.edges[-1] / 20
-    # A table that is too wide starts at the margin, so nothing is lost on the left.
-    x = left + max(0.0, free / 2)
-    foot = bottom + sum(band.height for band in layout.notes)
+    foot = bottom + layout.foot
+    notes = foot + sum(band.height for band in layout.notes)
     for i, rows in enumerate(layout.pages):
         head = layout.head_later if i else layout.head
-        pen.bands([*head, *rows], x, height - top)
-        pen.bands(layout.notes, left, foot)
+        above = page_edge(table, table.page_header, number + i, total)
+        below = page_edge(table, table.page_footer, number + i, total)
+        pen.bands(above, left, height - layout.page_top)
+        pen.bands([*head, *rows], left + layout.left, height - layout.top)
+        pen.bands(layout.notes, left, notes)
+        pen.bands(below, left, foot)
         canvas.showPage()
 
 

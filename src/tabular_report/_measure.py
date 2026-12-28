@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import unicodedata
 from collections.abc import Sequence
 from functools import lru_cache
@@ -90,6 +91,20 @@ def widest_word(texts: Sequence[str], font: str, bold: bool, italic: bool) -> in
     return widest_line(list(words), font, bold, italic)
 
 
+def widest_part(labels: Sequence[str], font: str, bold: bool, italic: bool) -> int:
+    """As `widest_word` for labels, where Word breaks a line only at one space.
+
+    Spaces at the ends, and all but the last of several, stay with their word.
+    """
+    parts = {
+        part
+        for label in labels
+        for line in label.split("\n")
+        for part in re.sub(r"(?<=[^ ])( *) (?=[^ ])", r"\1\n", line).split("\n")
+    }
+    return widest_line(list(parts), font, bold, italic)
+
+
 def _room(widths: Sequence[float], available: float) -> float:
     """Up to 1 pt more for each column, from free room only.
 
@@ -103,11 +118,13 @@ def fit(
     least: Sequence[float],
     fixed: Sequence[bool],
     available: float,
+    full: bool = False,
 ) -> tuple[float, ...]:
     """Column widths in inches that fit on the page.
 
     ``natural`` is the width of a column with every text on one line, ``least``
     the width it can be wrapped to. A ``fixed`` column keeps its width.
+    With ``full``, the other columns grow until the table is as wide as the page.
     """
     out = list(natural)
     loose = [i for i, f in enumerate(fixed) if not f]
@@ -125,6 +142,11 @@ def fit(
         share = max(0.0, free) / sum(spare) if sum(spare) > 0 else 0.0
         for k, i in enumerate(loose):
             out[i] = low[k] + spare[k] * share
+        return tuple(out)
+    if full:
+        share = remaining / sum(out[i] for i in loose)
+        for i in loose:
+            out[i] *= share
         return tuple(out)
     more = _room([out[i] for i in loose], remaining)
     for i in loose:
