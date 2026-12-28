@@ -73,3 +73,27 @@ def test_a_space_that_no_look_carries_is_kept():
     one = table(Cell((Piece("a", Look(bold=True)), Piece(" "), Piece("b"))))
     assert "{\\b a} b\\cell" in rtf.render([one]).decode()
     assert pdf_lines(pdf.render([one])) == [["a b"]]
+
+
+def test_letters_have_room_below_them_in_word():
+    """1 pt of the space below the text belongs to the paragraph, not the cell."""
+    text = (Piece("g"),)
+    for look, after, below in (
+        (Look(pad_bottom=3), 20, 40),
+        (Look(pad_bottom=0.5), 10, 0),
+        (Look(pad_bottom=0), 0, 0),
+        # Turned text has its last line at the side.
+        (Look(pad_bottom=3, rotate=90), 0, 60),
+    ):
+        one = table(Cell(text, look))
+        in_rtf = rtf.render([one]).decode()
+        assert f"\\clpadb{below}\\" in in_rtf
+        assert ("\\sa" in in_rtf) == bool(after)
+        assert not after or f"\\sa{after}" in in_rtf
+        word = docx_parts(docx.render([one]))["word/document.xml"]
+        word = word if isinstance(word, str) else word.decode()
+        assert f'<w:bottom w:w="{below}"' in word
+        assert ('w:after="' in word) == bool(after)
+        assert not after or f'w:after="{after}"' in word
+        quarto = docx.fragment([one])
+        assert f'<w:spacing w:before="0" w:after="{after}"' in quarto
