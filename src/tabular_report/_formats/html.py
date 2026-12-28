@@ -14,7 +14,7 @@ from html import escape
 
 from .._measure import FAMILIES, generic
 from .._model import Border, Cell, Image, Line, Look, Piece, Row, Table, Text
-from . import above
+from . import above, inset
 
 _GENERIC = {"sans": "sans-serif", "serif": "serif", "mono": "monospace"}
 _SIDES = ("top", "right", "bottom", "left")
@@ -77,7 +77,8 @@ def _table(table: Table, converted: bool, below: bool) -> str:
     elif lines:
         caption = "".join(_line(line) for line in lines)
         caption = f'<caption style="{_TITLES}">{caption}</caption>'
-    head = "".join(_row(row, table, "th") for row in header)
+    short = not converted
+    head = "".join(_row(row, table, "th", short and inset(row)) for row in header)
     inner = "".join(_row(row, table, "td") for row in body)
     notes = _notes(table)
     parts = [caption, f"<colgroup>{columns}</colgroup>"]
@@ -132,12 +133,14 @@ def _line(line: Line) -> str:
     return f'<div style="{_css(look)}">{_text(line.text, line.look)}</div>'
 
 
-def _row(row: Row, table: Table, tag: str) -> str:
-    cells = "".join(_cell(cell, row, table, tag) for cell in row.cells if cell.rows > 0)
+def _row(row: Row, table: Table, tag: str, short: bool = False) -> str:
+    cells = "".join(
+        _cell(cell, row, table, tag, short) for cell in row.cells if cell.rows > 0
+    )
     return f'<tr style="background:none">{cells}</tr>'
 
 
-def _cell(cell: Cell, row: Row, table: Table, tag: str) -> str:
+def _cell(cell: Cell, row: Row, table: Table, tag: str, short: bool) -> str:
     own = cell.look
     side = table.page.pad_side
     pads = [
@@ -163,7 +166,15 @@ def _cell(cell: Cell, row: Row, table: Table, tag: str) -> str:
     spans += f' rowspan="{cell.rows}"' if cell.rows > 1 else ""
     if tag == "th":
         spans += f' scope="{"colgroup" if cell.columns > 1 else "col"}"'
-    return f'<{tag}{spans} style="{_css(look)}">{_text(cell.text, own)}</{tag}>'
+    text = _text(cell.text, own)
+    if short and cell.rows == 1 and own.border_bottom:
+        # As wide as the room for the text, so that it touches no line beside it.
+        line = {"border-bottom": look.pop("border-bottom")}
+        line["padding-bottom"] = f"{pads[2]:g}pt"
+        look["padding"] = " ".join(f"{pad:g}pt" for pad in (*pads[:2], 0, pads[3]))
+        look["vertical-align"] = "bottom"
+        text = f'<div style="{_css(line)}">{text}</div>'
+    return f'<{tag}{spans} style="{_css(look)}">{text}</{tag}>'
 
 
 # ---- looks ------------------------------------------------------------------

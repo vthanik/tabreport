@@ -22,7 +22,7 @@ from .._model import (
     Text,
 )
 from .._text import merge
-from . import above, row_height
+from . import above, inset, row_height
 from .pdf_fonts import Face, face
 
 _SLACK = 0.06
@@ -249,10 +249,7 @@ def _band(row: Row, edges: Sequence[float], table: Table, least: float) -> Band:
         )
     least = least if row.height is None else row.height
     height = max(least, *(box.height for box in boxes if box.rows == 1), 0.0)
-    # A line between the columns would not meet a rule that is shorter.
-    lines = any(c.look.border_left or c.look.border_right for c in row.cells)
-    inset = row.kind == "spanner" and not lines
-    return Band(tuple(boxes), height, row.kind == "blank", row.keep, inset)
+    return Band(tuple(boxes), height, row.kind == "blank", row.keep, inset(row))
 
 
 def _spans(bands: list[Band]) -> list[Band]:

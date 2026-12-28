@@ -7,6 +7,7 @@ import re
 import pandas as pd
 import pytest
 from examples import EXAMPLES
+from great_tables import GT
 from readers import docx_rows, html_read, html_rows, plain
 from tables import by_sex, demo
 
@@ -141,6 +142,30 @@ def test_quarto_warns_about_latex(quarto):
     quarto("pdf")
     with pytest.warns(tr.TabularReportWarning, match="format: typst"):
         demo()._repr_html_()
+
+
+def test_lines_under_two_headings_do_not_touch():
+    report = EXAMPLES["lab-shift"]()
+    top = re.search(r"<thead.*?</tr>", report._repr_html_())[0]
+    cells = re.findall(r'<th[^>]* style="([^"]*)">(.*?)</th>', top)
+    lined = [cell for cell in cells if "border-bottom" in "".join(cell)]
+    assert len(lined) == 2
+    for look, inside in lined:
+        # Inside the cell, so that the line is as wide as the room for the text.
+        assert "border-bottom" not in look
+        assert inside.startswith('<div style="border-bottom:0.75pt solid')
+    # With lines between the columns, the line goes from one to the next.
+    grid = re.search(r"<thead.*?</tr>", report.page(lines="grid")._repr_html_())[0]
+    assert "<div" not in grid
+
+
+def test_the_line_under_a_label_beside_a_heading_is_full():
+    # In a great_tables table such a label covers both rows of the header.
+    gt = GT(SMALL).tab_spanner("Number", ["b"])
+    view = tr.Report(gt)._repr_html_()
+    label = re.search(r'<th rowspan="2"[^>]* style="([^"]*)">(.*?)</th>', view)
+    assert "border-bottom" in label[1] and "<div" not in label[2]
+    assert '<div style="border-bottom' in view
 
 
 def test_tables_below_each_other_have_space_between_them():
