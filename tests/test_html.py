@@ -140,3 +140,10 @@ def test_quarto_warns_about_latex(quarto):
     quarto("pdf")
     with pytest.warns(tr.TabularReportWarning, match="format: typst"):
         demo()._repr_html_()
+
+
+def test_the_view_shows_no_scrollbar_and_stands_in_the_middle():
+    view = tr.Report(SMALL)._repr_html_()
+    box, table = view.split("<table")[:2]
+    assert "overflow-x:auto;scrollbar-width:none;" in box
+    assert "margin:0 auto;" in table.split(">")[0]

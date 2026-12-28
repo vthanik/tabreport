@@ -21,7 +21,6 @@ theme:
     - navigation.sections
     - navigation.indexes
     - navigation.footer
-    - navigation.top
     - toc.follow
     - content.code.copy
     - search.suggest

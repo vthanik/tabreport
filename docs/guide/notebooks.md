@@ -22,6 +22,7 @@ demo = tr.data.demographics()
 ```
 
 This is the view for a screen: one long table without pages. To see the pages, save a PDF.
+A table that is wider than the screen can be moved sideways. It shows no scrollbar.
 
 If you want the file and not the view, end the cell with `.save("demo.pdf");`. The
 semicolon at the end hides the view.
