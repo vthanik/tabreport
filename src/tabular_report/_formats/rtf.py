@@ -21,7 +21,7 @@ from .._model import (
     Table,
     Text,
 )
-from . import above, row_height, turned
+from . import above, row_height, tail, turned
 
 _CLASS = {"sans": "fswiss\\fprq2", "serif": "froman\\fprq2", "mono": "fmodern\\fprq1"}
 _ALIGN = {"left": "\\ql", "center": "\\qc", "right": "\\qr"}
@@ -224,7 +224,9 @@ class _Writer:
                 out.append(f"{''.join(parts)}\\cellx{next(edges)}")
             align = _ALIGN[cell.look.align or "left"]
             indent = round(cell.indent * self.table.indent * 20)
-            left = f"\\li{indent}" if indent else ""
+            low = 0 if spanner and not cell.text else tail(cell.look)
+            left = f"\\sa{low}" if low else ""
+            left += f"\\li{indent}" if indent else ""
             props, text = self.wrapped(cell.text, cell.look)
             if cell.columns > 1 or spanner:
                 text = f"{props} {text}" if text or spanner else ""
@@ -257,7 +259,8 @@ class _Writer:
         ):
             pad = getattr(look, f"pad_{name}")
             if pad is not None:
-                rest += f"\\clpad{letter}{round(pad * 20)}\\clpadf{letter}3"
+                size = round(pad * 20) - (tail(look) if name == "bottom" else 0)
+                rest += f"\\clpad{letter}{size}\\clpadf{letter}3"
         return borders, rest, _VALIGN[look.valign] if look.valign else ""
 
     def shade(self, look: Look, word: str = "\\clcbpat") -> str:

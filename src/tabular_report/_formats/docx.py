@@ -23,7 +23,7 @@ from .._model import (
     Table,
     Text,
 )
-from . import above, turned
+from . import above, tail, turned
 
 _XML = '<?xml version="1.0" encoding="UTF-8"?>\n'
 _OFFICE = "http://schemas.openxmlformats.org/officeDocument/2006"
@@ -312,6 +312,11 @@ class _Writer:
             f"{self.text(line.text, own)}</w:p>"
         )
 
+    def after(self, low: int) -> str:
+        if self.tight:
+            return self.tight.replace('w:after="0"', f'w:after="{low}"')
+        return f'<w:spacing w:after="{low}"/>' if low else ""
+
     def span(self, count: int | None, rows: int = 1) -> str:
         count = len(self.widths) if count is None else count
         over = f'<w:gridSpan w:val="{count}"/>' if count > 1 else ""
@@ -342,16 +347,18 @@ class _Writer:
         )
         borders = f"<w:tcBorders>{borders}</w:tcBorders>" if borders else ""
         side = self.table.page.pad_side
+        low = 0 if empty else tail(look)
         pads = {
             "top": look.pad_top,
             "left": side if look.pad_left is None else look.pad_left,
             "bottom": look.pad_bottom,
             "right": side if look.pad_right is None else look.pad_right,
         }
+        sizes = {name: round(pad * 20) for name, pad in pads.items() if pad is not None}
+        if low:
+            sizes["bottom"] -= low
         margins = "".join(
-            f'<w:{name} w:w="{round(pad * 20)}" w:type="dxa"/>'
-            for name, pad in pads.items()
-            if pad is not None
+            f'<w:{name} w:w="{size}" w:type="dxa"/>' for name, size in sizes.items()
         )
         valign = (
             f'<w:vAlign w:val="{_VALIGN[look.valign]}"/>'
@@ -369,7 +376,7 @@ class _Writer:
         turn = f'<w:textDirection w:val="{_TURN[look.rotate]}"/>' if look.rotate else ""
         paragraph = (
             f"<w:p><w:pPr>{'<w:keepNext/>' if row.keep else ''}"
-            f"{self.tight}{left}{align}{end}</w:pPr>"
+            f"{self.after(low)}{left}{align}{end}</w:pPr>"
             f"{self.text(text, _props(look))}</w:p>"
         )
         return (

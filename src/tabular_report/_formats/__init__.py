@@ -12,6 +12,17 @@ def row_height(size: float) -> float:
     return size * 1.2 + 1
 
 
+def tail(look: Look) -> int:
+    """How much of the space below the text belongs to its paragraph, in twips.
+
+    Word draws a line only down to the bottom of its box, rounded to whole pixels,
+    and not into the space of the cell: letters such as "g" lose their lowest pixels.
+    1 pt in the paragraph keeps them whole. The cell gives it up, so the row stays
+    as high.
+    """
+    return 0 if look.rotate else min(20, round((look.pad_bottom or 0) * 20))
+
+
 def turned(look: Look) -> Look:
     """The same place in a cell with turned text, whose lines run up or down.
 
