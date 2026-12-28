@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import re
 import zipfile
 from collections.abc import Sequence
 from importlib.resources import files
@@ -80,9 +81,9 @@ def render(tables: Sequence[Table]) -> bytes:
         "docProps/core.xml": _core(table),
         "word/document.xml": document,
         "word/_rels/document.xml.rels": writer.link_part(),
-        "word/fontTable.xml": _font_table(table.page),
+        "word/fontTable.xml": _font_table(writer.pages),
         "word/settings.xml": _settings(),
-        "word/styles.xml": _styles(table.page),
+        "word/styles.xml": _styles(writer.pages),
         "word/theme/theme1.xml": files("tabular_report")
         .joinpath("_data/theme1.xml")
         .read_text("utf-8"),
@@ -91,12 +92,14 @@ def render(tables: Sequence[Table]) -> bytes:
             "<w:doNotSaveAsSingleFile/></w:webSettings>"
         ),
     }
-    for name, links in writer.edges.items():
+    for name, one in writer.edges.items():
+        writer.use(one)
+        links: list[tuple[str, str, str]] = []
         writer.current = links
-        made = writer.header() if name == "header" else writer.footer()
-        parts[f"word/{name}1.xml"] = made
+        made = writer.header() if name.startswith("header") else writer.footer()
+        parts[f"word/{name}.xml"] = made
         if links:
-            parts[f"word/_rels/{name}1.xml.rels"] = _links(links)
+            parts[f"word/_rels/{name}.xml.rels"] = _links(links)
     parts |= {name: data for data, name in writer.media.items()}
     parts["[Content_Types].xml"] = _content_types(
         [*writer.edges],
@@ -137,7 +140,10 @@ class _Writer:
         self.embedded = embedded
         self.tight = _TIGHT if embedded else ""
         self.empty = f"<w:p><w:pPr>{_TIGHT}</w:pPr></w:p>" if embedded else "<w:p/>"
-        self.use(tables[0])
+        self.pages = list(
+            dict.fromkeys((t.page.font, t.page.font_size) for t in tables)
+        )
+        """The fonts of the tables. The first is that of the file."""
         self.links: list[tuple[str, str, str]] = [
             ("styles", "styles.xml", ""),
             ("settings", "settings.xml", ""),
@@ -145,13 +151,21 @@ class _Writer:
             ("fontTable", "fontTable.xml", ""),
             ("webSettings", "webSettings.xml", ""),
         ]
-        self.edges: dict[str, list[tuple[str, str, str]]] = {}
-        """The links of the header and the footer of the paper, if there are any."""
-        if self.table.page_header:
-            self.edges["header"] = []
-        if self.table.notes or self.table.page_footer:
-            self.edges["footer"] = []
-        self.links += [(name, f"{name}1.xml", "") for name in self.edges]
+        self.edges: dict[str, Table] = {}
+        """The headers and footers of the paper, each with a table that has it."""
+        self.names: dict[tuple[object, ...], str] = {}
+        for kind in ("header", "footer"):
+            keys = [_edge(table, kind) for table in tables]
+            # A section without one would take the one before it, so if any table has
+            # one, the others get an empty one.
+            if any(any(key[2:4]) for key in keys):
+                for key, table in zip(keys, tables, strict=True):
+                    if key not in self.names:
+                        count = sum(name.startswith(kind) for name in self.edges)
+                        self.names[key] = f"{kind}{count + 1}"
+                        self.edges[self.names[key]] = table
+        self.links += [(n[:6], f"{n}.xml", "") for n in self.edges]
+        self.use(tables[0])
         self.current = self.links
         self.media: dict[bytes, str] = {}
         """The file of each picture."""
@@ -160,19 +174,21 @@ class _Writer:
     def use(self, table: Table) -> None:
         self.table = table
         self.widths = [b - a for a, b in pairwise((0, *table.edges))]
+        self.style = self.pages.index((table.page.font, table.page.font_size))
 
     # ---- parts --------------------------------------------------------------
 
     def document(self) -> str:
         parts: list[str] = []
+        section = ""
         for table in self.tables:
             self.use(table)
             # The end of a section stands in the paragraph after its table.
             if parts:
-                section = self.section(table.page)
                 parts.append(f"<w:p><w:pPr>{section}</w:pPr></w:p>")
-            parts.append(self.one())
-        parts.append(self.section(self.table.page))
+            parts.append(self.styled(self.one()))
+            section = self.section(table.page)
+        parts.append(section)
         return (
             f"{_XML}<w:document {_NAMES}><w:body>{''.join(parts)}</w:body></w:document>"
         )
@@ -200,10 +216,12 @@ class _Writer:
         width, height = page.twips
         top, right, bottom, left = page.margin_twips
         turned = ' w:orient="landscape"' if page.orientation == "landscape" else ""
-        names = [entry[0] for entry in self.links]
+        targets = [entry[1] for entry in self.links]
         ends = "".join(
-            f'<w:{name}Reference r:id="rId{names.index(name) + 1}" w:type="default"/>'
-            for name in self.edges
+            f'<w:{kind}Reference r:id="rId{targets.index(f"{name}.xml") + 1}" '
+            'w:type="default"/>'
+            for kind in ("header", "footer")
+            if (name := self.names.get(_edge(self.table, kind)))
         )
         head = max(360, top - round(page.font_size * 28))
         return (
@@ -216,7 +234,7 @@ class _Writer:
 
     def header(self) -> str:
         bands = "".join(self.band(b, "bottom") for b in self.table.page_header)
-        return f"{_XML}<w:hdr {_NAMES}>{bands}</w:hdr>"
+        return f"{_XML}<w:hdr {_NAMES}>{self.styled(bands or '<w:p/>')}</w:hdr>"
 
     def footer(self) -> str:
         out = []
@@ -227,7 +245,24 @@ class _Writer:
             if last := notes[-1].look.border_bottom:
                 out += [self.rule(last), _THIN]
         out += [self.band(band, "top") for band in self.table.page_footer]
-        return f"{_XML}<w:ftr {_NAMES}>{''.join(out)}</w:ftr>"
+        inner = self.styled("".join(out) or "<w:p/>")
+        return f"{_XML}<w:ftr {_NAMES}>{inner}</w:ftr>"
+
+    def styled(self, xml: str) -> str:
+        """The paragraphs of a table whose font is not that of the file.
+
+        They get styles of their own, also because an empty one is as high as the font
+        of its style.
+        """
+        if not self.style:
+            return xml
+
+        def named(found: re.Match[str]) -> str:
+            name = f'<w:pStyle w:val="{found[1] or "Tabular"}{self.style + 1}"/>'
+            end = "</w:pPr></w:p>" if found[0] == "<w:p/>" else ""
+            return f"<w:p><w:pPr>{name}{end}"
+
+        return re.sub(r'<w:p/>|<w:p><w:pPr>(?:<w:pStyle w:val="(\w+)"/>)?', named, xml)
 
     def rule(self, border: Border | None) -> str:
         """A line beside the notes, as wide as the table and not as the page."""
@@ -459,6 +494,20 @@ class _Writer:
         )
 
 
+def _edge(table: Table, kind: str) -> tuple[object, ...]:
+    """All that the header or footer of the paper needs. Tables with the same share it.
+
+    At 2 and 3 is what it prints.
+    """
+    if kind == "header":
+        return kind, table.page, table.page_header, ()
+    notes = table.notes
+    lines = notes and (notes[0].look.border_top or notes[-1].look.border_bottom)
+    width = (table.place, table.edges[-1:]) if lines else ()
+    look = (table.gaps.notes_above if notes else 0, width)
+    return kind, table.page, table.page_footer, notes, look
+
+
 def _run(props: dict[str, str], more: str = "") -> str:
     inner = "".join(props[name] for name in _ORDER if name in props) + more
     return f"<w:rPr>{inner}</w:rPr>" if inner else ""
@@ -546,7 +595,7 @@ def _content_types(edges: Sequence[str], kinds: Sequence[str]) -> str:
         "word/theme/theme1.xml": f"{office}.theme+xml",
         "word/webSettings.xml": f"{word}.webSettings+xml",
     }
-    parts |= {f"word/{name}1.xml": f"{word}.{name}+xml" for name in edges}
+    parts |= {f"word/{name}.xml": f"{word}.{name[:6]}+xml" for name in edges}
     pictures = "".join(
         f'<Default Extension="{kind}" ContentType="image/{kind}"/>' for kind in kinds
     )
@@ -587,11 +636,15 @@ def _core(table: Table) -> str:
     )
 
 
-def _font_table(page: Page) -> str:
-    known = generic(page.font)
+def _font_table(pages: Sequence[tuple[str, float]]) -> str:
+    fonts = dict.fromkeys(_font(font) for font, _ in pages)
+    return f"{_XML}<w:fonts {_NAMES}>{''.join(fonts)}</w:fonts>"
+
+
+def _font(name: str) -> str:
+    known = generic(name)
     if known is None:
-        font = f"<w:font w:name={quoteattr(page.font)}/>"
-        return f"{_XML}<w:fonts {_NAMES}>{font}</w:fonts>"
+        return f"<w:font w:name={quoteattr(name)}/>"
     kind = known[1]
     names = FAMILIES[kind]
     panose, group, pitch, first, second = _FACES[kind]
@@ -605,7 +658,7 @@ def _font_table(page: Page) -> str:
             'w:usb2="00000009" w:usb3="00000000" w:csb0="000001FF" '
             'w:csb1="00000000"/></w:font>'
         )
-    return f"{_XML}<w:fonts {_NAMES}>{''.join(out)}</w:fonts>"
+    return "".join(out)
 
 
 def _settings() -> str:
@@ -617,11 +670,34 @@ def _settings() -> str:
     )
 
 
-def _styles(page: Page) -> str:
-    half = round(page.font_size * 2)
+def _styles(pages: Sequence[tuple[str, float]]) -> str:
+    font, size = pages[0]
+    half = round(size * 2)
+    more = ""
+    for i, (other, points) in enumerate(pages[1:], 2):
+        own = round(points * 2)
+        more += (
+            f'<w:style w:type="paragraph" w:customStyle="1" w:styleId="Tabular{i}">'
+            f'<w:name w:val="Tabular {i}"/><w:basedOn w:val="Normal"/><w:qFormat/>'
+            f'<w:rPr>{_face(other)}<w:sz w:val="{own}"/><w:szCs w:val="{own}"/>'
+            "</w:rPr></w:style>"
+        )
+        for key, name, look in (
+            (
+                "Title",
+                "Title",
+                '<w:pPr><w:jc w:val="center"/></w:pPr><w:rPr><w:b/></w:rPr>',
+            ),
+            ("Foot", "Footnote", '<w:pPr><w:jc w:val="left"/></w:pPr>'),
+        ):
+            more += (
+                '<w:style w:type="paragraph" w:customStyle="1" '
+                f'w:styleId="Tabular{key}{i}"><w:name w:val="Tabular {name} {i}"/>'
+                f'<w:basedOn w:val="Tabular{i}"/><w:qFormat/>{look}</w:style>'
+            )
     return (
         f"{_XML}<w:styles {_NAMES}><w:docDefaults><w:rPrDefault><w:rPr>"
-        f'{_face(page.font)}<w:sz w:val="{half}"/><w:szCs w:val="{half}"/>'
+        f'{_face(font)}<w:sz w:val="{half}"/><w:szCs w:val="{half}"/>'
         '<w:lang w:val="en-US" w:eastAsia="en-US" w:bidi="ar-SA"/>'
         "</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr>"
         '<w:spacing w:after="0" w:line="240" w:lineRule="auto"/>'
@@ -640,5 +716,6 @@ def _styles(page: Page) -> str:
         '<w:style w:type="character" w:styleId="Hyperlink">'
         '<w:name w:val="Hyperlink"/><w:basedOn w:val="DefaultParagraphFont"/>'
         '<w:uiPriority w:val="99"/><w:unhideWhenUsed/><w:rPr>'
-        '<w:color w:val="0563C1"/><w:u w:val="single"/></w:rPr></w:style></w:styles>'
+        '<w:color w:val="0563C1"/><w:u w:val="single"/></w:rPr></w:style>'
+        f"{more}</w:styles>"
     )

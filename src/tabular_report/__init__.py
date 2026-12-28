@@ -6,7 +6,7 @@ Start with ``tr.Report(df).save("table.pdf")``.
 from . import data
 from ._errors import TabularReportError, TabularReportWarning
 from ._journal import journal
-from ._report import Report
+from ._report import Report, save
 from ._text import markdown
 
 __all__ = [
@@ -16,5 +16,6 @@ __all__ = [
     "data",
     "journal",
     "markdown",
+    "save",
 ]
 __version__ = "0.1.0.dev0"

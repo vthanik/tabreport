@@ -32,6 +32,13 @@ class Frame:
                 f"great_tables table, not {type(data).__name__!r}."
             ) from None
         self.native: Any = data
+        labels = getattr(data, "attrs", {}).get("labels")
+        self.labels: dict[str, str] = {
+            name: label
+            for name, label in (labels if isinstance(labels, Mapping) else {}).items()
+            if isinstance(label, str)
+        }
+        """The labels that a pandas data frame carries."""
         self.frame = frame
         self.names: tuple[str, ...] = tuple(frame.columns)
         if not self.names:

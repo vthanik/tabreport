@@ -80,7 +80,7 @@ nav:
   # lists
   - Reference:
       - reference/index.md
-      - The report: [reference/report.md, reference/save.md]
+      - The report: [reference/report.md, reference/save.md, reference/save_all.md]
       - Steps:
           - reference/title.md
           - reference/big_n.md

@@ -7,6 +7,7 @@ then `.save(...)`.
 |---|---|
 | [`tr.Report()`](report.md) | Start a report from a data frame or a `great_tables` table |
 | [`.save()`](save.md) | Write PDF, Word, RTF, Markdown or HTML files |
+| [`tr.save()`](save_all.md) | Write several tables to one file |
 
 | | |
 |---|---|

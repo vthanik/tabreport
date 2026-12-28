@@ -19,3 +19,6 @@ columns = {"stat_label": "Statistic", "placebo": "Placebo", "Total": "Total"}
     .footnote("SD = standard deviation.", rows={"stat_label": "Mean (SD)"})
 )
 ```
+
+`own_page=True` prints long notes on a page after the table. The
+[guide](../guide/notes.md#long-notes-on-a-page-of-their-own) shows such a page.

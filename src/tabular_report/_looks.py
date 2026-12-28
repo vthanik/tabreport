@@ -6,6 +6,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import replace
 from typing import Any
 
+from ._errors import InputError
 from ._lines import OFF, without_off
 from ._model import Border, Look
 from ._settings import COLUMN_ONLY, Part, Settings, Style
@@ -52,6 +53,18 @@ def part_look(says: Settings, part: Part, base: Look, row: int | None = None) ->
         if style.part == part and picked:
             base = laid(base, style.settings)
     return base
+
+
+def line_looks(says: Settings, part: Part, base: Look, count: int) -> list[Look]:
+    """The look of each line of the title or of the footnotes."""
+    out = [base] * count
+    for style in says.styles:
+        if style.part == part:
+            for number in style.rows or range(1, count + 1):
+                if number > count:
+                    raise InputError(f"style(): the {part} has no line {number}.")
+                out[number - 1] = laid(out[number - 1], style.settings)
+    return out
 
 
 def block(looks: Sequence[Look], top: Border | None = None) -> list[Look]:

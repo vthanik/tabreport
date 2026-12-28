@@ -1,15 +1,16 @@
 """The 36 examples of the website, which are also in the articles of the R package.
 
 Each file in docs/examples/ runs by itself. tools/make_examples.R stores R's files
-for the same tables in tests/examples/. The timetable is made with great_tables, so
-there is no R file for it.
+for the same tables in tests/examples/. There is none for the timetable, which is made
+with great_tables, and for tables that R splits over pages in another way.
 """
 
 from pathlib import Path
 
 HERE = Path(__file__).parent / "examples"
 FILES = sorted((HERE.parents[1] / "docs/examples").glob("*.py"))
-FILES = [path for path in FILES if path.stem != "timetable"]
+ONLY_HERE = {"timetable", "listing-pages", "column-pages"}
+FILES = [path for path in FILES if path.stem not in ONLY_HERE]
 
 
 def _report(path):

@@ -53,7 +53,14 @@ def as_border(value: object, where: str) -> Border:
         elif word in STYLES:
             key, found = "style", word
         else:
-            key, found = "color", as_hex(word)
+            try:
+                key, found = "color", as_hex(word)
+            except InputError:
+                raise InputError(
+                    f"{where}= does not know {word!r}. A line has up to three words: "
+                    f"how thick, such as '1pt', what kind ({', '.join(STYLES)}), and a "
+                    f"colour, such as 'navy' or '#1F4E79'."
+                ) from None
         if key in said:
             raise InputError(f"{where}= has two of the same kind in {value!r}.")
         said[key] = found

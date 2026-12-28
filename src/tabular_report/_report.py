@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 import tempfile
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
 from typing import IO, Any, Final, Literal
@@ -18,7 +18,7 @@ from ._lines import as_border, as_lines
 from ._measure import FAMILIES, family
 from ._model import Table
 from ._quarto import quarto_target
-from ._resolve import resolve
+from ._resolve import notes_page, resolve
 from ._settings import (
     COLUMN_ONLY,
     SPACING,
@@ -78,8 +78,9 @@ class Report:
         data: A pandas, Polars or other data frame, with one row for each row of the
             table. Or a finished ``great_tables`` table.
         columns: Which columns to print, in which order, and their labels: ``{"name
-            in the data": "Label"}``. A list of names prints the names themselves.
-            Without it, every column is printed.
+            in the data": "Label"}``. With a list of names, or without it, the label is
+            the one that a pandas data frame has in ``df.attrs["labels"]``, or else the
+            name. Without it, every column is printed.
     """
 
     __slots__ = ("_frame", "_says", "_styled")
@@ -98,13 +99,13 @@ class Report:
         self._styled = None
         self._frame = Frame(data)
         if columns is None:
-            labels = {name: name for name in self._data.names}
+            labels = self._own_labels(self._data.names)
         elif isinstance(columns, Mapping):
             labels = dict(columns)
         elif isinstance(columns, str):
             raise InputError(f"columns= needs a list: columns=[{columns!r}].")
         else:
-            labels = {name: name for name in columns}
+            labels = self._own_labels(columns)
             if len(labels) != len(columns):
                 raise InputError("columns= names a column twice.")
         if not labels:
@@ -114,6 +115,9 @@ class Report:
             if not isinstance(label, str):
                 raise InputError(f"The label of column {name!r} must be text.")
         self._says = Settings(columns=tuple(labels.items()))
+
+    def _own_labels(self, names: Iterable[str]) -> dict[str, str]:
+        return {name: self._data.labels.get(name, name) for name in names}
 
     def _with(self, **changes: Any) -> Report:
         new = object.__new__(type(self))
@@ -179,6 +183,7 @@ class Report:
         columns: str | Sequence[str] | None = None,
         spanner: str | Sequence[str] | None = None,
         part: Literal["header", "group", "section", "title"] | None = None,
+        own_page: bool = False,
     ) -> Report:
         """Lines under the table. Every call adds lines.
 
@@ -193,9 +198,17 @@ class Report:
             spanner: Marks a heading over columns, by its text.
             part: Marks another place: the group headings, the section line or the
                 title.
+            own_page: Prints these lines on a page of their own after the table, so that
+                many long notes do not take the room of its rows. For lines without a
+                place.
         """
         texts = _lines(lines, "footnote()")
-        if all(x is None for x in (rows, columns, spanner, part)):
+        plain = all(x is None for x in (rows, columns, spanner, part))
+        if own_page:
+            if not plain:
+                raise InputError("footnote(): own_page= is for lines without a place.")
+            return self._with(own_notes=(*self._says.own_notes, *texts))
+        if plain:
             return self._with(notes=(*self._says.notes, *texts))
         if part not in (None, "header", "group", "section", "title"):
             raise InputError(
@@ -220,7 +233,8 @@ class Report:
         if where not in _ACCEPTS or (part == "spanner" and spanner is None):
             known = ", ".join(repr(name) for name in _ACCEPTS if name != "spanner")
             raise InputError(f"{step}: part= is one of {known}.")
-        if rows is not None and where not in _WITH_ROWS:
+        by_line = step == "style()" and where in ("title", "footnote")
+        if rows is not None and not by_line and where not in _WITH_ROWS:
             raise InputError(f"{step}: rows= cannot be used with a {where}.")
         if columns is not None and where not in _WITH_COLUMNS:
             raise InputError(f"{step}: columns= cannot be used with a {where}.")
@@ -229,8 +243,11 @@ class Report:
             columns = (columns,) if isinstance(columns, str) else tuple(columns)
             for name in columns:
                 self._data.check(name, step)
-        mask = None if rows is None else self._data.rows(rows)
-        return where, columns, mask, labels
+        if rows is None:
+            return where, columns, None, labels
+        if by_line:
+            return where, columns, _numbers(rows, where), labels
+        return where, columns, self._data.rows(rows), labels
 
     def big_n(self, counts: Mapping[str, Any], text: str | None = None) -> Report:
         """The number of subjects under a column label, such as ``N=86``.
@@ -320,6 +337,7 @@ class Report:
         border_left: str | None = _NOT_SAID,
         border_right: str | None = _NOT_SAID,
         width: float | str | None = _NOT_SAID,
+        wrap: bool | None = _NOT_SAID,
         indent_by: str | None = _NOT_SAID,
         format: str | Callable[[Any], Any] | None = _NOT_SAID,
         missing: str | None = _NOT_SAID,
@@ -331,7 +349,8 @@ class Report:
 
         Args:
             rows: Which rows: ``{"column": value}``, a condition such as ``pl.col("n") >
-                10``, or a function that gets the data frame.
+                10``, or a function that gets the data frame. With ``part="title"`` or
+                ``part="footnote"``, the number of a line, or a list of numbers.
             columns: Which columns. One name or a list. Also works with
                 ``part="header"``.
             cells: Cells picked by their own values, in many columns at once:
@@ -351,15 +370,20 @@ class Report:
             align: ``"decimal"`` puts the decimal points below each other. Columns of
                 numbers and columns named in ``.big_n()`` have it already.
             valign: Where the text stands in a cell that is higher than the text.
-            border: All four sides, such as ``"1pt solid navy"``. The line can be
-                ``solid``, ``dashed``, ``dotted``, ``double`` or ``dashdot``. ``None``
-                takes it away.
-            border_top: This side only. It wins over ``border``.
-            border_bottom: This side only.
-            border_left: This side only.
-            border_right: This side only.
+            border: A line on all four sides, such as ``"1pt solid navy"``: how thick,
+                what kind and which colour, in any order. The kinds are ``solid``,
+                ``dashed``, ``dotted``, ``double`` and ``dashdot``. What you leave out
+                is ``0.5pt``, ``solid`` and nearly black, so ``"1pt"`` is a solid,
+                nearly black line. ``None`` takes the line away.
+            border_top: The upper side only, written like ``border``, and it wins over
+                ``border``.
+            border_bottom: The lower side only.
+            border_left: The left side only.
+            border_right: The right side only.
             width: The width of whole columns, in inches, or such as ``"40%"`` of the
                 page.
+            wrap: ``False`` keeps the text of whole columns on one line. Other columns
+                wrap first if the table is too wide.
             indent_by: A column of the data with the level of each row: 0, 1, 2.
             format: A number format such as ``",.2f"``, or a function that gets one
                 value. For whole columns.
@@ -378,6 +402,7 @@ class Report:
             "valign": valign,
             **dict.fromkeys(_EDGES, border),
             "width": width,
+            "wrap": wrap,
             "indent_by": indent_by,
             "format": format,
             "missing": missing,
@@ -433,7 +458,7 @@ class Report:
             raise InputError("style(): font_size= must be more than 0.")
         if said.get("valign") not in ("top", "middle", "bottom", None):
             raise InputError("style(): valign= is 'top', 'middle' or 'bottom'.")
-        for name in ("bold", "italic", "underline"):
+        for name in ("bold", "italic", "underline", "wrap"):
             if not isinstance(said.get(name), bool | None):
                 raise InputError(f"style(): {name}= must be True, False or None.")
         sides = ("left", "center", "right", "decimal", None)
@@ -461,9 +486,11 @@ class Report:
         margins: float | Sequence[float] = _NOT_SAID,
         font: str = _NOT_SAID,
         font_size: float = _NOT_SAID,
+        rows_per_page: int | None = _NOT_SAID,
         keep_together: str | Sequence[str] | None = _NOT_SAID,
+        keep_rows: tuple[int, int] | Literal["all"] = _NOT_SAID,
         continuation: str | None = _NOT_SAID,
-        panels: int | None = _NOT_SAID,
+        panels: int | Sequence[Sequence[str]] | None = _NOT_SAID,
         repeat_columns: str | Sequence[str] | None = _NOT_SAID,
         page_header: Mapping[str, str | Sequence[str] | None] | None = _NOT_SAID,
         page_footer: Mapping[str, str | Sequence[str] | None] | None = _NOT_SAID,
@@ -471,6 +498,8 @@ class Report:
         spacing: Mapping[str, int | Sequence[int]] | None = _NOT_SAID,
         stripe: str | Sequence[str | None] | None = _NOT_SAID,
         full_width: bool = _NOT_SAID,
+        place: Literal["left", "center", "right"] = _NOT_SAID,
+        row_height: float | None = _NOT_SAID,
         decimal_mark: Literal[".", ","] | None = _NOT_SAID,
         footnote_marks: Literal["letters", "numbers", "symbols"] = _NOT_SAID,
         empty_text: str = _NOT_SAID,
@@ -486,14 +515,20 @@ class Report:
                 inch.
             font: Courier New, Arial or Times New Roman. At first Courier New.
             font_size: In points. At first 10.
-            keep_together: A column. Rows with the same value in it are one block. A
-                page break never leaves one or two of its first rows alone, or its last
-                row.
+            rows_per_page: Starts a new page after so many rows of the data, counted
+                again in each section of ``.split_by()``. The headings of a group are
+                printed again. Without it, a page holds as many rows as fit.
+            keep_together: A column. Rows with the same value in it are one block.
+            keep_rows: ``"all"`` breaks a page only before or after a block of
+                ``keep_together=``, unless the block is longer than a page. Two numbers
+                allow a break inside it: so many rows of the block stay before it, and
+                so many follow. At first ``(3, 2)``.
             continuation: Text such as ``"(continued)"`` for the pages on which a table
                 goes on. Word breaks the pages of Word and RTF files itself, so there it
-                is printed only on panels.
+                is printed only with ``rows_per_page=`` and ``panels=``.
             panels: ``2`` splits a wide table into two sets of columns, each on its own
-                pages.
+                pages. Or the columns of each page: ``[["placebo"], ["drug_50",
+                "drug_100"]]``.
             repeat_columns: The columns that every panel starts with. At first the first
                 one.
             page_header: Lines at the top edge of the paper, with a ``"left"``,
@@ -504,18 +539,26 @@ class Report:
             lines: ``"default"``, ``"grid"``, ``"frame"`` or ``"none"``. Or a dictionary
                 that changes some lines: ``{"top": None, "header": "1pt solid navy"}``.
                 The names are ``top``, ``header``, ``bottom``, ``spanner``, ``rows``,
-                ``footnote``, ``left``, ``right`` and ``columns``.
+                ``footnote``, ``left``, ``right`` and ``columns``. A line is written
+                like ``border=`` in ``.style()``: ``"1pt"`` alone is solid and nearly
+                black.
             spacing: The number of empty lines above and below the ``title``, ``body``,
                 ``section`` and ``footnote``: ``{"title": (1, 2)}``.
             stripe: A colour for every second row, or two colours.
             full_width: Makes the table as wide as the page.
+            place: Where a table stands that is not as wide as the page. At first in the
+                centre.
+            row_height: The least height of the rows, in points.
             decimal_mark: Needed only if the numbers do not make it clear.
             footnote_marks: What marks a note: ``a, b, c``, or ``1, 2, 3``, or ``*, †,
                 ‡``.
             empty_text: What is printed when there are no rows.
         """
         for name, value in (
+            ("rows_per_page", rows_per_page),
             ("keep_together", keep_together),
+            ("keep_rows", keep_rows),
+            ("row_height", row_height),
             ("repeat_columns", repeat_columns),
             ("lines", lines),
             ("spacing", spacing),
@@ -552,13 +595,24 @@ class Report:
         breaks: dict[str, Any] = {}
         if keep_together is not _NOT_SAID:
             breaks["keep_together"] = self._names(keep_together, "keep_together") or ()
+        if rows_per_page is not _NOT_SAID:
+            if rows_per_page is not None and not _is_count(rows_per_page):
+                raise InputError(
+                    "page(): rows_per_page= must be a whole number from 1."
+                )
+            breaks["rows_per_page"] = rows_per_page
+        if keep_rows is not _NOT_SAID:
+            breaks["keep_rows"] = None if keep_rows == "all" else _two(keep_rows)
+        if place is not _NOT_SAID:
+            breaks["place"] = _one_of(place, ("left", "center", "right"), "place")
+        if row_height is not _NOT_SAID:
+            if row_height is not None and not row_height > 0:
+                raise InputError("page(): row_height= must be more than 0.")
+            breaks["row_height"] = row_height
         if continuation is not _NOT_SAID:
             breaks["continuation"] = _lines((continuation or "",), "page()")[0]
         if panels is not _NOT_SAID:
-            count = 1 if panels is None else panels
-            if not isinstance(count, int) or isinstance(count, bool) or count < 1:
-                raise InputError("page(): panels= must be a whole number from 1.")
-            breaks["panels"] = count
+            breaks["panels"] = 1 if panels is None else self._panels(panels)
         if repeat_columns is not _NOT_SAID:
             breaks["repeat_columns"] = self._names(repeat_columns, "repeat_columns")
         says = self._says
@@ -587,6 +641,22 @@ class Report:
         if empty_text is not _NOT_SAID:
             breaks["empty_text"] = _lines((empty_text,), "page()")[0]
         return self._with(page=page, **breaks)
+
+    def _panels(self, panels: Any) -> int | tuple[tuple[str, ...], ...]:
+        """A number of pages, or the columns of each page."""
+        if isinstance(panels, str) or not isinstance(panels, Sequence):
+            if not _is_count(panels):
+                raise InputError("page(): panels= must be a whole number from 1.")
+            return int(panels)
+        self._need_frame("page(panels=) with names")
+        if not panels or any(isinstance(names, str) for names in panels):
+            raise InputError(
+                "page(): panels= needs a list of columns for each page: "
+                "[['a', 'b'], ['c']]."
+            )
+        if not all(panels):
+            raise InputError("page(): a page of panels= is empty.")
+        return tuple(self._names(names, "panels") or () for names in panels)
 
     def _names(self, names: Any, setting: str) -> tuple[str, ...] | None:
         """One name or a list, checked."""
@@ -637,6 +707,7 @@ class Report:
         *,
         label: str | None = None,
         big_n: Mapping[Any, Mapping[str, Any]] | None = None,
+        note: str | None = None,
     ) -> Report:
         """One section for each value of a column. Every section starts a page.
 
@@ -648,6 +719,8 @@ class Report:
                 any column that has one value in each section.
             big_n: The number of subjects in each section: ``{"F": {"placebo": 53}, "M":
                 {"placebo": 33}}``. It wins over ``.big_n()``.
+            note: A line under each section, above the footnotes. It can name columns as
+                ``label=`` can: ``"{comment}"``.
         """
         self._need_frame("split_by()")
         if column is None:
@@ -656,9 +729,12 @@ class Report:
         if label is None:
             name = dict(self._says.columns).get(column, column)
             label = name.replace("{", "{{").replace("}", "}}") + f": {{{column}}}"
-        _lines((label,), "split_by()")
-        # A name in the label that is not a column stops here.
-        line(label, "split_by(): label=", dict.fromkeys(self._data.names, ""))
+        # A name that is not a column stops here.
+        for text, where in ((label, "label="), (note, "note=")):
+            if text is not None:
+                _lines((text,), "split_by()")
+                known = dict.fromkeys(self._data.names, "")
+                line(text, f"split_by(): {where}", known)
         counts = {value: dict(n) for value, n in (big_n or {}).items()}
         values = set(self._data.columns[column])
         shown = dict(self._says.columns)
@@ -672,7 +748,7 @@ class Report:
                 self._data.check(name, "split_by()")
                 if name not in shown:
                     raise InputError(f"split_by(): column {name!r} is not shown.")
-        new = self._with(split=Split(column, label, counts))
+        new = self._with(split=Split(column, label, counts, note))
         return new._checked("split_by()")
 
     def pipe(
@@ -695,14 +771,20 @@ class Report:
 
     def _whole(self) -> tuple[Table, ...]:
         """The table for a screen, which has no pages and so no panels."""
+        says = self._says
+        says = replace(says, notes=(*says.notes, *says.own_notes), own_notes=())
         if self._styled is not None:
-            return lay_out(self._styled, self._says, screen=True)
-        return resolve(self._data, replace(self._says, panels=1))
+            return lay_out(self._styled, says, screen=True)
+        return resolve(self._data, replace(says, panels=1, rows_per_page=None))
 
     def _paged(self, says: Settings) -> tuple[Table, ...]:
         if self._styled is not None:
-            return lay_out(self._styled, says)
-        return resolve(self._data, says)
+            tables = lay_out(self._styled, says)
+        else:
+            tables = resolve(self._data, says)
+        if says.own_notes:
+            tables = (*tables, notes_page(says, tables[-1]))
+        return tables
 
     def _repr_html_(self) -> str | None:
         """What Jupyter and Quarto show when a cell ends with the report."""
@@ -744,27 +826,56 @@ class Report:
                 ``.html``. Or an open file in memory, together with ``format=``.
             format: Needed only for a file in memory, or for a name with another ending.
         """
-        if not files:
-            raise InputError("save() needs the name of a file, such as 'table.pdf'.")
-        targets = [_target(f, format) for f in files]
-        paths = [t.resolve() for t, _ in targets if isinstance(t, Path)]
-        if len(set(paths)) < len(paths):
-            raise InputError("save(): the same file is named twice.")
-        tables: tuple[Table, ...] = ()
-        made: dict[str, bytes] = {}
-        for _, kind in targets:
-            if kind == "html":
-                made[kind] = _render(self._whole(), kind)
-            elif kind == "md":
-                # Numbers are lined up by counting characters, not by a font.
-                page = replace(self._says.page, font="Courier New")
-                text = self._with(page=page)
-                made[kind] = _render(text._whole(), kind)
-            elif kind not in made:
-                tables = tables or self._paged(self._says)
-                made[kind] = _render(tables, kind)
-        _write([(target, made[kind]) for target, kind in targets])
+        save([self], *files, format=format)
         return self
+
+
+def save(
+    reports: Sequence[Report],
+    *files: str | os.PathLike[str] | IO[bytes],
+    format: Literal["rtf", "docx", "pdf", "html", "md"] | None = None,
+) -> None:
+    """Write several tables to one file: ``tr.save([first, second], "all.docx")``.
+
+    Each table starts a page, and keeps its own paper, font, titles and notes. The
+    page numbers go on from table to table.
+
+    Args:
+        reports: The reports, in the order of the file.
+        files: As in ``Report.save()``.
+        format: As in ``Report.save()``.
+    """
+    if (
+        not isinstance(reports, Sequence)
+        or not reports
+        or not all(isinstance(one, Report) for one in reports)
+    ):
+        raise InputError("save() needs a list of reports: tr.save([a, b], 'all.pdf').")
+    if not files:
+        raise InputError("save() needs the name of a file, such as 'table.pdf'.")
+    targets = [_target(f, format) for f in files]
+    paths = [t.resolve() for t, _ in targets if isinstance(t, Path)]
+    if len(set(paths)) < len(paths):
+        raise InputError("save(): the same file is named twice.")
+    tables: list[Table] = []
+    made: dict[str, bytes] = {}
+    for _, kind in targets:
+        if kind == "html":
+            made[kind] = _render([t for one in reports for t in one._whole()], kind)
+        elif kind == "md":
+            # Numbers are lined up by counting characters, not by a font.
+            whole = [
+                t
+                for one in reports
+                for t in one._with(
+                    page=replace(one._says.page, font="Courier New")
+                )._whole()
+            ]
+            made[kind] = _render(whole, kind)
+        elif kind not in made:
+            tables = tables or [t for one in reports for t in one._paged(one._says)]
+            made[kind] = _render(tables, kind)
+    _write([(target, made[kind]) for target, kind in targets])
 
 
 def _styled(step: str) -> InputError:
@@ -802,6 +913,30 @@ def _stripe(
         raise InputError("page(): stripe= is one colour, or two.")
     odd, even = (None if color is None else as_hex(color) for color in two)
     return odd, even
+
+
+def _is_count(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+
+def _two(value: Any) -> tuple[int, int]:
+    if (
+        not isinstance(value, Sequence)
+        or len(value) != 2
+        or not all(map(_is_count, value))
+    ):
+        raise InputError("page(): keep_rows= is 'all', or two whole numbers: (3, 2).")
+    return value[0], value[1]
+
+
+def _numbers(value: Any, part: str) -> tuple[int, ...]:
+    many = tuple(value) if isinstance(value, list | tuple | range) else (value,)
+    if not many or not all(map(_is_count, many)):
+        raise InputError(
+            f"style(): with part={part!r}, rows= is the number of a line, or a list "
+            "of numbers. The first line is 1."
+        )
+    return many
 
 
 def _one_of(value: Any, allowed: tuple[Any, ...], name: str) -> Any:

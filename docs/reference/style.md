@@ -44,3 +44,13 @@ The column headers:
 ```python
 tr.Report(scores).style(part="header", background="navy", color="white")
 ```
+
+A box around each cell of a row. `"1pt"` alone is a solid, nearly black line, and
+`"1pt dashed navy"` also says the kind and the colour. The
+[guide](../guide/styling.md#borders) shows them all:
+
+```python
+tr.Report(scores).style(rows={"country": "All"}, border="1pt").style(
+    rows={"country": "Belgium"}, border_bottom="1pt dashed navy"
+)
+```

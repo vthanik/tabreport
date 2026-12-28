@@ -86,7 +86,8 @@ def _check(tables: Sequence[Table]) -> None:
 def _draw(
     table: Table, layout: Layout, canvas: Canvas, number: int, total: int
 ) -> None:
-    height = table.page.twips[1] / 20
+    width, height = (t / 20 for t in table.page.twips)
+    canvas.setPageSize((width, height))
     _, _, bottom, left = (m / 20 for m in table.page.margin_twips)
     pen = _Pen(canvas)
     foot = bottom + layout.foot
