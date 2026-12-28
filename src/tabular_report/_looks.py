@@ -20,6 +20,20 @@ def laid(look: Look, said: Mapping[str, Any]) -> Look:
     return replace(look, **own) if own else look
 
 
+def side_pads(says: Settings) -> dict[str, float | None]:
+    """The space at the sides of the whole body.
+
+    The labels and headings have it too, so that they stay above their columns.
+    """
+    out: dict[str, float | None] = {}
+    for style in says.styles:
+        if style.part == "body" and style.hits("") is True:
+            for name in ("pad_left", "pad_right"):
+                if name in style.settings:
+                    out[name] = style.settings[name]
+    return out
+
+
 def lined(look: Look, **lines: Border | None) -> Look:
     """``look`` with the lines of the table where no style says otherwise."""
     changes: dict[str, Any] = {}

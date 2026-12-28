@@ -370,18 +370,34 @@ def test_continued_without_titles(made):
 def test_first_and_last_rows_of_a_block_stay_together(size, want):
     keys = ["a"] * size + ["b"] * 5
     data = pd.DataFrame({"k": keys, "x": ["x"] * len(keys)})
-    (table,) = tables_of(tr.Report(data).page(keep_together="k"))
+    says = tr.Report(data).page(keep_together="k", keep_rows=(3, 2))
+    (table,) = tables_of(says)
     got = "".join(str(int(row.keep)) for row in table.body)
     assert got == want + "11010"
 
 
 def test_a_block_ends_with_its_section():
     data = pd.DataFrame({"s": list("aaaaabbb"), "k": ["k"] * 8, "x": ["x"] * 8})
-    tables = tables_of(tr.Report(data).split_by("s").page(keep_together="k"))
+    report = tr.Report(data).split_by("s").page(keep_together="k", keep_rows=(3, 2))
+    tables = tables_of(report)
     assert [[row.keep for row in t.body] for t in tables] == [
         [1, 1, 0, 1, 0],
         [1, 1, 0],
     ]
+
+
+def test_no_block_is_torn_at_all_if_nothing_is_said(made):
+    data = tr.data.adverse_events()
+    socs = [
+        plain(t) for t, k in zip(data.term, data.row_type, strict=True) if k == "soc"
+    ]
+    more = 0
+    for lines in range(1, 12):
+        report = ae().title(*["Title"] * lines).page(keep_rows="all")
+        for page in pdf_lines(made(report, "pdf"))[1:]:
+            assert any(plain(page[lines + 3]).startswith(name) for name in socs)
+            more += 1
+    assert more, "every table fitted one page"
 
 
 def test_no_block_is_torn_near_its_ends(made):

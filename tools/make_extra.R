@@ -91,7 +91,18 @@ tables <- list(
       color = "navy",
       italic = TRUE,
       border_bottom = brdr(1)
-    )
+    ),
+  padding = base |>
+    spanners("Active" = c("drug_50", "drug_100")) |>
+    row_groups("variable") |>
+    style(padding = 8) |>
+    style(rows = stat_label == "Median", cols = placebo, padding = c(left = 20)) |>
+    style(part = "header", padding = c(top = 6, bottom = 1)) |>
+    style(part = "header", cols = Total, padding = c(right = 30)) |>
+    style(part = "group", padding = c(top = 5)),
+  narrow = base |>
+    row_groups("variable") |>
+    style(padding = c(left = 2, right = 1))
 )
 for (name in names(tables)) {
   to <- file.path(out, name)

@@ -320,8 +320,11 @@ def _pages(rows: Sequence[Band], room: float) -> list[tuple[Band, ...]]:
         height = sum(row.height for row in block)
         if height > left + 1e-6 and current:
             turn()
-        for row in block:
-            if row.height > left + 1e-6 and current:
+        for after, row in zip((*block[1:], None), block, strict=True):
+            # The last row of a block longer than a page does not stand alone.
+            ends = len(block) > 2 and after is block[-1]
+            needed = row.height + (after.height if ends and after else 0)
+            if needed > left + 1e-6 and current:
                 turn()
             while row.height > left + 1e-6:
                 part, row = _split(row, left)

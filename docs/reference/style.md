@@ -39,6 +39,12 @@ Cells by their own values, in all number columns with one step:
 
 With pandas, give `cells=` a function: `cells=lambda df: df[["2022", "2023"]] < 0`.
 
+More space above and below the text, in points:
+
+```python
+tr.Report(scores).style(padding={"top": 3, "bottom": 3})
+```
+
 The column headers:
 
 ```python

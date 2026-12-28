@@ -47,9 +47,7 @@ report.title("Demographics").page(panels=2, continuation="(continued)")
 A page that ends only between two groups, with at most 20 rows:
 
 ```python
-report.groups("variable").page(
-    rows_per_page=20, keep_together="variable", keep_rows="all"
-)
+report.groups("variable").page(rows_per_page=20, keep_together="variable")
 ```
 
 The [guide](../guide/pages.md) shows the pages that these settings make.

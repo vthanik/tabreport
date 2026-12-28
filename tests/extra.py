@@ -112,8 +112,27 @@ def section():
     )
 
 
+def padding():
+    return (
+        base()
+        .spanners(ACTIVE)
+        .groups("variable")
+        .style(padding=8)
+        .style(rows={"stat_label": "Median"}, columns="placebo", padding={"left": 20})
+        .style(part="header", padding={"top": 6, "bottom": 1})
+        .style(part="header", columns="Total", padding={"right": 30})
+        .style(part="group", padding={"top": 5})
+    )
+
+
+def narrow():
+    return base().groups("variable").style(padding={"left": 2, "right": 1})
+
+
 def label_names():
     return {name: name for name in ("stat_label", *ARMS)}
 
 
-EXTRA = {f.__name__: f for f in (grid, stripe, parts, foot, marks, section)}
+EXTRA = {
+    f.__name__: f for f in (grid, stripe, parts, foot, marks, section, padding, narrow)
+}

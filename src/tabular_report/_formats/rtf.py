@@ -265,9 +265,9 @@ class _Writer:
         # Word reads the top padding under the name of the left one, and back.
         for name, letter in (
             ("top", "l"),
-            ("left", "t"),
-            ("bottom", "b"),
             ("right", "r"),
+            ("bottom", "b"),
+            ("left", "t"),
         ):
             pad = getattr(look, f"pad_{name}")
             if pad is not None:

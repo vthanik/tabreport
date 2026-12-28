@@ -41,13 +41,14 @@ _NOT_SAID: Final[Any] = _NotSaid()
 
 _SIDES = ("top", "bottom", "left", "right")
 _EDGES = tuple(f"border_{side}" for side in _SIDES)
+_PADS = tuple(f"pad_{side}" for side in _SIDES)
 _TEXT = ("bold", "italic", "underline", "color", "background", "font", "size")
 _ACCEPTS: dict[Part, tuple[str, ...]] = {
-    "body": (*_TEXT, "align", "valign", *_EDGES, *COLUMN_ONLY),
-    "header": (*_TEXT, "align", "valign", *_EDGES),
-    "spanner": (*_TEXT, "align", "valign", *_EDGES),
-    "group": (*_TEXT, "align", *_EDGES),
-    "section": (*_TEXT, "align", *_EDGES[:2]),
+    "body": (*_TEXT, "align", "valign", *_EDGES, *_PADS, *COLUMN_ONLY),
+    "header": (*_TEXT, "align", "valign", *_EDGES, *_PADS),
+    "spanner": (*_TEXT, "align", "valign", *_EDGES, *_PADS),
+    "group": (*_TEXT, "align", *_EDGES, *_PADS),
+    "section": (*_TEXT, "align", *_EDGES[:2], *_PADS),
     "title": (*_TEXT, "align", *_EDGES[:2]),
     "footnote": (*_TEXT, "align", *_EDGES[:2]),
     "page_header": (*_TEXT, "border_bottom"),
@@ -256,8 +257,7 @@ class Report:
 
         Args:
             counts: The number for each column: ``{"placebo": 86, "drug_50": 96}``.
-            text: What is printed, with ``{n}`` for the number. At first it is
-                ``"N={n}"``.
+            text: What is printed, with ``{n}`` for the number. Default: ``"N={n}"``.
         """
         self._need_frame("big_n()")
         shown = [name for name, _ in self._says.columns]
@@ -336,6 +336,7 @@ class Report:
         border_bottom: str | None = _NOT_SAID,
         border_left: str | None = _NOT_SAID,
         border_right: str | None = _NOT_SAID,
+        padding: float | Mapping[str, float] | None = _NOT_SAID,
         width: float | str | None = _NOT_SAID,
         wrap: bool | None = _NOT_SAID,
         indent_by: str | None = _NOT_SAID,
@@ -380,6 +381,9 @@ class Report:
             border_bottom: The lower side only.
             border_left: The left side only.
             border_right: The right side only.
+            padding: The space between the text and the sides of the cell, in points:
+                one number for all four sides, or ``{"top": 3, "left": 6}``. Default:
+                5.4 left and right, and 3 above and below column labels.
             width: The width of whole columns, in inches, or such as ``"40%"`` of the
                 page.
             wrap: ``False`` keeps the text of whole columns on one line. Other columns
@@ -410,6 +414,8 @@ class Report:
         sides = (border_top, border_bottom, border_left, border_right)
         for name, value in zip(_EDGES, sides, strict=True):
             said[name] = border if value is _NOT_SAID else value
+        if padding is not _NOT_SAID:
+            said |= _padding(padding)
         said = {k: v for k, v in said.items() if v is not _NOT_SAID}
         if not said:
             raise InputError("style() needs a setting, such as bold=True.")
@@ -440,6 +446,7 @@ class Report:
         for name in said:
             if name not in _ACCEPTS[part]:
                 shown = "font_size" if name == "size" else name
+                shown = "padding" if name in _PADS else shown
                 raise InputError(f"style(): {shown}= cannot be used with a {part}.")
         if part != "body" and said.get("align") == "decimal":
             raise InputError(f"style(): align='decimal' is not for a {part}.")
@@ -509,50 +516,58 @@ class Report:
         A second call changes only what it names.
 
         Args:
-            size: The paper. At first ``"letter"``.
-            orientation: At first ``"landscape"``.
-            margins: In inches: one number, or top, right, bottom and left. At first 1
-                inch.
-            font: Courier New, Arial or Times New Roman. At first Courier New.
-            font_size: In points. At first 10.
+            size: The paper. Default: ``"letter"``.
+            orientation: Which way the paper is turned. Default: ``"landscape"``.
+            margins: In inches: one number for all sides, or a list with top, right,
+                bottom and left. Default: ``1``.
+            font: ``"Courier New"``, ``"Arial"`` or ``"Times New Roman"``. Default:
+                ``"Courier New"``.
+            font_size: In points. Default: ``10``.
             rows_per_page: Starts a new page after so many rows of the data, counted
                 again in each section of ``.split_by()``. The headings of a group are
-                printed again. Without it, a page holds as many rows as fit.
-            keep_together: A column. Rows with the same value in it are one block.
-            keep_rows: ``"all"`` breaks a page only before or after a block of
-                ``keep_together=``, unless the block is longer than a page. Two numbers
-                allow a break inside it: so many rows of the block stay before it, and
-                so many follow. At first ``(3, 2)``.
+                printed again. Default: as many rows as fit.
+            keep_together: A column, or several. Rows with the same value in it stay on
+                one page: a page ends only between two groups. A group that is longer
+                than a page is still split. Default: no column.
+            keep_rows: Lets a page end inside a group of ``keep_together=``. ``(3, 2)``
+                does it if at least 3 rows of the group stand before the break and 2
+                after it. Default: ``"all"``.
             continuation: Text such as ``"(continued)"`` for the pages on which a table
                 goes on. Word breaks the pages of Word and RTF files itself, so there it
-                is printed only with ``rows_per_page=`` and ``panels=``.
+                is printed only with ``rows_per_page=`` and ``panels=``. Default: no
+                text.
             panels: ``2`` splits a wide table into two sets of columns, each on its own
                 pages. Or the columns of each page: ``[["placebo"], ["drug_50",
-                "drug_100"]]``.
-            repeat_columns: The columns that every panel starts with. At first the first
+                "drug_100"]]``. Default: ``1``.
+            repeat_columns: The columns that every panel starts with. Default: the first
                 one.
             page_header: Lines at the top edge of the paper, with a ``"left"``,
                 ``"center"`` and ``"right"`` side: ``{"right": "Page {page} of
                 {npages}"}``. A list has several lines. Also known are ``{program}``,
-                ``{program_path}`` and ``{datetime}`` (in UTC).
-            page_footer: The same at the bottom edge of the paper.
+                ``{program_path}`` and ``{datetime}`` (in UTC). Default: empty.
+            page_footer: The same at the bottom edge of the paper. Default: empty.
             lines: ``"default"``, ``"grid"``, ``"frame"`` or ``"none"``. Or a dictionary
                 that changes some lines: ``{"top": None, "header": "1pt solid navy"}``.
                 The names are ``top``, ``header``, ``bottom``, ``spanner``, ``rows``,
                 ``footnote``, ``left``, ``right`` and ``columns``. A line is written
                 like ``border=`` in ``.style()``: ``"1pt"`` alone is solid and nearly
-                black.
+                black. Default: ``"default"``.
             spacing: The number of empty lines above and below the ``title``, ``body``,
-                ``section`` and ``footnote``: ``{"title": (1, 2)}``.
-            stripe: A colour for every second row, or two colours.
-            full_width: Makes the table as wide as the page.
-            place: Where a table stands that is not as wide as the page. At first in the
-                centre.
-            row_height: The least height of the rows, in points.
-            decimal_mark: Needed only if the numbers do not make it clear.
+                ``section`` and ``footnote``: ``{"title": (1, 2)}``. Default: ``1`` for
+                title and section, ``0`` for the others.
+            stripe: A colour for every second row, or two colours. Default: no colour.
+            full_width: ``True`` makes the table as wide as the page. Default:
+                ``False``.
+            place: Where a table stands that is not as wide as the page. Default:
+                ``"center"``.
+            row_height: The least height of the rows, in points. Default: the height of
+                the text.
+            decimal_mark: Needed only if the numbers do not make it clear. Default: read
+                from the numbers.
             footnote_marks: What marks a note: ``a, b, c``, or ``1, 2, 3``, or ``*, †,
-                ‡``.
-            empty_text: What is printed when there are no rows.
+                ‡``. Default: ``"letters"``.
+            empty_text: What is printed when there are no rows. Default: ``"No data
+                available to report"``.
         """
         for name, value in (
             ("rows_per_page", rows_per_page),
@@ -917,6 +932,22 @@ def _stripe(
 
 def _is_count(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+
+def _padding(value: Any) -> dict[str, float | None]:
+    if value is None:
+        return dict.fromkeys(_PADS)
+    sides = value if isinstance(value, Mapping) else dict.fromkeys(_SIDES, value)
+    good = all(
+        isinstance(pad, int | float) and not isinstance(pad, bool) and pad >= 0
+        for pad in sides.values()
+    )
+    if not sides or not good or not set(sides) <= set(_SIDES):
+        raise InputError(
+            "style(): padding= is a number of points, or a dictionary with some of the "
+            f"sides {_SIDES}, such as {{'top': 3}}."
+        )
+    return {f"pad_{side}": pad for side, pad in sides.items()}
 
 
 def _two(value: Any) -> tuple[int, int]:

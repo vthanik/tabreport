@@ -11,6 +11,7 @@ import colorsys
 import contextlib
 import inspect
 import io
+import json
 import re
 import runpy
 import shutil
@@ -339,7 +340,7 @@ _WORDS = (
     (r"\bstr\b", "text"),
     (r"\bfloat\b", "number"),
     (r"\bint\b", "whole number"),
-    (r"\bbool\b", "True or False"),
+    (r"\bbool\b", "True, False"),
     (r"\bAny\b", "any value"),
     (r" \| ", ", "),
 )
@@ -362,8 +363,19 @@ def signature(name: str) -> str:
         for pattern, plain in _WORDS:
             kind = re.sub(pattern, plain, kind)
         kind = _KINDS.get(key, kind)
+        if " or " not in kind:
+            kind = re.sub(r", (?=[^,]*$)", " or ", kind)
         about = " ".join(says.pop(key).split())
-        rows.append(f'`{star}{key}` <span class="kind">{kind}</span>\n:   {about}\n')
+        about, _, default = about.partition(" Default: ")
+        if default:
+            default = default.removesuffix(".")
+        elif one.default not in (one.empty, None) and str(one.default) != _UNSET:
+            default = f"`{json.dumps(one.default)}`".replace("`false`", "`False`")
+        if default:
+            default = f' <span class="default">Default: {default}</span>'
+        rows.append(
+            f'`{star}{key}` <span class="kind">{kind}</span>{default}\n:   {about}\n'
+        )
     if says:
         sys.exit(f"{name}: these settings do not exist: {list(says)}")
     start = "." if step else "tr."
@@ -379,6 +391,7 @@ def signature(name: str) -> str:
     return out
 
 
+_UNSET = "<not given>"
 _KINDS = {
     "data": "data frame or great_tables table",
     "rows": "dictionary, condition or function",
