@@ -408,7 +408,7 @@ def _public(name: str) -> str:
 
 def main() -> None:
     shutil.rmtree(SITE, ignore_errors=True)
-    skip = shutil.ignore_patterns("*.py", "LICENSE", "theme", "mkdocs.yml")
+    skip = shutil.ignore_patterns("*.py", "LICENSE", "mkdocs.yml")
     shutil.copytree(DOCS, OUT, ignore=skip)
     (OUT / "examples").mkdir(exist_ok=True)
     names = _names(EXAMPLES)
