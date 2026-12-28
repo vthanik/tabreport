@@ -1,12 +1,11 @@
----
-title: Tables made with great_tables
-subtitle: All 24 tables of the great_tables gallery, saved as PDF, Word, RTF and Markdown.
----
+# Tables made with great_tables
+
+All 24 tables of the `great_tables` gallery, saved as PDF, Word, RTF and Markdown.
 
 `great_tables` is a Python package that makes tables for web pages. Give a finished table
-to `tr.Report()` to put it on pages:
+to `tr.Report()`, and save it with `.save("table.pdf", "table.docx")`:
 
-```{.python .whole}
+```python
 import tabular_report as tr
 from great_tables import GT, exibble, loc, style
 
@@ -18,7 +17,7 @@ table = (
     .tab_style(style.fill("lightyellow"), loc.body("currency", rows=[0, 1]))
 )
 
-tr.Report(table).save("exibble.pdf", "exibble.docx")
+tr.Report(table)
 ```
 
 ## What is kept, and what is not
@@ -36,4 +35,4 @@ tr.Report(table).save("exibble.pdf", "exibble.docx")
 {{gallery}}
 
 The tables in this gallery were made by the authors of `great_tables` and are used under
-its [MIT licence](great_tables/LICENSE.txt). The titles and descriptions are theirs too.
+its [MIT licence](LICENSE.txt). The titles and descriptions are theirs too.

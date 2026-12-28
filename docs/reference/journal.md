@@ -1,12 +1,10 @@
----
-title: "tr.journal"
----
+# `tr.journal`
 
 {{signature}}
 
 ## Examples
 
-```{.python .whole}
+```python
 import tabular_report as tr
 
 (

@@ -1,12 +1,10 @@
----
-title: ".split_by()"
----
+# `.split_by()`
 
 {{signature}}
 
 ## Examples
 
-```{.python .whole}
+```python
 import tabular_report as tr
 
 bp = tr.data.blood_pressure_by_sex()

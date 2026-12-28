@@ -1,6 +1,4 @@
----
-title: ".footnote()"
----
+# `.footnote()`
 
 {{signature}}
 
@@ -8,7 +6,7 @@ title: ".footnote()"
 
 Text alone is a line below the table. With a place, the note gets a mark:
 
-```{.python .whole}
+```python
 import tabular_report as tr
 
 demo = tr.data.demographics()

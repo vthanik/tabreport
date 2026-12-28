@@ -1,6 +1,4 @@
----
-title: "tr.markdown()"
----
+# `tr.markdown()`
 
 ```{.python .skip}
 tr.markdown(text)
@@ -13,8 +11,6 @@ tr.markdown(text)
 | `x^2^` | raised text |
 | `H~2~O` | lowered text |
 | `[text](https://example.com)` | a link |
-
-: {.settings}
 
 Use it for titles, notes and labels. For a whole column, write
 `.style(columns="comment", format=tr.markdown)`.

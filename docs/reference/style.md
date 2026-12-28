@@ -1,6 +1,4 @@
----
-title: ".style()"
----
+# `.style()`
 
 {{signature}}
 

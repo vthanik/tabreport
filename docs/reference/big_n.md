@@ -1,6 +1,4 @@
----
-title: ".big_n()"
----
+# `.big_n()`
 
 {{signature}}
 

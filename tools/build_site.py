@@ -7,10 +7,10 @@ what the code really does. An error in one of them stops the build.
 from __future__ import annotations
 
 import ast
+import colorsys
 import contextlib
 import inspect
 import io
-import json
 import re
 import runpy
 import shutil
@@ -19,7 +19,9 @@ import sys
 import textwrap
 import warnings
 from concurrent.futures import ProcessPoolExecutor
+from html import escape
 from pathlib import Path
+from unittest import mock
 
 import pypdfium2
 from PIL import Image, ImageChops
@@ -27,9 +29,12 @@ from PIL import Image, ImageChops
 import tabular_report as tr
 
 ROOT = Path(__file__).parents[1]
-DOCS, OUT = ROOT / "docs", ROOT / "site"
+DOCS, SITE = ROOT / "docs", ROOT / "site"
+OUT = SITE / "pages"
 PAGES = 2
-"""How many pages of a long table are shown."""
+"""How many pages are shown where a page is the point."""
+LONG = 40
+"""A table with more rows is shown in part, with a button for the rest."""
 
 EXAMPLES = {
     "Subjects": "demographics disposition populations enrolment medical-history "
@@ -57,22 +62,78 @@ GREAT_TABLES = {
 KINDS = {"pdf": "PDF", "docx": "Word", "rtf": "RTF", "md": "Markdown"}
 
 
-# ---- pictures ---------------------------------------------------------------
+# ---- what the package makes -------------------------------------------------
 
 
-def pictures(pdf: bytes, stem: Path, whole: bool = True) -> tuple[int, int]:
-    """Save the first pages as PNG. Gives how many were saved, and how many exist."""
-    file = pypdfium2.PdfDocument(pdf)
-    count = min(len(file), PAGES)
-    for i in range(count):
+class Made(dict[str, str]):
+    """Finished HTML, by the word that stands for it in the Markdown.
+
+    The tables are put in after the site is made, so nothing reads or changes them.
+    """
+
+    def put(self, html: str, stem: str) -> str:
+        word = f"MADE-{stem}-{len(self)}-END"
+        self[word] = html
+        return word
+
+
+def table(report: tr.Report) -> str:
+    """The table as it is, on the background of the site."""
+    html = str(report._repr_html_()).replace("background:#FFFFFF;color:#000000;", "")
+    html = re.sub(r"([\w-]+):([^;\"]*?)(#[0-9A-F]{6})", _night, html)
+    html = f'<div class="made">{html}</div>'
+    return part(html, "rows") if html.count("<tr") > LONG else html
+
+
+def _night(found: re.Match[str]) -> str:
+    """A colour with a second one for the dark site: dark cells with light text."""
+    name, before, color = found.groups()
+    r, g, b = (int(color[i : i + 2], 16) / 255 for i in (1, 3, 5))
+    hue, light, much = colorsys.rgb_to_hls(r, g, b)
+    if name.startswith("background"):
+        light, much = 0.2 + (1 - light) * 0.25, much * 0.6
+    elif name == "color":
+        light = 0.95 if light > 0.75 else 0.92 - light * 0.4
+    else:
+        light = 0.92 - light * 0.74
+    dark = "".join(
+        f"{round(x * 255):02X}" for x in colorsys.hls_to_rgb(hue, light, much)
+    )
+    return f"{name}:{before}light-dark({color},#{dark})"
+
+
+def part(html: str, what: str) -> str:
+    """The top of something long, with a button for the rest."""
+    key = f"all-{what}-{len(html)}"
+    return (
+        f'<div class="long" markdown><input type="checkbox" id="{key}">\n\n{html}'
+        f'\n\n<label for="{key}">Show all {what}</label></div>'
+    )
+
+
+def listing(code: str) -> str:
+    block = f"```python\n{code.strip()}\n```"
+    return part(block, "lines") if code.count("\n") > LONG else block
+
+
+def sheets(report: tr.Report, stem: Path) -> str:
+    """Pictures of the first pages, without the empty edges."""
+    pdf = io.BytesIO()
+    report.save(pdf, format="pdf")
+    file = pypdfium2.PdfDocument(pdf.getvalue())
+    out = []
+    for i in range(min(len(file), PAGES)):
         page = file[i].render(scale=2.2).to_pil().convert("RGB")
-        if whole:
-            page.save(f"{stem}-{i + 1}.png", optimize=True)
-        else:
-            _table(page).save(f"{stem}-{i + 1}.png", optimize=True)
-        if i == 0 and whole:
-            _card(page).save(f"{stem}-card.png", optimize=True)
-    return count, len(file)
+        page = page.crop(_used(page))
+        page.save(f"{stem}-{i + 1}.png", optimize=True)
+        about = f"Page {i + 1} of {len(file)}"
+        # As large as on paper: 2.2 dots for a point, and 96 pixels for an inch.
+        width = round(page.width / 2.2 * 96 / 72)
+        out.append(
+            f'<img class="sheet" src="{stem.name}-{i + 1}.png" alt="{about}" '
+            f'width="{width}">'
+        )
+    return "".join(out)
 
 
 def _used(page: Image.Image) -> tuple[int, int, int, int]:
@@ -80,89 +141,81 @@ def _used(page: Image.Image) -> tuple[int, int, int, int]:
     blank = Image.new("RGB", page.size, "white")
     left, top, right, low = ImageChops.difference(page, blank).getbbox() or (0, 0, 9, 9)
     return (
-        max(0, left - 24),
-        max(0, top - 24),
-        min(page.width, right + 24),
-        min(page.height, low + 24),
+        max(0, left - 9),
+        max(0, top - 9),
+        min(page.width, right + 9),
+        min(page.height, low + 9),
     )
 
 
-def _table(page: Image.Image) -> Image.Image:
-    """The page without its empty edges, and without notes far below the table."""
-    _, low, _, last = ImageChops.invert(page.convert("L")).getbbox() or (0, 0, 9, 9)
-    empty = 0
-    while low < last and empty < 90:
+def card(pdf: bytes, file: Path) -> None:
+    """The top of the table, always in the same shape."""
+    page = pypdfium2.PdfDocument(pdf)[0].render(scale=2.2).to_pil().convert("RGB")
+    page = page.crop(_used(page))
+    # Without notes that stand far below the table.
+    low = empty = 0
+    while low < page.height and empty < 90:
         line = page.crop((0, low, page.width, low + 1)).convert("L").getextrema()
         empty = empty + 1 if line[0] > 250 else 0
         low += 1
-    low = low if empty else min(page.height, low + 24)
-    return page.crop(_used(page.crop((0, 0, page.width, low))))
-
-
-def _card(page: Image.Image) -> Image.Image:
-    """The top of the table, always in the same shape."""
-    table = _table(page)
-    width = max(table.width, 760)
+    page = page.crop((0, 0, page.width, low))
+    page = page.crop(_used(page))
+    width = max(page.width, 760)
     shape = Image.new("RGB", (width, width // 2), "white")
-    shape.paste(table, ((width - table.width) // 2, 0))
-    return shape.resize((720, 360), Image.Resampling.LANCZOS)
-
-
-def shown(name: str, count: int, total: int, about: str) -> str:
-    out = []
-    for i in range(1, count + 1):
-        says = f"Page {i} of {total}" if total > 1 else ""
-        alt = f"{about}, page {i}".replace('"', "'")
-        out.append(f'![{says}]({name}-{i}.png){{.page fig-alt="{alt}"}}\n')
-    return "\n".join(out)
+    shape.paste(page, ((width - page.width) // 2, 0))
+    shape.resize((720, 360), Image.Resampling.LANCZOS).save(file, optimize=True)
 
 
 # ---- examples ---------------------------------------------------------------
 
 
-def example(job: tuple[str, str]) -> tuple[str, str, str]:
-    """Run one file, and write its page. Gives its title, first words and warnings."""
+def example(job: tuple[str, str]) -> tuple[str, str, str, Made]:
+    """Run one file, and write its page. Gives title, first words, warnings, HTML."""
     folder, name = job
     source = DOCS / folder / f"{name}.py"
     code = source.read_text("utf-8")
     title, _, words = (ast.get_docstring(ast.parse(code)) or "").partition("\n\n")
     code = code.split('"""', 2)[2].strip()
-    into = OUT / folder
+    into, made = OUT / folder, Made()
+    saved: list[tr.Report] = []
+    save = tr.Report.save
+
+    def keep(self: tr.Report, *files: str) -> tr.Report:
+        saved.append(self)
+        return save(self, *files)
+
     with contextlib.chdir(into), warnings.catch_warnings(record=True) as seen:
         warnings.simplefilter("always")
-        runpy.run_path(str(source), run_name=name)
+        with mock.patch.object(tr.Report, "save", keep):
+            runpy.run_path(str(source), run_name=name)
     told = [str(w.message) for w in seen if w.category is tr.TabularReportWarning]
-    count, total = pictures((into / f"{name}.pdf").read_bytes(), into / name)
+    card((into / f"{name}.pdf").read_bytes(), into / f"{name}-card.png")
     shutil.copy(source, into)
     files = " ".join(
-        f"[{label}]({name}.{kind}){{.file}}"
-        for kind, label in {**KINDS, "py": "Python"}.items()
+        f"[{label}]({name}.{kind})" for kind, label in {**KINDS, "py": "Python"}.items()
     )
-    parts = [_head(title), words, shown(name, count, total, title)]
-    parts.append(f"::: {{.files}}\nThe same table as {files}\n:::")
+    code = code.replace("  # fmt: skip", "")
+    data, cut, chain = code.rpartition("\nreport = (")
+    parts = [f"---\nhide: [toc]\n---\n\n# {title}", words]
+    if cut:
+        parts += [listing(data), "Make the table:"]
+    parts.append(listing(cut + chain))
+    parts.append(made.put(table(saved[-1]), f"{folder}-{name}"))
+    parts.append(f"Download it as {files}\n{{: .files }}")
     if told:
         lines = "\n".join(f"- {_plain(text)}" for text in dict.fromkeys(told))
         parts.append(f"## What the package warns about\n\n{lines}")
-    parts.append(
-        f"## The code\n\n```python\n{code}\n```\n".replace("  # fmt: skip", "")
-    )
     if folder == "great_tables":
         parts.append(
             f"The table was made by the authors of `great_tables`, and is in "
             f"[their gallery]({GALLERY}). Only the line with `tr.Report()` is new. "
             f"[MIT licence](LICENSE.txt)."
         )
-    (into / f"{name}.qmd").write_text("\n\n".join(parts), "utf-8")
-    return title, _first(words), "; ".join(told)
+    (into / f"{name}.md").write_text("\n\n".join(parts), "utf-8")
+    return title, _first(words), "; ".join(told), made
 
 
 GALLERY = "https://posit-dev.github.io/great-tables/examples/"
-
-
-def _head(title: str, **more: object) -> str:
-    said = {"title": title, **more}
-    lines = (f"{key}: {json.dumps(v, ensure_ascii=False)}" for key, v in said.items())
-    return "---\n" + "\n".join(lines) + "\n---"
 
 
 def _plain(text: str) -> str:
@@ -176,74 +229,89 @@ def _first(words: str) -> str:
     return re.split(r"(?<=[.?]) (?=[A-Z`])", text)[0]
 
 
-def gallery(folder: str, groups: dict[str, str], made: dict[str, tuple]) -> str:
+def gallery(groups: dict[str, str], made: dict[str, tuple]) -> str:
     out = []
     for group, names in groups.items():
-        out.append(f"## {group}\n\n::: {{.cards}}")
+        out.append(f'## {group}\n\n<div class="cards">')
         for name in names.split():
-            title, first, _ = made[name]
+            title, first, *_ = made[name]
+            first = re.sub(r"`(.*?)`", r"<code>\1</code>", first)
             out.append(
-                f"::: {{.card-link}}\n[![]({folder}/{name}-card.png){{.shot "
-                f'fig-alt=""}}\n[{title}]{{.name}}\n[{first}]{{.about}}]'
-                f"({folder}/{name}.qmd)\n:::"
+                f'<a class="card" href="{name}.html">'
+                f'<img src="{name}-card.png" alt="" loading="lazy">'
+                f"<b>{title}</b><span>{first}</span></a>"
             )
-        out.append(":::\n")
-    return "\n\n".join(out)
+        out.append("</div>\n")
+    return "\n".join(out)
 
 
-def sidebar(folder: str, groups: dict[str, str]) -> str:
-    out = [f"    - id: {folder}\n      contents:\n        - {folder}.qmd\n"]
+def menu(label: str, folder: str, groups: dict[str, str]) -> str:
+    out = [f"  - {label}:\n      - {folder}/index.md\n"]
     for group, names in groups.items():
-        files = ", ".join(f"{folder}/{name}.qmd" for name in names.split())
-        out.append(f'        - section: "{group}"\n          contents: [{files}]\n')
+        files = ", ".join(f"{folder}/{name}.md" for name in names.split())
+        out.append(f'      - "{group}": [{files}]\n')
     return "".join(out)
 
 
 # ---- pages with code --------------------------------------------------------
 
-_BLOCK = re.compile(r"^```(?:python|\{\.python ([^}]*)\})\n(.*?)^```\n", re.M | re.S)
+_BLOCK = re.compile(
+    r"^( *)```(?:python|\{\.python ([^}]*)\})\n(.*?)^\1```\n", re.M | re.S
+)
 
 
-def page(path: Path) -> str:
+def page(path: Path) -> Made:
     """Run the blocks of one page in order, and put what they make below them.
 
-    ``.whole`` shows the whole page and not only the table, ``.screen`` what a
-    notebook shows, and ``.skip`` is not run.
+    ``.pages`` shows pages and not the table, ``.error`` the message of an error,
+    ``.quiet`` only what the code makes, and ``.skip`` is not run.
     """
     text = (DOCS / path).read_text("utf-8")
-    into = OUT / path.parent
+    into, stem = OUT / path.parent, str(path.with_suffix("")).replace("/", "-")
     said: dict[str, object] = {"__name__": path.stem}
-    number = 0
+    made = Made()
 
     def run(found: re.Match[str]) -> str:
-        nonlocal number
-        marks, code = found[1] or "", found[2]
-        block = f"```python\n{code}```\n"
-        if ".skip" in marks:
-            return block
-        number += 1
-        value, printed = _run(code, said, f"{path}, block {number}")
-        if printed:
-            block += f"\n```{{.text .printed}}\n{printed}```\n"
-        if isinstance(value, tr.Report):
-            if ".screen" in marks:
-                view = f"```{{=html}}\n{value._repr_html_()}\n```"
-                return f"{block}\n::: {{.screen}}\n{view}\n:::\n"
-            pdf = io.BytesIO()
-            value.save(pdf, format="pdf")
-            stem = f"{path.stem}-{number}"
-            whole = ".whole" in marks
-            count, total = pictures(pdf.getvalue(), into / stem, whole)
-            block += "\n" + shown(stem, count, total, "The table this code makes")
-        return block
+        space, marks = found[1], found[2] or ""
+        code = textwrap.dedent(found[3])
+        lines = re.search(r'hl_lines="[^"]*"', marks)
+        out = [f"```python {lines[0] if lines else ''}\n{code}```"]
+        if ".quiet" in marks:
+            out = []
+        if ".skip" not in marks:
+            where = f"{path}, block {len(made) + 1}"
+            try:
+                value, printed = _run(code, said, where)
+            except tr.TabularReportError as error:
+                if ".error" not in marks:
+                    raise
+                value, printed = None, f"{type(error).__name__}: {error}\n"
+            else:
+                if ".error" in marks:
+                    raise SystemExit(f"{where} gives no error")
+            if printed:
+                html = escape(printed).replace("\n", "<br>")
+                out.append(made.put(f'<p class="says">{html}</p>', stem))
+            if isinstance(value, tr.Report):
+                show = (
+                    sheets(value, into / f"{path.stem}-{len(made)}")
+                    if ".pages" in marks
+                    else table(value)
+                )
+                out.append(made.put(show, stem))
+        return textwrap.indent("\n\n".join(out), space) + "\n"
 
     with contextlib.chdir(into), warnings.catch_warnings():
         warnings.simplefilter("error")
         text = _BLOCK.sub(run, text)
     if "{{signature}}" in text:
         text = text.replace("{{signature}}", signature(path.stem))
+    for name in re.findall(r"^\{\{(.+\.svg)\}\}$", text, re.M):
+        # In the page itself, so that it has the colours of the page.
+        picture = (DOCS / path.parent / name).read_text("utf-8")
+        text = text.replace(f"{{{{{name}}}}}", made.put(picture, stem))
     (OUT / path).write_text(text, "utf-8")
-    return str(path)
+    return made
 
 
 def _run(code: str, said: dict[str, object], where: str) -> tuple[object, str]:
@@ -272,7 +340,7 @@ _WORDS = (
     (r"\bfloat\b", "number"),
     (r"\bint\b", "whole number"),
     (r"\bbool\b", "True or False"),
-    (r"\bAny\b", "see the text"),
+    (r"\bAny\b", "any value"),
     (r" \| ", ", "),
 )
 
@@ -281,10 +349,11 @@ def signature(name: str) -> str:
     """How a function is called, what it says about itself, and its settings."""
     step = hasattr(tr.Report, name)
     what = getattr(tr.Report, name) if step else getattr(tr, _public(name))
-    call = inspect.signature(what)
+    text, _, args = (inspect.getdoc(what) or "").partition("\nArgs:\n")
+    says = dict(re.findall(r"^    (\w+): (.*(?:\n        .*)*)", args, re.M))
     names, rows = [], []
-    for key, one in call.parameters.items():
-        if key == "self":
+    for key, one in inspect.signature(what).parameters.items():
+        if key == "self" or not args:
             continue
         star = {one.VAR_POSITIONAL: "*", one.VAR_KEYWORD: "**"}.get(one.kind, "")
         given = one.kind is one.KEYWORD_ONLY or one.default is not one.empty
@@ -292,14 +361,29 @@ def signature(name: str) -> str:
         kind = str(one.annotation)
         for pattern, plain in _WORDS:
             kind = re.sub(pattern, plain, kind)
-        rows.append(f"| `{names[-1]}` | {kind} |")
+        kind = _KINDS.get(key, kind)
+        about = " ".join(says.pop(key).split())
+        rows.append(f'`{star}{key}` <span class="kind">{kind}</span>\n:   {about}\n')
+    if says:
+        sys.exit(f"{name}: these settings do not exist: {list(says)}")
     start = "." if step else "tr."
-    line = f"{start}{name if step else _public(name)}({', '.join(names)})"
+    line = f"{start}{name if step else _public(name)}({', '.join(names or ['report'])})"
     line = textwrap.fill(line, 80, subsequent_indent="    ")
-    text = (inspect.getdoc(what) or "").replace("::\n", ":\n")
-    table = "\n".join(["| Setting | Takes |", "|---|---|", *rows])
-    table += '\n\n: {.settings tbl-colwidths="[30,70]"}'
-    return f"```python\n{line}\n```\n\n{text}\n\n{table}\n"
+    text = text.replace("::\n", ":\n")
+    out = f"```python\n{line}\n```\n\n{text}\n"
+    if rows:
+        settings = "\n".join(rows)
+        out += (
+            f'\n## Settings\n\n<div class="settings" markdown>\n\n{settings}\n</div>\n'
+        )
+    return out
+
+
+_KINDS = {
+    "data": "data frame or great_tables table",
+    "rows": "dictionary, condition or function",
+    "cells": "condition or function",
+}
 
 
 def _public(name: str) -> str:
@@ -310,38 +394,59 @@ def _public(name: str) -> str:
 
 
 def main() -> None:
-    shutil.rmtree(OUT, ignore_errors=True)
-    shutil.copytree(DOCS, OUT, ignore=shutil.ignore_patterns("*.py", "LICENSE"))
-    for folder in ("examples", "great_tables"):
-        (OUT / folder).mkdir(exist_ok=True)
-    shutil.copy(DOCS / "great_tables/LICENSE", OUT / "great_tables/LICENSE.txt")
+    shutil.rmtree(SITE, ignore_errors=True)
+    skip = shutil.ignore_patterns("*.py", "LICENSE", "theme", "mkdocs.yml")
+    shutil.copytree(DOCS, OUT, ignore=skip)
     sets = {"examples": EXAMPLES, "great_tables": GREAT_TABLES}
-    jobs = [(f, n) for f, groups in sets.items() for n in _names(groups)]
     for folder, groups in sets.items():
+        (OUT / folder).mkdir(exist_ok=True)
         files = {path.stem for path in (DOCS / folder).glob("*.py")}
         if files != set(_names(groups)):
             sys.exit(f"Not in a group of {folder}: {files ^ set(_names(groups))}")
-    pages = [path.relative_to(DOCS) for path in DOCS.rglob("*.qmd")]
+    shutil.copy(DOCS / "great_tables/LICENSE", OUT / "great_tables/LICENSE.txt")
+    jobs = [(f, n) for f, groups in sets.items() for n in _names(groups)]
+    pages = [path.relative_to(DOCS) for path in DOCS.rglob("*.md")]
+    made = Made()
     with ProcessPoolExecutor(6) as pool:
         done = pool.map(page, pages)
-        made = dict(zip(jobs, pool.map(example, jobs), strict=True))
-        list(done)
-    for (folder, name), (_, _, told) in made.items():
-        if told:
-            print(f"{folder}/{name}: {told}")
+        shown = dict(zip(jobs, pool.map(example, jobs), strict=True))
+        for more in (*done, *(one[3] for one in shown.values())):
+            made.update(more)
+    for (folder, name), one in shown.items():
+        if one[2]:
+            print(f"{folder}/{name}: {one[2][:200]}")
     for folder, groups in sets.items():
-        file = OUT / f"{folder}.qmd"
-        cards = gallery(
-            folder, groups, {n: v for (f, n), v in made.items() if f == folder}
-        )
+        file = OUT / folder / "index.md"
+        cards = gallery(groups, {n: v for (f, n), v in shown.items() if f == folder})
         file.write_text(file.read_text("utf-8").replace("{{gallery}}", cards), "utf-8")
-    config = OUT / "_quarto.yml"
-    lists = "".join(sidebar(folder, groups) for folder, groups in sets.items())
-    config.write_text(
-        config.read_text("utf-8").replace("    # lists\n", lists), "utf-8"
+    lists = menu("Examples", "examples", EXAMPLES)
+    lists += menu("great_tables", "great_tables", GREAT_TABLES)
+    config = (DOCS / "mkdocs.yml").read_text("utf-8").replace("  # lists\n", lists)
+    (SITE / "mkdocs.yml").write_text(config, "utf-8")
+    built = subprocess.run(
+        [Path(sys.executable).parent / "zensical", "build", "-f", SITE / "mkdocs.yml"],
+        capture_output=True,
+        text=True,
     )
-    subprocess.run(["quarto", "render", str(OUT), "--quiet"], check=True)
-    print(f"Open {OUT / '_site/index.html'}")
+    if built.returncode or "No issues found" not in built.stdout + built.stderr:
+        sys.exit(built.stdout + built.stderr)
+    fill(made)
+    print(f"Open {SITE / '_site/index.html'}")
+
+
+def fill(made: Made) -> None:
+    """Put the finished HTML in the place of its words."""
+    left = dict(made)
+    word = re.compile(r"(?:<p>)?(MADE-[\w-]+?-END)(?:</p>)?")
+    for file in (SITE / "_site").rglob("*.html"):
+        text = file.read_text("utf-8")
+        new = word.sub(lambda found: left.pop(found[1]), text)
+        if new != text:
+            file.write_text(new, "utf-8")
+    index = SITE / "_site/search.json"
+    index.write_text(word.sub("", index.read_text("utf-8")), "utf-8")
+    if left:
+        sys.exit(f"Not on any page: {list(left)}")
 
 
 def _names(groups: dict[str, str]) -> list[str]:

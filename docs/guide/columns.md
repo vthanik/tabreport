@@ -1,0 +1,98 @@
+# Columns and numbers
+
+`tr.Report(data, columns=...)` decides which columns are printed, in which order, and under
+which label.
+
+```python
+import pandas as pd
+import tabular_report as tr
+
+shops = pd.DataFrame(
+    {
+        "shop": ["Graz", "Linz", "Vienna"],
+        "visitors": [1204, 987, 15310],
+        "change": [0.052, -0.013, None],
+        "rating": [4.25, 3.9, 4.5],
+        "id": [17, 21, 3],
+    }
+)
+
+tr.Report(shops, columns={"shop": "Shop", "visitors": "Visitors", "rating": "Rating"})
+```
+
+- A **dictionary** gives names and labels.
+- A **list** prints the names as they are in the data: `columns=["shop", "visitors"]`.
+- **Nothing** prints every column.
+
+Print the report to see which columns you left out:
+
+```python
+print(tr.Report(shops, columns=["shop", "visitors"]))
+```
+
+## Labels with two lines
+
+`\n` starts a new line. Spaces at the start of a line are kept, so a label can show the
+levels of its column.
+
+```python
+tr.Report(shops, columns={"shop": "City\n  Shop", "visitors": "Visitors\nin 2026"})
+```
+
+## Number formats
+
+`format=` takes the same text as Python's own `format()`:
+
+| You write | The value | Is printed as |
+|---|---|---|
+| `",.2f"` | `1204.5` | `1,204.50` |
+| `".1f"` | `4.25` | `4.2` |
+| `".1%"` | `0.052` | `5.2%` |
+
+It can also be a function that gets one value and gives back the text.
+
+```python
+report = (
+    tr.Report(
+        shops, columns={"shop": "Shop", "visitors": "Visitors", "change": "Change"}
+    )
+    .style(columns="visitors", format=",.0f")
+    .style(columns="change", format=lambda x: f"{x:+.1%}", missing="new shop")
+)
+report
+```
+
+`missing=` is the text for an empty cell. Without it, the cell stays empty.
+
+!!! note "How a half is rounded"
+
+    `".2f"` turns 0.125 into 0.12, as everywhere in Python. SAS gives 0.13. If your numbers
+    must match SAS, round them before you make the table.
+
+## Line up the decimal points
+
+Columns of numbers, and columns that you name in [`.big_n()`](../reference/big_n.md), are
+lined up without asking. Other columns of text need `align="decimal"`:
+
+```python
+lab = pd.DataFrame(
+    {"test": ["Sodium", "Albumin"], "mean": ["139.2 (2.9)", "4.1 (0.35)"]}
+)
+
+tr.Report(lab, columns={"test": "Test", "mean": "Mean (SD)"}).style(
+    columns="mean", align="decimal"
+)
+```
+
+## Widths
+
+A column is as wide as its longest text. If the table does not fit on the page, text columns
+are wrapped. You can also set a width yourself, in inches or in percent of the page:
+
+```python
+report.style(columns="shop", width=2.5).style(
+    columns=["visitors", "change"], width="15%"
+)
+```
+
+`.page(full_width=True)` makes the table as wide as the page.
