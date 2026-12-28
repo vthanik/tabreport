@@ -40,10 +40,10 @@ def fragment(tables: Sequence[Table], converted: bool = False) -> str:
     cells and gives a caption its own look, so indents become spaces and titles
     rows.
     """
-    return "\n".join(_table(table, converted) for table in tables)
+    return "\n".join(_table(table, converted, i > 0) for i, table in enumerate(tables))
 
 
-def _table(table: Table, converted: bool = False) -> str:
+def _table(table: Table, converted: bool, below: bool) -> str:
     page = table.page
     font = _css({"font-family": _font(page.font), "font-size": f"{page.font_size:g}pt"})
     # White like paper, so that it can be read in a dark notebook.
@@ -52,6 +52,8 @@ def _table(table: Table, converted: bool = False) -> str:
         "overflow-x:auto;scrollbar-width:none;"
         f"background:#FFFFFF;color:#000000;padding:4px;{font}"
     )
+    if below:  # Else its title touches the table before it.
+        box = f"margin-top:3em;{box}"
     margin = {"left": "0 auto 0 0", "right": "0 0 0 auto"}.get(table.place, "0 auto")
     look = (
         f"border-collapse:collapse;border:0;margin:{margin};width:auto;"
