@@ -1,0 +1,9 @@
+---
+title: Examples
+subtitle: 36 tables from clinical study reports. Each has its code, its pages and its files.
+---
+
+The example data comes with the code, so every example runs as it is. Copy the one that is
+closest to your table, then put in your own data.
+
+{{gallery}}
