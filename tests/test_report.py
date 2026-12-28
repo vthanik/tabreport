@@ -378,6 +378,26 @@ def test_text_wraps_when_the_table_is_too_wide():
     assert table.widths[2] == pytest.approx(0.3)
 
 
+def test_numbers_stay_on_one_line_while_words_can_wrap():
+    words = ["many words that go on " * 12]
+
+    def widths(a):
+        report = small(a=a, b=["199 (78.3)"], c=["52 (60.5)"])
+        report = report.big_n({"b": 254, "c": 86}).pipe(tr.journal)
+        return table_of(report).widths
+
+    alone, table = widths(["x"]), widths(words)
+    assert sum(table) == pytest.approx(6.5)
+    # A table with free room gives each column up to 1 pt more.
+    assert table[1:] == pytest.approx([w - 1 / 72 for w in alone[1:]])
+
+
+def test_numbers_wrap_when_nothing_else_makes_the_table_fit():
+    many = {f"c{i}": ["100 (100.0)"] for i in range(9)}
+    report = small(**many).big_n(dict.fromkeys(many, 100)).pipe(tr.journal)
+    assert sum(table_of(report).widths) == pytest.approx(6.5)
+
+
 def test_a_warning_when_it_cannot_fit():
     with pytest.warns(tr.TabularReportWarning, match="wider than the page"):
         table_of(small(a=["x" * 60], b=["y" * 60]))
