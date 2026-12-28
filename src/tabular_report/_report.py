@@ -520,7 +520,7 @@ class Report:
         footnote_marks: Literal["letters", "numbers", "symbols"] = _NOT_SAID,
         empty_text: str = _NOT_SAID,
     ) -> Report:
-        """The paper, the page breaks, and the lines of the table.
+        """The page layout, the page breaks, and the lines of the table.
 
         A second call changes only what it names.
 

@@ -1,7 +1,8 @@
-# Paper and page breaks
+# Page layout
 
-`.page()` is about the paper. If you say nothing, it is US Letter, landscape, with margins of
-1 inch and Courier New in 10 points. A second `.page()` changes only what it names.
+`.page()` sets the page layout: paper, margins, font and page breaks. If you say nothing,
+you get US Letter paper, landscape, with margins of 1 inch and Courier New in 10 points. A
+second `.page()` changes only what it names.
 
 The pictures on this page show printed pages, without their empty edges.
 

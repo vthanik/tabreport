@@ -104,7 +104,7 @@ report = (
 
 [Great Tables](https://posit-dev.github.io/great-tables/) makes tables for the screen. Give
 the finished table to `Report()`: its look stays, with fonts, colours and lines. You add the
-paper.
+page layout: paper size, margins, and lines at the top and bottom of each page.
 
 ```python
 from great_tables import GT, loc, style
