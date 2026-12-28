@@ -11,9 +11,9 @@ strict: true
 
 theme:
   name: material
-  custom_dir: ../docs/theme
   font: { text: IBM Plex Sans, code: IBM Plex Mono }
-  icon: { logo: tables, repo: fontawesome/brands/github }
+  icon: { repo: fontawesome/brands/github }
+  logo: favicon.svg
   favicon: favicon.svg
   features:
     - navigation.tabs
