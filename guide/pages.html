@@ -3856,11 +3856,12 @@ is split.</p>
     <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">ae</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">columns</span><span class="p">)</span>
     <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Table 14.3.2"</span><span class="p">,</span> <span class="s2">"Adverse events"</span><span class="p">)</span>
     <span class="o">.</span><span class="n">style</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"term"</span><span class="p">,</span> <span class="n">indent_by</span><span class="o">=</span><span class="s2">"indent_level"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">keep_together</span><span class="o">=</span><span class="s2">"soc"</span><span class="p">,</span> <span class="n">keep_rows</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">continuation</span><span class="o">=</span><span class="s2">"(continued)"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">keep_together</span><span class="o">=</span><span class="s2">"soc"</span><span class="p">,</span> <span class="n">keep_rows</span><span class="o">=</span><span class="p">{</span><span class="s2">"before"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">"after"</span><span class="p">:</span> <span class="mi">2</span><span class="p">})</span>
 <span class="p">)</span>
 </code></pre></div>
 <img class="sheet" src="pages-2-1.png" alt="Page 1 of 3" width="707"><img class="sheet" src="pages-2-2.png" alt="Page 2 of 3" width="707"><img class="sheet" src="pages-2-3.png" alt="Page 3 of 3" width="707">
-<p><code>(3, 2)</code> means: at least 3 rows of the class stand before the break, and at least 2 after it.</p>
+<p>At least 3 rows of the class stay before the break, and at least 2 come after it. So the name of
+a class, or its last row, never stands alone on a page. <code>keep_rows=[3, 2]</code> is short for the same.</p>
 <h2 id="a-set-number-of-rows">A set number of rows<a class="headerlink" href="#a-set-number-of-rows" title="Permanent link">&para;</a></h2>
 <p><code>rows_per_page=</code> starts a new page after so many rows of your data. Every page then ends with
 the bottom line of the table, also in Word. Together with <code>keep_together=</code>, a page has <em>at

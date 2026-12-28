@@ -3712,8 +3712,8 @@
 <dd>Starts a new page after so many rows of the data, counted again in each section of <code>.split_by()</code>. The headings of a group are printed again.</dd>
 <dt><code>keep_together</code> <span class="kind">text, list or None</span> <span class="default">Default: no column</span></dt>
 <dd>A column, or several. Rows with the same value in it stay on one page: a page ends only between two groups. A group that is longer than a page is still split.</dd>
-<dt><code>keep_rows</code> <span class="kind">two whole numbers or <code>"all"</code></span> <span class="default">Default: <code>"all"</code></span></dt>
-<dd>Lets a page end inside a group of <code>keep_together=</code>. <code>(3, 2)</code> does it if at least 3 rows of the group stand before the break and 2 after it.</dd>
+<dt><code>keep_rows</code> <span class="kind">dictionary, list or <code>"all"</code></span> <span class="default">Default: <code>"all"</code></span></dt>
+<dd>Lets a page end inside a group of <code>keep_together=</code>. <code>{"before": 3, "after": 2}</code> does it if at least 3 rows of the group stay before the break and at least 2 come after it. <code>[3, 2]</code> is short for the same.</dd>
 <dt><code>continuation</code> <span class="kind">text or None</span> <span class="default">Default: no text</span></dt>
 <dd>Text such as <code>"(continued)"</code> for the pages on which a table goes on. Word breaks the pages of Word and RTF files itself, so there it is printed only with <code>rows_per_page=</code> and <code>panels=</code>.</dd>
 <dt><code>panels</code> <span class="kind">whole number, list or None</span> <span class="default">Default: <code>1</code></span></dt>
