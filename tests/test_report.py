@@ -409,10 +409,6 @@ def test_page_changes_only_what_it_names():
 @pytest.mark.parametrize(
     "step",
     [
-        lambda r: r.groups("a", display="column"),
-        lambda r: r.footnote("x", columns="a"),
-        lambda r: r.style(part="header", bold=True),
-        lambda r: r.page(stripe=True),
         lambda r: r.save("x.html"),
         lambda r: r.save("x.md"),
     ],

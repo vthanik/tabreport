@@ -18,6 +18,7 @@ def above(table: Table, continued: bool = False) -> list[Line | Row]:
     With ``continued``, the first title says that the table goes on.
     """
     blank = Line(())
+    gaps = table.gaps
     titles = list(table.titles)
     if continued and table.panel and table.continuation:
         more = Piece(table.continuation)
@@ -26,10 +27,12 @@ def above(table: Table, continued: bool = False) -> list[Line | Row]:
             titles[0] = replace(titles[0], text=joined(text))
         else:
             titles = [Line((more,), Look(bold=True, align="center"))]
-    out: list[Line | Row] = [blank, *titles, blank] if titles else []
+    out: list[Line | Row] = []
+    if titles:
+        out = [*[blank] * gaps.title_above, *titles, *[blank] * gaps.title_below]
     for row in table.header:
         if row.kind == "section":
-            out += [blank, row, blank]
+            out += [*[blank] * gaps.section_above, row, *[blank] * gaps.section_below]
     return out
 
 

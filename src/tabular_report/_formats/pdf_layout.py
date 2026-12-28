@@ -8,7 +8,18 @@ from dataclasses import dataclass, replace
 
 from .._errors import InputError
 from .._measure import em
-from .._model import Cell, Line, Look, Piece, Row, Script, Table, Text
+from .._model import Band as Edge
+from .._model import (
+    Border,
+    Cell,
+    Line,
+    Look,
+    Piece,
+    Row,
+    Script,
+    Table,
+    Text,
+)
 from .._text import merge
 from . import above, row_height
 from .pdf_fonts import Face, face
@@ -17,6 +28,8 @@ _SLACK = 0.06
 """Points a text may be too wide: column edges are rounded to 1/20 pt."""
 _PAD = 0.5
 """Space above and below the text of a body row, as in R."""
+_RULE = 3.0
+"""Space between the notes and the line beside them."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -91,6 +104,14 @@ class Layout:
     pages: tuple[tuple[Band, ...], ...]
     notes: tuple[Band, ...]
     """Stand at the bottom of every page."""
+    left: float
+    """Where the table starts, in points from the left margin."""
+    top: float
+    """Where the first row starts, in points from the top of the paper."""
+    page_top: float
+    """The same for the page header."""
+    foot: float
+    """Height of the page footer."""
 
 
 def lay_out(table: Table) -> Layout:
@@ -104,6 +125,8 @@ def lay_out(table: Table) -> Layout:
     def head(goes_on: bool) -> tuple[Band, ...]:
         rows = list(lines)
         if goes_on and table.continuation:
+            if isinstance(rows[-1], Row) or rows[-1].text:
+                rows.append(Line(()))
             look = Look(italic=True, align="left")
             rows[-1] = Line((Piece(table.continuation),), look)
         done = [
@@ -119,15 +142,77 @@ def lay_out(table: Table) -> Layout:
     body = _spans([_band(row, edges, table, least) for row in table.body])
     top, right, bottom, left = (m / 20 for m in page.margin_twips)
     width, height = (t / 20 for t in page.twips)
-    wide = [0.0, width - left - right]
-    notes = tuple(_note(line, wide, table) for line in table.notes)
-    room = height - top - bottom - sum(b.height for b in (*later, *notes))
-    return Layout(first, later, tuple(_pages(body, room)), notes)
+    # A table that is too wide starts at the margin, so nothing is lost on the left.
+    start = max(0.0, (width - left - right - edges[-1]) / 2)
+    notes = _notes(table, start, edges[-1])
+    # The page header stands in the margin. If that is too small, the table moves
+    # down, as in Word.
+    count = len(table.page_header)
+    page_top = max(18.0, top - 1.4 * page.font_size * count)
+    if count:
+        top = max(top, page_top + _height(page_edge(table, table.page_header)))
+    foot = _height(page_edge(table, table.page_footer))
+    room = height - top - bottom - foot - _height((*later, *notes))
+    pages = _closed(_pages(body, room))
+    return Layout(first, later, pages, notes, start, top, page_top, foot)
 
 
-def _note(line: Line, edges: Sequence[float], table: Table) -> Band:
-    look = replace(line.look, pad_top=0.0, pad_bottom=0.0, pad_left=0.0, pad_right=0.0)
-    return _band(Row((Cell(line.text, look),)), edges, table, 0.0)
+def _height(bands: Sequence[Band]) -> float:
+    return sum(band.height for band in bands)
+
+
+def page_edge(
+    table: Table, edge: Sequence[Edge], page: int = 9999, pages: int = 9999
+) -> tuple[Band, ...]:
+    """The page header or footer of one page."""
+    numbers = {"page": str(page), "npages": str(pages)}
+    width = table.page.twips[0] / 20 - sum(table.page.margin_twips[1::2]) / 20
+    out = []
+    for band in edge:
+        slots = band.slots
+        cells = tuple(
+            Cell(
+                tuple(
+                    replace(p, text=numbers[p.field], field=None) if p.field else p
+                    for p in text
+                ),
+                replace(_flat(band.look), align=align),
+            )
+            for align, text in slots
+        )
+        edges = [width * i / len(slots) for i in range(len(slots) + 1)]
+        out.append(_band(Row(cells), edges, table, 0.0))
+    return tuple(out)
+
+
+def _flat(look: Look) -> Look:
+    return replace(look, pad_top=0.0, pad_bottom=0.0, pad_left=0.0, pad_right=0.0)
+
+
+def _notes(table: Table, start: float, width: float) -> tuple[Band, ...]:
+    """The notes, with the lines above and below them as wide as the table."""
+    if not table.notes:
+        return ()
+    page = table.page
+    wide = [0.0, page.twips[0] / 20 - sum(page.margin_twips[1::2]) / 20]
+
+    def text(line: Line) -> Band:
+        look = replace(_flat(line.look), border_top=None, border_bottom=None)
+        return _band(Row((Cell(line.text, look),)), wide, table, 0.0)
+
+    def rule(border: Border | None) -> list[Band]:
+        if border is None:
+            return []
+        look = Look(border_top=border)
+        box = Box(look, start, start + width, start, start, 0.0, 0.0, ())
+        return [Band((box,), _RULE)]
+
+    return (
+        *[text(Line(()))] * table.gaps.notes_above,
+        *rule(table.notes[0].look.border_top),
+        *map(text, table.notes),
+        *rule(table.notes[-1].look.border_bottom),
+    )
 
 
 def _band(row: Row, edges: Sequence[float], table: Table, least: float) -> Band:
@@ -154,7 +239,9 @@ def _band(row: Row, edges: Sequence[float], table: Table, least: float) -> Band:
             )
         )
     height = max(least, *(box.height for box in boxes if box.rows == 1), 0.0)
-    trim = table.page.pad_side if row.kind == "spanner" else 0.0
+    # A line between the columns would not meet a rule that is shorter.
+    lines = any(c.look.border_left or c.look.border_right for c in row.cells)
+    trim = table.page.pad_side if row.kind == "spanner" and not lines else 0.0
     return Band(tuple(boxes), height, row.kind == "blank", row.keep, trim)
 
 
@@ -237,6 +324,26 @@ def _pages(rows: Sequence[Band], room: float) -> list[tuple[Band, ...]]:
     if current or not pages:
         turn()
     return pages
+
+
+def _closed(pages: Sequence[tuple[Band, ...]]) -> tuple[tuple[Band, ...], ...]:
+    """A line between two rows stands on both pages if the page ends there."""
+    out = []
+    for rows, after in zip(pages, (*pages[1:], None), strict=True):
+        if after and len(rows[-1].boxes) == len(after[0].boxes):
+            boxes = tuple(
+                replace(
+                    box,
+                    look=replace(
+                        box.look,
+                        border_bottom=box.look.border_bottom or below.look.border_top,
+                    ),
+                )
+                for box, below in zip(rows[-1].boxes, after[0].boxes, strict=True)
+            )
+            rows = (*rows[:-1], replace(rows[-1], boxes=boxes))
+        out.append(rows)
+    return tuple(out)
 
 
 def _smallest(row: Band) -> float:

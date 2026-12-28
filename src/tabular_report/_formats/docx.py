@@ -10,7 +10,7 @@ from itertools import pairwise
 from xml.sax.saxutils import escape, quoteattr
 
 from .._measure import FAMILIES, family
-from .._model import Border, Cell, Line, Look, Page, Piece, Row, Table, Text
+from .._model import Band, Border, Cell, Line, Look, Page, Piece, Row, Table, Text
 from . import above
 
 _XML = '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -46,6 +46,9 @@ _BORDER = {
     "dashdot": "dotDash",
 }
 _VALIGN = {"top": "top", "middle": "center", "bottom": "bottom"}
+_FIELDS = {"page": "PAGE", "npages": "NUMPAGES"}
+# Word wants a paragraph after a table. This one is only 1 pt high.
+_THIN = '<w:p><w:pPr><w:spacing w:line="20" w:lineRule="exact"/></w:pPr></w:p>'
 # The order Word asks for inside <w:rPr>.
 _ORDER = ("rStyle", "rFonts", "b", "i", "strike", "color", "sz", "szCs", "u")
 
@@ -54,7 +57,7 @@ def render(tables: Sequence[Table]) -> bytes:
     writer = _Writer(tables)
     table = tables[0]
     parts = {
-        "[Content_Types].xml": _content_types(bool(table.notes)),
+        "[Content_Types].xml": _content_types([*writer.edges]),
         "_rels/.rels": _root_links(),
         "docProps/app.xml": _app(),
         "docProps/core.xml": _core(table),
@@ -71,10 +74,12 @@ def render(tables: Sequence[Table]) -> bytes:
             "<w:doNotSaveAsSingleFile/></w:webSettings>"
         ),
     }
-    if table.notes:
-        parts["word/footer1.xml"] = writer.footer()
-        if writer.footer_links:
-            parts["word/_rels/footer1.xml.rels"] = _links(writer.footer_links)
+    for name, links in writer.edges.items():
+        writer.current = links
+        made = writer.header() if name == "header" else writer.footer()
+        parts[f"word/{name}1.xml"] = made
+        if links:
+            parts[f"word/_rels/{name}1.xml.rels"] = _links(links)
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
         for name, content in parts.items():
@@ -97,9 +102,13 @@ class _Writer:
             ("fontTable", "fontTable.xml", ""),
             ("webSettings", "webSettings.xml", ""),
         ]
-        if self.table.notes:
-            self.links.append(("footer", "footer1.xml", ""))
-        self.footer_links: list[tuple[str, str, str]] = []
+        self.edges: dict[str, list[tuple[str, str, str]]] = {}
+        """The links of the header and the footer of the paper, if there are any."""
+        if self.table.page_header:
+            self.edges["header"] = []
+        if self.table.notes or self.table.page_footer:
+            self.edges["footer"] = []
+        self.links += [(name, f"{name}1.xml", "") for name in self.edges]
         self.current = self.links
 
     def use(self, table: Table) -> None:
@@ -142,21 +151,80 @@ class _Writer:
         width, height = page.twips
         top, right, bottom, left = page.margin_twips
         turned = ' w:orient="landscape"' if page.orientation == "landscape" else ""
-        foot = '<w:footerReference r:id="rId6" w:type="default"/>'
+        names = [entry[0] for entry in self.links]
+        ends = "".join(
+            f'<w:{name}Reference r:id="rId{names.index(name) + 1}" w:type="default"/>'
+            for name in self.edges
+        )
         head = max(360, top - round(page.font_size * 28))
         return (
-            f"<w:sectPr>{foot if self.table.notes else ''}"
+            f"<w:sectPr>{ends}"
             f'<w:pgSz w:w="{width}" w:h="{height}"{turned}/>'
             f'<w:pgMar w:top="{top}" w:right="{right}" w:bottom="{bottom}" '
             f'w:left="{left}" w:header="{head}" w:footer="{bottom}" '
             f'w:gutter="0"/></w:sectPr>'
         )
 
+    def header(self) -> str:
+        bands = "".join(self.band(b, "bottom") for b in self.table.page_header)
+        return f"{_XML}<w:hdr {_NAMES}>{bands}</w:hdr>"
+
     def footer(self) -> str:
-        self.current = self.footer_links
-        notes = "".join(self.paragraph("TabularFoot", n) for n in self.table.notes)
-        self.current = self.links
-        return f"{_XML}<w:ftr {_NAMES}>{notes}</w:ftr>"
+        out = []
+        if notes := self.table.notes:
+            out += ["<w:p/>"] * self.table.gaps.notes_above
+            out.append(self.rule(notes[0].look.border_top))
+            out += [self.paragraph("TabularFoot", note) for note in notes]
+            if last := notes[-1].look.border_bottom:
+                out += [self.rule(last), _THIN]
+        out += [self.band(band, "top") for band in self.table.page_footer]
+        return f"{_XML}<w:ftr {_NAMES}>{''.join(out)}</w:ftr>"
+
+    def rule(self, border: Border | None) -> str:
+        """A line beside the notes, as wide as the table and not as the page."""
+        if border is None:
+            return ""
+        width = sum(self.widths)
+        return (
+            f'<w:tbl><w:tblPr><w:tblW w:w="{width}" w:type="dxa"/>'
+            '<w:jc w:val="center"/><w:tblLayout w:type="fixed"/></w:tblPr>'
+            f'<w:tblGrid><w:gridCol w:w="{width}"/></w:tblGrid><w:tr><w:tc><w:tcPr>'
+            f'<w:tcW w:w="{width}" w:type="dxa"/><w:tcBorders><w:top w:space="0" '
+            f"{_border(border)}/></w:tcBorders></w:tcPr><w:p/></w:tc></w:tr></w:tbl>"
+        )
+
+    def band(self, band: Band, side: str) -> str:
+        """A line at the edge of the paper: a table with a cell for each side."""
+        page = self.table.page
+        _, right, _, left = page.margin_twips
+        width = page.twips[0] - left - right
+        slots = band.slots
+        each = width // len(slots)
+        widths = [*[each] * (len(slots) - 1), width - each * (len(slots) - 1)]
+        line = getattr(band.look, f"border_{side}")
+        borders = "".join(
+            f'<w:{s} w:space="0" {_border(line)}/>'
+            if line and s == side
+            else f'<w:{s} w:val="nil"/>'
+            for s in ("top", "left", "bottom", "right")
+        )
+        props = _props(band.look)
+        cells = "".join(
+            f'<w:tc><w:tcPr><w:tcW w:w="{w}" w:type="dxa"/><w:tcBorders>{borders}'
+            f"</w:tcBorders>{_shade(band.look)}</w:tcPr><w:p><w:pPr>"
+            f'<w:jc w:val="{align}"/></w:pPr>{self.text(text, props)}</w:p></w:tc>'
+            for w, (align, text) in zip(widths, slots, strict=True)
+        )
+        grid = "".join(f'<w:gridCol w:w="{w}"/>' for w in widths)
+        none = "".join(
+            f'<w:{s} w:val="nil"/>'
+            for s in ("top", "left", "bottom", "right", "insideH", "insideV")
+        )
+        return (
+            f'<w:tbl><w:tblPr><w:tblW w:w="{width}" w:type="dxa"/>'
+            f'<w:tblLayout w:type="fixed"/><w:tblBorders>{none}</w:tblBorders>'
+            f"</w:tblPr><w:tblGrid>{grid}</w:tblGrid><w:tr>{cells}</w:tr></w:tbl>"
+        )
 
     def link_part(self) -> str:
         return _links(self.links)
@@ -165,10 +233,16 @@ class _Writer:
 
     def title(self, line: Line) -> str:
         paragraph = self.paragraph("TabularTitle", line) if line.text else "<w:p/>"
+        borders = "".join(
+            f'<w:{side} w:space="0" {_border(border)}/>'
+            for side in ("top", "bottom")
+            if (border := getattr(line.look, f"border_{side}"))
+        )
+        borders = f"<w:tcBorders>{borders}</w:tcBorders>" if borders else ""
         return (
             "<w:tr><w:trPr><w:tblHeader/></w:trPr><w:tc><w:tcPr>"
             f'<w:tcW w:w="{sum(self.widths)}" w:type="dxa"/>{self.span(None)}'
-            f"</w:tcPr>{paragraph}</w:tc></w:tr>"
+            f"{borders}{_shade(line.look)}</w:tcPr>{paragraph}</w:tc></w:tr>"
         )
 
     def paragraph(self, style: str, line: Line) -> str:
@@ -177,8 +251,10 @@ class _Writer:
         align = line.look.align or plain
         jc = f'<w:jc w:val="{align}"/>' if align != plain else ""
         own = _props(line.look, base)
+        shade = "" if style == "TabularTitle" else _shade(line.look)
         return (
-            f'<w:p><w:pPr><w:pStyle w:val="{style}"/>{jc}</w:pPr>'
+            f'<w:p><w:pPr><w:pStyle w:val="{style}"/>{shade}{jc}'
+            f"</w:pPr>"
             f"{self.text(line.text, own)}</w:p>"
         )
 
@@ -211,11 +287,6 @@ class _Writer:
             if (border := getattr(look, f"border_{side}")) is not None
         )
         borders = f"<w:tcBorders>{borders}</w:tcBorders>" if borders else ""
-        shade = (
-            f'<w:shd w:val="clear" w:color="auto" w:fill="{look.background[1:]}"/>'
-            if look.background
-            else ""
-        )
         side = self.table.page.pad_side
         pads = {
             "top": look.pad_top,
@@ -236,7 +307,9 @@ class _Writer:
         indent = round(cell.indent * self.table.indent * 20)
         left = f'<w:ind w:left="{indent}"/>' if indent else ""
         align = f'<w:jc w:val="{look.align}"/>' if look.align else ""
-        text = cell.text or (Piece("" if look.align else " "),)
+        text = cell.text
+        if not text and not header:
+            text = (Piece("" if look.align else " "),)
         paragraph = (
             f"<w:p><w:pPr>{'<w:keepNext/>' if keep else ''}{left}{align}</w:pPr>"
             f"{self.text(text, _props(look))}</w:p>"
@@ -244,7 +317,7 @@ class _Writer:
         return (
             f'<w:tc><w:tcPr><w:tcW w:w="{width}" w:type="dxa"/>'
             f"{self.span(cell.columns, cell.rows)}"
-            f"{borders}{shade}"
+            f"{borders}{_shade(look)}"
             f"<w:tcMar>{margins}</w:tcMar>{valign}</w:tcPr>"
             f"{'<w:p/>' if empty else paragraph}</w:tc>"
         )
@@ -263,6 +336,11 @@ class _Writer:
         if piece.script:
             inner += f'<w:vertAlign w:val="{piece.script}script"/>'
         inner = f"<w:rPr>{inner}</w:rPr>" if inner else ""
+        if piece.field:
+            # Word puts the number in when it opens the file.
+            word = f"{_FIELDS[piece.field]} \\* MERGEFORMAT"
+            run = f"<w:r>{inner}<w:t>1</w:t></w:r>"
+            return f'<w:fldSimple w:instr="{word}">{run}</w:fldSimple>'
         runs = "<w:r><w:br/></w:r>".join(
             f'<w:r>{inner}<w:t xml:space="preserve">{escape(line)}</w:t></w:r>'
             for line in piece.text.split("\n")
@@ -287,6 +365,9 @@ def _props(look: Look, base: Look | None = None) -> dict[str, str]:
     for name, on in (("b", look.bold), ("i", look.italic), ("strike", look.strike)):
         if on and not (name == "b" and base is not None and base.bold):
             out[name] = f"<w:{name}/>"
+    if base is not None and base.bold and look.bold is False:
+        # The style of the paragraph is bold, so silence would mean bold.
+        out["b"] = '<w:b w:val="0"/>'
     if look.color:
         out["color"] = f'<w:color w:val="{look.color[1:]}"/>'
     if look.size:
@@ -296,6 +377,12 @@ def _props(look: Look, base: Look | None = None) -> dict[str, str]:
     if look.underline:
         out["u"] = '<w:u w:val="single"/>'
     return out
+
+
+def _shade(look: Look) -> str:
+    if not look.background:
+        return ""
+    return f'<w:shd w:val="clear" w:color="auto" w:fill="{look.background[1:]}"/>'
 
 
 def _face(font: str) -> str:
@@ -337,7 +424,7 @@ def _root_links() -> str:
     )
 
 
-def _content_types(notes: bool) -> str:
+def _content_types(edges: Sequence[str]) -> str:
     office = "application/vnd.openxmlformats-officedocument"
     word = f"{office}.wordprocessingml"
     parts = {
@@ -352,8 +439,7 @@ def _content_types(notes: bool) -> str:
         "word/theme/theme1.xml": f"{office}.theme+xml",
         "word/webSettings.xml": f"{word}.webSettings+xml",
     }
-    if notes:
-        parts["word/footer1.xml"] = f"{word}.footer+xml"
+    parts |= {f"word/{name}1.xml": f"{word}.{name}+xml" for name in edges}
     inner = "".join(
         f'<Override PartName="/{name}" ContentType="{kind}"/>'
         for name, kind in parts.items()

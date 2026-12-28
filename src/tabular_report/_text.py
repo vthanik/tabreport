@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from functools import lru_cache
 from typing import TYPE_CHECKING
 
 from ._errors import InputError, warn
-from ._model import PLAIN, Look, Piece, Script, Text
+from ._model import PLAIN, Field, Look, Piece, Script, Text
 
 if TYPE_CHECKING:
     from markdown_it import MarkdownIt
@@ -49,13 +49,20 @@ def pieces(text: str, where: str) -> Text:
     return (Piece(done),) if done else ()
 
 
-def line(text: str, where: str, values: Mapping[str, str] | None = None) -> Text:
+def line(
+    text: str,
+    where: str,
+    values: Mapping[str, str] | None = None,
+    fields: Sequence[Field] = (),
+) -> Text:
     """As `pieces`, for text that can hold ``{name}``. ``{{`` prints ``{``.
 
     What stands for a name is put in last, so it is never read as Markdown.
+    ``fields`` are names that become a `Piece` with a field.
     """
     known = values or {}
     used: list[str] = []
+    numbers: list[Field] = []
 
     def swap(found: re.Match[str]) -> str:
         if found[0] in ("{{", "}}"):
@@ -63,19 +70,34 @@ def line(text: str, where: str, values: Mapping[str, str] | None = None) -> Text
         if found[0][1:-1] in known:
             used.append(known[found[0][1:-1]])
             return "\ue000"
+        for name in fields:
+            if found[0] == "{" + name + "}":
+                numbers.append(name)
+                return "\ue001"
+        names = ", ".join("{" + name + "}" for name in (*known, *fields))
         raise InputError(
             f"{where} has {found[0]!r}, which is not known here. "
-            f"To print a curly bracket, write it twice."
+            + (f"Known are {names}. " if names else "")
+            + "To print a curly bracket, write it twice."
         )
 
     done = re.sub(r"\{\{|\}\}|\{[^{}]*\}?|\}", swap, text)
     out = pieces(markdown(done) if isinstance(text, markdown) else done, where)
-    if not used:
+    if used:
+        left = iter(used)
+        out = tuple(
+            replace(p, text=re.sub("\ue000", lambda _: next(left), p.text)) for p in out
+        )
+    if not numbers:
         return out
-    left = iter(used)
-    return tuple(
-        replace(p, text=re.sub("\ue000", lambda _: next(left), p.text)) for p in out
-    )
+    names_left = iter(numbers)
+    split: list[Piece] = []
+    for piece in out:
+        for i, part in enumerate(piece.text.split("\ue001")):
+            if i:
+                split.append(replace(piece, text="", field=next(names_left)))
+            split.append(replace(piece, text=part))
+    return tuple(split)
 
 
 # ---- Markdown ---------------------------------------------------------------

@@ -55,19 +55,23 @@ class _Shape:
 
 
 def align(
-    values: Sequence[str], sections: Sequence[int], measure: Measure
+    values: Sequence[str],
+    sections: Sequence[int],
+    measure: Measure,
+    mark: str | None = None,
 ) -> list[str]:
     """Pad ``values`` so that their numbers line up.
 
     ``sections`` numbers the block of rows each value is in. Every block lines
     up on its own, and the first numbers of all blocks line up together.
-    ``measure`` gives the width of a text in spaces.
+    ``measure`` gives the width of a text in spaces. ``mark`` is the decimal mark;
+    without it, the texts decide.
     """
     if any("\n" in v for v in values):
-        return _align_lines(values, sections, measure)
+        return _align_lines(values, sections, measure, mark)
     texts = [re.sub(rf"[ {NBSP}]+", " ", v) for v in values]
     texts = [re.sub(r"([(\[]) ", r"\1", t).strip() for t in texts]
-    comma = _decimal_comma(texts)
+    comma = mark == "," if mark else _decimal_comma(texts)
     if comma:
         texts = [t.translate(_SWAP) for t in texts]
     splits = [_split(t) for t in texts]
@@ -88,12 +92,15 @@ def align(
 
 
 def _align_lines(
-    values: Sequence[str], sections: Sequence[int], measure: Measure
+    values: Sequence[str],
+    sections: Sequence[int],
+    measure: Measure,
+    mark: str | None,
 ) -> list[str]:
     lines = [v.replace("\r\n", "\n").split("\n") for v in values]
     flat = [line for own in lines for line in own]
     where = [s for own, s in zip(lines, sections, strict=True) for _ in own]
-    done = iter(align(flat, where, measure))
+    done = iter(align(flat, where, measure, mark))
     return ["\n".join(next(done) for _ in own) for own in lines]
 
 

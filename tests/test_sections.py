@@ -40,8 +40,8 @@ def header(table, kind="spanner"):
 @pytest.mark.parametrize(
     ("spanners", "want"),
     [
-        ({"A": "a"}, [[("", 1), ("A", 1), ("", 1), ("", 1), ("", 1)]]),
-        ({"A": ["b", "a"]}, [[("", 1), ("A", 2), ("", 1), ("", 1)]]),
+        ({"A": "a"}, [[("", 1), ("A", 1), ("", 3)]]),
+        ({"A": ["b", "a"]}, [[("", 1), ("A", 2), ("", 2)]]),
         ({"A": ["a", "b"], "B": ["c", "d"]}, [[("", 1), ("A", 2), ("B", 2)]]),
         # The same words over two pairs are still two headings.
         (
@@ -66,7 +66,7 @@ def test_lines_of_the_header():
     (table,) = tables_of(small().spanners({"A": ["a", "b"]}))
     first, labels = table.header
     assert all(c.look.border_top for c in first.cells)
-    assert [bool(c.look.border_bottom) for c in first.cells] == [0, 1, 0, 0]
+    assert [bool(c.look.border_bottom) for c in first.cells] == [0, 1, 0]
     assert first.cells[1].look.border_bottom.color == GREY
     assert not any(c.look.border_top for c in labels.cells)
     assert all(c.look.border_bottom for c in labels.cells)
