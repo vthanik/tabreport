@@ -76,3 +76,13 @@ def joined(text: Text) -> Text:
             piece = replace(piece, text=out.pop().text + piece.text)
         out.append(piece)
     return tuple(out)
+
+
+def inset(row: Row) -> bool:
+    """Is the line below each heading only as wide as the room for its text?
+
+    Else the lines below two headings side by side would look like one. A line
+    between the columns would not meet a shorter one, so then they are full.
+    """
+    lines = any(c.look.border_left or c.look.border_right for c in row.cells)
+    return row.kind == "spanner" and not lines
