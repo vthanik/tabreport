@@ -80,7 +80,10 @@ nav:
   # lists
   - Reference:
       - reference/index.md
-      - The report: [reference/report.md, reference/save.md, reference/save_all.md]
+      - The report:
+          - reference/report.md
+          - ".save() one table": reference/save.md
+          - "tr.save() several tables": reference/save_all.md
       - Steps:
           - reference/title.md
           - reference/big_n.md

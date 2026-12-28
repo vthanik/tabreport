@@ -1,5 +1,8 @@
 # `tr.save()`
 
+This puts several tables into one file. To save one table, end its chain with
+[`.save()`](save.md).
+
 {{signature}}
 
 ## Examples
