@@ -4031,6 +4031,8 @@ cannot print "(continued)" there. With <code>rows_per_page=</code>, you decide, 
 <p>With <code>keep_together="soc"</code>, a page ends only between two classes. If a class does not fit on
 the rest of the page, it starts on the next one. Only a class that is longer than a whole page
 is split.</p>
+<p>If the table has headings from <code>.groups()</code>, write <code>keep_together=True</code>: each group then stays
+on one page. It does the same for the groups of a <code>great_tables</code> table.</p>
 <p>This can leave empty room at the bottom of a page. To fill it, allow a break inside a class:</p>
 <div class="highlight"><pre><span></span><code><span class="p">(</span>
     <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">ae</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">columns</span><span class="p">)</span>

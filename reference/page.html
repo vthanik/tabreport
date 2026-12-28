@@ -3890,8 +3890,8 @@
 <dd>In points.</dd>
 <dt><code>rows_per_page</code> <span class="kind">whole number or None</span> <span class="default">Default: as many rows as fit</span></dt>
 <dd>Starts a new page after so many rows of the data, counted again in each section of <code>.split_by()</code>. The headings of a group are printed again.</dd>
-<dt><code>keep_together</code> <span class="kind">text, list or None</span> <span class="default">Default: no column</span></dt>
-<dd>A column, or several. Rows with the same value in it stay on one page: a page ends only between two groups. A group that is longer than a page is still split.</dd>
+<dt><code>keep_together</code> <span class="kind">text, list, True, False or None</span> <span class="default">Default: no groups</span></dt>
+<dd><code>True</code> keeps each group of rows on one page: a page ends only between two groups. The groups are those of <code>.groups()</code>, or of the <code>great_tables</code> table. A column, or several, keeps rows with the same value in it together. A group that is longer than a page is still split.</dd>
 <dt><code>keep_rows</code> <span class="kind">dictionary, list or <code>"all"</code></span> <span class="default">Default: <code>"all"</code></span></dt>
 <dd>Lets a page end inside a group of <code>keep_together=</code>. <code>{"before": 3, "after": 2}</code> does it if at least 3 rows of the group stay before the break and at least 2 come after it. <code>[3, 2]</code> is short for the same.</dd>
 <dt><code>continuation</code> <span class="kind">text or None</span> <span class="default">Default: no text</span></dt>
@@ -3957,7 +3957,7 @@ the guide.</p>
 </code></pre></div>
 <img class="sheet" src="page-3-1.png" alt="Page 1 of 2" width="490"><img class="sheet" src="page-3-2.png" alt="Page 2 of 2" width="387">
 <p>A page that ends only between two groups, with at most 20 rows:</p>
-<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">groups</span><span class="p">(</span><span class="s2">"variable"</span><span class="p">)</span><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">rows_per_page</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">keep_together</span><span class="o">=</span><span class="s2">"variable"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">groups</span><span class="p">(</span><span class="s2">"variable"</span><span class="p">)</span><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">rows_per_page</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">keep_together</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
 <img class="sheet" src="page-4-1.png" alt="Page 1 of 1" width="610">
 <p>The <a href="../guide/pages.html">guide</a> shows the pages that these settings make.</p>
