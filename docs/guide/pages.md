@@ -30,8 +30,9 @@ report = (
 report
 ```
 
-Each has a left side, a centre and a right side. A list gives several lines. You can use
-`{page}`, `{npages}`, `{program}`, `{program_path}` and `{datetime}`.
+Each has a left side, a centre and a right side. A list gives several lines. `{page}` prints
+the number of the page and `{npages}` the number of all pages. [Words in curly
+brackets](placeholders.md) explains all such words.
 
 ## A table that is too long
 
