@@ -13,7 +13,7 @@ import pdfplumber
 import pytest
 import readers
 from docx.oxml.ns import qn
-from great_tables import GT, html, loc, md, style
+from great_tables import GT, GTI, html, loc, md, style
 
 import tabular_report as tr
 from tabular_report._great_tables import from_html, lay_out
@@ -434,6 +434,17 @@ def test_what_is_lost_is_named_once():
 
 def test_an_interactive_table_is_saved_as_a_plain_one(sales):
     assert rows(finished(sales.opt_interactive())) == rows(finished(sales))
+    assert rows(finished(GTI.from_gt(sales))) == rows(finished(sales))
+
+
+def test_pictures_of_one_cell_stay_side_by_side():
+    red = "<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'/>"
+    four = " ".join([red] * 4)
+    data = pd.DataFrame({"a": ["word " * 300], "b": ["x"]})
+    four = f"<span style='white-space:nowrap'>{four}</span>"
+    table = GT(data).fmt(lambda _: four, columns="b")
+    # 4 pictures of 15 pt
+    assert finished(table).widths[1] * 72 > 60
 
 
 def test_a_font_of_the_web_is_replaced():

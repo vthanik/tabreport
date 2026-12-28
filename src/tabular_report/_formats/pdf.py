@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import io
+import unicodedata
 from collections.abc import Sequence
 from typing import TypeVar
 
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen.canvas import Canvas
 
+from .._errors import warn
 from .._model import Border, Table
 from . import turned
 from .pdf_fonts import face
@@ -50,6 +52,7 @@ def render(tables: Sequence[Table]) -> bytes:
     canvas.setCreator("tabular-report")
     canvas.setAuthor("")
     canvas.setSubject("")
+    _check(tables)
     layouts = [lay_out(table) for table in tables]
     total = sum(len(layout.pages) for layout in layouts)
     number = 1
@@ -58,6 +61,26 @@ def render(tables: Sequence[Table]) -> bytes:
         number += len(layout.pages)
     canvas.save()
     return out.getvalue()
+
+
+def _check(tables: Sequence[Table]) -> None:
+    """Name the scripts that ReportLab draws letter by letter, from the left."""
+    lines = (line for t in tables for line in (*t.titles, *t.notes))
+    rows = (row for t in tables for row in (*t.header, *t.body))
+    texts = [*(line.text for line in lines), *(c.text for r in rows for c in r.cells)]
+    found = {
+        unicodedata.name(char, "?").split()[0].title(): None
+        for char in dict.fromkeys(c for text in texts for p in text for c in p.text)
+        if unicodedata.bidirectional(char) in ("R", "AL")
+        or 0x0900 <= ord(char) < 0x0E00
+        or 0x0F00 <= ord(char) < 0x10A0
+        or 0x1780 <= ord(char) < 0x1800
+    }
+    if found:
+        warn(
+            f"The PDF does not print {', '.join(found)} text right yet: it joins no "
+            f"letters and writes from the left. Use a Word or RTF file for it."
+        )
 
 
 def _draw(
