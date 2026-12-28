@@ -6,11 +6,22 @@ import io
 from collections.abc import Sequence
 from typing import TypeVar
 
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen.canvas import Canvas
 
 from .._model import Border, Table
+from . import turned
 from .pdf_fonts import face
-from .pdf_layout import SCRIPT_SIZE, Band, Box, Layout, TextLine, lay_out, page_edge
+from .pdf_layout import (
+    MIDDLE,
+    SCRIPT_SIZE,
+    Band,
+    Box,
+    Layout,
+    TextLine,
+    lay_out,
+    page_edge,
+)
 
 T = TypeVar("T")
 
@@ -35,9 +46,7 @@ def render(tables: Sequence[Table]) -> bytes:
         initialFontName=face(page.font, False, False).name,
         initialFontSize=page.font_size,
     )
-    canvas.setTitle(
-        "".join(p.text for p in table.titles[0].text) if table.titles else "Table"
-    )
+    canvas.setTitle(table.name or "Table")
     canvas.setCreator("tabular-report")
     canvas.setAuthor("")
     canvas.setSubject("")
@@ -93,9 +102,13 @@ class _Pen:
             y = low
         for band, high, low in lines:
             for side, at in (("top", high), ("bottom", low)):
-                trim = band.trim if side == "bottom" else 0.0
+                short = band.inset and side == "bottom"
                 edges = [
-                    (b.left + trim, b.right - trim, getattr(b.look, f"border_{side}"))
+                    (
+                        b.text_left if short else b.left,
+                        b.text_right if short else b.right,
+                        getattr(b.look, f"border_{side}"),
+                    )
                     for b in band.boxes
                 ]
                 for start, end, border in _runs(edges):
@@ -113,6 +126,9 @@ class _Pen:
                     )
 
     def box(self, box: Box, x: float, y: float, height: float) -> None:
+        if box.look.rotate:
+            self.turned(box, x, y, height)
+            return
         free = height - box.height
         at = y - box.pad_top
         if box.look.valign == "bottom":
@@ -125,11 +141,43 @@ class _Pen:
             self.line(line, x + box.text_left + shift, at - line.above)
             at -= line.height
 
+    def turned(self, box: Box, x: float, y: float, height: float) -> None:
+        """Text that runs up or down. Its first line is on the left or right."""
+        canvas, look = self.canvas, turned(box.look)
+        up = look.rotate == 90
+        length = height - box.pad_top - box.pad_bottom
+        free = box.text_right - box.text_left - box.text_height
+        at = {"middle": free / 2, "bottom": free}.get(look.valign or "", 0.0)
+        canvas.saveState()
+        if up:
+            canvas.translate(x + box.text_left, y - height + box.pad_bottom)
+        else:
+            canvas.translate(x + box.text_right, y - box.pad_top)
+        canvas.rotate(90 if up else -90)
+        for line in box.lines:
+            room = length - line.width
+            shift = {"center": room / 2, "right": room}.get(look.align or "", 0.0)
+            self.line(line, shift, -at - line.above)
+            at += line.height
+        canvas.restoreState()
+
     def line(self, line: TextLine, x: float, y: float) -> None:
         canvas = self.canvas
         for span in line.spans:
             size = span.size
             base = y
+            if span.image:
+                high = span.image.height
+                low = y + MIDDLE * size - high / 2
+                picture = ImageReader(io.BytesIO(span.image.data))
+                canvas.drawImage(picture, x, low, span.image.width, high, mask="auto")
+                x += span.width
+                continue
+            if span.look.background:
+                face_ = span.face
+                deep, tall = face_.below * size, (face_.above + face_.below) * size
+                canvas.setFillColor(span.look.background)
+                canvas.rect(x, base - deep, span.width, tall, 0, 1)
             if span.script:
                 base += size * (0.35 if span.script == "super" else -0.12)
                 size *= SCRIPT_SIZE

@@ -470,7 +470,7 @@ def _widths(
         )
 
         def inches(
-            widest: Callable[..., int],
+            widest: Callable[..., float],
             groups: Mapping[tuple[str, float, bool, bool], set[str]] = by_font,
             head: float = head,
         ) -> float:

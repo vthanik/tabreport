@@ -12,7 +12,7 @@ from typing import Literal
 
 Align = Literal["left", "center", "right"]
 VAlign = Literal["top", "middle", "bottom"]
-Kind = Literal["body", "group", "blank", "spanner", "section"]
+Kind = Literal["body", "group", "blank", "spanner", "section", "title"]
 Script = Literal["super", "sub"]
 Field = Literal["page", "npages"]
 
@@ -51,16 +51,33 @@ class Look:
     pad_bottom: float | None = None
     pad_left: float | None = None
     pad_right: float | None = None
+    rotate: Literal[90, 270] | None = None
+    """Degrees against the clock: 90 reads up, 270 reads down. For cells."""
 
 
 PLAIN = Look()
 
 
 @dataclass(frozen=True, slots=True)
+class Image:
+    """A PNG or JPEG picture. Its size on the page is in points."""
+
+    data: bytes = field(repr=False)
+    width: float
+    height: float
+    alt: str = ""
+
+    @property
+    def kind(self) -> Literal["png", "jpeg"]:
+        return "jpeg" if self.data[:2] == b"\xff\xd8" else "png"
+
+
+@dataclass(frozen=True, slots=True)
 class Piece:
     """Text with one look. A line break in the text starts a new line.
 
-    A ``field`` is a number that is only known on the page, and has no text.
+    A ``field`` is a number that is only known on the page, and has no text. Nor
+    has an ``image``. A ``background`` in the look is only behind the text.
     """
 
     text: str
@@ -68,6 +85,7 @@ class Piece:
     script: Script | None = None
     link: str | None = None
     field: Field | None = None
+    image: Image | None = None
 
 
 Text = tuple[Piece, ...]
@@ -97,12 +115,15 @@ class Row:
     """One row. ``keep``: it stays on the page of the next row.
 
     In the header, ``"spanner"`` is a row of headings over several columns and
-    ``"section"`` the line that names a section.
+    ``"section"`` the line that names a section. ``"title"`` is a title that is part
+    of the table, as ``great_tables`` has it.
     """
 
     cells: tuple[Cell, ...]
     kind: Kind = "body"
     keep: bool = False
+    height: float | None = None
+    """Least height in points. None is one line of the font of the page."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -191,8 +212,18 @@ class Table:
     """Points for one level of indent."""
     continuation: str = ""
     """Printed on every page on which this table goes on."""
+    place: Align = "center"
+    """Where the table stands between the margins."""
     panel: int = 0
     """0 for the first columns, 1 and more for those that did not fit beside them."""
+
+    @property
+    def name(self) -> str:
+        """The first title, for the properties of a file. ``""`` without one."""
+        if self.titles:
+            return "".join(piece.text for piece in self.titles[0].text)
+        rows = (row for row in self.header if row.kind == "title")
+        return next((row.cells[0].plain for row in rows), "")
 
     @property
     def edges(self) -> tuple[int, ...]:

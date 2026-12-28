@@ -4,12 +4,33 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from .._model import Line, Look, Piece, Row, Table, Text
+from .._model import Align, Line, Look, Piece, Row, Table, Text, VAlign
 
 
 def row_height(size: float) -> float:
     """Least height of a row in points, as in R."""
     return size * 1.2 + 1
+
+
+def turned(look: Look) -> Look:
+    """The same place in a cell with turned text, whose lines run up or down.
+
+    There ``align`` is a place along the text, and ``valign`` one across it.
+    """
+    if look.rotate is None:
+        return look
+    up = look.rotate == 90
+    first: Align = "left" if up else "right"
+    last: Align = "right" if up else "left"
+    top: VAlign = "top" if up else "bottom"
+    low: VAlign = "bottom" if up else "top"
+    along: Align = {"top": last, "middle": "center", "bottom": first}[
+        look.valign or "top"
+    ]
+    across: VAlign = {"left": top, "center": "middle", "right": low}[
+        look.align or "left"
+    ]
+    return replace(look, align=along, valign=across)
 
 
 def above(table: Table, continued: bool = False) -> list[Line | Row]:

@@ -6,13 +6,14 @@ style sheets, but they keep these.
 
 from __future__ import annotations
 
+import base64
 import re
 from collections.abc import Sequence
 from dataclasses import replace
 from html import escape
 
-from .._measure import FAMILIES, family
-from .._model import Border, Cell, Line, Look, Piece, Row, Table, Text
+from .._measure import FAMILIES, generic
+from .._model import Border, Cell, Image, Line, Look, Piece, Row, Table, Text
 from . import above
 
 _GENERIC = {"sans": "sans-serif", "serif": "serif", "mono": "monospace"}
@@ -22,8 +23,7 @@ _TITLES = "caption-side:top;padding:0;color:inherit;text-align:inherit"
 
 def render(tables: Sequence[Table]) -> bytes:
     """A page of its own, which needs no other file."""
-    titles = tables[0].titles
-    name = "".join(p.text for p in titles[0].text) if titles else "Table"
+    name = tables[0].name or "Table"
     return (
         '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
@@ -48,8 +48,10 @@ def _table(table: Table, converted: bool = False) -> str:
     font = _css({"font-family": _font(page.font), "font-size": f"{page.font_size:g}pt"})
     # White like paper, so that it can be read in a dark notebook.
     box = f"overflow-x:auto;background:#FFFFFF;color:#000000;padding:4px;{font}"
+    margin = {"left": "0 auto 0 0", "right": "0 0 0 auto"}.get(table.place, "0 auto")
     look = (
-        "border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;"
+        f"border-collapse:collapse;border:0;margin:{margin};width:auto;"
+        "table-layout:auto;"
         f"background:#FFFFFF;color:#000000;line-height:1.2;{font}"
     )
     columns = "".join(f'<col style="width:{width:.3f}in">' for width in table.widths)
@@ -147,7 +149,9 @@ def _cell(cell: Cell, row: Row, table: Table, tag: str) -> str:
         "white-space": "pre-wrap",
         **_look(own),
     }
-    if row.kind == "blank" or not cell.text:
+    if row.height:
+        look["height"] = f"{row.height:g}pt"
+    elif row.height is None and (row.kind == "blank" or not cell.text):
         look["height"] = "1.2em"
     spans = f' colspan="{cell.columns}"' if cell.columns > 1 else ""
     spans += f' rowspan="{cell.rows}"' if cell.rows > 1 else ""
@@ -164,7 +168,10 @@ def _css(look: dict[str, str]) -> str:
 
 
 def _font(font: str) -> str:
-    kind = family(font)
+    known = generic(font)
+    if known is None:
+        return f"'{font}'"
+    kind = known[1]
     names = dict.fromkeys((font, *FAMILIES[kind]))
     quoted = (f"'{name}'" if " " in name else name for name in names)
     return ",".join((*quoted, _GENERIC[kind]))
@@ -186,6 +193,8 @@ def _look(look: Look) -> dict[str, str]:
         out["text-align"] = look.align
     if look.valign:
         out["vertical-align"] = look.valign
+    if look.rotate:
+        out["writing-mode"] = "sideways-lr" if look.rotate == 90 else "vertical-rl"
     for side in _SIDES:
         if border := getattr(look, f"border_{side}"):
             out[f"border-{side}"] = _border(border)
@@ -223,9 +232,13 @@ def _text(text: Text, look: Look) -> str:
 
 
 def _piece(piece: Piece, around: Look) -> str:
+    if piece.image:
+        return _image(piece.image)
     out = escape(piece.text).replace("\n", "<br>")
     if piece.look is not None:
         own = _run(piece.look)
+        if piece.look.background:
+            own["background-color"] = piece.look.background
         if piece.look.underline is False and around.underline:
             # A line under the cell also runs under its parts.
             own["display"] = "inline-block"
@@ -238,3 +251,12 @@ def _piece(piece: Piece, around: Look) -> str:
     if piece.link:
         out = f'<a href="{escape(piece.link)}">{out}</a>'
     return out
+
+
+def _image(image: Image) -> str:
+    data = base64.b64encode(image.data).decode("ascii")
+    size = f"width:{image.width:g}pt;height:{image.height:g}pt;vertical-align:middle"
+    return (
+        f'<img src="data:image/{image.kind};base64,{data}" alt="{escape(image.alt)}" '
+        f'style="{size}">'
+    )

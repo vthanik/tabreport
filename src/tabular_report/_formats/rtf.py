@@ -6,12 +6,13 @@ import re
 from collections.abc import Iterable, Sequence
 from dataclasses import replace
 
-from .._measure import FAMILIES, family
+from .._measure import FAMILIES, generic
 from .._model import (
     INK,
     Band,
     Border,
     Cell,
+    Image,
     Line,
     Look,
     Page,
@@ -20,7 +21,7 @@ from .._model import (
     Table,
     Text,
 )
-from . import above, row_height
+from . import above, row_height, turned
 
 _CLASS = {"sans": "fswiss\\fprq2", "serif": "froman\\fprq2", "mono": "fmodern\\fprq1"}
 _ALIGN = {"left": "\\ql", "center": "\\qc", "right": "\\qr"}
@@ -33,6 +34,9 @@ _BORDER = {
     "dashdot": "\\brdrdashd",
 }
 _FIELDS = {"page": "PAGE", "npages": "NUMPAGES"}
+_TURN = {90: "\\cltxbtlr", 270: "\\cltxtbrl"}
+_OFF = {"bold": "\\b0", "italic": "\\i0", "strike": "\\strike0"}
+_OFF |= {"underline": "\\ulnone"}
 _SIDES = ("top", "bottom", "left", "right")
 
 
@@ -51,14 +55,23 @@ class _Writer:
         extra = [f for f in dict.fromkeys(fonts) if f not in fonts[:2]]
         self.fonts = [*fonts[:2], *extra]
         self.size = f"\\fs{round(page.font_size * 2)}"
-        height = round(row_height(page.font_size) * 20)
-        self.row = f"\\trgaph108\\trqc\\trrh{height}\\trpaddt0\\trpaddft3"
-        self.row += "\\trpaddb0\\trpaddfb3"
+        self.row = self.start(row_height(page.font_size))
+
+    def start(self, height: float) -> str:
+        """What every row says first. ``height`` is the least, in points."""
+        return (
+            f"\\trgaph108\\trq{self.table.place[0]}\\trrh{round(height * 20)}"
+            "\\trpaddt0\\trpaddft3\\trpaddb0\\trpaddfb3"
+        )
 
     def document(self) -> str:
         out = ["{\\rtf1\\ansi\\ansicpg1252\\deff0\\uc1", "{\\fonttbl"]
         for i, font in enumerate(self.fonts):
-            kind = family(font)
+            known = generic(font)
+            if known is None:
+                out.append(f"{{\\f{i}\\fnil {_escape(font)};}}")
+                continue
+            kind = known[1]
             names = FAMILIES[kind]
             out.append(
                 f"{{\\f{i}\\{_CLASS[kind]} {names[0]}{{\\*\\falt {names[1]}}};}}"
@@ -185,11 +198,13 @@ class _Writer:
 
     def cells(self, row: Row, header: bool) -> list[str]:
         start = "\\trowd\\trhdr" if header else "\\trowd"
-        out = [start + self.row + ("\\trkeep" if row.keep else "")]
+        start += self.row if row.height is None else self.start(row.height)
+        out = [start + ("\\trkeep" if row.keep else "")]
         texts = []
         edges = iter(self.table.edges)
         keep = "\\keepn" if row.keep else ""
         for cell in row.cells:
+            cell = replace(cell, look=turned(cell.look))
             spanner = row.kind == "spanner"
             down = "" if cell.rows == 1 else "\\clvmgf" if cell.rows else "\\clvmrg"
             for i in range(cell.columns):
@@ -200,7 +215,7 @@ class _Writer:
                 if i < cell.columns - 1:
                     look = replace(look, border_right=None)
                 borders, pads, valign = self.cell(look)
-                valign = down + valign
+                valign = down + valign + _TURN.get(look.rotate or 0, "")
                 parts = (
                     (valign, borders, pads, merge)
                     if spanner
@@ -306,8 +321,15 @@ class _Writer:
         )
         if piece.field:
             text = f"{{\\field{{\\*\\fldinst {_FIELDS[piece.field]}}}}}"
-        if piece.look is not None and (props := self.props(piece.look)):
-            text = f"{{{props}{text}}}"
+        if piece.image:
+            return _picture(piece.image)
+        if piece.look is not None:
+            off = (w for name, w in _OFF.items() if getattr(piece.look, name) is False)
+            props = "".join(f"{word} " for word in off) + self.props(piece.look)
+            if piece.look.background:
+                fill = self.color(piece.look.background)
+                props = f"\\chshdng0\\chcbpat{fill} {props}"
+            text = f"{{{props}{text}}}" if props else text
         if piece.script:
             text = f"{{\\{piece.script} {text}\\nosupersub}}"
         if piece.link:
@@ -340,6 +362,11 @@ def _colors(look: Look) -> Iterable[str]:
     borders = (getattr(look, f"border_{side}") for side in _SIDES)
     colors = (b.color for b in borders if b is not None and b.color != INK)
     return (c for c in (look.color, look.background, *colors) if c)
+
+
+def _picture(image: Image) -> str:
+    size = f"\\picwgoal{round(image.width * 20)}\\pichgoal{round(image.height * 20)}"
+    return f"{{\\pict\\{image.kind}blip{size} {image.data.hex()}}}"
 
 
 def _rgb(color: str) -> str:
