@@ -33,6 +33,9 @@
 html { font-size: 118.75% !important; }
 .md-grid { max-width: 64rem; }
 .md-header { box-shadow: 0 1px 0 var(--hair) !important; }
+/* The name of the site is enough: no picture next to it. */
+.md-logo { display: none !important; }
+.md-header__title { margin-left: .6rem !important; }
 /* The name of the site stays in the top bar while the page is scrolled. */
 .md-header__topic:first-child { opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
 .md-header__topic + .md-header__topic { display: none; }
