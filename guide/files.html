@@ -2358,6 +2358,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -2417,6 +2421,60 @@
     
   
   Listing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/listing-pages.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A listing with a set number of rows on each page
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/column-pages.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Choose the columns of each page
 
     
   </span>
@@ -2945,6 +3003,8 @@
       
         
       
+        
+      
     
     
     
@@ -3031,6 +3091,33 @@
     
   
   .save()
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/save_all.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  tr.save()
 
     
   </span>
@@ -3699,11 +3786,15 @@ made, your old files stay as they are.</p>
 </div>
 </div>
 <h2 id="many-tables">Many tables<a class="headerlink" href="#many-tables" title="Permanent link">&para;</a></h2>
-<p>Use a loop. Each table gets a file of its own.</p>
+<p>Use a loop to give each table a file of its own:</p>
 <div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">report</span> <span class="ow">in</span> <span class="n">reports</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
     <span class="n">report</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="sa">f</span><span class="s2">"out/</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.rtf"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"out/</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.pdf"</span><span class="p">)</span>
 </code></pre></div>
-<p>Several tables in <strong>one</strong> file is planned, but not built yet.</p>
+<p><a href="../reference/save_all.html"><code>tr.save()</code></a> puts them into <strong>one</strong> file:</p>
+<div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">save</span><span class="p">([</span><span class="n">demographics</span><span class="p">,</span> <span class="n">adverse_events</span><span class="p">,</span> <span class="n">vital_signs</span><span class="p">],</span> <span class="s2">"all.docx"</span><span class="p">,</span> <span class="s2">"all.pdf"</span><span class="p">)</span>
+</code></pre></div>
+<p>Each table starts on a new page and keeps its own paper, font, titles and notes. The page
+numbers go on from table to table.</p>
 <h2 id="fonts">Fonts<a class="headerlink" href="#fonts" title="Permanent link">&para;</a></h2>
 <p>The widths of the columns come from a list inside the package, so Word and RTF files need no
 font when they are made. A PDF holds its fonts and takes them from your computer. Every Mac

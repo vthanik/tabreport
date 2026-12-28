@@ -2259,6 +2259,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -2318,6 +2322,60 @@
     
   
   Listing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/listing-pages.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A listing with a set number of rows on each page
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/column-pages.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Choose the columns of each page
 
     
   </span>
@@ -2851,6 +2909,8 @@
       
         
       
+        
+      
     
     
     
@@ -2940,6 +3000,33 @@
     
   
   .save()
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./save_all.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  tr.save()
 
     
   </span>
@@ -3603,7 +3690,7 @@
 <h1 id="style"><code>.style()</code><a class="headerlink" href="#style" title="Permanent link">&para;</a></h1>
 <div class="highlight"><pre><span></span><code><span class="o">.</span><span class="n">style</span><span class="p">(</span><span class="n">rows</span><span class="o">=</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">,</span> <span class="n">cells</span><span class="o">=</span><span class="p">,</span> <span class="n">spanner</span><span class="o">=</span><span class="p">,</span> <span class="n">part</span><span class="o">=</span><span class="p">,</span> <span class="n">bold</span><span class="o">=</span><span class="p">,</span> <span class="n">italic</span><span class="o">=</span><span class="p">,</span> <span class="n">underline</span><span class="o">=</span><span class="p">,</span>
     <span class="n">color</span><span class="o">=</span><span class="p">,</span> <span class="n">background</span><span class="o">=</span><span class="p">,</span> <span class="n">font</span><span class="o">=</span><span class="p">,</span> <span class="n">font_size</span><span class="o">=</span><span class="p">,</span> <span class="n">align</span><span class="o">=</span><span class="p">,</span> <span class="n">valign</span><span class="o">=</span><span class="p">,</span> <span class="n">border</span><span class="o">=</span><span class="p">,</span>
-    <span class="n">border_top</span><span class="o">=</span><span class="p">,</span> <span class="n">border_bottom</span><span class="o">=</span><span class="p">,</span> <span class="n">border_left</span><span class="o">=</span><span class="p">,</span> <span class="n">border_right</span><span class="o">=</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="p">,</span>
+    <span class="n">border_top</span><span class="o">=</span><span class="p">,</span> <span class="n">border_bottom</span><span class="o">=</span><span class="p">,</span> <span class="n">border_left</span><span class="o">=</span><span class="p">,</span> <span class="n">border_right</span><span class="o">=</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="p">,</span> <span class="n">wrap</span><span class="o">=</span><span class="p">,</span>
     <span class="n">indent_by</span><span class="o">=</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="p">,</span> <span class="n">missing</span><span class="o">=</span><span class="p">)</span>
 </code></pre></div>
 <p>How cells look. If two styles name the same thing, the later one wins.</p>
@@ -3613,7 +3700,7 @@ every cell of the body. <code>None</code> takes a setting back.</p>
 <div class="settings">
 <dl>
 <dt><code>rows</code> <span class="kind">dictionary, condition or function</span></dt>
-<dd>Which rows: <code>{"column": value}</code>, a condition such as <code>pl.col("n") &gt; 10</code>, or a function that gets the data frame.</dd>
+<dd>Which rows: <code>{"column": value}</code>, a condition such as <code>pl.col("n") &gt; 10</code>, or a function that gets the data frame. With <code>part="title"</code> or <code>part="footnote"</code>, the number of a line, or a list of numbers.</dd>
 <dt><code>columns</code> <span class="kind">text, list, None</span></dt>
 <dd>Which columns. One name or a list. Also works with <code>part="header"</code>.</dd>
 <dt><code>cells</code> <span class="kind">condition or function</span></dt>
@@ -3641,17 +3728,19 @@ every cell of the body. <code>None</code> takes a setting back.</p>
 <dt><code>valign</code> <span class="kind"><code>"top"</code>, <code>"middle"</code>, <code>"bottom"</code>, None</span></dt>
 <dd>Where the text stands in a cell that is higher than the text.</dd>
 <dt><code>border</code> <span class="kind">text, None</span></dt>
-<dd>All four sides, such as <code>"1pt solid navy"</code>. The line can be <code>solid</code>, <code>dashed</code>, <code>dotted</code>, <code>double</code> or <code>dashdot</code>. <code>None</code> takes it away.</dd>
+<dd>A line on all four sides, such as <code>"1pt solid navy"</code>: how thick, what kind and which colour, in any order. The kinds are <code>solid</code>, <code>dashed</code>, <code>dotted</code>, <code>double</code> and <code>dashdot</code>. What you leave out is <code>0.5pt</code>, <code>solid</code> and nearly black, so <code>"1pt"</code> is a solid, nearly black line. <code>None</code> takes the line away.</dd>
 <dt><code>border_top</code> <span class="kind">text, None</span></dt>
-<dd>This side only. It wins over <code>border</code>.</dd>
+<dd>The upper side only, written like <code>border</code>, and it wins over <code>border</code>.</dd>
 <dt><code>border_bottom</code> <span class="kind">text, None</span></dt>
-<dd>This side only.</dd>
+<dd>The lower side only.</dd>
 <dt><code>border_left</code> <span class="kind">text, None</span></dt>
-<dd>This side only.</dd>
+<dd>The left side only.</dd>
 <dt><code>border_right</code> <span class="kind">text, None</span></dt>
-<dd>This side only.</dd>
+<dd>The right side only.</dd>
 <dt><code>width</code> <span class="kind">number, text, None</span></dt>
 <dd>The width of whole columns, in inches, or such as <code>"40%"</code> of the page.</dd>
+<dt><code>wrap</code> <span class="kind">True or False, None</span></dt>
+<dd><code>False</code> keeps the text of whole columns on one line. Other columns wrap first if the table is too wide.</dd>
 <dt><code>indent_by</code> <span class="kind">text, None</span></dt>
 <dd>A column of the data with the level of each row: 0, 1, 2.</dd>
 <dt><code>format</code> <span class="kind">text, function, None</span></dt>
@@ -3695,6 +3784,14 @@ every cell of the body. <code>None</code> takes a setting back.</p>
 <div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">scores</span><span class="p">)</span><span class="o">.</span><span class="n">style</span><span class="p">(</span><span class="n">part</span><span class="o">=</span><span class="s2">"header"</span><span class="p">,</span> <span class="n">background</span><span class="o">=</span><span class="s2">"navy"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"white"</span><span class="p">)</span>
 </code></pre></div>
 <div class="made"><div class="tabular-report" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:'Courier New',Courier,'Nimbus Mono PS','Liberation Mono',monospace;font-size:10pt"><table class="is-made" data-quarto-disable-processing="true" style="border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:'Courier New',Courier,'Nimbus Mono PS','Liberation Mono',monospace;font-size:10pt"><colgroup><col style="width:0.747in"><col style="width:0.581in"><col style="width:0.664in"><col style="width:0.497in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;color:light-dark(#FFFFFF,#F2F2F2);background-color:light-dark(#000080,#28289E);border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">country</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;color:light-dark(#FFFFFF,#F2F2F2);background-color:light-dark(#000080,#28289E);border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2022</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;color:light-dark(#FFFFFF,#F2F2F2);background-color:light-dark(#000080,#28289E);border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2023</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;color:light-dark(#FFFFFF,#F2F2F2);background-color:light-dark(#000080,#28289E);border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2024</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Austria</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"> 1.5 </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"> 4    </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">    </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Belgium</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">-2.25</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">      </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"> 8.5</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Chile</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"> 3   </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"> 6.125</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">-9  </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">All</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"> 2.25</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">10.125</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">-0.5</td></tr></tbody></table></div></div>
+<p>A box around each cell of a row. <code>"1pt"</code> alone is a solid, nearly black line, and
+<code>"1pt dashed navy"</code> also says the kind and the colour. The
+<a href="../guide/styling.html#borders">guide</a> shows them all:</p>
+<div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">scores</span><span class="p">)</span><span class="o">.</span><span class="n">style</span><span class="p">(</span><span class="n">rows</span><span class="o">=</span><span class="p">{</span><span class="s2">"country"</span><span class="p">:</span> <span class="s2">"All"</span><span class="p">},</span> <span class="n">border</span><span class="o">=</span><span class="s2">"1pt"</span><span class="p">)</span><span class="o">.</span><span class="n">style</span><span class="p">(</span>
+    <span class="n">rows</span><span class="o">=</span><span class="p">{</span><span class="s2">"country"</span><span class="p">:</span> <span class="s2">"Belgium"</span><span class="p">},</span> <span class="n">border_bottom</span><span class="o">=</span><span class="s2">"1pt dashed navy"</span>
+<span class="p">)</span>
+</code></pre></div>
+<div class="made"><div class="tabular-report" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:'Courier New',Courier,'Nimbus Mono PS','Liberation Mono',monospace;font-size:10pt"><table class="is-made" data-quarto-disable-processing="true" style="border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:'Courier New',Courier,'Nimbus Mono PS','Liberation Mono',monospace;font-size:10pt"><colgroup><col style="width:0.747in"><col style="width:0.581in"><col style="width:0.664in"><col style="width:0.497in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">country</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2022</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2023</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2024</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Austria</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"> 1.5 </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"> 4    </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">    </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:1pt dashed light-dark(#000080,#7777FF)">Belgium</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:1pt dashed light-dark(#000080,#7777FF)">-2.25</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:1pt dashed light-dark(#000080,#7777FF)">      </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:1pt dashed light-dark(#000080,#7777FF)"> 8.5</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Chile</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"> 3   </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"> 6.125</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">-9  </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-top:1pt solid light-dark(#212529,#CACFD4);border-right:1pt solid light-dark(#212529,#CACFD4);border-bottom:1pt solid light-dark(#212529,#CACFD4);border-left:1pt solid light-dark(#212529,#CACFD4)">All</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-top:1pt solid light-dark(#212529,#CACFD4);border-right:1pt solid light-dark(#212529,#CACFD4);border-bottom:1pt solid light-dark(#212529,#CACFD4);border-left:1pt solid light-dark(#212529,#CACFD4)"> 2.25</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-top:1pt solid light-dark(#212529,#CACFD4);border-right:1pt solid light-dark(#212529,#CACFD4);border-bottom:1pt solid light-dark(#212529,#CACFD4);border-left:1pt solid light-dark(#212529,#CACFD4)">10.125</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-top:1pt solid light-dark(#212529,#CACFD4);border-right:1pt solid light-dark(#212529,#CACFD4);border-bottom:1pt solid light-dark(#212529,#CACFD4);border-left:1pt solid light-dark(#212529,#CACFD4)">-0.5</td></tr></tbody></table></div></div>
 
 
 

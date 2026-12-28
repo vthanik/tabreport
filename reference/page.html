@@ -2259,6 +2259,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -2318,6 +2322,60 @@
     
   
   Listing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/listing-pages.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A listing with a set number of rows on each page
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/column-pages.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Choose the columns of each page
 
     
   </span>
@@ -2851,6 +2909,8 @@
       
         
       
+        
+      
     
     
     
@@ -2940,6 +3000,33 @@
     
   
   .save()
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./save_all.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  tr.save()
 
     
   </span>
@@ -3601,9 +3688,10 @@
 
 
 <h1 id="page"><code>.page()</code><a class="headerlink" href="#page" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">,</span> <span class="n">orientation</span><span class="o">=</span><span class="p">,</span> <span class="n">margins</span><span class="o">=</span><span class="p">,</span> <span class="n">font</span><span class="o">=</span><span class="p">,</span> <span class="n">font_size</span><span class="o">=</span><span class="p">,</span> <span class="n">keep_together</span><span class="o">=</span><span class="p">,</span>
-    <span class="n">continuation</span><span class="o">=</span><span class="p">,</span> <span class="n">panels</span><span class="o">=</span><span class="p">,</span> <span class="n">repeat_columns</span><span class="o">=</span><span class="p">,</span> <span class="n">page_header</span><span class="o">=</span><span class="p">,</span> <span class="n">page_footer</span><span class="o">=</span><span class="p">,</span> <span class="n">lines</span><span class="o">=</span><span class="p">,</span>
-    <span class="n">spacing</span><span class="o">=</span><span class="p">,</span> <span class="n">stripe</span><span class="o">=</span><span class="p">,</span> <span class="n">full_width</span><span class="o">=</span><span class="p">,</span> <span class="n">decimal_mark</span><span class="o">=</span><span class="p">,</span> <span class="n">footnote_marks</span><span class="o">=</span><span class="p">,</span> <span class="n">empty_text</span><span class="o">=</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">,</span> <span class="n">orientation</span><span class="o">=</span><span class="p">,</span> <span class="n">margins</span><span class="o">=</span><span class="p">,</span> <span class="n">font</span><span class="o">=</span><span class="p">,</span> <span class="n">font_size</span><span class="o">=</span><span class="p">,</span> <span class="n">rows_per_page</span><span class="o">=</span><span class="p">,</span>
+    <span class="n">keep_together</span><span class="o">=</span><span class="p">,</span> <span class="n">keep_rows</span><span class="o">=</span><span class="p">,</span> <span class="n">continuation</span><span class="o">=</span><span class="p">,</span> <span class="n">panels</span><span class="o">=</span><span class="p">,</span> <span class="n">repeat_columns</span><span class="o">=</span><span class="p">,</span>
+    <span class="n">page_header</span><span class="o">=</span><span class="p">,</span> <span class="n">page_footer</span><span class="o">=</span><span class="p">,</span> <span class="n">lines</span><span class="o">=</span><span class="p">,</span> <span class="n">spacing</span><span class="o">=</span><span class="p">,</span> <span class="n">stripe</span><span class="o">=</span><span class="p">,</span> <span class="n">full_width</span><span class="o">=</span><span class="p">,</span> <span class="n">place</span><span class="o">=</span><span class="p">,</span>
+    <span class="n">row_height</span><span class="o">=</span><span class="p">,</span> <span class="n">decimal_mark</span><span class="o">=</span><span class="p">,</span> <span class="n">footnote_marks</span><span class="o">=</span><span class="p">,</span> <span class="n">empty_text</span><span class="o">=</span><span class="p">)</span>
 </code></pre></div>
 <p>The paper, the page breaks, and the lines of the table.</p>
 <p>A second call changes only what it names.</p>
@@ -3620,26 +3708,34 @@
 <dd>Courier New, Arial or Times New Roman. At first Courier New.</dd>
 <dt><code>font_size</code> <span class="kind">number</span></dt>
 <dd>In points. At first 10.</dd>
+<dt><code>rows_per_page</code> <span class="kind">whole number, None</span></dt>
+<dd>Starts a new page after so many rows of the data, counted again in each section of <code>.split_by()</code>. The headings of a group are printed again. Without it, a page holds as many rows as fit.</dd>
 <dt><code>keep_together</code> <span class="kind">text, list, None</span></dt>
-<dd>A column. Rows with the same value in it are one block. A page break never leaves one or two of its first rows alone, or its last row.</dd>
+<dd>A column. Rows with the same value in it are one block.</dd>
+<dt><code>keep_rows</code> <span class="kind">two whole numbers, <code>"all"</code></span></dt>
+<dd><code>"all"</code> breaks a page only before or after a block of <code>keep_together=</code>, unless the block is longer than a page. Two numbers allow a break inside it: so many rows of the block stay before it, and so many follow. At first <code>(3, 2)</code>.</dd>
 <dt><code>continuation</code> <span class="kind">text, None</span></dt>
-<dd>Text such as <code>"(continued)"</code> for the pages on which a table goes on. Word breaks the pages of Word and RTF files itself, so there it is printed only on panels.</dd>
-<dt><code>panels</code> <span class="kind">whole number, None</span></dt>
-<dd><code>2</code> splits a wide table into two sets of columns, each on its own pages.</dd>
+<dd>Text such as <code>"(continued)"</code> for the pages on which a table goes on. Word breaks the pages of Word and RTF files itself, so there it is printed only with <code>rows_per_page=</code> and <code>panels=</code>.</dd>
+<dt><code>panels</code> <span class="kind">whole number, list, None</span></dt>
+<dd><code>2</code> splits a wide table into two sets of columns, each on its own pages. Or the columns of each page: <code>[["placebo"], ["drug_50", "drug_100"]]</code>.</dd>
 <dt><code>repeat_columns</code> <span class="kind">text, list, None</span></dt>
 <dd>The columns that every panel starts with. At first the first one.</dd>
-<dt><code>page_header</code> <span class="kind">Mapping[text, text, list, None], None</span></dt>
+<dt><code>page_header</code> <span class="kind">dictionary, None</span></dt>
 <dd>Lines at the top edge of the paper, with a <code>"left"</code>, <code>"center"</code> and <code>"right"</code> side: <code>{"right": "Page {page} of {npages}"}</code>. A list has several lines. Also known are <code>{program}</code>, <code>{program_path}</code> and <code>{datetime}</code> (in UTC).</dd>
-<dt><code>page_footer</code> <span class="kind">Mapping[text, text, list, None], None</span></dt>
+<dt><code>page_footer</code> <span class="kind">dictionary, None</span></dt>
 <dd>The same at the bottom edge of the paper.</dd>
-<dt><code>lines</code> <span class="kind">text, Mapping[text, text, None], None</span></dt>
-<dd><code>"default"</code>, <code>"grid"</code>, <code>"frame"</code> or <code>"none"</code>. Or a dictionary that changes some lines: <code>{"top": None, "header": "1pt solid navy"}</code>. The names are <code>top</code>, <code>header</code>, <code>bottom</code>, <code>spanner</code>, <code>rows</code>, <code>footnote</code>, <code>left</code>, <code>right</code> and <code>columns</code>.</dd>
-<dt><code>spacing</code> <span class="kind">Mapping[text, whole number, list, None</span></dt>
+<dt><code>lines</code> <span class="kind">text, dictionary, None</span></dt>
+<dd><code>"default"</code>, <code>"grid"</code>, <code>"frame"</code> or <code>"none"</code>. Or a dictionary that changes some lines: <code>{"top": None, "header": "1pt solid navy"}</code>. The names are <code>top</code>, <code>header</code>, <code>bottom</code>, <code>spanner</code>, <code>rows</code>, <code>footnote</code>, <code>left</code>, <code>right</code> and <code>columns</code>. A line is written like <code>border=</code> in <code>.style()</code>: <code>"1pt"</code> alone is solid and nearly black.</dd>
+<dt><code>spacing</code> <span class="kind">dictionary, None</span></dt>
 <dd>The number of empty lines above and below the <code>title</code>, <code>body</code>, <code>section</code> and <code>footnote</code>: <code>{"title": (1, 2)}</code>.</dd>
 <dt><code>stripe</code> <span class="kind">text, list, None</span></dt>
 <dd>A colour for every second row, or two colours.</dd>
 <dt><code>full_width</code> <span class="kind">True or False</span></dt>
 <dd>Makes the table as wide as the page.</dd>
+<dt><code>place</code> <span class="kind"><code>"left"</code>, <code>"center"</code>, <code>"right"</code></span></dt>
+<dd>Where a table stands that is not as wide as the page. At first in the centre.</dd>
+<dt><code>row_height</code> <span class="kind">number, None</span></dt>
+<dd>The least height of the rows, in points.</dd>
 <dt><code>decimal_mark</code> <span class="kind"><code>"."</code>, <code>","</code>, None</span></dt>
 <dd>Needed only if the numbers do not make it clear.</dd>
 <dt><code>footnote_marks</code> <span class="kind"><code>"letters"</code>, <code>"numbers"</code>, <code>"symbols"</code></span></dt>
@@ -3663,7 +3759,7 @@
     <span class="n">page_header</span><span class="o">=</span><span class="p">{</span><span class="s2">"left"</span><span class="p">:</span> <span class="s2">"Draft"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">:</span> <span class="s2">"Page </span><span class="si">{page}</span><span class="s2"> of </span><span class="si">{npages}</span><span class="s2">"</span><span class="p">},</span>
 <span class="p">)</span>
 </code></pre></div>
-<div class="made"><div class="tabular-report" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:Arial,Helvetica,'Nimbus Sans','Liberation Sans',sans-serif;font-size:9pt"><table class="is-made" data-quarto-disable-processing="true" style="border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:Arial,Helvetica,'Nimbus Sans','Liberation Sans',sans-serif;font-size:9pt"><colgroup><col style="width:2.512in"><col style="width:0.768in"><col style="width:0.768in"><col style="width:0.768in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">stat_label</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">placebo</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">drug_50</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">drug_100</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">n</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">86</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">96</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">72</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">75.2 (8.59)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">76.0 (8.11)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">73.8 (7.94)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Median</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">76.0</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">78.0</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">75.5</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Q1, Q3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">69.2, 81.8</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">71.0, 82.0</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">70.5, 79.0</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Min, Max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">52, 89</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">51, 88</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">56, 88</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">F</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">53 (61.6)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">55 (57.3)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">35 (48.6)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">M</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">33 (38.4)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">41 (42.7)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">37 (51.4)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">WHITE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">78 (90.7)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">90 (93.8)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">62 (86.1)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">BLACK OR AFRICAN AMERICAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">8 (9.3)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">6 (6.2)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">9 (12.5)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">ASIAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">0 (0.0)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">0 (0.0)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">0 (0.0)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">AMERICAN INDIAN OR ALASKA NATIVE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">0 (0.0)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">0 (0.0)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">1 (1.4)</td></tr></tbody></table></div></div>
+<img class="sheet" src="page-0-1.png" alt="Page 1 of 1" width="612">
 <p><code>{page}</code> and the other <a href="../guide/placeholders.html">words in curly brackets</a> are explained in
 the guide.</p>
 <p>Lines and stripes:</p>
@@ -3679,7 +3775,14 @@ the guide.</p>
 <p>A wide table in two parts, each with the first column:</p>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Demographics"</span><span class="p">)</span><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">panels</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">continuation</span><span class="o">=</span><span class="s2">"(continued)"</span><span class="p">)</span>
 </code></pre></div>
-<div class="made"><div class="tabular-report" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:'Courier New',Courier,'Nimbus Mono PS','Liberation Mono',monospace;font-size:10pt"><table class="is-made" data-quarto-disable-processing="true" style="border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:'Courier New',Courier,'Nimbus Mono PS','Liberation Mono',monospace;font-size:10pt"><caption style="caption-side:top;padding:0;color:inherit;text-align:inherit"><div style="min-height:1.2em;white-space:pre-wrap;font-weight:bold;text-align:center">Demographics</div><div style="min-height:1.2em;white-space:pre-wrap;text-align:left"></div></caption><colgroup><col style="width:2.831in"><col style="width:1.081in"><col style="width:1.081in"><col style="width:1.081in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">stat_label</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">placebo</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">drug_50</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">drug_100</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">n</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">86</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">96</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">72</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">75.2 (8.59)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">76.0 (8.11)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">73.8 (7.94)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Median</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">76.0</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">78.0</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">75.5</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Q1, Q3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">69.2, 81.8</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">71.0, 82.0</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">70.5, 79.0</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Min, Max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">52, 89</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">51, 88</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">56, 88</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">F</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">53 (61.6)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">55 (57.3)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">35 (48.6)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">M</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">33 (38.4)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">41 (42.7)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">37 (51.4)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">WHITE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">78 (90.7)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">90 (93.8)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">62 (86.1)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">BLACK OR AFRICAN AMERICAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">8 (9.3)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">6 (6.2)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">9 (12.5)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">ASIAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">0 (0.0)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">0 (0.0)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">0 (0.0)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">AMERICAN INDIAN OR ALASKA NATIVE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">0 (0.0)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">0 (0.0)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">1 (1.4)</td></tr></tbody></table></div></div>
+<img class="sheet" src="page-3-1.png" alt="Page 1 of 2" width="490"><img class="sheet" src="page-3-2.png" alt="Page 2 of 2" width="387">
+<p>A page that ends only between two groups, with at most 20 rows:</p>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">groups</span><span class="p">(</span><span class="s2">"variable"</span><span class="p">)</span><span class="o">.</span><span class="n">page</span><span class="p">(</span>
+    <span class="n">rows_per_page</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">keep_together</span><span class="o">=</span><span class="s2">"variable"</span><span class="p">,</span> <span class="n">keep_rows</span><span class="o">=</span><span class="s2">"all"</span>
+<span class="p">)</span>
+</code></pre></div>
+<img class="sheet" src="page-4-1.png" alt="Page 1 of 1" width="610">
+<p>The <a href="../guide/pages.html">guide</a> shows the pages that these settings make.</p>
 
 
 

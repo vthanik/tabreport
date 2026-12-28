@@ -25,6 +25,9 @@
         <loc>https://vthanik.github.io/tabular-report/examples/coloured-cells.html</loc>
       </url>
       <url>
+        <loc>https://vthanik.github.io/tabular-report/examples/column-pages.html</loc>
+      </url>
+      <url>
         <loc>https://vthanik.github.io/tabular-report/examples/deaths.html</loc>
       </url>
       <url>
@@ -68,6 +71,9 @@
       </url>
       <url>
         <loc>https://vthanik.github.io/tabular-report/examples/lab-shift.html</loc>
+      </url>
+      <url>
+        <loc>https://vthanik.github.io/tabular-report/examples/listing-pages.html</loc>
       </url>
       <url>
         <loc>https://vthanik.github.io/tabular-report/examples/listing.html</loc>
@@ -194,6 +200,9 @@
       </url>
       <url>
         <loc>https://vthanik.github.io/tabular-report/reference/save.html</loc>
+      </url>
+      <url>
+        <loc>https://vthanik.github.io/tabular-report/reference/save_all.html</loc>
       </url>
       <url>
         <loc>https://vthanik.github.io/tabular-report/reference/spanners.html</loc>

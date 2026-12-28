@@ -956,6 +956,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#where-a-page-may-end" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Where a page may end
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-set-number-of-rows" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A set number of rows
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-table-that-is-too-wide" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -971,6 +993,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Lines and stripes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#place-and-height" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Place and height
       </span>
     </span>
   </a>
@@ -2369,6 +2402,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -2428,6 +2465,60 @@
     
   
   Listing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/listing-pages.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A listing with a set number of rows on each page
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/column-pages.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Choose the columns of each page
 
     
   </span>
@@ -2956,6 +3047,8 @@
       
         
       
+        
+      
     
     
     
@@ -3042,6 +3135,33 @@
     
   
   .save()
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/save_all.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  tr.save()
 
     
   </span>
@@ -3606,6 +3726,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#where-a-page-may-end" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Where a page may end
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-set-number-of-rows" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A set number of rows
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-table-that-is-too-wide" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3621,6 +3763,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Lines and stripes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#place-and-height" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Place and height
       </span>
     </span>
   </a>
@@ -3673,14 +3826,14 @@
 <span class="p">)</span>
 <span class="n">report</span>
 </code></pre></div>
-<img class="sheet" src="pages-0-1.png" alt="Page 1 of 1" width="874">
+<img class="sheet" src="pages-0-1.png" alt="Page 1 of 1" width="875">
 <p>Each has a left side, a centre and a right side. A list gives several lines. <code>{page}</code> prints
 the number of the page and <code>{npages}</code> the number of all pages. <a href="placeholders.html">Words in curly
 brackets</a> explains all such words.</p>
 <h2 id="a-table-that-is-too-long">A table that is too long<a class="headerlink" href="#a-table-that-is-too-long" title="Permanent link">&para;</a></h2>
 <p>It goes on over several pages by itself. Titles, column headers and notes are printed on
-every page. <code>keep_together=</code> keeps a class heading with its first terms, and <code>continuation=</code>
-marks the pages after the first.</p>
+every page. <code>keep_together=</code> names the column of the groups that belong together, and
+<code>continuation=</code> marks the pages after the first.</p>
 <div class="highlight"><pre><span></span><code><span class="p">(</span>
     <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">ae</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">columns</span><span class="p">)</span>
     <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Table 14.3.2"</span><span class="p">,</span> <span class="s2">"Adverse events"</span><span class="p">)</span>
@@ -3688,12 +3841,48 @@ marks the pages after the first.</p>
     <span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">keep_together</span><span class="o">=</span><span class="s2">"soc"</span><span class="p">,</span> <span class="n">continuation</span><span class="o">=</span><span class="s2">"(continued)"</span><span class="p">)</span>
 <span class="p">)</span>
 </code></pre></div>
-<img class="sheet" src="pages-1-1.png" alt="Page 1 of 3" width="707"><img class="sheet" src="pages-1-2.png" alt="Page 2 of 3" width="707">
+<img class="sheet" src="pages-1-1.png" alt="Page 1 of 3" width="707"><img class="sheet" src="pages-1-2.png" alt="Page 2 of 3" width="707"><img class="sheet" src="pages-1-3.png" alt="Page 3 of 3" width="707">
 <div class="admonition note">
 <p class="admonition-title">Word breaks its own pages</p>
 <p>In Word and RTF files, Word decides where a page ends. It follows <code>keep_together=</code>, but it
-cannot print "(continued)" there.</p>
+cannot print "(continued)" there. With <code>rows_per_page=</code>, you decide, and it can.</p>
 </div>
+<h2 id="where-a-page-may-end">Where a page may end<a class="headerlink" href="#where-a-page-may-end" title="Permanent link">&para;</a></h2>
+<p>With <code>keep_together="soc"</code> alone, a page can end inside a class, but never after its first or
+second row, and never before its last row. <code>keep_rows=</code> changes that:</p>
+<table>
+<thead>
+<tr>
+<th>You write</th>
+<th>A page can end</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>keep_rows="all"</code></td>
+<td>only before or after a class. A class that is longer than a page is still split</td>
+</tr>
+<tr>
+<td><code>keep_rows=(3, 2)</code></td>
+<td>inside a class, if 3 of its rows stay before the break and 2 follow. This is the rule without <code>keep_rows=</code></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">keep_together</span><span class="o">=</span><span class="s2">"soc"</span><span class="p">,</span> <span class="n">keep_rows</span><span class="o">=</span><span class="s2">"all"</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="a-set-number-of-rows">A set number of rows<a class="headerlink" href="#a-set-number-of-rows" title="Permanent link">&para;</a></h2>
+<p><code>rows_per_page=</code> starts a new page after so many rows of your data. Every page then ends with
+the bottom line of the table, also in Word. Together with <code>keep_rows="all"</code>, a page has <em>at
+most</em> so many rows, and a group that does not fit moves to the next page.</p>
+<div class="highlight"><pre><span></span><code><span class="p">(</span>
+    <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">ae</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">19</span><span class="p">),</span> <span class="n">columns</span><span class="o">=</span><span class="n">columns</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Table 14.3.2"</span><span class="p">,</span> <span class="s2">"Adverse events"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">style</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"term"</span><span class="p">,</span> <span class="n">indent_by</span><span class="o">=</span><span class="s2">"indent_level"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">rows_per_page</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">continuation</span><span class="o">=</span><span class="s2">"(continued)"</span><span class="p">)</span>
+<span class="p">)</span>
+</code></pre></div>
+<img class="sheet" src="pages-2-1.png" alt="Page 1 of 2" width="707"><img class="sheet" src="pages-2-2.png" alt="Page 2 of 2" width="707">
+<p>If the rows do not fit on the paper, the page is broken earlier, as always.</p>
 <h2 id="a-table-that-is-too-wide">A table that is too wide<a class="headerlink" href="#a-table-that-is-too-wide" title="Permanent link">&para;</a></h2>
 <p>You get a warning when a table does not fit, even with its text wrapped. You can then:</p>
 <ol>
@@ -3711,7 +3900,17 @@ cannot print "(continued)" there.</p>
     <span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">panels</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">continuation</span><span class="o">=</span><span class="s2">"(continued)"</span><span class="p">)</span>
 <span class="p">)</span>
 </code></pre></div>
-<img class="sheet" src="pages-2-1.png" alt="Page 1 of 2" width="507"><img class="sheet" src="pages-2-2.png" alt="Page 2 of 2" width="507">
+<img class="sheet" src="pages-3-1.png" alt="Page 1 of 2" width="507"><img class="sheet" src="pages-3-2.png" alt="Page 2 of 2" width="507">
+<p>You can also choose the columns of each page. <code>repeat_columns=</code> names those that are printed on
+all pages. Without it, that is the first column.</p>
+<div class="highlight"><pre><span></span><code><span class="p">(</span>
+    <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">9</span><span class="p">),</span> <span class="n">columns</span><span class="o">=</span><span class="n">wide</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Table 14.1.1"</span><span class="p">,</span> <span class="s2">"Demographics"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">panels</span><span class="o">=</span><span class="p">[[</span><span class="s2">"placebo"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"drug_50"</span><span class="p">,</span> <span class="s2">"drug_100"</span><span class="p">,</span> <span class="s2">"Total"</span><span class="p">]])</span>
+<span class="p">)</span>
+</code></pre></div>
+<img class="sheet" src="pages-4-1.png" alt="Page 1 of 2" width="332"><img class="sheet" src="pages-4-2.png" alt="Page 2 of 2" width="539">
+<p>A column that you forget is an error, so nothing gets lost.</p>
 <h2 id="lines-and-stripes">Lines and stripes<a class="headerlink" href="#lines-and-stripes" title="Permanent link">&para;</a></h2>
 <p><code>lines=</code> is <code>"default"</code>, <code>"grid"</code>, <code>"frame"</code> or <code>"none"</code>, or a dictionary that changes
 single lines.</p>
@@ -3726,6 +3925,12 @@ single lines.</p>
 <div class="highlight"><pre><span></span><code><span class="n">small</span><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">stripe</span><span class="o">=</span><span class="s2">"honeydew"</span><span class="p">,</span> <span class="n">font</span><span class="o">=</span><span class="s2">"Arial"</span><span class="p">,</span> <span class="n">font_size</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
 </code></pre></div>
 <div class="made"><div class="tabular-report" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:Arial,Helvetica,'Nimbus Sans','Liberation Sans',sans-serif;font-size:9pt"><table class="is-made" data-quarto-disable-processing="true" style="border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:Arial,Helvetica,'Nimbus Sans','Liberation Sans',sans-serif;font-size:9pt"><colgroup><col style="width:0.768in"><col style="width:0.768in"><col style="width:0.768in"><col style="width:0.768in"><col style="width:0.768in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Statistic</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Drug 50</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Drug 100</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Total</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">n</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">86</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">96</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">72</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">254</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;background-color:light-dark(#F0FFF0,#155515)">Mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;background-color:light-dark(#F0FFF0,#155515)">75.2 (8.59)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;background-color:light-dark(#F0FFF0,#155515)">76.0 (8.11)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;background-color:light-dark(#F0FFF0,#155515)">73.8 (7.94)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;background-color:light-dark(#F0FFF0,#155515)">75.1 (8.25)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Median</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">76.0</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">78.0</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">75.5</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">77.0</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;background-color:light-dark(#F0FFF0,#155515)">Q1, Q3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;background-color:light-dark(#F0FFF0,#155515)">69.2, 81.8</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;background-color:light-dark(#F0FFF0,#155515)">71.0, 82.0</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;background-color:light-dark(#F0FFF0,#155515)">70.5, 79.0</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;background-color:light-dark(#F0FFF0,#155515)">70.0, 81.0</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Min, Max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">52, 89</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">51, 88</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">56, 88</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">51, 89</td></tr></tbody></table></div></div>
+<h2 id="place-and-height">Place and height<a class="headerlink" href="#place-and-height" title="Permanent link">&para;</a></h2>
+<p>A table that is not as wide as the page stands in the centre. <code>place="left"</code> moves it.
+<code>row_height=</code> is the least height of a row, in points:</p>
+<div class="highlight"><pre><span></span><code><span class="n">small</span><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">place</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">row_height</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span><span class="o">.</span><span class="n">style</span><span class="p">(</span><span class="n">valign</span><span class="o">=</span><span class="s2">"middle"</span><span class="p">)</span>
+</code></pre></div>
+<div class="made"><div class="tabular-report" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:'Courier New',Courier,'Nimbus Mono PS','Liberation Mono',monospace;font-size:10pt"><table class="is-made" data-quarto-disable-processing="true" style="border-collapse:collapse;border:0;margin:0 auto 0 0;width:auto;table-layout:auto;line-height:1.2;font-family:'Courier New',Courier,'Nimbus Mono PS','Liberation Mono',monospace;font-size:10pt"><colgroup><col style="width:0.914in"><col style="width:1.081in"><col style="width:1.081in"><col style="width:1.081in"><col style="width:1.081in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Statistic</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Drug 50</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Drug 100</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Total</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:middle;font-weight:normal;white-space:pre-wrap;height:20pt">n</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:middle;font-weight:normal;white-space:pre-wrap;height:20pt">86</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:middle;font-weight:normal;white-space:pre-wrap;height:20pt">96</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:middle;font-weight:normal;white-space:pre-wrap;height:20pt">72</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:middle;font-weight:normal;white-space:pre-wrap;height:20pt">254</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:middle;font-weight:normal;white-space:pre-wrap;height:20pt">Mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:middle;font-weight:normal;white-space:pre-wrap;height:20pt">75.2 (8.59)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:middle;font-weight:normal;white-space:pre-wrap;height:20pt">76.0 (8.11)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:middle;font-weight:normal;white-space:pre-wrap;height:20pt">73.8 (7.94)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:middle;font-weight:normal;white-space:pre-wrap;height:20pt">75.1 (8.25)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:middle;font-weight:normal;white-space:pre-wrap;height:20pt">Median</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:middle;font-weight:normal;white-space:pre-wrap;height:20pt">76.0</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:middle;font-weight:normal;white-space:pre-wrap;height:20pt">78.0</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:middle;font-weight:normal;white-space:pre-wrap;height:20pt">75.5</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:middle;font-weight:normal;white-space:pre-wrap;height:20pt">77.0</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:middle;font-weight:normal;white-space:pre-wrap;height:20pt">Q1, Q3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:middle;font-weight:normal;white-space:pre-wrap;height:20pt">69.2, 81.8</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:middle;font-weight:normal;white-space:pre-wrap;height:20pt">71.0, 82.0</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:middle;font-weight:normal;white-space:pre-wrap;height:20pt">70.5, 79.0</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:middle;font-weight:normal;white-space:pre-wrap;height:20pt">70.0, 81.0</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:middle;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:20pt">Min, Max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:middle;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:20pt">52, 89</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:middle;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:20pt">51, 88</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:middle;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:20pt">56, 88</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:middle;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:20pt">51, 89</td></tr></tbody></table></div></div>
 
 
 
