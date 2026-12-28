@@ -1,0 +1,108 @@
+<svg class="parts" viewBox="0 0 1010 566" role="img" aria-labelledby="parts-title" xmlns="http://www.w3.org/2000/svg">
+  <title id="parts-title">A printed table with the name of each part, and the step that makes it</title>
+  <style>
+    .parts { font: 14px "IBM Plex Mono", ui-monospace, Menlo, monospace; }
+    .parts text { fill: var(--ink, #1c2321); white-space: pre; }
+    .parts rect { fill: var(--wash, #eef5f1); }
+    .parts path { stroke: var(--ink, #1c2321); }
+    .parts .to { stroke: var(--green, #17693f); }
+    .parts .b { font-weight: 600; }
+    .parts .name { font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 15px; font-weight: 600; }
+    .parts .step { fill: var(--green, #17693f); font-size: 13px; }
+  </style>
+  <rect x="0" y="0" width="620" height="30"/>
+  <path class="to" d="M620 15h34"/>
+  <text x="666" y="20" class="name">Page header</text>
+  <text x="820" y="20" class="step">.page(page_header=...)</text>
+  <text x="12" y="20">Study ABC-123</text>
+  <text x="608" y="20" text-anchor="end">Page 1 of 2</text>
+
+  <rect x="0" y="48" width="620" height="54"/>
+  <path class="to" d="M620 75h34"/>
+  <text x="666" y="80" class="name">Title</text>
+  <text x="820" y="80" class="step">.title(...)</text>
+  <text x="310.0" y="70" class="b" text-anchor="middle">Table 14.3.7</text>
+  <text x="310.0" y="91" class="b" text-anchor="middle">Systolic Blood Pressure (mmHg)</text>
+
+  <rect x="0" y="120" width="620" height="30"/>
+  <path class="to" d="M620 135h34"/>
+  <text x="666" y="140" class="name">Section</text>
+  <text x="820" y="140" class="step">.split_by(&quot;sex&quot;)</text>
+  <text x="12" y="140" class="b">Sex: F</text>
+
+  <rect x="0" y="164" width="620" height="30"/>
+  <path class="to" d="M620 179h34"/>
+  <text x="666" y="184" class="name">Spanner</text>
+  <text x="820" y="184" class="step">.spanners({...})</text>
+  <text x="482.0" y="184" class="b" text-anchor="middle">Active drug</text>
+
+  <rect x="0" y="198" width="620" height="28"/>
+  <path class="to" d="M620 212h34"/>
+  <text x="666" y="217" class="name">Column label</text>
+  <text x="820" y="217" class="step">columns={...}</text>
+  <text x="12" y="217" class="b">Statistic</text>
+  <text x="290" y="217" class="b" text-anchor="middle">Placebo</text>
+  <text x="418" y="217" class="b" text-anchor="middle">50 mg</text>
+  <text x="546" y="217" class="b" text-anchor="middle">100 mg</text>
+
+  <rect x="0" y="230" width="620" height="28"/>
+  <path class="to" d="M620 244h34"/>
+  <text x="666" y="249" class="name">Number of subjects</text>
+  <text x="820" y="249" class="step">.big_n({...})</text>
+  <text x="290" y="249" class="b" text-anchor="middle">N=53</text>
+  <text x="418" y="249" class="b" text-anchor="middle">N=55</text>
+  <text x="546" y="249" class="b" text-anchor="middle">N=35</text>
+
+  <rect x="0" y="272" width="620" height="28"/>
+  <path class="to" d="M620 286h34"/>
+  <text x="666" y="291" class="name">Group heading</text>
+  <text x="820" y="291" class="step">.groups(&quot;visit&quot;)</text>
+  <text x="12" y="291" class="b">Baseline</text>
+
+  <rect x="0" y="304" width="620" height="92"/>
+  <path class="to" d="M620 350h34"/>
+  <text x="666" y="355" class="name">Cells</text>
+  <text x="820" y="355" class="step">.style(...)</text>
+  <text x="32" y="323">n</text>
+  <text x="238" y="323">    52</text>
+  <text x="366" y="323">    55</text>
+  <text x="494" y="323">    35</text>
+  <text x="32" y="344" class="b">Mean (SD)</text>
+  <text x="238" y="344" class="b">142.9 (15.6)</text>
+  <text x="366" y="344" class="b">140.9 (16.9)</text>
+  <text x="494" y="344" class="b">142.1 (18.2)</text>
+  <text x="32" y="365">Median</text>
+  <text x="238" y="365">142.0</text>
+  <text x="366" y="365">140.0</text>
+  <text x="494" y="365">142.0</text>
+  <text x="32" y="386">Min, Max</text>
+  <text x="238" y="386">108, 180</text>
+  <text x="366" y="386">100, 184</text>
+  <text x="494" y="386">100, 180</text>
+  <text x="12" y="419" class="b">Week 8</text>
+  <text x="32" y="440">n</text>
+  <text x="238" y="440">    41</text>
+  <text x="366" y="440">    33</text>
+  <text x="494" y="440">    23</text>
+  <text x="32" y="461" class="b">Mean (SD)</text>
+  <text x="238" y="461" class="b">139.4 (16.9)</text>
+  <text x="366" y="461" class="b">139.4 (14.9)</text>
+  <text x="494" y="461" class="b">139.0 (20.7)</text>
+
+  <rect x="0" y="486" width="620" height="30"/>
+  <path class="to" d="M620 501h34"/>
+  <text x="666" y="506" class="name">Note</text>
+  <text x="820" y="506" class="step">.footnote(...)</text>
+  <text x="12" y="506">SD = standard deviation.</text>
+
+  <rect x="0" y="534" width="620" height="30"/>
+  <path class="to" d="M620 549h34"/>
+  <text x="666" y="554" class="name">Page footer</text>
+  <text x="820" y="554" class="step">.page(page_footer=...)</text>
+  <text x="12" y="554">Draft</text>
+
+  <path d="M0 159H620"/>
+  <path d="M360 196H604"/>
+  <path d="M0 265H620"/>
+  <path d="M0 475H620"/>
+</svg>
