@@ -67,11 +67,12 @@ This can leave empty room at the bottom of a page. To fill it, allow a break ins
     tr.Report(ae, columns=columns)
     .title("Table 14.3.2", "Adverse events")
     .style(columns="term", indent_by="indent_level")
-    .page(keep_together="soc", keep_rows=(3, 2), continuation="(continued)")
+    .page(keep_together="soc", keep_rows={"before": 3, "after": 2})
 )
 ```
 
-`(3, 2)` means: at least 3 rows of the class stand before the break, and at least 2 after it.
+At least 3 rows of the class stay before the break, and at least 2 come after it. So the name of
+a class, or its last row, never stands alone on a page. `keep_rows=[3, 2]` is short for the same.
 
 ## A set number of rows
 
