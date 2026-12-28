@@ -13,7 +13,7 @@ pages: titles, column headers and notes on every one.
 
 <div class="go" markdown>
 [Get started](guide/start.md){ .md-button .md-button--primary }
-[See 60 examples](examples/index.md){ .md-button }
+[See the examples](examples/index.md){ .md-button }
 </div>
 
 </div>
@@ -238,7 +238,7 @@ table = (
 tr.Report(table)
 ```
 
-[24 tables of the `great_tables` gallery, saved as files](great_tables/index.md)
+[Tables from `great_tables`](guide/great-tables.md)
 
 ## Install it
 

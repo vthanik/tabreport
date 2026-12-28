@@ -14,7 +14,7 @@ import tabular_report as tr
 )
 ```
 
-**[See the website](https://vthanik.github.io/tabular-report/)** for a start guide, 60 examples and the reference.
+**[See the website](https://vthanik.github.io/tabular-report/)** for a start guide, examples and the reference.
 
 It is a first version and not on PyPI yet. Install it from GitHub:
 
