@@ -100,4 +100,85 @@ def marked(frame=pd.DataFrame):
     )
 
 
-TABLES = {"sales": sales, "demo": demo, "styled": styled, "marked": marked}
+SAFETY = {"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254}
+
+
+def ae():
+    return (
+        tr.Report(
+            tr.data.adverse_events(),
+            columns={"term": "SOC / Preferred Term", **ARMS},
+        )
+        .title(
+            "Table 14.3.2",
+            "Adverse Events by SOC and Preferred Term",
+            "Safety Population",
+        )
+        .big_n(SAFETY)
+        .style(columns="term", indent_by="indent_level")
+        .style(rows={"row_type": "soc"}, bold=True)
+        .page(keep_together="soc", continuation="(continued)")
+        .footnote("A subject is counted once in each row.")
+    )
+
+
+def spans():
+    labels = {
+        "stat_label": "Statistic",
+        "placebo": "Placebo",
+        "drug_50": "50 mg",
+        "drug_100": "100 mg",
+        "Total": "Total",
+    }
+    return (
+        tr.Report(tr.data.demographics(), columns=labels)
+        .title("Table 14.1.1", "Demographics", "Safety Population")
+        .big_n(SAFETY)
+        .spanners({"Treatment": ["placebo", {"Active drug": ["drug_50", "drug_100"]}]})
+        .groups("variable")
+    )
+
+
+def wide():
+    return (
+        tr.Report(tr.data.demographics(), columns={"stat_label": "Statistic", **ARMS})
+        .title("Table 14.1.1", "Demographics", "Safety Population")
+        .style(columns=list(ARMS), align="decimal")
+        .groups("variable")
+        .page(panels=2, continuation="(continued)")
+        .footnote("Percentages are based on the number of subjects in each arm.")
+    )
+
+
+SEXES = {
+    "F": {"placebo": 53, "drug_50": 55, "drug_100": 35, "Total": 143},
+    "M": {"placebo": 33, "drug_50": 41, "drug_100": 37, "Total": 111},
+}
+
+
+def pressure():
+    data = tr.data.blood_pressure_by_sex()
+    keep = (data["paramcd"] == "SYSBP") & data["visit"].isin(["Baseline", "Week 8"])
+    return data[keep].reset_index(drop=True)
+
+
+def by_sex():
+    return (
+        tr.Report(pressure(), columns={"stat_label": "Statistic", **ARMS})
+        .title("Table 14.3.7", "Systolic Blood Pressure by Sex", "Safety Population")
+        .split_by("sex", label="Sex: {sex}", big_n=SEXES)
+        .groups("visit")
+        .footnote("SD: standard deviation.")
+    )
+
+
+TABLES = {
+    "sales": sales,
+    "demo": demo,
+    "styled": styled,
+    "marked": marked,
+    "ae": ae,
+    "spans": spans,
+    "wide": wide,
+    "by_sex": by_sex,
+}

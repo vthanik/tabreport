@@ -12,7 +12,12 @@ import narwhals as nw
 
 from ._errors import InputError
 
-__all__ = ["adverse_events", "demographics"]
+__all__ = [
+    "adverse_events",
+    "blood_pressure_by_sex",
+    "demographics",
+    "vital_signs",
+]
 
 
 def _read(name: str, whole: tuple[str, ...] = ()) -> Any:
@@ -35,3 +40,13 @@ def demographics() -> Any:
 def adverse_events() -> Any:
     """Adverse events by system organ class and preferred term."""
     return _read("adverse_events", ("indent_level", "n_total", "soc_n"))
+
+
+def vital_signs() -> Any:
+    """Blood pressure and pulse by visit and treatment arm."""
+    return _read("vital_signs")
+
+
+def blood_pressure_by_sex() -> Any:
+    """Blood pressure by sex, visit and treatment arm."""
+    return _read("blood_pressure_by_sex", ("sex_n",))

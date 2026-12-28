@@ -1,6 +1,7 @@
 """RTF and Word files are the same as those of the R package.
 
-The only difference allowed here is the name of the program that made the file.
+The only differences allowed here are the name of the program that made the file,
+and "(continued)" on the second panel of a wide table in Word.
 """
 
 from pathlib import Path
@@ -43,6 +44,12 @@ def test_word_is_the_same_as_r(name, made):
     for part, text in theirs.items():
         text = text.replace("tabular (R package)", "tabular-report (Python)")
         text = text.replace("<dc:creator>tabular<", "<dc:creator>tabular-report<")
+        if name == "wide" and part == "word/document.xml":
+            # R says "(continued)" on the second panel in RTF, but not in Word.
+            assert text.count(">Table 14.1.1<") == 2
+            first, second = text.split("</w:tbl>", 1)
+            second = second.replace(">Table 14.1.1<", ">Table 14.1.1 (continued)<")
+            text = f"{first}</w:tbl>{second}"
         assert ours[part].rstrip("\n") == text.rstrip("\n"), part
 
 

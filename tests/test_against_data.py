@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 from readers import docx_rows, pdf_lines, plain, rtf_rows
-from tables import ARMS, SALES, demo, sales
+from tables import ARMS, SALES, SEXES, ae, by_sex, demo, pressure, sales, wide
 
 import tabular_report as tr
 
@@ -56,6 +56,71 @@ def test_demographics_pdf(made):
     assert got[-1] == plain(
         "Percentages are based on the number of subjects in each arm."
     )
+
+
+def _file_rows(kind, raw):
+    """Rows of any file as joined text, without titles, headers and notes."""
+    if kind == "pdf":
+        rows = [line for page in pdf_lines(raw) for line in page]
+    else:
+        # python-docx gives a merged cell once for each column.
+        rows = [
+            "".join(dict.fromkeys(r)) if len(set(r)) == 1 else "".join(r)
+            for r in READ[kind](raw)
+        ]
+    return [t for t in map(plain, rows) if t]
+
+
+@pytest.mark.parametrize("kind", ["rtf", "docx", "pdf"])
+def test_adverse_events(kind, made):
+    data = tr.data.adverse_events()
+    want = [
+        plain(term + "".join(cells))
+        for term, *cells in zip(data["term"], *(data[a] for a in ARMS), strict=True)
+    ]
+    rows = _file_rows(kind, made(ae(), kind))
+    first = rows.index(want[0])
+    if kind == "pdf":
+        # Everything that is printed again on each page.
+        again = {*rows[:first], "Asubjectiscountedonceineachrow.", "(continued)"}
+        rows = [r for r in rows if r not in again]
+        first = 0
+    assert rows[first:] == want
+
+
+@pytest.mark.parametrize("kind", ["rtf", "docx", "pdf"])
+def test_panels(kind, made):
+    data = tr.data.demographics()
+    rows = _file_rows(kind, made(wide(), kind))
+    for arms in (["placebo", "drug_50"], ["drug_100", "Total"]):
+        header = plain("Statistic" + "".join(ARMS[a] for a in arms))
+        want, last = [header], None
+        for _, row in data.iterrows():
+            if row["variable"] != last:
+                last = row["variable"]
+                want.append(plain(last))
+            want.append(plain(row["stat_label"] + "".join(row[a] for a in arms)))
+        first = rows.index(header)
+        assert rows[first : first + len(want)] == want
+
+
+@pytest.mark.parametrize("kind", ["rtf", "docx", "pdf"])
+def test_sections(kind, made):
+    data = pressure()
+    rows = _file_rows(kind, made(by_sex(), kind))
+    text = "\n".join(rows)
+    first, second = text.split("Sex:F")[1].split("Sex:M")
+    for sex, part in (("F", first), ("M", second)):
+        for n in SEXES[sex].values():
+            assert f"N={n}" in part
+        want = []
+        for visit in ("Baseline", "Week 8"):
+            want.append(plain(visit))
+            for _, row in data[(data.sex == sex) & (data.visit == visit)].iterrows():
+                want.append(plain(row["stat_label"] + "".join(row[a] for a in ARMS)))
+        lines = part.split("\n")
+        start = lines.index("Baseline")
+        assert lines[start : start + len(want)] == want
 
 
 @pytest.mark.parametrize("kind", ["rtf", "docx", "pdf"])

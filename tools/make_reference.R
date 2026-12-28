@@ -64,7 +64,57 @@ tables <- list(
     titles = text_md("Table *1* [link](https://example.org)"),
     footnotes = text_md("Note^a^ with **bold** and [mail](mailto:a@example.org)")
   ) |>
-    define_cols(label = list(text = text_md("*Text*^1^"), plain = "Plain"))
+    define_cols(label = list(text = text_md("*Text*^1^"), plain = "Plain")),
+  ae = tabular(
+    cdisc_saf_aesocpt,
+    titles = c(
+      "Table 14.3.2", "Adverse Events by SOC and Preferred Term", "Safety Population"
+    ),
+    footnotes = "A subject is counted once in each row."
+  ) |>
+    define_cols(label = c(term = "SOC / Preferred Term", arms)) |>
+    define_cols(term, indent = "indent_level") |>
+    define_cols(placebo:Total, align = "decimal", big_n = n) |>
+    define_cols(c(soc, row_type, n_total, soc_n), visible = FALSE) |>
+    sort_rows(by = c("soc_n", "n_total"), descending = TRUE) |>
+    style(rows = row_type == "soc", bold = TRUE) |>
+    paginate(keep_together = "soc", continuation = "(continued)"),
+  spans = tabular(
+    cdisc_saf_demo,
+    titles = c("Table 14.1.1", "Demographics", "Safety Population")
+  ) |>
+    define_cols(label = c(
+      stat_label = "Statistic", placebo = "Placebo", drug_50 = "50 mg",
+      drug_100 = "100 mg", Total = "Total"
+    )) |>
+    define_cols(placebo:Total, align = "decimal", big_n = n) |>
+    spanners("Treatment" = list("placebo", "Active drug" = c("drug_50", "drug_100"))) |>
+    row_groups("variable"),
+  wide = tabular(
+    cdisc_saf_demo,
+    titles = c("Table 14.1.1", "Demographics", "Safety Population"),
+    footnotes = "Percentages are based on the number of subjects in each arm."
+  ) |>
+    define_cols(label = c(stat_label = "Statistic", arms)) |>
+    define_cols(placebo:Total, align = "decimal") |>
+    row_groups("variable") |>
+    paginate(
+      panels = 2, repeat_cols = c("variable", "stat_label"),
+      continuation = "(continued)"
+    ),
+  by_sex = tabular(
+    subset(cdisc_saf_subgroup, paramcd == "SYSBP" & visit %in% c("Baseline", "Week 8")),
+    titles = c("Table 14.3.7", "Systolic Blood Pressure by Sex", "Safety Population"),
+    footnotes = "SD: standard deviation."
+  ) |>
+    define_cols(label = c(stat_label = "Statistic", arms)) |>
+    define_cols(c(sex_n, paramcd, param), visible = FALSE) |>
+    define_cols(placebo:Total, align = "decimal") |>
+    row_groups("visit") |>
+    subgroup(by = "sex", label = "Sex: {sex}", big_n = data.frame(
+      sex = c("F", "M"), placebo = c(53, 33), drug_50 = c(55, 41),
+      drug_100 = c(35, 37), Total = c(143, 111)
+    ), big_n_fmt = "\nN={n}")
 )
 
 for (nm in names(tables)) {

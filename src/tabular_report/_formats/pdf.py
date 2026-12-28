@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import io
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 from typing import TypeVar
 
 from reportlab.pdfgen.canvas import Canvas
@@ -22,15 +22,13 @@ _DASHES = {
 }
 
 
-def render(table: Table) -> bytes:
-    layout = lay_out(table)
+def render(tables: Sequence[Table]) -> bytes:
+    table = tables[0]
     page = table.page
-    width, height = (t / 20 for t in page.twips)
-    top, right, bottom, left = (m / 20 for m in page.margin_twips)
     out = io.BytesIO()
     canvas = Canvas(
         out,
-        pagesize=(width, height),
+        pagesize=tuple(t / 20 for t in page.twips),
         pageCompression=1,
         invariant=1,
         # Else ReportLab names Helvetica, which is then not inside the file.
@@ -43,17 +41,26 @@ def render(table: Table) -> bytes:
     canvas.setCreator("tabular-report")
     canvas.setAuthor("")
     canvas.setSubject("")
+    for table in tables:
+        _draw(table, canvas)
+    canvas.save()
+    return out.getvalue()
+
+
+def _draw(table: Table, canvas: Canvas) -> None:
+    layout = lay_out(table)
+    width, height = (t / 20 for t in table.page.twips)
+    top, right, bottom, left = (m / 20 for m in table.page.margin_twips)
     pen = _Pen(canvas)
     free = width - left - right - table.edges[-1] / 20
     # A table that is too wide starts at the margin, so nothing is lost on the left.
     x = left + max(0.0, free / 2)
     foot = bottom + sum(band.height for band in layout.notes)
-    for rows in layout.pages:
-        pen.bands([*layout.head, *rows], x, height - top)
+    for i, rows in enumerate(layout.pages):
+        head = layout.head_later if i else layout.head
+        pen.bands([*head, *rows], x, height - top)
         pen.bands(layout.notes, left, foot)
         canvas.showPage()
-    canvas.save()
-    return out.getvalue()
 
 
 class _Pen:
@@ -62,27 +69,32 @@ class _Pen:
     def __init__(self, canvas: Canvas) -> None:
         self.canvas = canvas
 
-    def bands(self, bands: Iterable[Band], x: float, y: float) -> None:
+    def bands(self, bands: Sequence[Band], x: float, y: float) -> None:
         """Draw rows from ``y`` down. Lines come last, on top of the colours."""
         lines = []
-        for band in bands:
+        for i, band in enumerate(bands):
             low = y - band.height
             fills = [(b.left, b.right, b.look.background) for b in band.boxes]
             for start, end, color in _runs(fills):
                 self.canvas.setFillColor(color)
                 self.canvas.rect(x + start, low, end - start, band.height, 0, 1)
             for box in band.boxes:
-                self.box(box, x, y, band.height)
+                if box.rows:
+                    under = bands[i : i + box.rows]
+                    self.box(box, x, y, sum(b.height for b in under))
             lines.append((band, y, low))
             y = low
         for band, high, low in lines:
             for side, at in (("top", high), ("bottom", low)):
+                trim = band.trim if side == "bottom" else 0.0
                 edges = [
-                    (b.left, b.right, getattr(b.look, f"border_{side}"))
+                    (b.left + trim, b.right - trim, getattr(b.look, f"border_{side}"))
                     for b in band.boxes
                 ]
                 for start, end, border in _runs(edges):
                     self.rule(border, x + start, at, x + end, at)
+        # After all others, else the next row cuts them.
+        for band, high, low in lines:
             for box in band.boxes:
                 if box.look.border_left:
                     self.rule(

@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 
 from .._measure import FAMILIES, family
 from .._model import INK, Border, Cell, Line, Look, Page, Piece, Row, Table, Text
-from . import row_height
+from . import above, row_height
 
 _CLASS = {"sans": "fswiss\\fprq2", "serif": "froman\\fprq2", "mono": "fmodern\\fprq1"}
 _ALIGN = {"left": "\\ql", "center": "\\qc", "right": "\\qr"}
@@ -22,15 +22,16 @@ _BORDER = {
 _SIDES = ("top", "bottom", "left", "right")
 
 
-def render(table: Table) -> bytes:
-    return _Writer(table).document().encode("ascii")
+def render(tables: Sequence[Table]) -> bytes:
+    return _Writer(tables).document().encode("ascii")
 
 
 class _Writer:
-    def __init__(self, table: Table) -> None:
-        self.table = table
-        page = table.page
-        looks = list(_looks(table))
+    def __init__(self, tables: Sequence[Table]) -> None:
+        self.tables = tables
+        self.table = tables[0]
+        page = self.table.page
+        looks = [look for table in tables for look in _looks(table)]
         self.colors = list(dict.fromkeys(c for k in looks for c in _colors(k)))
         fonts = [page.font, "Courier New", *(k.font for k in looks if k.font)]
         extra = [f for f in dict.fromkeys(fonts) if f not in fonts[:2]]
@@ -41,7 +42,6 @@ class _Writer:
         self.row += "\\trpaddb0\\trpaddfb3"
 
     def document(self) -> str:
-        table = self.table
         out = ["{\\rtf1\\ansi\\ansicpg1252\\deff0\\uc1", "{\\fonttbl"]
         for i, font in enumerate(self.fonts):
             kind = family(font)
@@ -52,21 +52,33 @@ class _Writer:
         out.append("}")
         if self.colors:
             out.append("{\\colortbl;" + "".join(map(_rgb, self.colors)) + "}")
-        out += [self.size, self.section(table.page)]
+        out.append(self.size)
+        for i, table in enumerate(self.tables):
+            self.table = table
+            if i:
+                out.append("\\sect")
+            out += self.one()
+        return "\n".join([*out, "}"]) + "\n"
+
+    def one(self) -> list[str]:
+        """One table in a section of its own."""
+        table = self.table
+        out = [self.section(table.page)]
         if table.notes:
             out.append("{\\footer")
             out += [self.note(note) for note in table.notes]
             out.append("}")
-        if table.titles:
-            blank = Line(())
-            for line in (blank, *table.titles, blank):
+        for line in above(table, continued=True):
+            if isinstance(line, Row):
+                out += self.cells(line, header=True)
+            else:
                 out += self.title(line)
         for row in table.header:
-            out += self.cells(row, header=True)
+            if row.kind != "section":
+                out += self.cells(row, header=True)
         for row in table.body:
             out += self.cells(row, header=False)
-        out += [f"\\pard\\plain{self.size}\\par", "}"]
-        return "\n".join(out) + "\n"
+        return [*out, f"\\pard\\plain{self.size}\\par"]
 
     def section(self, page: Page) -> str:
         width, height = page.twips
@@ -107,14 +119,22 @@ class _Writer:
         keep = "\\keepn" if row.keep else ""
         for cell in row.cells:
             look = self.cell(cell.look)
+            spanner = row.kind == "spanner"
+            down = "" if cell.rows == 1 else "\\clvmgf" if cell.rows else "\\clvmrg"
             for i in range(cell.columns):
                 merge = "" if cell.columns == 1 else "\\clmrg" if i else "\\clmgf"
-                borders, rest = look
-                out.append(f"{borders}{merge}{rest}\\cellx{next(edges)}")
+                borders, pads, valign = look
+                valign = down + valign
+                parts = (
+                    (valign, borders, pads, merge)
+                    if spanner
+                    else (borders, merge, pads, valign)
+                )
+                out.append(f"{''.join(parts)}\\cellx{next(edges)}")
             align = _ALIGN[cell.look.align or "left"]
-            if cell.columns > 1:
+            if cell.columns > 1 or spanner:
                 text = self.wrapped(cell.text, cell.look)
-                text = f" {text}" if text else ""
+                text = f" {text}" if text or spanner else ""
                 texts.append(
                     f"\\pard\\plain\\intbl{self.size}{keep}{align}{text}\\cell"
                 )
@@ -128,11 +148,11 @@ class _Writer:
                 else self.props(cell.look) + self.text(cell.text)
             )
             texts.append(
-                f"\\pard\\plain\\intbl{keep} {self.size}{left}{align} {text}\\cell"
+                f"\\pard\\plain\\intbl {self.size}{keep}{left}{align} {text}\\cell"
             )
         return [*out, *texts, "\\row"]
 
-    def cell(self, look: Look) -> tuple[str, str]:
+    def cell(self, look: Look) -> tuple[str, str, str]:
         borders = "".join(
             f"\\clbrdr{side[0]}{self.border(getattr(look, f'border_{side}'))}"
             for side in _SIDES
@@ -150,9 +170,7 @@ class _Writer:
             pad = getattr(look, f"pad_{name}")
             if pad is not None:
                 rest += f"\\clpad{letter}{round(pad * 20)}\\clpadf{letter}3"
-        if look.valign:
-            rest += _VALIGN[look.valign]
-        return borders, rest
+        return borders, rest, _VALIGN[look.valign] if look.valign else ""
 
     def border(self, border: Border | None) -> str:
         if border is None:

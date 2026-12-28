@@ -24,7 +24,7 @@ pytestmark = pytest.mark.filterwarnings("ignore:The font Arial has no")
 
 
 def table_of(report):
-    return resolve(report._data, report._says)
+    return resolve(report._data, report._says)[0]
 
 
 def long_report(rows=200, group=7):
@@ -171,7 +171,7 @@ def test_same_file_each_time_also_from_threads(made):
     table = table_of(demo())
     got = []
     threads = [
-        threading.Thread(target=lambda: got.append(render(table))) for _ in range(8)
+        threading.Thread(target=lambda: got.append(render([table]))) for _ in range(8)
     ]
     for thread in threads:
         thread.start()
@@ -264,7 +264,7 @@ def test_a_broken_font_file_is_named(monkeypatch, tmp_path):
 def test_dashes_and_links_reach_the_pdf():
     dashed = Border("dashed", 1.0, "#000000")
     cell = Cell((Piece("a", link="https://example.org"),), Look(border_left=dashed))
-    raw = render(Table(Page(), (1.0,), body=(Row((cell,)),)))
+    raw = render([Table(Page(), (1.0,), body=(Row((cell,)),))])
     with pdfplumber.open(io.BytesIO(raw)) as file:
         (page,) = file.pages
         assert [line["dash"][0] for line in page.lines] == [[3, 2]]

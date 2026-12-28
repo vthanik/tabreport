@@ -12,11 +12,13 @@ from typing import Literal
 
 Align = Literal["left", "center", "right"]
 VAlign = Literal["top", "middle", "bottom"]
-Kind = Literal["body", "group", "blank"]
+Kind = Literal["body", "group", "blank", "spanner", "section"]
 Script = Literal["super", "sub"]
 
 INK = "#212529"
 """Colour of the rules. Formats that have an automatic colour may use that."""
+GREY = "#ADB5BD"
+"""Colour of the rule under a spanner."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -68,10 +70,17 @@ Text = tuple[Piece, ...]
 
 @dataclass(frozen=True, slots=True)
 class Cell:
+    """One cell. ``columns`` and ``rows`` say how many of each it covers.
+
+    A row lists the cells that come down from an upper row too. They have the
+    same look and columns, no text, and ``rows`` is 0.
+    """
+
     text: Text = ()
     look: Look = PLAIN
     columns: int = 1
     indent: int = 0
+    rows: int = 1
 
     @property
     def plain(self) -> str:
@@ -80,7 +89,11 @@ class Cell:
 
 @dataclass(frozen=True, slots=True)
 class Row:
-    """One row. ``keep``: it stays on the page of the next row."""
+    """One row. ``keep``: it stays on the page of the next row.
+
+    In the header, ``"spanner"`` is a row of headings over several columns and
+    ``"section"`` the line that names a section.
+    """
 
     cells: tuple[Cell, ...]
     kind: Kind = "body"
@@ -127,6 +140,8 @@ class Line:
 
 @dataclass(frozen=True, slots=True)
 class Table:
+    """One table that starts on a page of its own. A file holds one or more."""
+
     page: Page
     widths: tuple[float, ...]
     header: tuple[Row, ...] = ()
@@ -135,6 +150,10 @@ class Table:
     notes: tuple[Line, ...] = ()
     indent: float = field(default=12.0)
     """Points for one level of indent."""
+    continuation: str = ""
+    """Printed on every page on which this table goes on."""
+    panel: int = 0
+    """0 for the first columns, 1 and more for those that did not fit beside them."""
 
     @property
     def edges(self) -> tuple[int, ...]:
