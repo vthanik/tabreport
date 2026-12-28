@@ -106,85 +106,13 @@
         <loc>https://vthanik.github.io/tabular-report/examples/time-to-event.html</loc>
       </url>
       <url>
+        <loc>https://vthanik.github.io/tabular-report/examples/timetable.html</loc>
+      </url>
+      <url>
         <loc>https://vthanik.github.io/tabular-report/examples/vital-signs.html</loc>
       </url>
       <url>
         <loc>https://vthanik.github.io/tabular-report/examples/wide-table.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabular-report/great_tables/arrhenius-parameters.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabular-report/great_tables/cannes-directors.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabular-report/great_tables/cannes-films.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabular-report/great_tables/cohort-characteristics.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabular-report/great_tables/datasets.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabular-report/great_tables/every-locale.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabular-report/great_tables/gibraltar-week.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabular-report/great_tables/half-lives.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabular-report/great_tables/index.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabular-report/great_tables/lab-results.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabular-report/great_tables/most-populous-countries.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabular-report/great_tables/oceania-populations.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabular-report/great_tables/ontario-municipalities.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabular-report/great_tables/paris-metro.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabular-report/great_tables/photolysis-spectra.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabular-report/great_tables/pizza-sizes.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabular-report/great_tables/pizza-week.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabular-report/great_tables/si-constants.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabular-report/great_tables/solar-zenith-angles.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabular-report/great_tables/sp500-calendar.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabular-report/great_tables/sp500-decades.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabular-report/great_tables/spec-correlations.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabular-report/great_tables/stable-isotopes.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabular-report/great_tables/supercar-specs.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabular-report/great_tables/voc-lifetimes.html</loc>
       </url>
       <url>
         <loc>https://vthanik.github.io/tabular-report/guide/columns.html</loc>
@@ -194,6 +122,9 @@
       </url>
       <url>
         <loc>https://vthanik.github.io/tabular-report/guide/files.html</loc>
+      </url>
+      <url>
+        <loc>https://vthanik.github.io/tabular-report/guide/great-tables.html</loc>
       </url>
       <url>
         <loc>https://vthanik.github.io/tabular-report/guide/groups.html</loc>
