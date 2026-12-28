@@ -109,7 +109,7 @@ class Settings:
     page: Page = field(default_factory=Page)
     page_header: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
     page_footer: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
-    keep_together: tuple[str, ...] = ()
+    keep_together: tuple[str, ...] | Literal[True] = ()
     keep_rows: tuple[int, int] | None = None
     """Rows of a block before and after a page break in it. None: no break in it."""
     rows_per_page: int | None = None

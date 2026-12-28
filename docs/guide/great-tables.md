@@ -21,6 +21,9 @@ tr.Report(table)
 A larger one, with sideways text and a coloured title: [a train
 timetable](../examples/timetable.md).
 
+In a long table, `.page(keep_together=True)` keeps each group on one page. Without it, a page
+can end inside a group.
+
 ## What is kept, and what is not
 
 - Fonts, sizes, colours, lines, stripes, spacing, groups, summary rows, notes, pictures and

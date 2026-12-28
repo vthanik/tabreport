@@ -60,6 +60,9 @@ With `keep_together="soc"`, a page ends only between two classes. If a class doe
 the rest of the page, it starts on the next one. Only a class that is longer than a whole page
 is split.
 
+If the table has headings from `.groups()`, write `keep_together=True`: each group then stays
+on one page. It does the same for the groups of a `great_tables` table.
+
 This can leave empty room at the bottom of a page. To fill it, allow a break inside a class:
 
 ```{.python .pages}

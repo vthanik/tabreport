@@ -57,6 +57,8 @@ class HtmlRow:
     cells: list[HtmlCell]
     inset: bool = False
     """The line below a heading does not reach the edges of its cell."""
+    grand: bool = False
+    """A summary of all rows, which is in no group."""
 
 
 @dataclass(slots=True)
@@ -109,6 +111,7 @@ def read_table(table: Node, lose: Lose, draw: Draw) -> HtmlTable:
                 if _gone(node):
                     continue
                 inner, pads = _box(node, own, lose)
+                row.grand |= "gt_grand_summary_row" in node.classes
                 row.inset |= inner is not None and at + wide > at
                 cell = HtmlCell(
                     start + i,

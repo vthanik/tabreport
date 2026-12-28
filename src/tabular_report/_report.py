@@ -503,7 +503,7 @@ class Report:
         font: str = _NOT_SAID,
         font_size: float = _NOT_SAID,
         rows_per_page: int | None = _NOT_SAID,
-        keep_together: str | Sequence[str] | None = _NOT_SAID,
+        keep_together: str | Sequence[str] | bool | None = _NOT_SAID,
         keep_rows: Mapping[str, int] | Sequence[int] | Literal["all"] = _NOT_SAID,
         continuation: str | None = _NOT_SAID,
         panels: int | Sequence[Sequence[str]] | None = _NOT_SAID,
@@ -535,9 +535,11 @@ class Report:
             rows_per_page: Starts a new page after so many rows of the data, counted
                 again in each section of ``.split_by()``. The headings of a group are
                 printed again. Default: as many rows as fit.
-            keep_together: A column, or several. Rows with the same value in it stay on
-                one page: a page ends only between two groups. A group that is longer
-                than a page is still split. Default: no column.
+            keep_together: ``True`` keeps each group of rows on one page: a page ends
+                only between two groups. The groups are those of ``.groups()``, or of
+                the ``great_tables`` table. A column, or several, keeps rows with the
+                same value in it together. A group that is longer than a page is still
+                split. Default: no groups.
             keep_rows: Lets a page end inside a group of ``keep_together=``.
                 ``{"before": 3, "after": 2}`` does it if at least 3 rows of the group
                 stay before the break and at least 2 come after it. ``[3, 2]`` is short
@@ -581,8 +583,6 @@ class Report:
         """
         for name, value in (
             ("rows_per_page", rows_per_page),
-            ("keep_together", keep_together),
-            ("keep_rows", keep_rows),
             ("row_height", row_height),
             ("repeat_columns", repeat_columns),
             ("lines", lines),
@@ -620,7 +620,16 @@ class Report:
             raise InputError("page(): these margins leave no room for the table.")
         breaks: dict[str, Any] = {}
         if keep_together is not _NOT_SAID:
-            breaks["keep_together"] = self._names(keep_together, "keep_together") or ()
+            if isinstance(keep_together, bool):
+                breaks["keep_together"] = keep_together or ()
+            elif self._styled is not None and keep_together is not None:
+                raise InputError(
+                    "page(): a great_tables table keeps its own groups together, with "
+                    "keep_together=True."
+                )
+            else:
+                names = self._names(keep_together, "keep_together")
+                breaks["keep_together"] = names or ()
         if rows_per_page is not _NOT_SAID:
             if rows_per_page is not None and not _is_count(rows_per_page):
                 raise InputError(
