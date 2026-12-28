@@ -17,6 +17,7 @@ import runpy
 import shutil
 import subprocess
 import sys
+import tempfile
 import textwrap
 import warnings
 from concurrent.futures import ProcessPoolExecutor
@@ -174,6 +175,46 @@ def card(pdf: bytes, file: Path) -> None:
     shape = Image.new("RGB", (width, width // 2), "white")
     shape.paste(page, ((width - page.width) // 2, 0))
     shape.resize((720, 360), Image.Resampling.LANCZOS).save(file, optimize=True)
+
+
+# ---- README -----------------------------------------------------------------
+
+
+def readme() -> None:
+    """Run the code of README.md, and make the pictures that it shows."""
+    into = OUT / "readme"
+    into.mkdir()
+    text = (ROOT / "README.md").read_text("utf-8")
+    said: dict[str, object] = {}
+    part = r"```python\n(.*?)```\n\n<img src=\"[^\"]*/readme/([\w-]+)\.png\""
+    found = re.findall(part, text, re.S)
+    if len(found) != text.count("```python"):
+        sys.exit("README.md: a Python block has no picture after it")
+    with contextlib.chdir(tempfile.mkdtemp()):
+        for code, name in found:
+            _run(code, said, f"README.md, {name}")
+            pdf = io.BytesIO()
+            said["report"].save(pdf, format="pdf")
+            file = pypdfium2.PdfDocument(pdf.getvalue())
+            pages = [
+                file[i].render(scale=2).to_pil().convert("RGB")
+                for i in range(min(len(file), 2))
+            ]
+            # A small table alone on its page is shown without the empty paper.
+            left, _, right, _ = _used(pages[0])
+            small = right - left < pages[0].width / 2
+            sheet = pages[0].crop(_used(pages[0])) if small else _side_by_side(pages)
+            sheet.save(into / f"{name}.png", optimize=True)
+
+
+def _side_by_side(pages: list[Image.Image]) -> Image.Image:
+    """Whole sheets of paper, on grey so that their edges can be seen."""
+    gap = 40
+    wide = sum(page.width + gap for page in pages) + gap
+    sheet = Image.new("RGB", (wide, pages[0].height + 2 * gap), "#d8dcda")
+    for i, page in enumerate(pages):
+        sheet.paste(page, (gap + i * (page.width + gap), gap))
+    return sheet
 
 
 # ---- examples ---------------------------------------------------------------
@@ -428,6 +469,7 @@ def main() -> None:
     if files != set(names):
         sys.exit(f"Not in a group of examples: {files ^ set(names)}")
     pages = [path.relative_to(DOCS) for path in DOCS.rglob("*.md")]
+    readme()
     made = Made()
     with ProcessPoolExecutor(6) as pool:
         done = pool.map(page, pages)
