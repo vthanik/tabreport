@@ -41,6 +41,8 @@ class _Column:
 
     name: str
     decimal: bool
+    number: bool
+    """Holds numbers or counts, so its text wraps last."""
     width: float | str | None
     texts: list[str]
     looks: list[Look]
@@ -272,7 +274,8 @@ def _column(
         own = says.split.big_n
         counts = [{**says.big_n, **own.get(p.value, {})} for p in sections]
     counted = any(name in count for count in counts)
-    automatic = says.numbers if name in data.numeric or counted else "left"
+    number = name in data.numeric or counted
+    automatic = says.numbers if number else "left"
     side = whole.get("align") or automatic
     texts = _texts(data, says, name)
     looks = _looks(says, name, side, data.height)
@@ -286,6 +289,7 @@ def _column(
     return _Column(
         name=name,
         decimal=side == "decimal",
+        number=number,
         width=whole.get("width"),
         texts=[texts[i] for i in order],
         looks=[looks[i] for i in order],
@@ -492,6 +496,13 @@ def _widths(
         most = [natural[i] for i in picked]
         low = [least[i] for i in picked]
         firm = [fixed[i] for i in picked]
+        # Words wrap first, and numbers only if the table still does not fit.
+        whole = [
+            m if f or columns[i].number else w
+            for i, m, w, f in zip(picked, most, low, firm, strict=True)
+        ]
+        if sum(whole) <= page.available:
+            low = whole
         for level in reversed(above):
             _make_room(level, page, firm, most, low)
         out.append(fit(most, low, firm, page.available, says.full_width))
