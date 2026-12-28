@@ -310,6 +310,15 @@ def test_a_drawing_given_as_an_address():
     assert runs[0].image.width == 48
 
 
+@pytest.mark.parametrize("box", ['viewBox="0 0 40 20"', ""])
+def test_a_drawing_keeps_its_shape_when_one_side_is_set(box):
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20" {box}></svg>'
+    place = address(svg.encode(), "svg+xml")
+    for style, points in [("height:2em", (48, 24)), ("width:1in", (72, 36))]:
+        image = cell(f"<img style='{style}' src='{place}'>")[0][0].image
+        assert (image.width, image.height) == points
+
+
 def test_a_drawing_opens_no_file(tmp_path):
     (tmp_path / "a.png").write_bytes(png(4, 4))
     svg = (

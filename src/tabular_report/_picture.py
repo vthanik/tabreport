@@ -12,6 +12,7 @@ from ._css import Css, Lose, Style, length
 from ._model import Image
 
 _DPI = 300
+_SIDES = ("width", "height")
 
 
 def inside(kind: str, data: str) -> bytes:
@@ -75,6 +76,9 @@ def drawn(svg: str, css: Css, style: Style, lose: Lose) -> Image | None:
     tag = start[0]
     box = re.search(r"""(?i)\bviewBox\s*=\s*["']([^"']*)""", tag)
     four = [float(n) for n in re.findall(r"-?[\d.]+", box[1])] if box else []
+    sides = [re.search(rf"""(?i)\s{n}\s*=\s*["']([\d.]+)""", tag) for n in _SIDES]
+    if not four and all(sides):
+        four = [0.0, 0.0, *(float(side[1]) for side in sides if side)]
     own = (four[2], four[3]) if len(four) == 4 and min(four[2:]) > 0 else (300.0, 150.0)
     width, height = sized(css, style.size, own)
     name = re.search(r"""(?i)\baria-label\s*=\s*["']([^"']*)""", tag)

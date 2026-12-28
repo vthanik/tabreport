@@ -419,10 +419,10 @@ class _Writer:
         if found[1] == "svg+xml":
             tree = read(data.decode("utf-8", "replace"))
             svg = next((n for n in tree.walk() if n.tag == "svg"), tree)
-            own = {name: svg.get(name) for name in ("width", "height")}
-            own |= _only(parse(svg.get("style")), "width", "height")
-            own |= {name: value for name, value in said.items() if value}
-            return self.draw(svg.get("svg"), own, style)
+            if not said.get("width") and not said.get("height"):
+                said = {name: svg.get(name) for name in ("width", "height")}
+                said |= parse(svg.get("style"))
+            return self.draw(svg.get("svg"), said, style)
         pixels = image_size(data)
         if pixels is None:
             self.lose("a picture that cannot be read")
