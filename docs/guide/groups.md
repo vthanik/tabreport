@@ -67,8 +67,7 @@ ae = tr.data.adverse_events().head(9)
 
 ## Keep a group together on the page
 
-`.page(keep_together="soc")` never leaves the first or the last row of a block alone on a
-page. `.page(keep_together="soc", keep_rows="all")` ends a page only between two blocks. See
+`.page(keep_together="soc")` ends a page only between two classes. See
 [Where a page may end](pages.md#where-a-page-may-end).
 
 ## One page for each value

@@ -12,7 +12,15 @@ from ._bands import bands
 from ._errors import InputError
 from ._frame import Frame, Mask, as_texts
 from ._header import Heading, check_spanners, headings, label_look, levels, rows
-from ._looks import block, laid, line_looks, lined, part_look, table_lines
+from ._looks import (
+    block,
+    laid,
+    line_looks,
+    lined,
+    part_look,
+    side_pads,
+    table_lines,
+)
 from ._marks import Body, Marks, find_marks
 from ._measure import MIN_WIDTH, em, fit, widest_line, widest_part, widest_word
 from ._model import (
@@ -147,7 +155,7 @@ def resolve(data: Frame, says: Settings) -> tuple[Table, ...]:
         for at, part in enumerate(sections):
             header = rows(heads[number], [(c.labels[at], c.head) for c in some], lines)
             if part.heading:
-                look = Look(bold=True, align="left")
+                look = laid(Look(bold=True, align="left"), side_pads(says))
                 row = order[part.start] if order else None
                 look = lined(part_look(says, "section", look, row))
                 text = marks.add(part.heading, "section", at)
@@ -473,8 +481,7 @@ def _kept(
 ) -> list[bool]:
     """Which rows stay on the page of the next row.
 
-    At first only the first three and the last two rows of a block do. A whole
-    block that does not fit on the rest of a page leaves that page nearly empty.
+    All but the last row of a block do, unless ``keep_rows=`` allows a break in it.
     """
     keep = [False] * len(order)
     if not says.keep_together:
@@ -530,6 +537,12 @@ def _font(look: Look, page: Page) -> tuple[str, float, bool, bool]:
     return look.font or page.font, size, bool(look.bold), bool(look.italic)
 
 
+def _pads(look: Look, page: Page) -> float:
+    """The space at both sides of a cell, in points."""
+    pads = (look.pad_left, look.pad_right)
+    return sum(page.pad_side if pad is None else pad for pad in pads)
+
+
 def _widths(
     columns: Sequence[_Column],
     says: Settings,
@@ -539,31 +552,34 @@ def _widths(
 ) -> list[tuple[float, ...]]:
     """The widths of the columns on each of the pages that stand side by side."""
     page = says.page
-    pad = 2 * page.pad_side
     natural, least, fixed = [], [], []
     for column in columns:
-        by_font: dict[tuple[str, float, bool, bool], set[str]] = {}
+        by_font: dict[tuple[str, float, bool, bool, float], set[str]] = {}
         for i, (text, look, depth) in enumerate(
             zip(column.texts, column.looks, column.indent, strict=True)
         ):
             plain = _plain(pieces(text, "")) if text else ""
             plain += marks.text("body", column.name, i)
-            own = by_font.setdefault(_font(look, page), set())
+            own = by_font.setdefault((*_font(look, page), _pads(look, page)), set())
             own.add(NBSP * len(INDENT) * depth + plain)
         head = _label_width(
             [_plain(label) for label in column.labels], column.head, page
         )
+        head += _pads(column.head, page) * 1000
 
         def inches(
             widest: Callable[..., float],
-            groups: Mapping[tuple[str, float, bool, bool], set[str]] = by_font,
+            groups: Mapping[tuple[str, float, bool, bool, float], set[str]] = by_font,
             head: float = head,
         ) -> float:
             points = max(
-                (widest(list(t), f, b, i) * s for (f, s, b, i), t in groups.items()),
+                (
+                    widest(list(texts), font, bold, italic) * size + pads * 1000
+                    for (font, size, bold, italic, pads), texts in groups.items()
+                ),
                 default=0,
             )
-            return max((max(points, head) / 1000 + pad) / 72, MIN_WIDTH)
+            return max(max(points, head) / 1000 / 72, MIN_WIDTH)
 
         wide = inches(widest_line)
         width = column.width
@@ -608,7 +624,7 @@ def _make_room(
         if not heading.text:
             continue
         points = _label_width([_plain(heading.text)], heading.look, page) / 1000
-        need = (points + 2 * page.pad_side) / 72
+        need = (points + _pads(heading.look, page)) / 72
         for sizes in widths:
             more = max(0.0, need - sum(sizes[i] for i in here))
             for i in loose:
@@ -675,6 +691,7 @@ def _body(
         height = says.row_height if kind == "group" else None
         return Row((Cell(text, look, count),), kind, keep, height)
 
+    heading = laid(Look(bold=True, align="left"), side_pads(says))
     kept: list[Look] = []  # Their id() is a key, so they must stay alive.
     grouped = any(style.part == "group" for style in says.styles)
     out: list[Row] = []
@@ -703,7 +720,7 @@ def _body(
                 name = says.groups[level]
                 text = pieces(found.texts[level][i], f"column {name!r}")
                 text = marks.add(text, "group", level, i)
-                look = _group_look(says, Look(bold=True, align="left"), name, order[i])
+                look = _group_look(says, heading, name, order[i])
                 depth = sum(bool(own[i].strip()) for own in found.texts[:level])
                 row = whole(text, look, "group", fill, True)
                 cell = replace(row.cells[0], indent=depth)

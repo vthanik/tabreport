@@ -117,7 +117,7 @@ def ae():
         .big_n(SAFETY)
         .style(columns="term", indent_by="indent_level")
         .style(rows={"row_type": "soc"}, bold=True)
-        .page(keep_together="soc", continuation="(continued)")
+        .page(keep_together="soc", keep_rows=(3, 2), continuation="(continued)")
         .footnote("A subject is counted once in each row.")
     )
 

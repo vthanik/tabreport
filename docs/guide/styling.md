@@ -132,6 +132,29 @@ report.style(columns="2024", border_left="1pt double seagreen").style(
 report.page(lines={"top": None, "bottom": "1.5pt"})
 ```
 
+## Space around the text
+
+`padding=` is the space between the text and the sides of its cell, in points. One number is
+for all four sides:
+
+```python
+report.style(padding=6)
+```
+
+A dictionary changes only the sides that you name. Here every row gets more height, and the
+last row even more above it:
+
+```python
+report.style(padding={"top": 3, "bottom": 3}).style(
+    rows={"country": "All"}, padding={"top": 12}
+)
+```
+
+If you say nothing, a cell has 5.4 points at the left and right and none above and below. The
+column labels have 3 points above and below. Padding for all cells at the left or right also
+moves the column labels, so they stay above their columns. `part="header"` changes the labels
+alone.
+
 ## If two styles speak about one cell
 
 The later one wins, and only for what it names. `None` takes a setting back.

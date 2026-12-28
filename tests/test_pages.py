@@ -99,16 +99,31 @@ def test_rows_per_page_must_be_a_whole_number(bad):
 
 def test_keep_rows_all_breaks_pages_only_between_blocks():
     data = groups(*[7] * 8)
-    report = tr.Report(data, columns=["x"]).page(keep_together="g")
-    whole = report.page(keep_rows="all")
+    whole = tr.Report(data, columns=["x"]).page(keep_together="g")
+    report = whole.page(keep_rows=(3, 2))
+    assert report.page(keep_rows="all")._says == whole._says
     pages = rows_by_page(made(whole))
     assert len(pages) > 1
     assert all(len(page) % 7 == 0 for page in pages)
-    # Without it, a page can end inside a block.
+    # With two numbers, a page can end inside a block.
     assert any(len(page) % 7 for page in rows_by_page(made(report)))
     # Word gets the same rule: only the last row of a block is free.
     free = [i for i, r in enumerate(whole._paged(whole._says)[0].body, 1) if not r.keep]
     assert free == [7, 14, 21, 28, 35, 42, 49, 56]
+
+
+def test_the_last_row_of_a_block_longer_than_a_page_is_not_alone():
+    def pages(size):
+        data = groups(size)
+        report = tr.Report(data, columns=["x"]).page(keep_together="g")
+        found = rows_by_page(made(report))
+        assert [row for page in found for row in page] == list(data["x"])
+        return [len(page) for page in found]
+
+    full = pages(90)[0]
+    assert pages(full) == [full]
+    assert pages(full + 1) == [full - 1, 2]
+    assert pages(full + 2) == [full, 2]
 
 
 def test_keep_rows_all_holds_over_empty_lines_and_loses_no_row():

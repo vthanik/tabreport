@@ -37,7 +37,7 @@ brackets](placeholders.md) explains all such words.
 ## A table that is too long
 
 It goes on over several pages by itself. Titles, column headers and notes are printed on
-every page. `keep_together=` names the column of the groups that belong together, and
+every page. `keep_together=` names a column: rows with the same value in it stay on one page.
 `continuation=` marks the pages after the first.
 
 ```{.python .pages}
@@ -56,22 +56,27 @@ every page. `keep_together=` names the column of the groups that belong together
 
 ## Where a page may end
 
-With `keep_together="soc"` alone, a page can end inside a class, but never after its first or
-second row, and never before its last row. `keep_rows=` changes that:
+With `keep_together="soc"`, a page ends only between two classes. If a class does not fit on
+the rest of the page, it starts on the next one. Only a class that is longer than a whole page
+is split.
 
-| You write | A page can end |
-|---|---|
-| `keep_rows="all"` | only before or after a class. A class that is longer than a page is still split |
-| `keep_rows=(3, 2)` | inside a class, if 3 of its rows stay before the break and 2 follow. This is the rule without `keep_rows=` |
+This can leave empty room at the bottom of a page. To fill it, allow a break inside a class:
 
-```{.python .skip}
-report.page(keep_together="soc", keep_rows="all")
+```{.python .pages}
+(
+    tr.Report(ae, columns=columns)
+    .title("Table 14.3.2", "Adverse events")
+    .style(columns="term", indent_by="indent_level")
+    .page(keep_together="soc", keep_rows=(3, 2), continuation="(continued)")
+)
 ```
+
+`(3, 2)` means: at least 3 rows of the class stand before the break, and at least 2 after it.
 
 ## A set number of rows
 
 `rows_per_page=` starts a new page after so many rows of your data. Every page then ends with
-the bottom line of the table, also in Word. Together with `keep_rows="all"`, a page has *at
+the bottom line of the table, also in Word. Together with `keep_together=`, a page has *at
 most* so many rows, and a group that does not fit moves to the next page.
 
 ```{.python .pages}

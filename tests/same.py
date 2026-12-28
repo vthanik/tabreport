@@ -15,6 +15,7 @@ def rtf(text: str) -> list[str]:
     - The outer lines of a row are on its first and last cell. R writes them on
       the row, where a cell that says "no line" hides them in Word.
     - A side without a line is not said.
+    - The side margin of a row counts only for text in a cell without its own.
     """
     text = re.sub(r"(?m)^\\cell$", r"\\pard\\plain\\intbl\\fs20\\cell", text)
     text = re.sub(STAMP, "PROGRAM TIME", text)
@@ -42,7 +43,21 @@ def rtf(text: str) -> list[str]:
                     out[at] = _with_line(out[at], side, outer[side])
             cells = []
         out.append(line)
-    return [_ordered(line) for line in out]
+    return [_ordered(line) for line in _without_gaps(out)]
+
+
+def _without_gaps(lines: list[str]) -> list[str]:
+    row, own, empty = 0, False, False
+    for i, line in enumerate(lines):
+        if line.startswith("\\trowd"):
+            row, own, empty = i, True, True
+        elif "\\cellx" in line:
+            own &= "\\clpadt" in line and "\\clpadr" in line
+        elif line.endswith("\\cell"):
+            empty &= not re.sub(r"\\[a-z]+-?\d* ?", "", line)
+        elif line == "\\row" and (own or empty):
+            lines[row] = re.sub(r"\\trgaph\d+", "", lines[row])
+    return lines
 
 
 def _with_line(cell: str, side: str, line: str) -> str:

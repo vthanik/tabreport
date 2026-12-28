@@ -8,13 +8,15 @@ from difflib import get_close_matches
 from itertools import groupby
 
 from ._errors import InputError
-from ._looks import covers, laid, lined
+from ._looks import covers, laid, lined, side_pads
 from ._marks import Marks
 from ._model import Border, Cell, Look, Row, Text
 from ._settings import Settings, Spanner
 from ._text import pieces
 
 BASE = Look(bold=True, align="center", valign="bottom", pad_top=3.0, pad_bottom=3.0)
+
+_HIGH = ("pad_top", "pad_bottom")
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,7 +96,7 @@ def headings(says: Settings, names: Sequence[str], marks: Marks) -> list[list[He
 
 
 def _look(says: Settings, spanner: Spanner | None, columns: tuple[str, ...]) -> Look:
-    look = BASE
+    look = laid(BASE, side_pads(says))
     for style in says.styles:
         named = style.part == "spanner" and spanner and spanner.label in style.labels
         if (named or style.part == "header") and covers(style, columns):
@@ -104,7 +106,7 @@ def _look(says: Settings, spanner: Spanner | None, columns: tuple[str, ...]) -> 
 
 def label_look(says: Settings, name: str, side: str) -> Look:
     """The look of the label of one column."""
-    look = laid(BASE, {"align": side})
+    look = laid(BASE, {"align": side, **side_pads(says)})
     for style in says.styles:
         if style.part == "header" and covers(style, (name,)):
             look = laid(look, _own(style.part, style.columns, style.settings))
@@ -115,6 +117,8 @@ def _own(
     part: str, columns: object, said: Mapping[str, object]
 ) -> Mapping[str, object]:
     """Lines above and below the header as a whole are lines of the table."""
+    # A padding that is taken back is that of a header, not that of the body.
+    said = {k: BASE.pad_top if v is None and k in _HIGH else v for k, v in said.items()}
     if part != "header" or columns is not None:
         return said
     return {k: v for k, v in said.items() if k not in ("border_top", "border_bottom")}
