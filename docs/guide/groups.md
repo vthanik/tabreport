@@ -68,7 +68,8 @@ ae = tr.data.adverse_events().head(9)
 ## Keep a group together on the page
 
 `.page(keep_together="soc")` never leaves the first or the last row of a block alone on a
-page. A block that is longer than a page can still break in the middle.
+page. `.page(keep_together="soc", keep_rows="all")` ends a page only between two blocks. See
+[Where a page may end](pages.md#where-a-page-may-end).
 
 ## One page for each value
 
@@ -84,3 +85,6 @@ bp = tr.data.blood_pressure_by_sex().query("visit == 'Baseline' and paramcd == '
     .split_by("sex", label="Sex: {sex}", big_n={"F": {"placebo": 53, "drug_50": 55}})
 )
 ```
+
+`note=` prints a line below each section. Like the label, it can name columns of your data:
+`note="{comment}"`.

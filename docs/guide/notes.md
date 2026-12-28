@@ -16,7 +16,12 @@ report = tr.Report(demo, columns=columns).title(
 report
 ```
 
-They stand in the middle. `.style(part="title", align="left")` moves them.
+They stand in the middle. `.style(part="title", align="left")` moves them. `rows=` picks single
+lines, counted from 1:
+
+```python
+report.style(part="title", rows=[2, 3], bold=False)
+```
 
 ## The number of subjects
 
@@ -53,6 +58,19 @@ The marks are letters. `.page(footnote_marks="numbers")` or `"symbols"` changes 
 
 ```python
 report.page(footnote_marks="symbols")
+```
+
+## Long notes on a page of their own
+
+Notes are printed on every page, so ten long lines leave little room for the table. With
+`own_page=True`, they are printed once, on a page after the table:
+
+```{.python .pages}
+report.footnote(
+    "Age is the age at the first dose.",
+    "Race is as the subjects gave it.",
+    own_page=True,
+)
 ```
 
 ## Bold, italic, raised and lowered text

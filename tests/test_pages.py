@@ -1,0 +1,407 @@
+"""What stands on which page, and several tables in one file."""
+
+import io
+import re
+
+import docx
+import pandas as pd
+import pytest
+from great_tables import GT
+from readers import docx_parts, docx_rows, pdf_lines, pdf_words
+
+import tabular_report as tr
+
+
+def made(report, kind="pdf"):
+    out = io.BytesIO()
+    report.save(out, format=kind)
+    return out.getvalue()
+
+
+def both(reports, kind="pdf"):
+    out = io.BytesIO()
+    tr.save(reports, out, format=kind)
+    return out.getvalue()
+
+
+def rows_by_page(raw, start="row"):
+    return [
+        [w["text"] for w in words if re.fullmatch(start + r"\d+", w["text"])]
+        for words in pdf_words(raw)
+    ]
+
+
+def groups(*sizes):
+    names = [name for name, n in zip("ABCDEFGH", sizes, strict=False) for _ in range(n)]
+    rows = [f"row{i:03}" for i in range(1, len(names) + 1)]
+    return pd.DataFrame({"g": names, "x": rows, "n": range(len(names))})
+
+
+# ---- rows on a page ---------------------------------------------------------
+
+
+def test_rows_per_page_counts_again_in_each_section():
+    report = tr.Report(groups(5, 3), columns=["g", "x"])
+    report = report.split_by("g").page(rows_per_page=2)
+    assert [len(p) for p in rows_by_page(made(report))] == [2, 2, 1, 2, 1]
+    word = docx.Document(io.BytesIO(made(report, "docx")))
+    assert [len(t.rows) for t in word.tables][:2] == [6, 6]
+    assert len(word.sections) == 5
+    assert made(report, "rtf").count(b"\\sectd") == 5
+
+
+def test_rows_per_page_prints_the_group_again():
+    data = groups(3, 2)
+    row = tr.Report(data).groups("g").page(rows_per_page=2)
+    pages = pdf_lines(made(row))
+    assert [p[1] for p in pages] == ["A", "A", "B"]
+    column = tr.Report(data).groups("g", display="column").page(rows_per_page=2)
+    assert [p[1].split()[0] for p in pdf_lines(made(column))] == ["A", "A", "B"]
+
+
+def test_rows_per_page_ends_every_page_with_the_bottom_line():
+    report = tr.Report(groups(4), columns=["x"]).page(rows_per_page=2)
+    tables = report._paged(report._says)
+    assert all(t.body[-1].cells[0].look.border_bottom for t in tables)
+    assert [t.panel for t in tables] == [0, 1]
+
+
+def test_rows_per_page_says_that_the_table_goes_on_in_word_too():
+    report = tr.Report(groups(4), columns=["x"]).title("T")
+    report = report.page(rows_per_page=2, continuation="(continued)")
+    assert [r[0] for r in docx_rows(made(report, "docx")) if "T" in r[0]] == [
+        "T",
+        "T (continued)",
+    ]
+
+
+def test_rows_per_page_moves_a_block_that_stays_together():
+    report = tr.Report(groups(3, 3, 3), columns=["x"])
+    report = report.page(rows_per_page=4, keep_together="g", keep_rows="all")
+    assert [len(p) for p in rows_by_page(made(report))] == [3, 3, 3]
+    # A block longer than a page is cut.
+    long = tr.Report(groups(2, 9), columns=["x"])
+    long = long.page(rows_per_page=4, keep_together="g", keep_rows="all")
+    assert [len(p) for p in rows_by_page(made(long))] == [2, 4, 4, 1]
+
+
+def test_a_screen_has_no_pages():
+    report = tr.Report(groups(5), columns=["x"]).page(rows_per_page=2)
+    assert made(report, "html").count(b"<table") == 1
+    assert report._repr_html_().count("<table") == 1
+
+
+@pytest.mark.parametrize("bad", [0, -1, 2.5, True, "3"])
+def test_rows_per_page_must_be_a_whole_number(bad):
+    with pytest.raises(tr.TabularReportError, match="rows_per_page="):
+        tr.Report(groups(2)).page(rows_per_page=bad)
+
+
+def test_keep_rows_all_breaks_pages_only_between_blocks():
+    data = groups(*[7] * 8)
+    report = tr.Report(data, columns=["x"]).page(keep_together="g")
+    whole = report.page(keep_rows="all")
+    pages = rows_by_page(made(whole))
+    assert len(pages) > 1
+    assert all(len(page) % 7 == 0 for page in pages)
+    # Without it, a page can end inside a block.
+    assert any(len(page) % 7 for page in rows_by_page(made(report)))
+    # Word gets the same rule: only the last row of a block is free.
+    free = [i for i, r in enumerate(whole._paged(whole._says)[0].body, 1) if not r.keep]
+    assert free == [7, 14, 21, 28, 35, 42, 49, 56]
+
+
+def test_keep_rows_all_holds_over_empty_lines_and_loses_no_row():
+    data = groups(4, 90, 4).assign(part=["p", "q"] * 49)
+    report = tr.Report(data, columns=["x"]).groups("part")
+    report = report.page(keep_together="g", keep_rows="all")
+    found = [row for page in rows_by_page(made(report)) for row in page]
+    assert found == list(data["x"])
+    body = report._paged(report._says)[0].body
+    inside = [r.keep for r in body[:11] if r.kind == "blank"]
+    assert inside and all(inside)
+
+
+def test_keep_rows_takes_two_numbers():
+    report = tr.Report(groups(9), columns=["x"]).page(keep_together="g")
+    free = report.page(keep_rows=(2, 4))._says
+    keep = [r.keep for r in report._paged(free)[0].body]
+    assert keep == [True, *[False] * 4, True, True, True, False]
+    for bad in (1, (1,), (0, 2), "some", (1.5, 2)):
+        with pytest.raises(tr.TabularReportError, match="keep_rows="):
+            report.page(keep_rows=bad)
+
+
+# ---- columns on a page ------------------------------------------------------
+
+
+def test_panels_can_name_the_columns_of_each_page():
+    data = pd.DataFrame({k: [k] for k in "abcde"})
+    report = tr.Report(data).page(panels=[["b"], ["c", "d", "e"]])
+    assert [p[-1] for p in pdf_lines(made(report))] == ["a b", "a c d e"]
+    report = report.page(repeat_columns=["a", "b"], panels=[["c", "e"], ["d"]])
+    assert [p[-1] for p in pdf_lines(made(report))] == ["a b c e", "a b d"]
+
+
+@pytest.mark.parametrize(
+    ("panels", "says"),
+    [
+        ([["b"], ["c"]], "'d' is on no page"),
+        ([["b", "c"], ["c", "d"]], "'c' is on two pages"),
+        ([["a", "b"], ["c", "d"]], "'a' is on every page"),
+        ([["b"], []], "empty"),
+        ([["b"], ["x"]], "no column 'x'"),
+        (["b", "c"], "list of columns for each page"),
+        ([], "list of columns for each page"),
+    ],
+)
+def test_panels_lose_no_column(panels, says):
+    data = pd.DataFrame({k: [1] for k in "abcd"})
+    with pytest.raises(tr.TabularReportError, match=says):
+        made(tr.Report(data).page(panels=panels))
+
+
+# ---- notes ------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("styled", [False, True])
+def test_notes_can_have_a_page_of_their_own(styled):
+    data = groups(3)[["x", "n"]]
+    report = tr.Report(GT(data) if styled else data).title("The title")
+    report = report.footnote("Short note.")
+    report = report.footnote("A long story.", "And more.", own_page=True)
+    first, last = pdf_lines(made(report))
+    assert "Short note." in first and "A long story." not in first
+    assert last == ["The title", "A long story.", "And more."]
+    # Word: the notes of the table do not stand on the page of the others.
+    word = docx.Document(io.BytesIO(made(report, "docx")))
+    feet = [[p.text for p in s.footer.paragraphs if p.text] for s in word.sections]
+    # great_tables has its notes in the table.
+    assert feet == [[] if styled else ["Short note."], []]
+    rtf = made(report, "rtf").decode()
+    assert rtf.count("Short note.") == 1 and rtf.count("{\\footer") == 2 * (not styled)
+    # A screen has no pages, so there they stand under the table.
+    assert made(report, "html").count(b"<table") == 1
+    assert "A long story." in made(report, "md").decode()
+
+
+def test_a_note_with_a_place_has_no_page_of_its_own():
+    with pytest.raises(tr.TabularReportError, match="own_page="):
+        tr.Report(groups(2)).footnote("a", columns="x", own_page=True)
+
+
+def test_each_section_can_have_its_own_note():
+    data = groups(2, 2).assign(more=["first", "first", "second", "second"])
+    report = tr.Report(data, columns=["g", "x"]).footnote("For all.")
+    report = report.split_by("g", note="Group {g}: {more}.")
+    pages = pdf_lines(made(report))
+    assert [p[-2:] for p in pages] == [
+        ["Group A: first.", "For all."],
+        ["Group B: second.", "For all."],
+    ]
+    word = docx.Document(io.BytesIO(made(report, "docx")))
+    assert [s.footer.paragraphs[0].text for s in word.sections] == [
+        "Group A: first.",
+        "Group B: second.",
+    ]
+    with pytest.raises(tr.TabularReportError, match="not known here"):
+        report.split_by("g", note="{nothing}")
+
+
+# ---- several tables in one file ---------------------------------------------
+
+
+def two():
+    one = (
+        tr.Report(groups(2))
+        .title("First")
+        .page(page_header={"right": "Page {page} of {npages}"})
+    )
+    other = (
+        tr.Report(groups(60), columns=["x"])
+        .title("Next")
+        .footnote("Its note.")
+        .page(orientation="portrait", font="Arial", font_size=8)
+    )
+    return one, other
+
+
+def test_save_puts_several_tables_in_one_file(tmp_path):
+    one, other = two()
+    other = other.page(page_header={"right": "Page {page} of {npages}"})
+    names = [str(tmp_path / f"all.{k}") for k in ("pdf", "docx", "rtf", "html", "md")]
+    assert tr.save([one, other], *names) is None
+    pages = pdf_lines((tmp_path / "all.pdf").read_bytes())
+    count = len(pages)
+    assert count >= 2
+    assert [p[0] for p in pages] == [f"Page {i + 1} of {count}" for i in range(count)]
+    assert [p[1] for p in pages] == ["First", *["Next"] * (count - 1)]
+    assert (tmp_path / "all.html").read_text().count("<table") == 2
+    text = (tmp_path / "all.md").read_text()
+    assert "# First" in text and "# Next" in text
+
+
+def test_each_table_keeps_its_paper_and_font():
+    import pdfplumber
+
+    raw = both(two())
+    with pdfplumber.open(io.BytesIO(raw)) as file:
+        sizes = [(p.width, p.height) for p in file.pages]
+        fonts = [
+            {c["fontname"].split("+")[-1][:5] for c in p.chars} for p in file.pages
+        ]
+    assert sizes[0] == (792, 612) and set(sizes[1:]) == {(612, 792)}
+    assert not fonts[0] & fonts[1]
+
+    word = docx.Document(io.BytesIO(both(two(), "docx")))
+    first, second = word.sections
+    assert first.page_width > first.page_height
+    assert second.page_width < second.page_height
+    # By its style, so that an empty paragraph is as high as the text of its table.
+    styles = [p.style for row in word.tables[1].rows for p in row.cells[0].paragraphs]
+    styles += [p.style for p in second.footer.paragraphs]
+    for style in styles:
+        fonts = [s.font for s in (style, style.base_style) if s.font.name]
+        assert (fonts[0].name, fonts[0].size.pt) == ("Arial", 8)
+    assert word.tables[0].rows[-1].cells[0].paragraphs[0].style.name == "Normal"
+    # Neither table takes the page header or the notes of the other.
+    assert "Page" in first.header.tables[0].rows[0].cells[0].text
+    assert not second.header.tables
+    assert [p.text for p in second.footer.paragraphs] == ["Its note."]
+    assert not any(p.text for p in first.footer.paragraphs)
+
+    rtf = both(two(), "rtf").decode()
+    start, end = rtf.split("\\sect\n")
+    assert "\\fs20" in start and "\\fs16" in end and "\\f2" in end
+    assert "Page" in start and "Page" not in end
+    assert "{\\header" in end and "{\\footer" in start
+
+
+def test_rtf_header_and_fonts_belong_to_their_own_table():
+    one, other = two()
+    # The first table has no header, and the second has one.
+    start, end = both([other, one], "rtf").decode().split("\\sect\n")
+    assert "{\\header\n\\pard\\plain\\fs16\\par\n}" in start
+    assert "NUMPAGES" in end and "NUMPAGES" not in start
+    # The font of the file is Courier New. In the table in Arial it must be said.
+    styled = other.style(rows={"x": "row001"}, font="Courier New")
+    _, end = both([one, styled], "rtf").decode().split("\\sect\n")
+    (cell,) = [line for line in end.splitlines() if "row001" in line]
+    assert re.search(r"\\f2\\fs16.*\\f0 row001", cell)
+
+
+def test_one_table_alone_is_the_same_file_as_before():
+    one, _ = two()
+    for kind in ("pdf", "docx", "rtf", "html", "md"):
+        assert both([one], kind) == made(one, kind)
+
+
+def test_the_parts_of_a_word_file_are_named_once():
+    one, other = two()
+    parts = docx_parts(both([one, one, other, one], "docx"))
+    assert sorted(n for n in parts if re.search(r"/(header|footer)\d", n)) == [
+        "word/footer1.xml",
+        "word/footer2.xml",
+        "word/header1.xml",
+        "word/header2.xml",
+    ]
+
+
+@pytest.mark.parametrize("bad", [[], "x", [1], tr.Report(groups(1))])
+def test_save_needs_a_list_of_reports(bad):
+    with pytest.raises(tr.TabularReportError, match="list of reports"):
+        tr.save(bad, "x.pdf")
+
+
+# ---- small settings ---------------------------------------------------------
+
+
+def test_one_line_of_the_title_can_look_different():
+    report = tr.Report(groups(1)).title("One", "Two", "Three")
+    report = report.style(part="title", rows=[2, 3], bold=False)
+    titles = report._paged(report._says)[0].titles
+    assert [t.look.bold for t in titles] == [True, False, False]
+    notes = tr.Report(groups(1)).footnote("a", "b")
+    notes = notes.style(part="footnote", rows=1, italic=True)
+    assert [n.look.italic for n in notes._paged(notes._says)[0].notes] == [True, None]
+    with pytest.raises(tr.TabularReportError, match="no line 4"):
+        made(report.style(part="title", rows=4, bold=False))
+    for bad in ({"g": "A"}, 0, "1", True):
+        with pytest.raises(tr.TabularReportError, match="number of a line"):
+            report.style(part="title", rows=bad, bold=False)
+
+
+def test_wrap_false_keeps_a_column_on_one_line():
+    data = pd.DataFrame(
+        {"a": ["some words that are long " * 3], "b": ["more words " * 12]}
+    )
+    report = tr.Report(data).page(font_size=8)
+    both_wrap = report._paged(report._says)[0].widths
+    one = report.style(columns="a", wrap=False)
+    kept = one._paged(one._says)[0].widths
+    assert kept[0] > both_wrap[0] and kept[1] < both_wrap[1]
+    assert any(data["a"][0].strip() in line for line in pdf_lines(made(one))[0])
+    with pytest.raises(tr.TabularReportError, match="wrap="):
+        report.style(columns="a", wrap="no")
+
+
+def test_the_table_can_stand_at_the_left():
+    for data in (groups(2), GT(groups(2))):
+        report = tr.Report(data)
+        left = report.page(place="left")
+        x = [min(w["x0"] for w in pdf_words(made(r))[0]) for r in (report, left)]
+        assert x[1] < 80 < x[0]
+        assert (
+            b'<w:jc w:val="left"/><w:tblLayout'
+            in docx_parts(made(left, "docx"))["word/document.xml"].encode()
+        )
+    with pytest.raises(tr.TabularReportError, match="place="):
+        report.page(place="top")
+
+
+def test_rows_can_be_higher():
+    report = tr.Report(groups(3), columns=["x"]).page(row_height=30)
+    tops = [w["top"] for w in pdf_words(made(report))[0] if w["text"].startswith("row")]
+    assert tops[1] - tops[0] == pytest.approx(30)
+    xml = docx_parts(made(report, "docx"))["word/document.xml"]
+    assert xml.count('<w:trHeight w:val="600" w:hRule="atLeast"/>') == 3
+    assert made(report, "rtf").count(b"\\trrh600") == 3
+    with pytest.raises(tr.TabularReportError, match="row_height="):
+        report.page(row_height=0)
+
+
+def test_labels_can_come_from_the_data():
+    data = groups(1).assign(x="a longer text")
+    data.attrs["labels"] = {"x": "Row name", "n": None, "zzz": "Not here"}
+    lines = pdf_lines(made(tr.Report(data, columns=["x", "n"])))[0]
+    assert lines[0] == "Row name n"
+    assert pdf_lines(made(tr.Report(data)))[0][0] == "g Row name n"
+    # A label of your own wins.
+    own = tr.Report(data, columns={"x": "Mine"})
+    assert pdf_lines(made(own))[0][0] == "Mine"
+
+
+# ---- the text of a border ---------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "line"),
+    [
+        ("1pt", ("solid", 1.0, "#212529")),
+        ("dashed", ("dashed", 0.5, "#212529")),
+        ("navy", ("solid", 0.5, "#000080")),
+        ("navy 2pt", ("solid", 2.0, "#000080")),
+        ("1pt solid navy", ("solid", 1.0, "#000080")),
+    ],
+)
+def test_a_border_can_say_one_two_or_three_words_in_any_order(text, line):
+    report = tr.Report(groups(1), columns=["x"]).style(border=text)
+    found = report._paged(report._says)[0].body[0].cells[0].look.border_left
+    assert (found.style, found.width, found.color) == line
+
+
+@pytest.mark.parametrize("text", ["2px", "1", "thick", "1pt wavy"])
+def test_a_wrong_border_says_what_a_border_is(text):
+    says = f"style.*border.*{text.split()[-1]}.*'1pt'.*solid.*dashed.*'navy'"
+    with pytest.raises(tr.TabularReportError, match=says):
+        tr.Report(groups(1)).style(border=text)

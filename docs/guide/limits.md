@@ -7,7 +7,7 @@
   another font is saved with the nearest of them.
 - A PDF does not print Arabic, Hebrew or Hindi in the right way yet, and has no letters for
   Chinese, Japanese or Korean. You get a warning. Use the Word file for these.
-- In Word and RTF files, Word makes the page breaks. Only a PDF knows where its pages end.
+- In Word and RTF files, Word makes the page breaks, unless you use `rows_per_page=`.
 - PDF files have no marks for screen readers. Give readers who need them the Word file.
-- Each file holds one table. Figures, and several tables in one file, are planned.
+- It has no figures yet. They are planned.
 - This is a first version. Names can still change until version 1.0.

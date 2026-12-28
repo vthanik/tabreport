@@ -47,14 +47,25 @@ def render(tables: Sequence[Table]) -> bytes:
 class _Writer:
     def __init__(self, tables: Sequence[Table]) -> None:
         self.tables = tables
-        self.table = tables[0]
-        page = self.table.page
         looks = [look for table in tables for look in _looks(table)]
         self.colors = list(dict.fromkeys(c for k in looks for c in _colors(k)))
-        fonts = [page.font, "Courier New", *(k.font for k in looks if k.font)]
+        fonts = [tables[0].page.font, "Courier New"]
+        fonts += [table.page.font for table in tables]
+        fonts += [look.font for look in looks if look.font]
         extra = [f for f in dict.fromkeys(fonts) if f not in fonts[:2]]
         self.fonts = [*fonts[:2], *extra]
-        self.size = f"\\fs{round(page.font_size * 2)}"
+        # A section without a header or footer would take the one before it.
+        self.heads = any(table.page_header for table in tables)
+        self.feet = any(table.notes or table.page_footer for table in tables)
+        self.use(tables[0])
+
+    def use(self, table: Table) -> None:
+        self.table = table
+        page = table.page
+        self.font = ""
+        if page.font != self.fonts[0]:
+            self.font = f"\\f{self.fonts.index(page.font)}"
+        self.size = f"{self.font}\\fs{round(page.font_size * 2)}"
         self.row = self.start(row_height(page.font_size))
 
     def start(self, height: float) -> str:
@@ -81,7 +92,7 @@ class _Writer:
             out.append("{\\colortbl;" + "".join(map(_rgb, self.colors)) + "}")
         out.append(self.size)
         for i, table in enumerate(self.tables):
-            self.table = table
+            self.use(table)
             if i:
                 out.append("\\sect")
             out += self.one()
@@ -91,12 +102,13 @@ class _Writer:
         """One table in a section of its own."""
         table = self.table
         out = [self.section(table.page)]
-        if table.page_header:
+        nothing = [f"\\pard\\plain{self.size}\\par"]
+        if self.heads:
             out.append("{\\header")
             for band in table.page_header:
                 out += self.band(band, "bottom")
-            out.append("}")
-        if table.notes or table.page_footer:
+            out += [*([] if table.page_header else nothing), "}"]
+        if self.feet:
             out.append("{\\footer")
             if table.notes:
                 gap = f"\\pard\\plain{self.size}\\par"
@@ -106,7 +118,7 @@ class _Writer:
                 out += self.rule(table.notes[-1].look.border_bottom)
             for band in table.page_footer:
                 out += self.band(band, "top")
-            out.append("}")
+            out += [*([] if table.notes or table.page_footer else nothing), "}"]
         for line in above(table, continued=True):
             if isinstance(line, Row):
                 out += self.cells(line, header=True)
@@ -189,7 +201,7 @@ class _Writer:
     def note(self, line: Line) -> str:
         look = line.look
         align = _ALIGN[look.align or "left"]
-        size = f"\\fs{round((look.size or self.table.page.font_size) * 2)}"
+        size = f"{self.font}\\fs{round((look.size or self.table.page.font_size) * 2)}"
         props = "".join(self.tokens(replace(look, size=None)))
         fill = self.shade(look, "\\cbpat")
         return f"\\pard\\plain{align}{fill}{size}{props} {self.text(line.text)}\\par"
@@ -296,7 +308,7 @@ class _Writer:
             tokens.append(f"\\fs{round(look.size * 2)}")
         if look.color:
             tokens.append(f"\\cf{self.color(look.color)}")
-        if look.font and look.font != self.fonts[0]:
+        if look.font and look.font != self.table.page.font:
             tokens.append(f"\\f{self.fonts.index(look.font)}")
         return tokens
 

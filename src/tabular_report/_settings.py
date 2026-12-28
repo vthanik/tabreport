@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 from ._frame import Mask
 from ._lines import DEFAULT
-from ._model import Border, Page
+from ._model import Align, Border, Page
 
-COLUMN_ONLY = ("width", "indent_by", "format", "missing")
+COLUMN_ONLY = ("width", "wrap", "indent_by", "format", "missing")
 """Settings of `Style` that are for whole columns."""
 
 Part = Literal[
@@ -33,7 +33,8 @@ class Style:
 
     settings: Mapping[str, Any]
     columns: tuple[str, ...] | None = None
-    rows: Mask | None = None
+    rows: Mask | tuple[int, ...] | None = None
+    """For a title or footnote, the numbers of its lines."""
     cells: Mapping[str, Mask] | None = None
     part: Part = "body"
     labels: tuple[str, ...] = ()
@@ -44,7 +45,7 @@ class Style:
             return self.cells.get(column, False)
         if self.columns is not None and column not in self.columns:
             return False
-        return True if self.rows is None else self.rows
+        return True if self.rows is None else cast(Mask, self.rows)
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,6 +81,7 @@ class Split:
     column: str
     label: str
     big_n: Mapping[Any, Mapping[str, Any]] = field(default_factory=dict)
+    note: str | None = None
 
 
 SPACING = {"title": (1, 1), "body": (0, 0), "section": (1, 1), "footnote": (0, 0)}
@@ -93,6 +95,8 @@ class Settings:
     columns: tuple[tuple[str, str], ...]
     titles: tuple[str, ...] = ()
     notes: tuple[str, ...] = ()
+    own_notes: tuple[str, ...] = ()
+    """Notes on a page of their own."""
     marked: tuple[Note, ...] = ()
     big_n: Mapping[str, Any] = field(default_factory=dict)
     big_n_text: str = "N={n}"
@@ -106,13 +110,19 @@ class Settings:
     page_header: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
     page_footer: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
     keep_together: tuple[str, ...] = ()
+    keep_rows: tuple[int, int] | None = (3, 2)
+    """Rows of a block before and after a page break in it. None: no break in it."""
+    rows_per_page: int | None = None
     continuation: str = ""
-    panels: int = 1
+    panels: int | tuple[tuple[str, ...], ...] = 1
+    """How many sets of columns, or the columns of each."""
     repeat_columns: tuple[str, ...] | None = None
     lines: Mapping[str, Border] = field(default_factory=lambda: DEFAULT)
     spacing: Mapping[str, tuple[int, int]] = field(default_factory=lambda: SPACING)
     stripe: tuple[str | None, str | None] = (None, None)
     full_width: bool = False
+    place: Align | None = None
+    row_height: float | None = None
     decimal_mark: str | None = None
     footnote_marks: Literal["letters", "numbers", "symbols"] = "letters"
     empty_text: str = "No data available to report"

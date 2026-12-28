@@ -31,7 +31,7 @@ import tabular_report as tr
 ROOT = Path(__file__).parents[1]
 DOCS, SITE = ROOT / "docs", ROOT / "site"
 OUT = SITE / "pages"
-PAGES = 2
+PAGES = 3
 """How many pages are shown where a page is the point."""
 LONG = 40
 """A table with more rows is shown in part, with a button for the rest."""
@@ -44,7 +44,7 @@ EXAMPLES = {
     "Laboratory, vital signs and ECG": "lab-shift lab-grade lab-marked vital-signs "
     "change-from-baseline ecg coloured-cells",
     "Efficacy and pharmacokinetics": "response time-to-event estimates pk-parameters",
-    "Listings": "listing",
+    "Listings": "listing listing-pages column-pages",
     "Page and layout": "spanning-headers spanning-headers-2 footnotes-symbols "
     "fonts-borders header-line page-header page-by wide-table no-data",
     "A table from great_tables": "timetable",
@@ -108,6 +108,14 @@ def listing(code: str) -> str:
     return part(block, "lines") if code.count("\n") > LONG else block
 
 
+def view(report: tr.Report, stem: Path) -> str:
+    """The table, or its pages if it says something that only pages have."""
+    says = report._says
+    pages = says.page_header or says.page_footer or says.continuation
+    pages = pages or says.own_notes or says.rows_per_page or says.panels != 1
+    return sheets(report, stem) if pages else table(report)
+
+
 def sheets(report: tr.Report, stem: Path) -> str:
     """Pictures of the first pages, without the empty edges."""
     pdf = io.BytesIO()
@@ -116,7 +124,10 @@ def sheets(report: tr.Report, stem: Path) -> str:
     out = []
     for i in range(min(len(file), PAGES)):
         page = file[i].render(scale=2.2).to_pil().convert("RGB")
-        page = page.crop(_used(page))
+        left, top, right, low = _used(page)
+        # The same on both sides, so that a table in the centre stays there.
+        edge = min(left, page.width - right)
+        page = page.crop((edge, top, page.width - edge, low))
         page.save(f"{stem}-{i + 1}.png", optimize=True)
         about = f"Page {i + 1} of {len(file)}"
         # As large as on paper: 2.2 dots for a point, and 96 pixels for an inch.
@@ -182,17 +193,21 @@ def example(name: str) -> tuple[str, str, str, Made]:
     told = [str(w.message) for w in seen if w.category is tr.TabularReportWarning]
     card((into / f"{name}.pdf").read_bytes(), into / f"{name}-card.png")
     shutil.copy(source, into)
-    files = " ".join(
-        f"[{label}]({name}.{kind})" for kind, label in {**KINDS, "py": "Python"}.items()
+    # The page of the site has the name of the Markdown file, so that one waits.
+    (into / f"{name}.md").rename(into / f"{name}.md.txt")
+    files = "".join(
+        f'<a href="{name}.{kind}" download>{label}</a>\n'
+        for kind, label in {**KINDS, "py": "Python"}.items()
     )
+    files = made.put(f'<p class="files">Download it as {files}</p>', f"files-{name}")
     code = code.replace("  # fmt: skip", "")
     data, cut, chain = code.rpartition("\nreport = (")
     parts = [f"---\nhide: [toc]\n---\n\n# {title}", words]
     if cut:
         parts += [listing(data), "Make the table:"]
     parts.append(listing(cut + chain))
-    parts.append(made.put(table(saved[-1]), f"examples-{name}"))
-    parts.append(f"Download it as {files}\n{{: .files }}")
+    parts.append(made.put(view(saved[-1], into / name), f"examples-{name}"))
+    parts.append(files)
     if told:
         lines = "\n".join(f"- {_plain(text)}" for text in dict.fromkeys(told))
         parts.append(f"## What the package warns about\n\n{lines}")
@@ -245,7 +260,7 @@ _BLOCK = re.compile(
 def page(path: Path) -> Made:
     """Run the blocks of one page in order, and put what they make below them.
 
-    ``.pages`` shows pages and not the table, ``.error`` the message of an error,
+    ``.pages`` always shows pages and not the table, ``.error`` the message of an error,
     ``.quiet`` only what the code makes, and ``.skip`` is not run.
     """
     text = (DOCS / path).read_text("utf-8")
@@ -278,7 +293,7 @@ def page(path: Path) -> Made:
                 show = (
                     sheets(value, into / f"{path.stem}-{len(made)}")
                     if ".pages" in marks
-                    else table(value)
+                    else view(value, into / f"{path.stem}-{len(made)}")
                 )
                 out.append(made.put(show, stem))
         return textwrap.indent("\n\n".join(out), space) + "\n"
@@ -315,7 +330,8 @@ def _run(code: str, said: dict[str, object], where: str) -> tuple[object, str]:
 
 _WORDS = (
     (r"Literal\[(.*?)\]", lambda m: re.sub(r"'(.*?)'", r'`"\1"`', m[1])),
-    (r"Mapping\[[^|]*\]", "dictionary"),
+    (r"Mapping\[(?:[^\[\]]|\[[^\[\]]*\])*\]", "dictionary"),
+    (r"tuple\[int, int\]", "two whole numbers"),
     (r"Sequence\[.*?\]\]?", "list"),
     (r"Callable\[.*\]", "function"),
     (r"os\.PathLike\[str\]", "path"),
@@ -371,7 +387,7 @@ _KINDS = {
 
 
 def _public(name: str) -> str:
-    return "Report" if name == "report" else name
+    return {"report": "Report", "save_all": "save"}.get(name, name)
 
 
 # ---- everything -------------------------------------------------------------
@@ -410,6 +426,8 @@ def main() -> None:
     if built.returncode or "No issues found" not in built.stdout + built.stderr:
         sys.exit(built.stdout + built.stderr)
     fill(made)
+    for file in (SITE / "_site/examples").glob("*.md.txt"):
+        file.rename(file.with_suffix(""))
     print(f"Open {SITE / '_site/index.html'}")
 
 

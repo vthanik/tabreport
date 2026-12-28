@@ -4,8 +4,9 @@ Each system organ class (SOC) is followed by its preferred terms, most frequent 
 Sort the data before you give it to `Report()`, on the counts and not on the printed
 text: as text, `9 (10.5)` comes after `10 (11.6)`.
 
-The table is longer than one page. `keep_together="soc"` never leaves a class heading
-alone at the bottom of a page, and `continuation=` marks the pages after the first.
+The table is longer than one page. `keep_together="soc"` with `keep_rows="all"` ends a page
+only between two classes, and `continuation=` marks the pages after the first. A class that
+is longer than a page is still split, but its heading never stands alone at the bottom.
 """
 
 import tabular_report as tr
@@ -32,7 +33,7 @@ report = (
     .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254})
     .style(columns="term", indent_by="indent_level")
     .style(rows={"row_type": "soc"}, bold=True)
-    .page(keep_together="soc", continuation="(continued)")
+    .page(keep_together="soc", keep_rows="all", continuation="(continued)")
 )
 
 report.save("ae-soc-pt.pdf", "ae-soc-pt.docx", "ae-soc-pt.rtf", "ae-soc-pt.md")

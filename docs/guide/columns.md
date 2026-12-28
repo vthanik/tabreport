@@ -24,6 +24,9 @@ tr.Report(shops, columns={"shop": "Shop", "visitors": "Visitors", "rating": "Rat
 - A **list** prints the names as they are in the data: `columns=["shop", "visitors"]`.
 - **Nothing** prints every column.
 
+If your pandas data frame has labels in `df.attrs["labels"]`, a dictionary such as
+`{"visitors": "Visitors in 2026"}`, they are used in the last two cases.
+
 Print the report to see which columns you left out:
 
 ```python
@@ -94,5 +97,8 @@ report.style(columns="shop", width=2.5).style(
     columns=["visitors", "change"], width="15%"
 )
 ```
+
+`.style(columns="shop", wrap=False)` keeps the text of a column on one line. Other columns are
+wrapped first.
 
 `.page(full_width=True)` makes the table as wide as the page.

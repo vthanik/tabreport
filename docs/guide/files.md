@@ -53,14 +53,21 @@ print(len(buffer.getvalue()) > 1000, buffer.getvalue()[:5])
 
 ## Many tables
 
-Use a loop. Each table gets a file of its own.
+Use a loop to give each table a file of its own:
 
 ```{.python .skip}
 for name, report in reports.items():
     report.save(f"out/{name}.rtf", f"out/{name}.pdf")
 ```
 
-Several tables in **one** file is planned, but not built yet.
+[`tr.save()`](../reference/save_all.md) puts them into **one** file:
+
+```{.python .skip}
+tr.save([demographics, adverse_events, vital_signs], "all.docx", "all.pdf")
+```
+
+Each table starts on a new page and keeps its own paper, font, titles and notes. The page
+numbers go on from table to table.
 
 ## Fonts
 

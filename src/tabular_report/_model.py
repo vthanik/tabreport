@@ -215,7 +215,8 @@ class Table:
     place: Align = "center"
     """Where the table stands between the margins."""
     panel: int = 0
-    """0 for the first columns, 1 and more for those that did not fit beside them."""
+    """0 for a table that starts here, 1 and more for one that goes on: with the
+    columns that did not fit beside the first ones, or with more rows."""
 
     @property
     def name(self) -> str:

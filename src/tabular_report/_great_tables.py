@@ -134,7 +134,9 @@ def lay_out(source: Styled, says: Settings, screen: bool = False) -> tuple[Table
     if screen:
         return _Sheet(html, says, start).tables([range(html.count)], room, screen)
 
-    count = max(1, says.panels)
+    # A list of columns is only for a data frame, which `page()` checks.
+    asked = says.panels if isinstance(says.panels, int) else 1
+    count = asked
     if count == 1:
         scale = start
         while True:
@@ -161,7 +163,7 @@ def lay_out(source: Styled, says: Settings, screen: bool = False) -> tuple[Table
         parts = sheet.parts(stub, count)
         if sheet.fits(parts, room):
             break
-    if says.panels < 2:
+    if asked < 2:
         warn(
             f"The table is too wide for the page, so its columns are on {count} pages, "
             f"with the first on each."
@@ -385,7 +387,7 @@ class _Sheet:
             page_header=bands(says.page_header, "page_header", PLAIN),
             page_footer=bands(says.page_footer, "page_footer", PLAIN),
             continuation=says.continuation,
-            place=self.html.place,
+            place=says.place or self.html.place,
         )
         out = []
         for number, part in enumerate(parts):
