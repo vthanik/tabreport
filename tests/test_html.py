@@ -2,6 +2,7 @@
 
 import io
 import json
+import re
 
 import pandas as pd
 import pytest
@@ -140,6 +141,13 @@ def test_quarto_warns_about_latex(quarto):
     quarto("pdf")
     with pytest.warns(tr.TabularReportWarning, match="format: typst"):
         demo()._repr_html_()
+
+
+def test_tables_below_each_other_have_space_between_them():
+    view = EXAMPLES["page-by"]()._repr_html_()
+    first, second = re.findall(r'<div class="tabular-report" style="([^"]*)"', view)
+    assert "margin" not in first
+    assert "margin-top:3em;" in second
 
 
 def test_the_view_shows_no_scrollbar_and_stands_in_the_middle():
