@@ -3698,49 +3698,49 @@
 <h2 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">&para;</a></h2>
 <div class="settings">
 <dl>
-<dt><code>size</code> <span class="kind"><code>"letter"</code>, <code>"a4"</code></span></dt>
-<dd>The paper. At first <code>"letter"</code>.</dd>
-<dt><code>orientation</code> <span class="kind"><code>"landscape"</code>, <code>"portrait"</code></span></dt>
-<dd>At first <code>"landscape"</code>.</dd>
-<dt><code>margins</code> <span class="kind">number, list</span></dt>
-<dd>In inches: one number, or top, right, bottom and left. At first 1 inch.</dd>
-<dt><code>font</code> <span class="kind">text</span></dt>
-<dd>Courier New, Arial or Times New Roman. At first Courier New.</dd>
-<dt><code>font_size</code> <span class="kind">number</span></dt>
-<dd>In points. At first 10.</dd>
-<dt><code>rows_per_page</code> <span class="kind">whole number, None</span></dt>
-<dd>Starts a new page after so many rows of the data, counted again in each section of <code>.split_by()</code>. The headings of a group are printed again. Without it, a page holds as many rows as fit.</dd>
-<dt><code>keep_together</code> <span class="kind">text, list, None</span></dt>
-<dd>A column. Rows with the same value in it are one block.</dd>
-<dt><code>keep_rows</code> <span class="kind">two whole numbers, <code>"all"</code></span></dt>
-<dd><code>"all"</code> breaks a page only before or after a block of <code>keep_together=</code>, unless the block is longer than a page. Two numbers allow a break inside it: so many rows of the block stay before it, and so many follow. At first <code>(3, 2)</code>.</dd>
-<dt><code>continuation</code> <span class="kind">text, None</span></dt>
+<dt><code>size</code> <span class="kind"><code>"letter"</code> or <code>"a4"</code></span> <span class="default">Default: <code>"letter"</code></span></dt>
+<dd>The paper.</dd>
+<dt><code>orientation</code> <span class="kind"><code>"landscape"</code> or <code>"portrait"</code></span> <span class="default">Default: <code>"landscape"</code></span></dt>
+<dd>Which way the paper is turned.</dd>
+<dt><code>margins</code> <span class="kind">number or list</span> <span class="default">Default: <code>1</code></span></dt>
+<dd>In inches: one number for all sides, or a list with top, right, bottom and left.</dd>
+<dt><code>font</code> <span class="kind">text</span> <span class="default">Default: <code>"Courier New"</code></span></dt>
+<dd><code>"Courier New"</code>, <code>"Arial"</code> or <code>"Times New Roman"</code>.</dd>
+<dt><code>font_size</code> <span class="kind">number</span> <span class="default">Default: <code>10</code></span></dt>
+<dd>In points.</dd>
+<dt><code>rows_per_page</code> <span class="kind">whole number or None</span> <span class="default">Default: as many rows as fit</span></dt>
+<dd>Starts a new page after so many rows of the data, counted again in each section of <code>.split_by()</code>. The headings of a group are printed again.</dd>
+<dt><code>keep_together</code> <span class="kind">text, list or None</span> <span class="default">Default: no column</span></dt>
+<dd>A column, or several. Rows with the same value in it stay on one page: a page ends only between two groups. A group that is longer than a page is still split.</dd>
+<dt><code>keep_rows</code> <span class="kind">two whole numbers or <code>"all"</code></span> <span class="default">Default: <code>"all"</code></span></dt>
+<dd>Lets a page end inside a group of <code>keep_together=</code>. <code>(3, 2)</code> does it if at least 3 rows of the group stand before the break and 2 after it.</dd>
+<dt><code>continuation</code> <span class="kind">text or None</span> <span class="default">Default: no text</span></dt>
 <dd>Text such as <code>"(continued)"</code> for the pages on which a table goes on. Word breaks the pages of Word and RTF files itself, so there it is printed only with <code>rows_per_page=</code> and <code>panels=</code>.</dd>
-<dt><code>panels</code> <span class="kind">whole number, list, None</span></dt>
+<dt><code>panels</code> <span class="kind">whole number, list or None</span> <span class="default">Default: <code>1</code></span></dt>
 <dd><code>2</code> splits a wide table into two sets of columns, each on its own pages. Or the columns of each page: <code>[["placebo"], ["drug_50", "drug_100"]]</code>.</dd>
-<dt><code>repeat_columns</code> <span class="kind">text, list, None</span></dt>
-<dd>The columns that every panel starts with. At first the first one.</dd>
-<dt><code>page_header</code> <span class="kind">dictionary, None</span></dt>
+<dt><code>repeat_columns</code> <span class="kind">text, list or None</span> <span class="default">Default: the first one</span></dt>
+<dd>The columns that every panel starts with.</dd>
+<dt><code>page_header</code> <span class="kind">dictionary or None</span> <span class="default">Default: empty</span></dt>
 <dd>Lines at the top edge of the paper, with a <code>"left"</code>, <code>"center"</code> and <code>"right"</code> side: <code>{"right": "Page {page} of {npages}"}</code>. A list has several lines. Also known are <code>{program}</code>, <code>{program_path}</code> and <code>{datetime}</code> (in UTC).</dd>
-<dt><code>page_footer</code> <span class="kind">dictionary, None</span></dt>
+<dt><code>page_footer</code> <span class="kind">dictionary or None</span> <span class="default">Default: empty</span></dt>
 <dd>The same at the bottom edge of the paper.</dd>
-<dt><code>lines</code> <span class="kind">text, dictionary, None</span></dt>
+<dt><code>lines</code> <span class="kind">text, dictionary or None</span> <span class="default">Default: <code>"default"</code></span></dt>
 <dd><code>"default"</code>, <code>"grid"</code>, <code>"frame"</code> or <code>"none"</code>. Or a dictionary that changes some lines: <code>{"top": None, "header": "1pt solid navy"}</code>. The names are <code>top</code>, <code>header</code>, <code>bottom</code>, <code>spanner</code>, <code>rows</code>, <code>footnote</code>, <code>left</code>, <code>right</code> and <code>columns</code>. A line is written like <code>border=</code> in <code>.style()</code>: <code>"1pt"</code> alone is solid and nearly black.</dd>
-<dt><code>spacing</code> <span class="kind">dictionary, None</span></dt>
+<dt><code>spacing</code> <span class="kind">dictionary or None</span> <span class="default">Default: <code>1</code> for title and section, <code>0</code> for the others</span></dt>
 <dd>The number of empty lines above and below the <code>title</code>, <code>body</code>, <code>section</code> and <code>footnote</code>: <code>{"title": (1, 2)}</code>.</dd>
-<dt><code>stripe</code> <span class="kind">text, list, None</span></dt>
+<dt><code>stripe</code> <span class="kind">text, list or None</span> <span class="default">Default: no colour</span></dt>
 <dd>A colour for every second row, or two colours.</dd>
-<dt><code>full_width</code> <span class="kind">True or False</span></dt>
-<dd>Makes the table as wide as the page.</dd>
-<dt><code>place</code> <span class="kind"><code>"left"</code>, <code>"center"</code>, <code>"right"</code></span></dt>
-<dd>Where a table stands that is not as wide as the page. At first in the centre.</dd>
-<dt><code>row_height</code> <span class="kind">number, None</span></dt>
+<dt><code>full_width</code> <span class="kind">True or False</span> <span class="default">Default: <code>False</code></span></dt>
+<dd><code>True</code> makes the table as wide as the page.</dd>
+<dt><code>place</code> <span class="kind"><code>"left"</code>, <code>"center"</code> or <code>"right"</code></span> <span class="default">Default: <code>"center"</code></span></dt>
+<dd>Where a table stands that is not as wide as the page.</dd>
+<dt><code>row_height</code> <span class="kind">number or None</span> <span class="default">Default: the height of the text</span></dt>
 <dd>The least height of the rows, in points.</dd>
-<dt><code>decimal_mark</code> <span class="kind"><code>"."</code>, <code>","</code>, None</span></dt>
+<dt><code>decimal_mark</code> <span class="kind"><code>"."</code>, <code>","</code> or None</span> <span class="default">Default: read from the numbers</span></dt>
 <dd>Needed only if the numbers do not make it clear.</dd>
-<dt><code>footnote_marks</code> <span class="kind"><code>"letters"</code>, <code>"numbers"</code>, <code>"symbols"</code></span></dt>
+<dt><code>footnote_marks</code> <span class="kind"><code>"letters"</code>, <code>"numbers"</code> or <code>"symbols"</code></span> <span class="default">Default: <code>"letters"</code></span></dt>
 <dd>What marks a note: <code>a, b, c</code>, or <code>1, 2, 3</code>, or <code>*, †, ‡</code>.</dd>
-<dt><code>empty_text</code> <span class="kind">text</span></dt>
+<dt><code>empty_text</code> <span class="kind">text</span> <span class="default">Default: <code>"No data available to report"</code></span></dt>
 <dd>What is printed when there are no rows.</dd>
 </dl>
 </div>
@@ -3777,9 +3777,7 @@ the guide.</p>
 </code></pre></div>
 <img class="sheet" src="page-3-1.png" alt="Page 1 of 2" width="490"><img class="sheet" src="page-3-2.png" alt="Page 2 of 2" width="387">
 <p>A page that ends only between two groups, with at most 20 rows:</p>
-<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">groups</span><span class="p">(</span><span class="s2">"variable"</span><span class="p">)</span><span class="o">.</span><span class="n">page</span><span class="p">(</span>
-    <span class="n">rows_per_page</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">keep_together</span><span class="o">=</span><span class="s2">"variable"</span><span class="p">,</span> <span class="n">keep_rows</span><span class="o">=</span><span class="s2">"all"</span>
-<span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">groups</span><span class="p">(</span><span class="s2">"variable"</span><span class="p">)</span><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">rows_per_page</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">keep_together</span><span class="o">=</span><span class="s2">"variable"</span><span class="p">)</span>
 </code></pre></div>
 <img class="sheet" src="page-4-1.png" alt="Page 1 of 1" width="610">
 <p>The <a href="../guide/pages.html">guide</a> shows the pages that these settings make.</p>

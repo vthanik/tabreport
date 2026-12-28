@@ -1,9 +1,9 @@
 """A listing with a set number of rows on each page
 
 `rows_per_page=` starts a new page after so many records, so the pages of the Word file
-break at the same place as those of the PDF. With `keep_together="subject"` and
-`keep_rows="all"`, a page ends only after the last record of a subject: a subject that does
-not fit moves to the next page as a whole.
+break at the same place as those of the PDF. With `keep_together="subject"`, a page ends
+only after the last record of a subject: a subject that does not fit moves to the next page
+as a whole.
 
 The titles, the column headers and the footnotes are on every page. The records are made up
 for this example.
@@ -48,7 +48,6 @@ report = (
     .page(
         rows_per_page=22,
         keep_together="subject",
-        keep_rows="all",
         continuation="(continued)",
         page_header={"left": "Study ABC-123", "right": "Page {page} of {npages}"},
         full_width=True,

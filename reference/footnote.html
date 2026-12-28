@@ -3700,13 +3700,13 @@ and the mark is printed there too. The same text in two places has one mark.</p>
 <dd>The text. Each one is a note of its own.</dd>
 <dt><code>rows</code> <span class="kind">dictionary, condition or function</span></dt>
 <dd>Marks the first cell of these rows, such as <code>{"stat": "Mean"}</code>. With <code>columns=</code>, it marks the cells where both meet.</dd>
-<dt><code>columns</code> <span class="kind">text, list, None</span></dt>
+<dt><code>columns</code> <span class="kind">text, list or None</span></dt>
 <dd>Marks the header of these columns. One name or a list.</dd>
-<dt><code>spanner</code> <span class="kind">text, list, None</span></dt>
+<dt><code>spanner</code> <span class="kind">text, list or None</span></dt>
 <dd>Marks a heading over columns, by its text.</dd>
-<dt><code>part</code> <span class="kind"><code>"header"</code>, <code>"group"</code>, <code>"section"</code>, <code>"title"</code>, None</span></dt>
+<dt><code>part</code> <span class="kind"><code>"header"</code>, <code>"group"</code>, <code>"section"</code>, <code>"title"</code> or None</span></dt>
 <dd>Marks another place: the group headings, the section line or the title.</dd>
-<dt><code>own_page</code> <span class="kind">True or False</span></dt>
+<dt><code>own_page</code> <span class="kind">True or False</span> <span class="default">Default: <code>False</code></span></dt>
 <dd>Prints these lines on a page of their own after the table, so that many long notes do not take the room of its rows. For lines without a place.</dd>
 </dl>
 </div>

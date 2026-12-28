@@ -3832,7 +3832,7 @@ the number of the page and <code>{npages}</code> the number of all pages. <a hre
 brackets</a> explains all such words.</p>
 <h2 id="a-table-that-is-too-long">A table that is too long<a class="headerlink" href="#a-table-that-is-too-long" title="Permanent link">&para;</a></h2>
 <p>It goes on over several pages by itself. Titles, column headers and notes are printed on
-every page. <code>keep_together=</code> names the column of the groups that belong together, and
+every page. <code>keep_together=</code> names a column: rows with the same value in it stay on one page.
 <code>continuation=</code> marks the pages after the first.</p>
 <div class="highlight"><pre><span></span><code><span class="p">(</span>
     <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">ae</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">columns</span><span class="p">)</span>
@@ -3848,31 +3848,22 @@ every page. <code>keep_together=</code> names the column of the groups that belo
 cannot print "(continued)" there. With <code>rows_per_page=</code>, you decide, and it can.</p>
 </div>
 <h2 id="where-a-page-may-end">Where a page may end<a class="headerlink" href="#where-a-page-may-end" title="Permanent link">&para;</a></h2>
-<p>With <code>keep_together="soc"</code> alone, a page can end inside a class, but never after its first or
-second row, and never before its last row. <code>keep_rows=</code> changes that:</p>
-<table>
-<thead>
-<tr>
-<th>You write</th>
-<th>A page can end</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>keep_rows="all"</code></td>
-<td>only before or after a class. A class that is longer than a page is still split</td>
-</tr>
-<tr>
-<td><code>keep_rows=(3, 2)</code></td>
-<td>inside a class, if 3 of its rows stay before the break and 2 follow. This is the rule without <code>keep_rows=</code></td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">keep_together</span><span class="o">=</span><span class="s2">"soc"</span><span class="p">,</span> <span class="n">keep_rows</span><span class="o">=</span><span class="s2">"all"</span><span class="p">)</span>
+<p>With <code>keep_together="soc"</code>, a page ends only between two classes. If a class does not fit on
+the rest of the page, it starts on the next one. Only a class that is longer than a whole page
+is split.</p>
+<p>This can leave empty room at the bottom of a page. To fill it, allow a break inside a class:</p>
+<div class="highlight"><pre><span></span><code><span class="p">(</span>
+    <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">ae</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">columns</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Table 14.3.2"</span><span class="p">,</span> <span class="s2">"Adverse events"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">style</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"term"</span><span class="p">,</span> <span class="n">indent_by</span><span class="o">=</span><span class="s2">"indent_level"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">keep_together</span><span class="o">=</span><span class="s2">"soc"</span><span class="p">,</span> <span class="n">keep_rows</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">continuation</span><span class="o">=</span><span class="s2">"(continued)"</span><span class="p">)</span>
+<span class="p">)</span>
 </code></pre></div>
+<img class="sheet" src="pages-2-1.png" alt="Page 1 of 3" width="707"><img class="sheet" src="pages-2-2.png" alt="Page 2 of 3" width="707"><img class="sheet" src="pages-2-3.png" alt="Page 3 of 3" width="707">
+<p><code>(3, 2)</code> means: at least 3 rows of the class stand before the break, and at least 2 after it.</p>
 <h2 id="a-set-number-of-rows">A set number of rows<a class="headerlink" href="#a-set-number-of-rows" title="Permanent link">&para;</a></h2>
 <p><code>rows_per_page=</code> starts a new page after so many rows of your data. Every page then ends with
-the bottom line of the table, also in Word. Together with <code>keep_rows="all"</code>, a page has <em>at
+the bottom line of the table, also in Word. Together with <code>keep_together=</code>, a page has <em>at
 most</em> so many rows, and a group that does not fit moves to the next page.</p>
 <div class="highlight"><pre><span></span><code><span class="p">(</span>
     <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">ae</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">19</span><span class="p">),</span> <span class="n">columns</span><span class="o">=</span><span class="n">columns</span><span class="p">)</span>
@@ -3881,7 +3872,7 @@ most</em> so many rows, and a group that does not fit moves to the next page.</p
     <span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">rows_per_page</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">continuation</span><span class="o">=</span><span class="s2">"(continued)"</span><span class="p">)</span>
 <span class="p">)</span>
 </code></pre></div>
-<img class="sheet" src="pages-2-1.png" alt="Page 1 of 2" width="707"><img class="sheet" src="pages-2-2.png" alt="Page 2 of 2" width="707">
+<img class="sheet" src="pages-3-1.png" alt="Page 1 of 2" width="707"><img class="sheet" src="pages-3-2.png" alt="Page 2 of 2" width="707">
 <p>If the rows do not fit on the paper, the page is broken earlier, as always.</p>
 <h2 id="a-table-that-is-too-wide">A table that is too wide<a class="headerlink" href="#a-table-that-is-too-wide" title="Permanent link">&para;</a></h2>
 <p>You get a warning when a table does not fit, even with its text wrapped. You can then:</p>
@@ -3900,7 +3891,7 @@ most</em> so many rows, and a group that does not fit moves to the next page.</p
     <span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">panels</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">continuation</span><span class="o">=</span><span class="s2">"(continued)"</span><span class="p">)</span>
 <span class="p">)</span>
 </code></pre></div>
-<img class="sheet" src="pages-3-1.png" alt="Page 1 of 2" width="507"><img class="sheet" src="pages-3-2.png" alt="Page 2 of 2" width="507">
+<img class="sheet" src="pages-4-1.png" alt="Page 1 of 2" width="507"><img class="sheet" src="pages-4-2.png" alt="Page 2 of 2" width="507">
 <p>You can also choose the columns of each page. <code>repeat_columns=</code> names those that are printed on
 all pages. Without it, that is the first column.</p>
 <div class="highlight"><pre><span></span><code><span class="p">(</span>
@@ -3909,7 +3900,7 @@ all pages. Without it, that is the first column.</p>
     <span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">panels</span><span class="o">=</span><span class="p">[[</span><span class="s2">"placebo"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"drug_50"</span><span class="p">,</span> <span class="s2">"drug_100"</span><span class="p">,</span> <span class="s2">"Total"</span><span class="p">]])</span>
 <span class="p">)</span>
 </code></pre></div>
-<img class="sheet" src="pages-4-1.png" alt="Page 1 of 2" width="332"><img class="sheet" src="pages-4-2.png" alt="Page 2 of 2" width="539">
+<img class="sheet" src="pages-5-1.png" alt="Page 1 of 2" width="332"><img class="sheet" src="pages-5-2.png" alt="Page 2 of 2" width="539">
 <p>A column that you forget is an error, so nothing gets lost.</p>
 <h2 id="lines-and-stripes">Lines and stripes<a class="headerlink" href="#lines-and-stripes" title="Permanent link">&para;</a></h2>
 <p><code>lines=</code> is <code>"default"</code>, <code>"grid"</code>, <code>"frame"</code> or <code>"none"</code>, or a dictionary that changes

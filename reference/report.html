@@ -3706,7 +3706,7 @@ groups are changed in <code>great_tables</code>.</p>
 <dl>
 <dt><code>data</code> <span class="kind">data frame or great_tables table</span></dt>
 <dd>A pandas, Polars or other data frame, with one row for each row of the table. Or a finished <code>great_tables</code> table.</dd>
-<dt><code>columns</code> <span class="kind">dictionary, list, None</span></dt>
+<dt><code>columns</code> <span class="kind">dictionary, list or None</span></dt>
 <dd>Which columns to print, in which order, and their labels: <code>{"name in the data": "Label"}</code>. With a list of names, or without it, the label is the one that a pandas data frame has in <code>df.attrs["labels"]</code>, or else the name. Without it, every column is printed.</dd>
 </dl>
 </div>

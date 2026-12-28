@@ -3613,9 +3613,9 @@
 <p>Each system organ class (SOC) is followed by its preferred terms, most frequent first.
 Sort the data before you give it to <code>Report()</code>, on the counts and not on the printed
 text: as text, <code>9 (10.5)</code> comes after <code>10 (11.6)</code>.</p>
-<p>The table is longer than one page. <code>keep_together="soc"</code> with <code>keep_rows="all"</code> ends a page
-only between two classes, and <code>continuation=</code> marks the pages after the first. A class that
-is longer than a page is still split, but its heading never stands alone at the bottom.</p>
+<p>The table is longer than one page. <code>keep_together="soc"</code> ends a page only between two
+classes, and <code>continuation=</code> marks the pages after the first. Only a class that is longer
+than a page is split.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">tabular_report</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tr</span>
 
 <span class="n">data</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">adverse_events</span><span class="p">()</span>
@@ -3641,7 +3641,7 @@ is longer than a page is still split, but its heading never stands alone at the 
     <span class="o">.</span><span class="n">big_n</span><span class="p">({</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="mi">86</span><span class="p">,</span> <span class="s2">"drug_50"</span><span class="p">:</span> <span class="mi">96</span><span class="p">,</span> <span class="s2">"drug_100"</span><span class="p">:</span> <span class="mi">72</span><span class="p">,</span> <span class="s2">"Total"</span><span class="p">:</span> <span class="mi">254</span><span class="p">})</span>
     <span class="o">.</span><span class="n">style</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"term"</span><span class="p">,</span> <span class="n">indent_by</span><span class="o">=</span><span class="s2">"indent_level"</span><span class="p">)</span>
     <span class="o">.</span><span class="n">style</span><span class="p">(</span><span class="n">rows</span><span class="o">=</span><span class="p">{</span><span class="s2">"row_type"</span><span class="p">:</span> <span class="s2">"soc"</span><span class="p">},</span> <span class="n">bold</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">keep_together</span><span class="o">=</span><span class="s2">"soc"</span><span class="p">,</span> <span class="n">keep_rows</span><span class="o">=</span><span class="s2">"all"</span><span class="p">,</span> <span class="n">continuation</span><span class="o">=</span><span class="s2">"(continued)"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">keep_together</span><span class="o">=</span><span class="s2">"soc"</span><span class="p">,</span> <span class="n">continuation</span><span class="o">=</span><span class="s2">"(continued)"</span><span class="p">)</span>
 <span class="p">)</span>
 
 <span class="n">report</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"ae-soc-pt.pdf"</span><span class="p">,</span> <span class="s2">"ae-soc-pt.docx"</span><span class="p">,</span> <span class="s2">"ae-soc-pt.rtf"</span><span class="p">,</span> <span class="s2">"ae-soc-pt.md"</span><span class="p">)</span>

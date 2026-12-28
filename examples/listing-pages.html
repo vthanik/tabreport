@@ -3611,9 +3611,9 @@
 
 <h1 id="a-listing-with-a-set-number-of-rows-on-each-page">A listing with a set number of rows on each page<a class="headerlink" href="#a-listing-with-a-set-number-of-rows-on-each-page" title="Permanent link">&para;</a></h1>
 <p><code>rows_per_page=</code> starts a new page after so many records, so the pages of the Word file
-break at the same place as those of the PDF. With <code>keep_together="subject"</code> and
-<code>keep_rows="all"</code>, a page ends only after the last record of a subject: a subject that does
-not fit moves to the next page as a whole.</p>
+break at the same place as those of the PDF. With <code>keep_together="subject"</code>, a page ends
+only after the last record of a subject: a subject that does not fit moves to the next page
+as a whole.</p>
 <p>The titles, the column headers and the footnotes are on every page. The records are made up
 for this example.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
@@ -3656,7 +3656,6 @@ for this example.</p>
     <span class="o">.</span><span class="n">page</span><span class="p">(</span>
         <span class="n">rows_per_page</span><span class="o">=</span><span class="mi">22</span><span class="p">,</span>
         <span class="n">keep_together</span><span class="o">=</span><span class="s2">"subject"</span><span class="p">,</span>
-        <span class="n">keep_rows</span><span class="o">=</span><span class="s2">"all"</span><span class="p">,</span>
         <span class="n">continuation</span><span class="o">=</span><span class="s2">"(continued)"</span><span class="p">,</span>
         <span class="n">page_header</span><span class="o">=</span><span class="p">{</span><span class="s2">"left"</span><span class="p">:</span> <span class="s2">"Study ABC-123"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">:</span> <span class="s2">"Page </span><span class="si">{page}</span><span class="s2"> of </span><span class="si">{npages}</span><span class="s2">"</span><span class="p">},</span>
         <span class="n">full_width</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
