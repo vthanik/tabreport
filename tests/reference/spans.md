@@ -3,9 +3,7 @@
 # Demographics
 # Safety Population
 
-|  | Treatment | Treatment | Treatment |  |
-|  |  | Active drug | Active drug |  |
-| Statistic | Placebo<br/>N=86 | 50 mg<br/>N=96 | 100 mg<br/>N=72 | Total<br/>N=254 |
+| Statistic | Treatment<br/>Placebo<br/>N=86 | Treatment<br/>Active drug<br/>50 mg<br/>N=96 | Treatment<br/>Active drug<br/>100 mg<br/>N=72 | Total<br/>N=254 |
 | :--- | :---: | :---: | :---: | :---: |
 | **Age (years)** | &nbsp; | &nbsp; | &nbsp; | &nbsp; |
 | &nbsp;&nbsp;n | 86          | 96          | 72          | 254          |

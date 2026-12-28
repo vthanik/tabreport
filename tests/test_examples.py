@@ -1,7 +1,10 @@
 """The tables of the 36 example articles of the R package are the same in Python.
 
-The only difference allowed is "(continued)" on the second panel in Word.
+Two differences are allowed: "(continued)" on the second panel in Word, and no
+names of panels in Markdown, which has no pages.
 """
+
+import re
 
 import pytest
 import same
@@ -36,6 +39,18 @@ def test_word_is_the_same_as_r(folder, made):
         ours["document.xml"] = ours["document.xml"].replace(" (continued)<", "<")
     for part, text in theirs.items():
         assert same.word(ours[part]) == same.word(text), part
+
+
+@each
+def test_markdown_is_the_same_as_r(folder, made):
+    ours = made(ALL[folder](), "md").decode("utf-8")
+    theirs = (folder / "table.md").read_text("utf-8")
+    if folder.name == "wide-table":
+        assert theirs.count("*Panel 1*<br/>") == 2
+        theirs = re.sub(r"\*Panel \d\*<br/>", "", theirs)
+    # The name of the program and the time.
+    stamp = r"(?m)^\S+ \d{2}[A-Z]{3}\d{4} \d\d:\d\d:\d\d"
+    assert re.sub(stamp, "", ours) == re.sub(stamp, "", theirs)
 
 
 def test_every_example_is_here():

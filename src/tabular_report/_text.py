@@ -128,11 +128,16 @@ _LOOKS: dict[str, Look] = {
 _SCRIPTS: dict[str, Script] = {"sup": "super", "sub": "sub"}
 
 
+_RAISED = re.compile(r"(?<!\\)((?:\\\\)*)\^((?:[^\^\s\\]|\\\S)+)\^")
+_LOWERED = re.compile(r"(?<![~\\])((?:\\\\)*)~((?:[^~\s\\]|\\\S)+)~(?!~)")
+
+
 def _parse(text: str) -> Text:
     # The end of the line after <br> is not a second break.
     text = re.sub(r"(<br\s*/?>) *\n", r"\1", text, flags=re.IGNORECASE)
-    text = re.sub(r"\^([^\^\s]+)\^", r"<sup>\1</sup>", text)
-    text = re.sub(r"(?<!~)~([^~\s]+)~(?!~)", r"<sub>\1</sub>", text)
+    # A sign with a backslash before it is printed.
+    text = _RAISED.sub(r"\1<sup>\2</sup>", text)
+    text = _LOWERED.sub(r"\1<sub>\2</sub>", text)
     out: list[Piece] = []
     stack: list[tuple[str, Look, Script | None, str | None]] = [("", PLAIN, None, None)]
 

@@ -36,6 +36,7 @@ for (file in files) {
     to <- file.path(out, if (count == 1L) name else paste0(name, "-", count))
     dir.create(to)
     emit(x, file.path(to, "table.rtf"))
+    emit(x, file.path(to, "table.md"))
     docx <- tempfile(fileext = ".docx")
     emit(x, docx)
     parts <- utils::unzip(docx, list = TRUE)$Name

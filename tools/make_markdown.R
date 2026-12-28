@@ -14,7 +14,8 @@ texts <- c(
   "<sup>1</sup>", "<sub>1</sub>", "x^a b^", "~", "5 < 6", "p*", "**open",
   "<span>x</span>", "**a** ^b^ *c*", "", " lead", "https://example.org",
   "see https://example.org/a_b.", "(https://example.org)", "<https://example.org>",
-  "www.example.org x", "a@example.org x", "one<br>\ntwo", "one\\\ntwo"
+  "www.example.org x", "a@example.org x", "one<br>\ntwo", "one\\\ntwo",
+  "x\\^2^", "H\\~2~O", "\\~\\~x\\~\\~", "x^a\\^b^", "a\\\\^2^"
 )
 
 flat <- function(runs, look = character(), link = NULL) {

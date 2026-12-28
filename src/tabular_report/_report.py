@@ -11,7 +11,7 @@ from typing import IO, Any, Final, Literal
 
 from ._bands import as_band
 from ._colors import as_hex
-from ._errors import InputError, NotAvailableYet, TabularReportError, warn
+from ._errors import InputError, TabularReportError, warn
 from ._frame import Frame
 from ._great_tables import Styled, from_great_tables, lay_out
 from ._lines import as_border, as_lines
@@ -38,7 +38,6 @@ class _NotSaid:
 
 
 _NOT_SAID: Final[Any] = _NotSaid()
-_LATER = {".md": "Markdown"}
 
 _SIDES = ("top", "bottom", "left", "right")
 _EDGES = tuple(f"border_{side}" for side in _SIDES)
@@ -672,12 +671,14 @@ class Report:
     def save(
         self,
         *files: str | os.PathLike[str] | IO[bytes],
-        format: Literal["rtf", "docx", "pdf", "html"] | None = None,
+        format: Literal["rtf", "docx", "pdf", "html", "md"] | None = None,
     ) -> Report:
         """Write one or more files. The ending decides the format.
 
         ``.save(buffer, format="pdf")`` writes to memory. Everything is made before
         the first file is written, so an error leaves no half-finished files.
+        A Markdown file (``.md``) holds the words of the table, with bold, italic,
+        links and raised text. It has no colours, fonts or lines.
         """
         if not files:
             raise InputError("save() needs the name of a file, such as 'table.pdf'.")
@@ -690,6 +691,11 @@ class Report:
         for _, kind in targets:
             if kind == "html":
                 made[kind] = _render(self._whole(), kind)
+            elif kind == "md":
+                # Numbers are lined up by counting characters, not by a font.
+                page = replace(self._says.page, font="Courier New")
+                text = self._with(page=page)
+                made[kind] = _render(text._whole(), kind)
             elif kind not in made:
                 tables = tables or self._paged(self._says)
                 made[kind] = _render(tables, kind)
@@ -761,12 +767,10 @@ def _target(
         if format is None:
             raise InputError("To write to memory, name the format: format='pdf'.")
         ending, target = "." + format, file
-    if ending in _LATER:
-        raise NotAvailableYet(f"{_LATER[ending]} files are not available yet.")
-    if ending not in (".rtf", ".docx", ".pdf", ".html"):
+    if ending not in (".rtf", ".docx", ".pdf", ".html", ".md"):
         raise InputError(
-            f"save() does not know the ending {ending!r}. Use .rtf, .docx, .pdf or "
-            ".html."
+            f"save() does not know the ending {ending!r}. Use .rtf, .docx, .pdf, "
+            ".html or .md."
         )
     return target, ending[1:]
 
@@ -779,6 +783,8 @@ def _render(tables: Sequence[Table], kind: str) -> bytes:
         from ._formats.docx import render
     elif kind == "html":
         from ._formats.html import render
+    elif kind == "md":
+        from ._formats.md import render
     else:
         from ._formats.pdf import render
     return render(tables)
