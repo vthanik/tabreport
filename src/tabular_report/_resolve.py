@@ -58,6 +58,8 @@ class _Column:
     looks: list[Look]
     indent: list[int]
     own_indent: bool
+    kinds: list[Any]
+    """Rows with the same one line up together."""
     labels: list[Text]
     """The label in each section."""
     head: Look
@@ -376,7 +378,7 @@ def _column(
     side = whole.get("align") or automatic
     texts = _texts(data, says, name)
     looks = _looks(says, name, side, data.height)
-    depth = whole.get("indent_by")
+    depth, kinds = whole.get("indent_by"), whole.get("align_by")
     indent = (
         [max(0, int(v or 0)) for v in data.columns[depth]]
         if depth
@@ -393,6 +395,7 @@ def _column(
         looks=[looks[i] for i in order],
         indent=[indent[i] for i in order],
         own_indent=depth is not None,
+        kinds=[data.columns[kinds][i] if kinds else None for i in order],
         labels=[
             pieces(_with_n(label, n.get(name), says.big_n_text), where) for n in counts
         ],
@@ -544,6 +547,10 @@ def _aligned(
 ) -> list[str]:
     page = says.page
     old_texts = column.texts[here]
+    # Each kind of row in each group is a block of its own.
+    known: dict[tuple[int, str], int] = {}
+    pairs = zip(runs, map(str, column.kinds[here]), strict=True)
+    blocks = [known.setdefault(pair, len(known)) for pair in pairs]
     fonts = {
         (look.font or page.font, bool(look.bold), bool(look.italic))
         for look, text in zip(column.looks[here], old_texts, strict=True)
@@ -553,7 +560,7 @@ def _aligned(
     space = em(NBSP, font, bold, italic)
     texts = align(
         old_texts,
-        runs,
+        blocks,
         lambda t: round(em(t, font, bold, italic) / space),
         says.decimal_mark,
     )

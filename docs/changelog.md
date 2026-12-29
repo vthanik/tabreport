@@ -4,6 +4,12 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **Say which rows line up together.** `.style(columns="placebo", align_by="kind")` takes a
+  column of your data. Rows with the same word in it line up, so that a row with a mean and a row
+  with a range do not push each other apart. [How it
+  works](guide/columns.md#line-up-the-decimal-points).
+- **No gap before a closing bracket.** Next to `12 (62.5)`, a full count was printed as
+  `24 (100  )`. It is now `24 (100)`, and the space stands behind the bracket.
 - **A long table does not fill the notebook.** Jupyter and marimo show a table with more than 100
   rows 50 at a time, with buttons to turn the pages. `.view(rows=30)` changes the number, and
   `.view(rows="all")` shows the whole table. Files do not change. [How it

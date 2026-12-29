@@ -10,7 +10,7 @@ from ._frame import Mask
 from ._lines import DEFAULT
 from ._model import Align, Border, Page
 
-COLUMN_ONLY = ("width", "wrap", "indent_by", "format", "missing")
+COLUMN_ONLY = ("width", "wrap", "indent_by", "align_by", "format", "missing")
 """Settings of `Style` that are for whole columns."""
 
 Part = Literal[

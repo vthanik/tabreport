@@ -377,6 +377,7 @@ class Report:
         width: float | str | None = _NOT_SAID,
         wrap: bool | None = _NOT_SAID,
         indent_by: str | None = _NOT_SAID,
+        align_by: str | None = _NOT_SAID,
         format: str | Callable[[Any], Any] | None = _NOT_SAID,
         missing: str | None = _NOT_SAID,
     ) -> Report:
@@ -426,6 +427,9 @@ class Report:
             wrap: ``False`` keeps the text of whole columns on one line. Other columns
                 wrap first if the table is too wide.
             indent_by: A column of the data with the level of each row: 0, 1, 2.
+            align_by: A column of the data that says which rows line up together, for
+                numbers of ``align="decimal"``. Rows with the same value do, such as all
+                rows with a mean. Default: all rows of a group.
             format: A number format such as ``",.2f"``, or a function that gets one
                 value. For whole columns.
             missing: The text for a missing value. For whole columns.
@@ -446,6 +450,7 @@ class Report:
             "width": width,
             "wrap": wrap,
             "indent_by": indent_by,
+            "align_by": align_by,
             "format": format,
             "missing": missing,
         }
@@ -513,6 +518,8 @@ class Report:
             self._data.check(depth, "style()")
             if depth not in self._data.numeric:
                 raise InputError(f"style(): column {depth!r} must hold numbers.")
+        if (kinds := said.get("align_by")) is not None:
+            self._data.check(kinds, "style()")
         width = said.get("width")
         if width is not None:
             text = width[:-1] if isinstance(width, str) and width[-1:] == "%" else width

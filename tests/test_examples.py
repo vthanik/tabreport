@@ -1,7 +1,7 @@
 """The tables of the 36 example articles of the R package are the same in Python.
 
-Two differences are allowed: "(continued)" on the second panel in Word, and no
-names of panels in Markdown, which has no pages.
+Three differences are allowed: "(continued)" on the second panel in Word, no names of
+panels in Markdown, which has no pages, and no gap before a closing bracket.
 """
 
 import re
@@ -23,7 +23,7 @@ pytestmark = pytest.mark.filterwarnings("ignore:.*wider than:UserWarning")
 @each
 def test_rtf_is_the_same_as_r(folder, made):
     ours = made(ALL[folder](), "rtf").decode("ascii")
-    theirs = (folder / "table.rtf").read_text("ascii")
+    theirs = same.brackets((folder / "table.rtf").read_text("ascii"))
     assert same.rtf(ours) == same.rtf(theirs)
 
 
@@ -32,7 +32,10 @@ def test_word_is_the_same_as_r(folder, made):
     parts = docx_parts(made(ALL[folder](), "docx"))
     edges = ("word/document", "word/header", "word/footer")
     ours = {part[5:]: text for part, text in parts.items() if part.startswith(edges)}
-    theirs = {file.name: file.read_text("utf-8") for file in folder.glob("*.xml")}
+    theirs = {
+        file.name: same.brackets(file.read_text("utf-8"))
+        for file in folder.glob("*.xml")
+    }
     assert sorted(ours) == sorted(theirs)
     if folder.name == "wide-table":
         assert ours["document.xml"].count(" (continued)<") == 1
@@ -44,7 +47,7 @@ def test_word_is_the_same_as_r(folder, made):
 @each
 def test_markdown_is_the_same_as_r(folder, made):
     ours = made(ALL[folder](), "md").decode("utf-8")
-    theirs = (folder / "table.md").read_text("utf-8")
+    theirs = same.brackets((folder / "table.md").read_text("utf-8"))
     if folder.name == "wide-table":
         assert theirs.count("*Panel 1*<br/>") == 2
         theirs = re.sub(r"\*Panel \d\*<br/>", "", theirs)
