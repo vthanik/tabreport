@@ -59,7 +59,7 @@ report = (
     .spanners({"Hours after the dose": ["planned", "actual"]})
     .groups("subject", display="column", blank_line=True)
     .style(columns="value", format="#.3g", missing="BLQ")
-    .page(font_size=9, keep_together="subject")
+    .page(keep_together="subject")
 )
 
 report.save(

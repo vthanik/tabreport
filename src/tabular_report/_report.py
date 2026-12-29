@@ -217,7 +217,9 @@ class Report:
             count = len(self._figure.plots)
             what = f"{count} figures" if count > 1 else "1 figure"
             return "\n".join([f"<Report: {what}>", *(f"  {t}" for t in says.titles)])
-        page = replace(says.page, font="Courier New")  # Every letter is equally wide.
+        page = replace(
+            says.page, font="Courier New", screen_font=None
+        )  # Every letter is equally wide.
         whole = self._with(page=page)._whole(panels=False, drawn=False)
         text = render(whole, "all" if self._parts else says.view)
         if self._styled is not None or self._parts:
@@ -714,8 +716,10 @@ class Report:
             margins: Page margins in inches: one number for all sides, or a list in the
                 order top, right, bottom, left. Default: ``1``.
             font: Font family: ``"Courier New"``, ``"Arial"`` or ``"Times New Roman"``.
-                Default: ``"Courier New"``.
-            font_size: Font size in points. Default: ``10``.
+                Default: ``"Courier New"`` in PDF, Word and RTF, and the system font of
+                the computer on a screen and in HTML.
+            font_size: Font size in points, in files and on a screen. Default: ``9`` in
+                PDF, Word and RTF, and ``10`` on a screen and in HTML.
             rows_per_page: Maximum number of data rows on a page. The count starts again
                 in each section of ``split_by()``, and group headings are repeated on
                 the new page. Default: as many rows as fit.
@@ -834,10 +838,12 @@ class Report:
             changes["margins"] = tuple(float(m) for m in four)
         if font is not None:
             changes["font"] = FAMILIES[family(font)][0]
+            changes["screen_font"] = None
         if font_size is not None:
             if not font_size > 0:
                 raise InputError("page(): font_size= must be more than 0.")
             changes["font_size"] = float(font_size)
+            changes["screen_size"] = None
         page = replace(self._says.page, **changes)
         if page.available <= 1:
             raise InputError("page(): these margins leave no room for the table.")
@@ -1151,13 +1157,18 @@ class Report:
             values = replace(values, rows=[])  # Else the words that say so.
         return _values.as_frame(values, nw.get_native_namespace(self._data.frame))
 
-    def _whole(self, panels: bool = True, drawn: bool = True) -> tuple[Table, ...]:
+    def _whole(
+        self, panels: bool = True, drawn: bool = True, paper: bool = False
+    ) -> tuple[Table, ...]:
         """The table for a screen: no pages, and the panels below each other.
 
         Without ``panels`` it is one table for Markdown, where a column has no width.
         Without ``drawn``, the plots of a page with several parts are only named.
+        ``paper`` is for Quarto, which can make a PDF of it: the text of the files.
         """
         says = self._says
+        if not paper:
+            says = replace(says, page=says.page.on_screen)
         says = replace(
             says, last_notes=(*says.last_notes, *says.own_notes), own_notes=()
         )
@@ -1222,14 +1233,15 @@ class Report:
                 "Quarto keeps only words and lines of this table in a PDF made with "
                 "LaTeX. Use 'format: typst' for the PDF, or 'format: docx'."
             )
-        tables, size = self._whole(), self._says.view
+        screen = target in ("", "html")
+        tables, size = self._whole(paper=not screen), self._says.view
         # A document holds the whole table, so pages are only for who asks for them.
         document = in_quarto() and not (size and can_click())
         if not drawn and size != "all" and not document:
             found = pages(tables, size)
             if found:
                 return by_page(tables, found)
-        return fragment(tables, converted=target not in ("", "html"))
+        return fragment(tables, converted=not screen)
 
     def _repr_markdown_(self) -> str | None:
         """A real Word table, if Quarto makes a Word file. A figure for all files."""
@@ -1559,7 +1571,7 @@ def _save(
                 t
                 for one in reports
                 for t in one._with(
-                    page=replace(one._says.page, font="Courier New")
+                    page=replace(one._says.page, font="Courier New", screen_font=None)
                 )._whole(panels=False)
             ]
             made[kind] = _render(whole, kind)

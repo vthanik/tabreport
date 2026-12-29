@@ -7,7 +7,7 @@ widths in inches.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Literal
 
 Align = Literal["left", "center", "right"]
@@ -142,8 +142,20 @@ class Page:
     orientation: Literal["landscape", "portrait"] = "landscape"
     margins: tuple[float, float, float, float] = (1.0, 1.0, 1.0, 1.0)
     font: str = "Courier New"
-    font_size: float = 10.0
+    font_size: float = 9.0
+    screen_font: str | None = "system"
+    screen_size: float | None = 10.0
+    """On a screen. None if ``font`` or ``font_size`` was set, which then counts."""
     pad_side: float = 5.4
+
+    @property
+    def on_screen(self) -> Page:
+        """The same page for a screen: the font of the computer, and larger text."""
+        return replace(
+            self,
+            font=self.screen_font or self.font,
+            font_size=self.screen_size or self.font_size,
+        )
 
     @property
     def twips(self) -> tuple[int, int]:

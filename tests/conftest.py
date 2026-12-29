@@ -1,8 +1,9 @@
 import io
+from dataclasses import replace
 
 import pytest
 
-from tabular_report import _align, _marks, _resolve
+from tabular_report import Report, _align, _marks, _resolve
 from tabular_report._formats import docx, rtf
 from tabular_report._model import Piece
 
@@ -17,6 +18,18 @@ def made():
         return out.getvalue()
 
     return make
+
+
+@pytest.fixture
+def size_as_in_r(monkeypatch):
+    """In R the usual text has 10 points and one font, in files and on a screen."""
+    paged = Report._paged
+
+    def ten(self, says):
+        page = replace(says.page, screen_font=None)
+        return paged(self, replace(says, page=page.on_screen))
+
+    monkeypatch.setattr(Report, "_paged", ten)
 
 
 @pytest.fixture

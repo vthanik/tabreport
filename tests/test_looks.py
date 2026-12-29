@@ -695,7 +695,7 @@ def test_the_line_below_the_labels_is_on_every_page(made):
             return out
 
     plain, wide = (
-        first_row(tr.Report(data, columns={"a": "Label"}).page(**more))
+        first_row(tr.Report(data, columns={"a": "Label"}).page(font_size=10, **more))
         for more in ({}, {"spacing": {"header": (0, 1)}})
     )
     assert len(wide) >= 3

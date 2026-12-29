@@ -45,7 +45,8 @@ def indented(classes=3, terms=4, grades=3):
 
 def small(report, **page):
     """On paper with room for only a few rows."""
-    return report.title("T").footnote("End.").page(margins=(2.6, 1, 2.6, 1), **page)
+    page = {"margins": (2.6, 1, 2.6, 1), "font_size": 10} | page
+    return report.title("T").footnote("End.").page(**page)
 
 
 def bodies(raw):

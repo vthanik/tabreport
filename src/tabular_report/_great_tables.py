@@ -55,7 +55,10 @@ class Styled:
     @property
     def page(self) -> Page:
         root = self.table.style
-        return Page(font=font_of(root.fonts), font_size=_half(root.size))
+        size = _half(root.size)
+        return Page(
+            font=font_of(root.fonts), font_size=size, screen_font=None, screen_size=None
+        )
 
     def __str__(self) -> str:
         rows = sum(row.part == "tbody" for row in self.table.rows)

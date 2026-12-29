@@ -43,7 +43,6 @@ report = (
         },
     )
     .title("Listing 16.2.7.2", "Adverse Events by Subject", "Safety Population")
-    .footnote("Study day 1 is the day of the first dose.")
     .groups("subject", "arm", display="column")
     .page(
         rows_per_page=22,

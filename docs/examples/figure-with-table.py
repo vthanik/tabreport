@@ -37,7 +37,6 @@ report = (
     )
     .page(
         orientation="portrait",
-        font_size=9,
         page_header={"right": "Page {page} of {npages}"},
     )
 )

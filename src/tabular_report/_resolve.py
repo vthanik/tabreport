@@ -24,7 +24,9 @@ from ._looks import (
 )
 from ._marks import Body, Marks, find_marks
 from ._measure import (
+    FIGURE,
     MIN_WIDTH,
+    SYSTEM,
     em,
     family,
     fit,
@@ -427,11 +429,12 @@ _PADDING = str.maketrans("", "", "\u2004\u2007")
 def _automatic(says: Settings, whole: Mapping[str, Any]) -> str:
     """What ``align="auto"`` means in this column.
 
-    Only in a typewriter font a value with a bracket and one without look right with
-    their numbers in line. In other fonts they look as if they had slipped aside.
+    In the usual fonts of files and of a screen the numbers stand in line. In a journal
+    font, values with and without a bracket then look as if they had slipped aside.
     """
-    mono = family(whole.get("font") or says.page.font) == "mono"
-    return says.numbers if mono else "center"
+    font = whole.get("font") or says.page.font
+    lined = font == SYSTEM or family(font) == "mono"
+    return says.numbers if lined else "center"
 
 
 def _with_side(says: Settings, side: str) -> Settings:
@@ -699,10 +702,17 @@ def _aligned(
         says.decimal_mark,
         kinds,
     )
+    if font == SYSTEM:  # Its spaces are not half as wide as its digits.
+        texts = [re.sub(f"{NBSP}{{2,}}", _as_digits, text) for text in texts]
     return [
         old if not pad else type(old)(new) if isinstance(old, Markdown) else new
         for old, new, pad in zip(old_texts, texts, own, strict=True)
     ]
+
+
+def _as_digits(room: re.Match[str]) -> str:
+    digits, rest = divmod(len(room[0]), 2)
+    return FIGURE * digits + NBSP * rest
 
 
 _STARS = re.compile(r"[^\s*]\*+$")
@@ -1054,7 +1064,7 @@ def _spaces_bare(cell: Cell) -> Cell:
     out: list[Piece] = []
     for piece in cell.text:
         own = replace(piece.look or Look(), underline=under, strike=strike)
-        body = piece.text.strip(NBSP)
+        body = piece.text.strip(NBSP + FIGURE)
         before, _, after = piece.text.partition(body) if body else (piece.text, "", "")
         parts = (Piece(before), replace(piece, text=body, look=own), Piece(after))
         out += [part for part in parts if part.text]

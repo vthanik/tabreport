@@ -69,6 +69,10 @@ def settings(parts: Parts) -> Settings:
         return tuple(s for s in says.styles if s.part in AROUND and s.rows is None)
 
     page = {one.name: first(attrgetter(f"page.{one.name}")) for one in fields(Page)}
+    for name in ("font", "size"):  # What was set counts, also if it is the usual one.
+        on_screen, on_paper = f"screen_{name}", name if name == "font" else "font_size"
+        if own := [s.page for s in every if getattr(s.page, on_screen) is None]:
+            page |= {on_paper: getattr(own[0], on_paper), on_screen: None}
     more = (
         "page_header",
         "page_footer",
@@ -143,11 +147,10 @@ def _tables(
     part: _Part, says: Settings, known: dict[str, str], fitted: bool, page: Page
 ) -> tuple[Table, ...]:
     """A table without what the page has: its paper, header, footer and notes."""
-    own, usual = part.report._says, _USUAL.page
+    own = part.report._says
     if fitted:
-        font = own.page.font if own.page.font != usual.font else page.font
-        size = own.page.font_size
-        size = size if size != usual.font_size else page.font_size
+        font = page.font if own.page.screen_font else own.page.font
+        size = page.font_size if own.page.screen_size else own.page.font_size
         page = replace(page, font=font, font_size=size)
     own = replace(
         own,

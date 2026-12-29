@@ -250,8 +250,8 @@ def size(raw):
 
 def test_the_figure_gets_smaller_to_leave_room(plot, made):
     alone = size(made(tr.figure(plot).title("T"), "pdf"))
-    some = size(made(tr.one_page([tr.figure(plot), table(5)]).title("T"), "pdf"))
-    more = size(made(tr.one_page([tr.figure(plot), table(15)]).title("T"), "pdf"))
+    some = size(made(tr.one_page([tr.figure(plot), table(10)]).title("T"), "pdf"))
+    more = size(made(tr.one_page([tr.figure(plot), table(17)]).title("T"), "pdf"))
     assert alone[0] > some[0] > more[0]
     for width, height in (alone, some, more):
         assert width / height == pytest.approx(2, abs=0.01)
@@ -299,7 +299,7 @@ def test_a_size_that_you_choose_is_kept(plot, made):
     report = tr.one_page([tr.figure(plot, width=3, height=1.2), table(20)])
     assert size(made(report, "pdf")) == pytest.approx((3, 1.2), abs=0.01)
     with pytest.raises(tr.TabularReportError, match=r"at least 3\.0 x 1\.2 in"):
-        made(tr.one_page([tr.figure(plot, width=3, height=1.2), table(28)]), "pdf")
+        made(tr.one_page([tr.figure(plot, width=3, height=1.2), table(33)]), "pdf")
 
 
 def test_a_picture_file_has_a_least_size_too(made, tmp_path):
@@ -339,7 +339,8 @@ def test_a_page_that_is_just_full_stays_one_page(made, lines, most_rows):
 
     def pages(rows):
         report = tr.one_page([table(3), table(rows)]).title("A", "B").footnote("N")
-        return len(pdf_lines(made(report.page(lines=lines), "pdf")))
+        report = report.page(lines=lines, font_size=10)
+        return len(pdf_lines(made(report, "pdf")))
 
     most = 0
     for rows in range(10, 40):

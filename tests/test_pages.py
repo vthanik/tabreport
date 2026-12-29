@@ -290,7 +290,7 @@ def test_each_table_keeps_its_paper_and_font():
 
     rtf = both(two(), "rtf").decode()
     start, end = rtf.split("\\sect\n")
-    assert "\\fs20" in start and "\\fs16" in end and "\\f2" in end
+    assert "\\fs18" in start and "\\fs16" in end and "\\f2" in end
     assert "Page" in start and "Page" not in end
     assert "{\\header" in end and "{\\footer" in start
 
@@ -433,3 +433,98 @@ def test_keep_together_true_means_the_groups_of_the_table():
     assert short.page(keep_together=False)._says.keep_together == ()
     with pytest.raises(tr.TabularReportError, match=r"\.groups\(\)"):
         made(tr.Report(data).page(keep_together=True))
+
+
+# ---- the size of the text ---------------------------------------------------
+
+
+def sizes_of(report, tmp_path):
+    """The size of the text in points, in each kind of file and in a notebook."""
+    import docx
+    import pdfplumber
+
+    names = {kind: tmp_path / f"t.{kind}" for kind in ("pdf", "docx", "rtf", "html")}
+    report.save(*names.values())
+    with pdfplumber.open(names["pdf"]) as file:
+        [pdf] = {round(c["size"], 1) for c in file.pages[0].chars}
+    styles = docx.Document(str(names["docx"])).styles.element.xml
+    [word] = {int(n) / 2 for n in re.findall(r'<w:sz w:val="(\d+)"', styles)}
+    [rtf] = {int(n) / 2 for n in re.findall(r"\\fs(\d+)\\q", names["rtf"].read_text())}
+    [html], [view] = (
+        {float(n) for n in re.findall(r"font-size:([\d.]+)pt", text)}
+        for text in (names["html"].read_text(), report._repr_html_())
+    )
+    return {"pdf": pdf, "docx": word, "rtf": rtf, "html": html, "view": view}
+
+
+def test_text_has_9_points_in_files_and_10_on_a_screen(tmp_path):
+    files = ("pdf", "docx", "rtf")
+    report = tr.Report(groups(2)).title("T").footnote("N")
+    usual = dict.fromkeys(files, 9) | {"html": 10, "view": 10}
+    assert sizes_of(report, tmp_path) == usual
+    # Another setting of the page does not change it.
+    assert sizes_of(report.page(margins=0.5), tmp_path) == usual
+    # A size that you set counts everywhere, also if it is the usual one.
+    for size in (8, 9, 10):
+        ours = sizes_of(report.page(font_size=size), tmp_path)
+        assert set(ours.values()) == {size}
+
+
+def test_the_usual_size_set_for_a_part_counts():
+    parts = [tr.Report(groups(2)).page(font_size=n) for n in (9, 7)]
+    assert tr.one_page(parts)._says.page.font_size == 9
+    assert tr.one_page(parts[::-1])._says.page.font_size == 7
+
+
+def test_quarto_gets_the_size_of_files_for_a_pdf(monkeypatch):
+    from tabular_report import _report
+
+    monkeypatch.setattr(_report, "quarto_target", lambda: "typst")
+    assert "font-size:9pt" in tr.Report(groups(2))._repr_html_()
+
+
+# ---- the font of a screen ---------------------------------------------------
+
+NUMBERS = pd.DataFrame(
+    {"row": ["n", "Mean (SD)", "F"], "a": ["86", "75.2 (8.59)", "3"]}
+)
+
+
+def test_a_screen_has_the_font_of_the_computer(tmp_path):
+    report = tr.Report(NUMBERS).big_n({"a": 86})
+    report.save(tmp_path / "t.html", tmp_path / "t.docx")
+    for text in (report._repr_html_(), (tmp_path / "t.html").read_text("utf-8")):
+        assert "Courier" not in text
+        for name in ("-apple-system", "'Segoe UI'", "Ubuntu", "Arial,sans-serif"):
+            assert name in text  # a Mac, Windows, Linux, and all others
+    import docx
+
+    styles = docx.Document(str(tmp_path / "t.docx")).styles.element.xml
+    assert "Courier New" in styles and "apple" not in styles
+
+
+def test_a_font_that_you_set_counts_on_a_screen_too():
+    for font in ("Arial", "Courier New"):  # also if it is the usual one of files
+        report = tr.Report(NUMBERS).page(font=font)
+        for one in (report, tr.one_page([report, tr.Report(NUMBERS)])):
+            text = one._repr_html_()
+            assert font in text and "apple" not in text
+
+
+def test_numbers_line_up_in_the_font_of_a_screen():
+    text = tr.Report(NUMBERS).big_n({"a": 86})._repr_html_()
+    assert "font-variant-numeric:tabular-nums" in text
+    digit = "\u2007"  # as wide as a digit in every font
+    assert f">{digit}3" in text  # below the 6 of 86
+    assert "font-variant-numeric" not in (
+        tr.Report(NUMBERS).page(font="Courier New")._repr_html_()
+    )
+    # Plain text is lined up by counting letters.
+    assert digit not in str(tr.Report(NUMBERS).big_n({"a": 86}))
+
+
+def test_a_screen_has_room_for_the_widest_system_font():
+    from tabular_report._measure import SYSTEM, em
+
+    # San Francisco draws "75.2 (8.59)" 13 percent wider than Arial does.
+    assert em("75.2 (8.59)", SYSTEM) >= 1.13 * em("75.2 (8.59)", "Arial")

@@ -4,6 +4,12 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **9 points in files, 10 points on a screen.** Before, both had 10 points. PDF, Word and RTF now hold
+  more on a page. Page breaks of your files can move. `.page(font_size=10)` gives the old size.
+  [Fonts](guide/files.md#fonts).
+- **The system font on a screen.** A notebook and an HTML file show San Francisco on a Mac, Segoe UI on
+  Windows and a font such as Ubuntu on Linux. Before, it was Courier New. PDF, Word and RTF keep Courier New.
+  `.page(font="Courier New")` sets it for a screen too.
 - **A subtitle in the journal layout.** `tr.journal` prints the first title line in bold and the lines
   below it in normal type. Before, all lines were bold. [An example](guide/notes.md#a-subtitle).
 - **Bookmarks in a PDF of several tables.** `tr.save([demo, vitals], "all.pdf")` lists each table

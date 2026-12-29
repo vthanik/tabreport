@@ -451,7 +451,7 @@ def test_numbers_stay_whole_where_the_labels_cannot():
     report = report.style(columns="n", align="center").big_n({"n": 254})
     table = table_of(report)
     assert sum(table.widths) == pytest.approx(9.0)
-    need = (em("199 (78.3)", "Courier New") * 10 / 1000 + 10.8) / 72
+    need = (em("199 (78.3)", "Courier New") * 9 / 1000 + 10.8) / 72
     assert table.widths[-1] >= need - 1e-9
     assert len(lines_of(report, "t0")) > 2
 
@@ -490,7 +490,7 @@ def test_a_time_stays_beside_its_date(full):
     )
     report = tr.Report(data).page(full_width=full)
     widths = table_of(report).widths
-    need = (em(stamp, "Courier New") * 10 / 1000 + 10.8) / 72
+    need = (em(stamp, "Courier New") * 9 / 1000 + 10.8) / 72
     assert sum(widths) == pytest.approx(9.0)
     assert min(widths[:2]) >= need - 1e-9
     # Only if nothing else helps, it breaks.

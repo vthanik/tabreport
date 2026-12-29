@@ -12,8 +12,20 @@ from collections.abc import Sequence
 from dataclasses import replace
 from html import escape
 
-from .._measure import FAMILIES, generic
-from .._model import BESIDE, Border, Cell, Image, Line, Look, Piece, Row, Table, Text
+from .._measure import FAMILIES, SYSTEM, generic
+from .._model import (
+    BESIDE,
+    Border,
+    Cell,
+    Image,
+    Line,
+    Look,
+    Page,
+    Piece,
+    Row,
+    Table,
+    Text,
+)
 from . import above, inset
 from .html_pages import Pages, Part, around
 
@@ -71,7 +83,7 @@ def _table(
         return _several(table, converted, below)
     page = table.page
     figure = any(row.kind == "figure" for row in table.body)
-    font = _css({"font-family": _font(page.font), "font-size": f"{page.font_size:g}pt"})
+    font = _of_page(page)
     # White like paper, so that it can be read in a dark notebook.
     # A table that is too wide can be moved sideways, but shows no bar for it.
     box = (
@@ -134,7 +146,7 @@ def _table(
 def _several(table: Table, converted: bool, below: bool) -> str:
     """The parts of a page. Those beside each other go below each other on a phone."""
     page = table.page
-    font = _css({"font-family": _font(page.font), "font-size": f"{page.font_size:g}pt"})
+    font = _of_page(page)
     box = (
         f"max-width:{page.available:g}in;margin:{'3em' if below else '0'} auto 0;"
         f"background:#FFFFFF;color:#000000;line-height:1.2;{font}"
@@ -329,7 +341,23 @@ def _css(look: dict[str, str]) -> str:
     return ";".join(f"{name}:{value}" for name, value in look.items())
 
 
+_SYSTEM = (
+    "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,"
+    "'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif"
+)
+"""The first that the computer has: of a Mac, of Windows, then of Linux."""
+
+
+def _of_page(page: Page) -> str:
+    look = {"font-family": _font(page.font), "font-size": f"{page.font_size:g}pt"}
+    if page.font == SYSTEM:  # All digits are equally wide, so numbers line up.
+        look["font-variant-numeric"] = "tabular-nums"
+    return _css(look)
+
+
 def _font(font: str) -> str:
+    if font == SYSTEM:
+        return _SYSTEM
     known = generic(font)
     if known is None:
         return f"'{font}'"

@@ -17,6 +17,12 @@ FAMILIES = {
     "mono": ("Courier New", "Courier", "Nimbus Mono PS", "Liberation Mono"),
 }
 """The first name is what the files say, the rest is what to use instead."""
+SYSTEM = "system"
+"""The font of the computer, on a screen only."""
+_WIDER = 1.15
+"""That of a Mac is up to so much wider than Arial, those of Windows and Linux less."""
+FIGURE = "\u2007"
+"""A space as wide as a digit."""
 
 _TABLES = {
     "sans": (
@@ -36,6 +42,8 @@ MIN_WIDTH = 0.3
 
 def generic(font: str) -> tuple[str, str] | None:
     """The name we use for a font, and its family. None if it is not one of ours."""
+    if font == SYSTEM:
+        return FAMILIES["sans"][0], "sans"
     low = font.lower()
     for key, names in FAMILIES.items():
         if low == key or low in (name.lower() for name in names):
@@ -45,7 +53,7 @@ def generic(font: str) -> tuple[str, str] | None:
 
 def family(font: str) -> str:
     """``"sans"``, ``"serif"`` or ``"mono"`` for a font name."""
-    name = _GENERIC.get(font, font)
+    name = "sans" if font == SYSTEM else _GENERIC.get(font, font)
     if name in FAMILIES:
         return name
     for key, names in FAMILIES.items():
@@ -93,7 +101,8 @@ def em(text: str, font: str, bold: bool = False, italic: bool = False) -> float:
         from ._formats.pdf_fonts import face
 
         return face(font, bold, italic).width(text)
-    return _em(text, _TABLES[kind][bold + 2 * italic])
+    wide = _em(text, _TABLES[kind][bold + 2 * italic])
+    return wide * _WIDER if font == SYSTEM else wide
 
 
 @lru_cache(maxsize=256)

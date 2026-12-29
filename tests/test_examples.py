@@ -22,14 +22,18 @@ pytestmark = pytest.mark.filterwarnings("ignore:.*wider than:UserWarning")
 
 
 @each
-def test_rtf_is_the_same_as_r(folder, made, lines_as_in_r, layout_as_in_r):
+def test_rtf_is_the_same_as_r(
+    folder, made, lines_as_in_r, size_as_in_r, layout_as_in_r
+):
     ours = made(ALL[folder](), "rtf").decode("ascii")
     theirs = same.brackets((folder / "table.rtf").read_text("ascii"))
     assert same.rtf(same.unnumbered(ours)) == same.rtf(theirs)
 
 
 @each
-def test_word_is_the_same_as_r(folder, made, lines_as_in_r, layout_as_in_r):
+def test_word_is_the_same_as_r(
+    folder, made, lines_as_in_r, size_as_in_r, layout_as_in_r
+):
     parts = docx_parts(made(ALL[folder](), "docx"))
     edges = ("word/document", "word/header", "word/footer")
     ours = {

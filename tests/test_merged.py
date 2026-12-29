@@ -209,7 +209,7 @@ def spanning(count, text):
 
 
 def heights(body):
-    table = Table(Page(), (0.6, 2.0), body=body)
+    table = Table(Page(font_size=10), (0.6, 2.0), body=body)
     return [[b.height for b in page] for page in lay_out(table).pages]
 
 

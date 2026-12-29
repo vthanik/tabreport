@@ -1,8 +1,9 @@
 # Page layout
 
 `.page()` sets the page layout: paper, margins, font and page breaks. If you say nothing,
-you get US Letter paper, landscape, with margins of 1 inch and Courier New in 10 points. A
-second `.page()` changes only what it names.
+you get US Letter paper, landscape, with margins of 1 inch. The text is **Courier New, 9 points, in
+PDF, Word and RTF**. On a screen it is **the system font of the computer, 10 points**. A second
+`.page()` changes only what it names.
 
 The pictures on this page show printed pages, without their empty edges.
 

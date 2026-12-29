@@ -92,7 +92,7 @@ def test_panels_are_below_each_other_on_a_screen():
 
 
 def test_a_wide_table_in_panels_is_not_too_wide_for_a_screen(tmp_path):
-    data = pd.DataFrame({"a": ["x"], **{f"c{i}": ["100 (100.0)"] for i in range(12)}})
+    data = pd.DataFrame({"a": ["x"], **{f"c{i}": ["100 (100.0)"] for i in range(15)}})
     report = tr.Report(data).page(panels=3)
     # A warning is an error in these tests.
     assert report._repr_html_().count("<table") == 3

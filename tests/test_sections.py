@@ -79,7 +79,7 @@ def test_a_long_word_over_narrow_columns_gets_room():
     (table,) = tables_of(small().spanners({word: ["a", "b"]}))
     assert table.widths[0] == plain_one.widths[0]
     assert table.widths[1] == pytest.approx(table.widths[2])
-    assert sum(table.widths[1:3]) * 72 > 40 * 6
+    assert sum(table.widths[1:3]) * 72 > 40 * 5.4
     for band in lay_out(table).head:
         assert all(len(box.lines) == 1 for box in band.boxes)
     # A width that you set stays as it is.
@@ -215,7 +215,7 @@ def test_a_number_of_subjects_that_is_wide_in_one_section_only():
     report = tr.Report(pd.DataFrame(SITES), columns=["x", "n"])
     report = report.split_by("site", big_n={"s1": {"n": 123456789}})
     for table in tables_of(report):
-        assert table.widths[1] * 72 >= len("N=123456789") * 6 + 2 * 5.4
+        assert table.widths[1] * 72 >= len("N=123456789") * 5.4 + 2 * 5.4
 
 
 def test_a_missing_value_is_a_section_too():
@@ -329,7 +329,7 @@ def test_continued_in_word_and_rtf_is_only_on_panels(made):
 
 
 def test_continued_in_pdf_is_on_every_page_but_the_first(made):
-    pages = pdf_lines(made(ae(), "pdf"))
+    pages = pdf_lines(made(ae().page(font_size=10), "pdf"))
     assert len(pages) == 3
     assert ["(continued)" in page for page in pages] == [False, True, True]
     pages = pdf_lines(made(wide(), "pdf"))

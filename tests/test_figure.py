@@ -70,7 +70,7 @@ SAME = {
 
 
 @pytest.mark.parametrize("name", SAME)
-def test_rtf_has_the_picture_where_r_has_it(made, name):
+def test_rtf_has_the_picture_where_r_has_it(made, name, size_as_in_r):
     def facts(text):
         # R's cell for the picture is the only one with an exact height.
         rows = re.findall(
@@ -95,7 +95,7 @@ def test_rtf_has_the_picture_where_r_has_it(made, name):
 
 
 @pytest.mark.parametrize("name", SAME)
-def test_word_has_the_picture_where_r_has_it(made, name):
+def test_word_has_the_picture_where_r_has_it(made, name, size_as_in_r):
     def facts(text):
         text = text.replace('<w:vAlign w:val="top"/>', "")  # As without it.
         rows = re.findall(r"<w:tr>(?:(?!<w:tr>).)*<w:drawing>.*?</w:tr>", text)
@@ -126,7 +126,9 @@ def test_a_plot_is_as_large_as_fits_and_keeps_its_shape(made, plot, points):
         (points, 6.4 / 4.8),
         (several, 4 / 3.5),
     ):
-        [[(left, top, right, low)]] = pictures(made(tr.figure(one), "pdf"))
+        [[(left, top, right, low)]] = pictures(
+            made(tr.figure(one).page(font_size=10), "pdf")
+        )
         assert (right - left) / (low - top) == pytest.approx(ratio, abs=0.01)
         # Letter paper on its side, with 1 inch at each side and one empty line.
         assert right - left == pytest.approx(648, abs=1) or (
@@ -174,6 +176,7 @@ def test_the_file_can_be_gone_when_the_report_is_saved(made, tmp_path):
 def test_the_place_of_the_plot(made):
     def at(**place):
         report = tr.figure(WIDE, width=2, **place).title("T").footnote("N")
+        report = report.page(font_size=10)
         [[(left, top, *_)]] = pictures(made(report, "pdf"))
         return round(left), round(top)
 

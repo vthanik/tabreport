@@ -141,11 +141,23 @@ that page gets a CSV file too: `page-1.csv` for the first part, `page-2.csv` for
 
 ## Fonts
 
-The default is Courier New, 10 points. To choose another font or size, use
-[`.page()`](../reference/page.md):
+Font and size depend on where you read the table:
+
+| Where | Font | Size |
+|---|---|---|
+| PDF, Word, RTF | Courier New | 9 points |
+| Notebook, HTML | The system font of the computer | 10 points |
+| Journal style, [`tr.journal`](../reference/journal.md) | Times New Roman, in files and on a screen | 10 points |
+
+The system font is the one that the menus of your computer have: San Francisco on a Mac, Segoe UI on
+Windows, and for example Ubuntu, Cantarell or Noto Sans on Linux. The numbers of a column stand below
+each other in all of them.
+
+To choose another font or size, use [`.page()`](../reference/page.md). Your choice then counts
+everywhere, in files and on a screen:
 
 ```{.python .skip}
-report.page(font="Arial", font_size=9)
+report.page(font="Arial", font_size=8)
 ```
 
 For files that go to a health authority, the [ICH specification for submission

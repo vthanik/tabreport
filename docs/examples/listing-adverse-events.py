@@ -54,10 +54,9 @@ report = (
         },
     )
     .title("Listing 16.2.7.3", "Serious and Severe Adverse Events", "Safety Population")
-    .footnote("Day 1 is the day of the first dose.")
     .groups("subject", display="column")
     .split_by("arm", label="Treatment: {arm}")
-    .page(font_size=9, full_width=True, keep_together="subject")
+    .page(full_width=True, keep_together="subject")
 )
 
 report.save(

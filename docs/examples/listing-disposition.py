@@ -50,7 +50,7 @@ report = (
         }
     )
     .style(columns="reason", missing="")
-    .page(font_size=9, full_width=True)
+    .page(full_width=True)
 )
 
 report.save(
