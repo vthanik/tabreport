@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?0342ab4a">
+      <link rel="stylesheet" href="../style.css?40f1f5e0">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -1130,7 +1130,7 @@
   <span class="md-ellipsis">
     
   
-  Jupyter, marimo and Quarto
+  Terminal, Jupyter, marimo and Quarto
 
     
   </span>
@@ -2020,6 +2020,8 @@
       
         
       
+        
+      
     
     
     
@@ -2133,6 +2135,33 @@
     
   
   Adverse events by worst severity
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/ae-grade.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Adverse events by grade group
 
     
   </span>
@@ -4952,8 +4981,8 @@
 
 
 <h1 id="tabular_reportreportgroups"><code>tabular_report.Report.groups</code><a class="headerlink" href="#tabular_reportreportgroups" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><span class="n">Report</span><span class="o">.</span><span class="n">groups</span><span class="p">(</span><span class="o">*</span><span class="n">columns</span><span class="p">,</span> <span class="n">display</span><span class="o">=</span><span class="s2">"row"</span><span class="p">,</span> <span class="n">blank_line</span><span class="o">=...</span><span class="p">)</span>
-</code></pre></div>
+<div class="call"><code>Report.<strong>groups</strong>(<span>*<b>columns</b>: <i>str</i>,</span><span><b>display</b>: <i>Literal["row", "column", "repeat"]</i> = "row",</span><span><b>blank_line</b>: <i>bool | str | Sequence[str] | None</i> = None,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabular-report/blob/main/src/tabular_report/_report.py#L319-L360">[source]</a></code></div>
+
 <p>Say which rows belong together, and how the name of their group prints.</p>
 <p>The rows must already be in order. A second call replaces the first.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>

@@ -16,7 +16,7 @@ def one_line(report):
     """A house style: one line under the column headers and nothing in bold."""
     return (
         report.page(
-            lines={"top": None, "bottom": None},
+            lines={"top": "none", "bottom": "none"},
             spacing={"footnote": (1, 0)},
             page_header={
                 "left": ["Protocol: ABC-123", "Population: Safety"],

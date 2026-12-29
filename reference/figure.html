@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?0342ab4a">
+      <link rel="stylesheet" href="../style.css?40f1f5e0">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -1130,7 +1130,7 @@
   <span class="md-ellipsis">
     
   
-  Jupyter, marimo and Quarto
+  Terminal, Jupyter, marimo and Quarto
 
     
   </span>
@@ -2020,6 +2020,8 @@
       
         
       
+        
+      
     
     
     
@@ -2133,6 +2135,33 @@
     
   
   Adverse events by worst severity
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/ae-grade.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Adverse events by grade group
 
     
   </span>
@@ -4952,16 +4981,8 @@
 
 
 <h1 id="tabular_reportfigure"><code>tabular_report.figure</code><a class="headerlink" href="#tabular_reportfigure" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><span class="n">figure</span><span class="p">(</span>
-    <span class="n">plot</span><span class="p">,</span>
-    <span class="n">width</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">height</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">align</span><span class="o">=</span><span class="s2">"center"</span><span class="p">,</span>
-    <span class="n">valign</span><span class="o">=</span><span class="s2">"middle"</span><span class="p">,</span>
-    <span class="n">dpi</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span>
-    <span class="n">alt</span><span class="o">=...</span><span class="p">,</span>
-<span class="p">)</span>
-</code></pre></div>
+<div class="call"><code>tabular_report.<strong>figure</strong>(<span><b>plot</b>: <i>Figure | Axes | ggplot | str | os.PathLike[str] | bytes | SupportsReport | Sequence[Any]</i>,</span><span>*,</span><span><b>width</b>: <i>float | None</i> = None,</span><span><b>height</b>: <i>float | None</i> = None,</span><span><b>align</b>: <i>Literal["left", "center", "right"]</i> = "center",</span><span><b>valign</b>: <i>Literal["top", "middle", "bottom"]</i> = "middle",</span><span><b>dpi</b>: <i>float</i> = 300,</span><span><b>alt</b>: <i>str | None</i> = None,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabular-report/blob/main/src/tabular_report/_report.py#L1017-L1089">[source]</a></code></div>
+
 <p>Put a plot or a picture on a page, with titles, notes and page lines around it.</p>
 <p>What comes back is a report, so the steps are the same as for a table:</p>
 <div class="highlight"><pre><span></span><code>tr.figure(plot).title("Figure 1").footnote("A note.").save("figure.pdf")
@@ -4973,7 +4994,7 @@ letters keep their size.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <div class="parameters">
 <dl>
-<dt><code>plot</code> <span class="kind">any value</span></dt>
+<dt><code>plot</code> <span class="kind">Figure, Axes, ggplot, text, path, bytes, SupportsReport or list</span></dt>
 <dd>A matplotlib figure or its axes, as pandas and seaborn make them too. A plotnine plot. The name of a PNG or JPEG file, or its bytes. Or a list of these, for one page each with the same titles.</dd>
 <dt><code>width</code> <span class="kind">number or None</span> <span class="default">Default: as large as fits on the page. The height follows, so the plot keeps its shape</span></dt>
 <dd>In inches.</dd>

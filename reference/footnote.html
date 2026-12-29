@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?0342ab4a">
+      <link rel="stylesheet" href="../style.css?40f1f5e0">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -1130,7 +1130,7 @@
   <span class="md-ellipsis">
     
   
-  Jupyter, marimo and Quarto
+  Terminal, Jupyter, marimo and Quarto
 
     
   </span>
@@ -2020,6 +2020,8 @@
       
         
       
+        
+      
     
     
     
@@ -2133,6 +2135,33 @@
     
   
   Adverse events by worst severity
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/ae-grade.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Adverse events by grade group
 
     
   </span>
@@ -4956,15 +4985,8 @@
 
 
 <h1 id="tabular_reportreportfootnote"><code>tabular_report.Report.footnote</code><a class="headerlink" href="#tabular_reportreportfootnote" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><span class="n">Report</span><span class="o">.</span><span class="n">footnote</span><span class="p">(</span>
-    <span class="o">*</span><span class="n">lines</span><span class="p">,</span>
-    <span class="n">rows</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">columns</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">spanner</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">part</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">own_page</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-<span class="p">)</span>
-</code></pre></div>
+<div class="call"><code>Report.<strong>footnote</strong>(<span>*<b>lines</b>: <i>str</i>,</span><span><b>rows</b>: <i>Mapping[str, Any] | pl.Expr | Callable[[Any], Any] | int | Sequence[int] | None</i> = None,</span><span><b>columns</b>: <i>str | Sequence[str] | None</i> = None,</span><span><b>spanner</b>: <i>str | Sequence[str] | None</i> = None,</span><span><b>part</b>: <i>Literal["header", "group", "section", "title"] | None</i> = None,</span><span><b>own_page</b>: <i>bool</i> = False,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabular-report/blob/main/src/tabular_report/_report.py#L219-L267">[source]</a></code></div>
+
 <p>Lines under the table. Every call adds lines.</p>
 <p>Without a place, the text is a plain line. With a place, the note gets a mark,
 and the mark is printed there too. The same text in two places has one mark.</p>

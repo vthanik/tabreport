@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?0342ab4a">
+      <link rel="stylesheet" href="../style.css?40f1f5e0">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -1130,7 +1130,7 @@
   <span class="md-ellipsis">
     
   
-  Jupyter, marimo and Quarto
+  Terminal, Jupyter, marimo and Quarto
 
     
   </span>
@@ -2020,6 +2020,8 @@
       
         
       
+        
+      
     
     
     
@@ -2133,6 +2135,33 @@
     
   
   Adverse events by worst severity
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/ae-grade.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Adverse events by grade group
 
     
   </span>
@@ -4954,82 +4983,58 @@
 
 
 <h1 id="tabular_reportreportpage"><code>tabular_report.Report.page</code><a class="headerlink" href="#tabular_reportreportpage" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><span class="n">Report</span><span class="o">.</span><span class="n">page</span><span class="p">(</span>
-    <span class="n">size</span><span class="o">=</span><span class="s2">"letter"</span><span class="p">,</span>
-    <span class="n">orientation</span><span class="o">=</span><span class="s2">"landscape"</span><span class="p">,</span>
-    <span class="n">margins</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-    <span class="n">font</span><span class="o">=</span><span class="s2">"Courier New"</span><span class="p">,</span>
-    <span class="n">font_size</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
-    <span class="n">rows_per_page</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">keep_together</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">keep_rows</span><span class="o">=</span><span class="s2">"all"</span><span class="p">,</span>
-    <span class="n">continuation</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">repeat_groups</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">panels</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-    <span class="n">repeat_columns</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">page_header</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">page_footer</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">lines</span><span class="o">=</span><span class="s2">"default"</span><span class="p">,</span>
-    <span class="n">spacing</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">stripe</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">full_width</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-    <span class="n">place</span><span class="o">=</span><span class="s2">"center"</span><span class="p">,</span>
-    <span class="n">row_height</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">decimal_mark</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">footnote_marks</span><span class="o">=</span><span class="s2">"letters"</span><span class="p">,</span>
-    <span class="n">empty_text</span><span class="o">=</span><span class="s2">"No data available to report"</span><span class="p">,</span>
-<span class="p">)</span>
-</code></pre></div>
+<div class="call"><code>Report.<strong>page</strong>(<span>*,</span><span><b>size</b>: <i>Literal["letter", "a4"] | None</i> = None,</span><span><b>orientation</b>: <i>Literal["landscape", "portrait"] | None</i> = None,</span><span><b>margins</b>: <i>float | Sequence[float] | None</i> = None,</span><span><b>font</b>: <i>str | None</i> = None,</span><span><b>font_size</b>: <i>float | None</i> = None,</span><span><b>rows_per_page</b>: <i>int | None</i> = None,</span><span><b>keep_together</b>: <i>str | Sequence[str] | bool | None</i> = None,</span><span><b>keep_rows</b>: <i>Mapping[str, int] | Sequence[int] | Literal["all"] | None</i> = None,</span><span><b>continuation</b>: <i>str | None</i> = None,</span><span><b>repeat_groups</b>: <i>bool | str | None</i> = None,</span><span><b>panels</b>: <i>int | Sequence[Sequence[str]] | None</i> = None,</span><span><b>repeat_columns</b>: <i>str | Sequence[str] | None</i> = None,</span><span><b>page_header</b>: <i>Mapping[str, str | Sequence[str] | None] | None</i> = None,</span><span><b>page_footer</b>: <i>Mapping[str, str | Sequence[str] | None] | None</i> = None,</span><span><b>lines</b>: <i>str | Mapping[str, str | None] | None</i> = None,</span><span><b>spacing</b>: <i>Mapping[str, int | Sequence[int]] | None</i> = None,</span><span><b>stripe</b>: <i>str | Sequence[str | None] | None</i> = None,</span><span><b>full_width</b>: <i>bool | None</i> = None,</span><span><b>place</b>: <i>Literal["left", "center", "right"] | None</i> = None,</span><span><b>row_height</b>: <i>float | None</i> = None,</span><span><b>decimal_mark</b>: <i>Literal[".", ","] | None</i> = None,</span><span><b>footnote_marks</b>: <i>Literal["letters", "numbers", "symbols"] | None</i> = None,</span><span><b>empty_text</b>: <i>str | None</i> = None,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabular-report/blob/main/src/tabular_report/_report.py#L557-L754">[source]</a></code></div>
+
 <p>The page layout, the page breaks, and the lines of the table.</p>
-<p>A second call changes only what it names.</p>
+<p>A second call changes only what it names. What you leave out stays as it is.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <div class="parameters">
 <dl>
-<dt><code>size</code> <span class="kind"><code>"letter"</code> or <code>"a4"</code></span> <span class="default">Default: <code>"letter"</code></span></dt>
+<dt><code>size</code> <span class="kind"><code>"letter"</code>, <code>"a4"</code> or None</span> <span class="default">Default: <code>"letter"</code></span></dt>
 <dd>The paper.</dd>
-<dt><code>orientation</code> <span class="kind"><code>"landscape"</code> or <code>"portrait"</code></span> <span class="default">Default: <code>"landscape"</code></span></dt>
+<dt><code>orientation</code> <span class="kind"><code>"landscape"</code>, <code>"portrait"</code> or None</span> <span class="default">Default: <code>"landscape"</code></span></dt>
 <dd>Which way the paper is turned.</dd>
-<dt><code>margins</code> <span class="kind">number or list</span> <span class="default">Default: <code>1</code></span></dt>
+<dt><code>margins</code> <span class="kind">number, list or None</span> <span class="default">Default: <code>1</code></span></dt>
 <dd>In inches: one number for all sides, or a list with top, right, bottom and left.</dd>
-<dt><code>font</code> <span class="kind">text</span> <span class="default">Default: <code>"Courier New"</code></span></dt>
+<dt><code>font</code> <span class="kind">text or None</span> <span class="default">Default: <code>"Courier New"</code></span></dt>
 <dd><code>"Courier New"</code>, <code>"Arial"</code> or <code>"Times New Roman"</code>.</dd>
-<dt><code>font_size</code> <span class="kind">number</span> <span class="default">Default: <code>10</code></span></dt>
+<dt><code>font_size</code> <span class="kind">number or None</span> <span class="default">Default: <code>10</code></span></dt>
 <dd>In points.</dd>
 <dt><code>rows_per_page</code> <span class="kind">whole number or None</span> <span class="default">Default: as many rows as fit</span></dt>
 <dd>Starts a new page after so many rows of the data, counted again in each section of <code>.split_by()</code>. The headings of a group are printed again.</dd>
 <dt><code>keep_together</code> <span class="kind">text, list, True, False or None</span> <span class="default">Default: no groups</span></dt>
 <dd><code>True</code> keeps each group of rows on one page: a page ends only between two groups. The groups are those of <code>.groups()</code>, or of the <code>great_tables</code> table. A column, or several, keeps rows with the same value in it together. A group that is longer than a page is still split.</dd>
-<dt><code>keep_rows</code> <span class="kind">dictionary, list or <code>"all"</code></span> <span class="default">Default: <code>"all"</code></span></dt>
+<dt><code>keep_rows</code> <span class="kind">dictionary, list, <code>"all"</code> or None</span> <span class="default">Default: <code>"all"</code></span></dt>
 <dd>Lets a page end inside a group of <code>keep_together=</code>. <code>{"before": 3, "after": 2}</code> does it if at least 3 rows of the group stay before the break and at least 2 come after it. <code>[3, 2]</code> is short for the same.</dd>
 <dt><code>continuation</code> <span class="kind">text or None</span> <span class="default">Default: no text</span></dt>
 <dd>Text such as <code>"(continued)"</code> for the pages on which a table goes on. Word breaks the pages of Word and RTF files itself, so there it is printed only with <code>rows_per_page=</code> and <code>panels=</code>.</dd>
-<dt><code>repeat_groups</code> <span class="kind">True, False or text</span> <span class="default">Default: on for tables with headings from <code>.groups()</code>, and for the groups of a <code>great_tables</code> table</span></dt>
+<dt><code>repeat_groups</code> <span class="kind">True, False, text or None</span> <span class="default">Default: on for tables with headings from <code>.groups()</code>, and for the groups of a <code>great_tables</code> table</span></dt>
 <dd>Where a page ends inside a group, the next page starts with the heading of the group and <code>(continued)</code>. A text such as <code>"(cont.)"</code> changes the words, and <code>False</code> leaves it out. <code>True</code> does it also for groups that are only made by an indent. It is for PDF files: in Word and RTF files, it needs <code>rows_per_page=</code>.</dd>
 <dt><code>panels</code> <span class="kind">whole number, list or None</span> <span class="default">Default: <code>1</code></span></dt>
 <dd><code>2</code> splits a wide table into two sets of columns, each on its own pages. On a screen they stand below each other. Or the columns of each page: <code>[["placebo"], ["drug_50", "drug_100"]]</code>.</dd>
 <dt><code>repeat_columns</code> <span class="kind">text, list or None</span> <span class="default">Default: the first one</span></dt>
 <dd>The columns that every panel starts with.</dd>
 <dt><code>page_header</code> <span class="kind">dictionary or None</span> <span class="default">Default: empty</span></dt>
-<dd>Lines at the top edge of the paper, with a <code>"left"</code>, <code>"center"</code> and <code>"right"</code> side: <code>{"right": "Page {page} of {npages}"}</code>. A list has several lines. Also known are <code>{program}</code>, <code>{program_path}</code> and <code>{datetime}</code> (in UTC).</dd>
+<dd>Lines at the top edge of the paper, with a <code>"left"</code>, <code>"center"</code> and <code>"right"</code> side: <code>{"right": "Page {page} of {npages}"}</code>. A list has several lines. Also known are <code>{program}</code>, <code>{program_path}</code> and <code>{datetime}</code> (in UTC). <code>{}</code> takes the lines away.</dd>
 <dt><code>page_footer</code> <span class="kind">dictionary or None</span> <span class="default">Default: empty</span></dt>
 <dd>The same at the bottom edge of the paper.</dd>
 <dt><code>lines</code> <span class="kind">text, dictionary or None</span> <span class="default">Default: <code>"default"</code></span></dt>
-<dd><code>"default"</code>, <code>"grid"</code>, <code>"frame"</code> or <code>"none"</code>. Or a dictionary that changes some lines: <code>{"top": None, "header": "1pt solid navy"}</code>. The names are <code>top</code>, <code>header</code>, <code>bottom</code>, <code>spanner</code>, <code>rows</code>, <code>footnote</code>, <code>left</code>, <code>right</code> and <code>columns</code>. A line is written like <code>border=</code> in <code>.style()</code>: <code>"1pt"</code> alone is solid and nearly black.</dd>
+<dd><code>"default"</code>, <code>"grid"</code>, <code>"frame"</code> or <code>"none"</code>. Or a dictionary that changes some lines: <code>{"top": "none", "header": "1pt navy"}</code>. The names are <code>top</code>, <code>header</code>, <code>bottom</code>, <code>spanner</code>, <code>rows</code>, <code>footnote</code>, <code>left</code>, <code>right</code> and <code>columns</code>. A line is written like <code>border=</code> in <code>.style()</code>: <code>"1pt"</code> alone is solid and nearly black.</dd>
 <dt><code>spacing</code> <span class="kind">dictionary or None</span> <span class="default">Default: <code>1</code> for title and section, <code>0</code> for the others</span></dt>
 <dd>The number of empty lines above and below the <code>title</code>, <code>body</code>, <code>section</code> and <code>footnote</code>: <code>{"title": (1, 2)}</code>.</dd>
 <dt><code>stripe</code> <span class="kind">text, list or None</span> <span class="default">Default: no colour</span></dt>
-<dd>A colour for every second row, or two colours.</dd>
-<dt><code>full_width</code> <span class="kind">True or False</span> <span class="default">Default: <code>False</code></span></dt>
+<dd>A colour for every second row, or two colours. <code>"none"</code> takes them away.</dd>
+<dt><code>full_width</code> <span class="kind">True, False or None</span> <span class="default">Default: <code>False</code></span></dt>
 <dd><code>True</code> makes the table as wide as the page.</dd>
-<dt><code>place</code> <span class="kind"><code>"left"</code>, <code>"center"</code> or <code>"right"</code></span> <span class="default">Default: <code>"center"</code></span></dt>
+<dt><code>place</code> <span class="kind"><code>"left"</code>, <code>"center"</code>, <code>"right"</code> or None</span> <span class="default">Default: <code>"center"</code></span></dt>
 <dd>Where a table stands that is not as wide as the page.</dd>
 <dt><code>row_height</code> <span class="kind">number or None</span> <span class="default">Default: the height of the text</span></dt>
 <dd>The least height of the rows, in points.</dd>
 <dt><code>decimal_mark</code> <span class="kind"><code>"."</code>, <code>","</code> or None</span> <span class="default">Default: read from the numbers</span></dt>
 <dd>Needed only if the numbers do not make it clear.</dd>
-<dt><code>footnote_marks</code> <span class="kind"><code>"letters"</code>, <code>"numbers"</code> or <code>"symbols"</code></span> <span class="default">Default: <code>"letters"</code></span></dt>
+<dt><code>footnote_marks</code> <span class="kind"><code>"letters"</code>, <code>"numbers"</code>, <code>"symbols"</code> or None</span> <span class="default">Default: <code>"letters"</code></span></dt>
 <dd>What marks a note: <code>a, b, c</code>, or <code>1, 2, 3</code>, or <code>*, †, ‡</code>.</dd>
-<dt><code>empty_text</code> <span class="kind">text</span> <span class="default">Default: <code>"No data available to report"</code></span></dt>
+<dt><code>empty_text</code> <span class="kind">text or None</span> <span class="default">Default: <code>"No data available to report"</code></span></dt>
 <dd>What is printed when there are no rows.</dd>
 </dl>
 </div>

@@ -61,7 +61,7 @@
       
     
     
-      <link rel="stylesheet" href="./style.css?0342ab4a">
+      <link rel="stylesheet" href="./style.css?40f1f5e0">
     
     <script>__md_scope=new URL(".",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -1128,7 +1128,7 @@
   <span class="md-ellipsis">
     
   
-  Jupyter, marimo and Quarto
+  Terminal, Jupyter, marimo and Quarto
 
     
   </span>
@@ -2018,6 +2018,8 @@
       
         
       
+        
+      
     
     
     
@@ -2131,6 +2133,33 @@
     
   
   Adverse events by worst severity
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./examples/ae-grade.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Adverse events by grade group
 
     
   </span>
@@ -4839,6 +4868,13 @@
 <p>What is new in the version that you install from GitHub. The newest change is at the top.</p>
 <h2 id="version-010-not-finished-yet">Version 0.1.0 (not finished yet)<a class="headerlink" href="#version-010-not-finished-yet" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>A terminal shows the table.</strong> <code>report</code> in <code>python</code> or <code>ipython</code>, and <code>print(report)</code> in a script,
+  give the title, the table and the notes as text. Before, you saw only the number of rows and
+  columns. <a href="guide/notebooks.html#in-a-terminal">An example</a>.</li>
+<li><strong>Every option you leave out is <code>None</code>.</strong> <code>None</code> means: leave it as it is. To take something away,
+  write <code>"none"</code> for a border, a line or stripes, and <code>{}</code> for the page header and footer. The
+  <a href="reference/index.html">API reference</a> now shows each function as Python has it, with types, defaults
+  and a link to its code.</li>
 <li><strong>A website that is easier to read.</strong> The examples follow the order of a study report. The
   <a href="reference/index.html">API reference</a> has a box for each group and the full name of each function,
   such as <code>tabular_report.Report.page</code>. <a href="guide/groups.html#add-a-blank-line">How to add a blank line</a>

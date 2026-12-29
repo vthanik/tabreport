@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?0342ab4a">
+      <link rel="stylesheet" href="../style.css?40f1f5e0">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -1130,7 +1130,7 @@
   <span class="md-ellipsis">
     
   
-  Jupyter, marimo and Quarto
+  Terminal, Jupyter, marimo and Quarto
 
     
   </span>
@@ -2020,6 +2020,8 @@
       
         
       
+        
+      
     
     
     
@@ -2133,6 +2135,33 @@
     
   
   Adverse events by worst severity
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/ae-grade.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Adverse events by grade group
 
     
   </span>
@@ -4956,8 +4985,8 @@
 <p>This puts several tables and figures into one file. To save one table, end its chain with
 <a href="save.html"><code>.save()</code></a>.</p>
 <h1 id="tabular_reportsave"><code>tabular_report.save</code><a class="headerlink" href="#tabular_reportsave" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><span class="n">save</span><span class="p">(</span><span class="n">reports</span><span class="p">,</span> <span class="o">*</span><span class="n">files</span><span class="p">,</span> <span class="nb">format</span><span class="o">=...</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-</code></pre></div>
+<div class="call"><code>tabular_report.<strong>save</strong>(<span><b>reports</b>: <i>Sequence[Report | SupportsReport]</i>,</span><span>*<b>files</b>: <i>str | os.PathLike[str] | IO[bytes]</i>,</span><span><b>format</b>: <i>Literal["rtf", "docx", "pdf", "html", "md"] | None</i> = None,</span><span><b>data</b>: <i>bool | str | os.PathLike[str]</i> = False,</span>) → <i>None</i><a class="source" href="https://github.com/vthanik/tabular-report/blob/main/src/tabular_report/_report.py#L1092-L1118">[source]</a></code></div>
+
 <p>Write several tables and figures to one file: <code>tr.save([a, b], "all.docx")</code>.</p>
 <p>Each one starts a page, and keeps its own paper, font, titles and notes. The
 page numbers go on from table to table.</p>

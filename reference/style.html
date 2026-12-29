@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?0342ab4a">
+      <link rel="stylesheet" href="../style.css?40f1f5e0">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -1130,7 +1130,7 @@
   <span class="md-ellipsis">
     
   
-  Jupyter, marimo and Quarto
+  Terminal, Jupyter, marimo and Quarto
 
     
   </span>
@@ -2020,6 +2020,8 @@
       
         
       
+        
+      
     
     
     
@@ -2133,6 +2135,33 @@
     
   
   Adverse events by worst severity
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/ae-grade.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Adverse events by grade group
 
     
   </span>
@@ -4952,38 +4981,11 @@
 
 
 <h1 id="tabular_reportreportstyle"><code>tabular_report.Report.style</code><a class="headerlink" href="#tabular_reportreportstyle" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><span class="n">Report</span><span class="o">.</span><span class="n">style</span><span class="p">(</span>
-    <span class="n">rows</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">columns</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">cells</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">spanner</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">part</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">bold</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">italic</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">underline</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">color</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">background</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">font</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">font_size</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">align</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">valign</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">border</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">border_top</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">border_bottom</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">border_left</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">border_right</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">padding</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">width</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">wrap</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">indent_by</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">align_by</span><span class="o">=...</span><span class="p">,</span>
-    <span class="nb">format</span><span class="o">=...</span><span class="p">,</span>
-    <span class="n">missing</span><span class="o">=...</span><span class="p">,</span>
-<span class="p">)</span>
-</code></pre></div>
+<div class="call"><code>Report.<strong>style</strong>(<span>*,</span><span><b>rows</b>: <i>Mapping[str, Any] | pl.Expr | Callable[[Any], Any] | int | Sequence[int] | None</i> = None,</span><span><b>columns</b>: <i>str | Sequence[str] | None</i> = None,</span><span><b>cells</b>: <i>pl.Expr | Callable[[Any], Any] | None</i> = None,</span><span><b>spanner</b>: <i>str | Sequence[str] | None</i> = None,</span><span><b>part</b>: <i>Literal["body", "header", "group", "section", "title", "footnote", "page_header", "page_footer", "table"] | None</i> = None,</span><span><b>bold</b>: <i>bool | None</i> = None,</span><span><b>italic</b>: <i>bool | None</i> = None,</span><span><b>underline</b>: <i>bool | None</i> = None,</span><span><b>color</b>: <i>str | None</i> = None,</span><span><b>background</b>: <i>str | None</i> = None,</span><span><b>font</b>: <i>str | None</i> = None,</span><span><b>font_size</b>: <i>float | None</i> = None,</span><span><b>align</b>: <i>Literal["left", "center", "right", "decimal"] | None</i> = None,</span><span><b>valign</b>: <i>Literal["top", "middle", "bottom"] | None</i> = None,</span><span><b>border</b>: <i>str | None</i> = None,</span><span><b>border_top</b>: <i>str | None</i> = None,</span><span><b>border_bottom</b>: <i>str | None</i> = None,</span><span><b>border_left</b>: <i>str | None</i> = None,</span><span><b>border_right</b>: <i>str | None</i> = None,</span><span><b>padding</b>: <i>float | Mapping[str, float] | None</i> = None,</span><span><b>width</b>: <i>float | str | None</i> = None,</span><span><b>wrap</b>: <i>bool | None</i> = None,</span><span><b>indent_by</b>: <i>str | None</i> = None,</span><span><b>align_by</b>: <i>str | None</i> = None,</span><span><b>format</b>: <i>str | Callable[[Any], Any] | None</i> = None,</span><span><b>missing</b>: <i>str | None</i> = None,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabular-report/blob/main/src/tabular_report/_report.py#L362-L510">[source]</a></code></div>
+
 <p>How cells look. If two styles name the same thing, the later one wins.</p>
 <p>First say which cells, then how they look. Without a place, the style is for
-every cell of the body. <code>None</code> takes a setting back.</p>
+every cell of the body. What you leave out stays as it is.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <div class="parameters">
 <dl>
@@ -5016,7 +5018,7 @@ every cell of the body. <code>None</code> takes a setting back.</p>
 <dt><code>valign</code> <span class="kind"><code>"top"</code>, <code>"middle"</code>, <code>"bottom"</code> or None</span></dt>
 <dd>Where the text stands in a cell that is higher than the text.</dd>
 <dt><code>border</code> <span class="kind">text or None</span></dt>
-<dd>A line on all four sides, such as <code>"1pt solid navy"</code>: how thick, what kind and which colour, in any order. The kinds are <code>solid</code>, <code>dashed</code>, <code>dotted</code>, <code>double</code> and <code>dashdot</code>. What you leave out is <code>0.5pt</code>, <code>solid</code> and nearly black, so <code>"1pt"</code> is a solid, nearly black line. <code>None</code> takes the line away.</dd>
+<dd>A line on all four sides, such as <code>"1pt solid navy"</code>: how thick, what kind and which colour, in any order. The kinds are <code>solid</code>, <code>dashed</code>, <code>dotted</code>, <code>double</code> and <code>dashdot</code>. What you leave out is <code>0.5pt</code>, <code>solid</code> and nearly black, so <code>"1pt"</code> is a solid, nearly black line. <code>"none"</code> takes the line away.</dd>
 <dt><code>border_top</code> <span class="kind">text or None</span></dt>
 <dd>The upper side only, written like <code>border</code>, and it wins over <code>border</code>.</dd>
 <dt><code>border_bottom</code> <span class="kind">text or None</span></dt>
