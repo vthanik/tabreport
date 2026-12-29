@@ -53,7 +53,9 @@ EXAMPLES = {
         "Laboratory": "change-from-baseline lab-shift lab-grade lab-marked",
         "Vital signs and ECG": "vital-signs ecg figure",
         "Pharmacokinetics": "pk-parameters",
-        "Listings": "column-pages listing listing-pages coloured-cells",
+        "Listings": "listing listing-disposition listing-concentrations "
+        "listing-adverse-events listing-laboratory listing-pages column-pages "
+        "coloured-cells",
     },
     "More": {
         "Page and layout": "spanning-headers spanning-headers-2 footnotes-symbols "
