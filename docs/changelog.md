@@ -4,6 +4,11 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **Values are centered in Arial and Times New Roman.** `75.2 (8.59)` above `120 [107, 138]` was lined
+  up on its first number in every font, which looked crooked outside Courier New. This applies to the
+  columns in `.big_n()` and to the tables of `tabular-summary`. `.style(align="auto")` does the same for
+  other columns, and `align="decimal"` lines the numbers up in every font. [How it
+  works](guide/columns.md#center-the-values-in-arial-and-times-new-roman).
 - **A figure and a table on one page.** `tr.one_page([figure, table])` prints them below each other,
   and `tr.one_page([[figure, table]])` beside each other. They share one title and one set of
   footnotes. The figure gets smaller to leave room for the table. [An

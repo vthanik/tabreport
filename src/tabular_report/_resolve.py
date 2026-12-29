@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence, Set
 from dataclasses import dataclass, field, replace
@@ -64,6 +65,8 @@ class _Column:
 
     name: str
     decimal: bool
+    hangs: bool
+    """Centered by ``"auto"``: the stars of a p-value hang behind the value."""
     padded: list[bool]
     """In a decimal column: the rows without another side of their own."""
     number: bool
@@ -145,6 +148,8 @@ def resolve(
                 here = slice(part.start, part.stop)
                 runs = found.run[here] if says.blank_line else [0] * len(order[here])
                 column.texts[here] = _aligned(column, here, runs, says)
+        elif column.hangs and lined_up:
+            column.texts = _hung(column, page)
     note = Look(align="left")
     marks = find_marks(
         says,
@@ -500,6 +505,7 @@ def _column(
     return _Column(
         name=name,
         decimal=side == "decimal",
+        hangs=said == "auto" and side == "center",
         padded=[_own_side(says, name, i, side) == "decimal" for i in order],
         number=number,
         width=whole.get("width"),
@@ -697,6 +703,24 @@ def _aligned(
         old if not pad else type(old)(new) if isinstance(old, Markdown) else new
         for old, new, pad in zip(old_texts, texts, own, strict=True)
     ]
+
+
+_STARS = re.compile(r"[^\s*]\*+$")
+
+
+def _hung(column: _Column, page: Page) -> list[str]:
+    """As much room before a value as its stars take behind it.
+
+    So ``2.1*`` and ``2.1***`` have the ``2.1`` in the middle.
+    """
+    out = []
+    for text, look in zip(column.texts, column.looks, strict=True):
+        if look.align == "center" and (found := _STARS.search(text)):
+            font = look.font or page.font, bool(look.bold), bool(look.italic)
+            room = round(em(found[0][1:], *font) / em(NBSP, *font))
+            text = type(text)(NBSP * room + text)
+        out.append(text)
+    return out
 
 
 # ---- widths -----------------------------------------------------------------
@@ -969,7 +993,7 @@ def _body(
             for k, c in enumerate(columns)
         ]
         for k, c in enumerate(columns):
-            if c.decimal and (looks[k].underline or looks[k].strike):
+            if (c.decimal or c.hangs) and (looks[k].underline or looks[k].strike):
                 cells[k] = _spaces_bare(cells[k])
         return tuple(cells)
 

@@ -10,6 +10,7 @@ import same
 import tabular_report as tr
 from tabular_report._align import NBSP, align
 from tabular_report._errors import InputError
+from tabular_report._measure import em
 from tabular_report._resolve import resolve
 
 CASES = json.loads(
@@ -257,10 +258,23 @@ def test_centered_values_lose_the_spaces_that_lined_them_up():
     padded = pd.DataFrame({"label": ["x"], "a": ["1.2 (\u2007\u20043.1)*"]})
     report = tr.Report(padded, columns={"label": "", "a": "A"})
     report = report.style(columns="a", align="auto").page(font="Arial")
-    assert column_a(report)[0] == ["1.2 (3.1)*"]
+    assert column_a(report)[0][0].strip(NBSP) == "1.2 (3.1)*"
 
 
 def test_auto_is_only_for_the_cells_of_the_table():
     report = tr.Report(MIXED, columns={"label": "", "a": "Drug"})
     with pytest.raises(InputError, match="align='auto' is not for a title"):
         report.style(part="title", align="auto")
+
+
+def test_stars_hang_behind_centered_values():
+    """Centered with its stars, a value would stand left of the one above it."""
+    starred = pd.DataFrame({"label": [*"xyz"], "a": ["2.1", "2.1*", "2.1***"]})
+    report = tr.Report(starred, columns={"label": "", "a": "A"})
+    report = report.style(columns="a", align="auto").page(font="Arial")
+    none, one, three = column_a(report)[0]
+    assert (none, one.strip(NBSP), three.strip(NBSP)) == tuple(starred["a"])
+    room = [em(x[: x.index("2")], "Arial") for x in (one, three)]
+    stars = [em("*", "Arial"), em("***", "Arial")]
+    assert room == pytest.approx(stars, abs=em(NBSP, "Arial") / 2)
+    assert "2.1***" in report.frame["A"].to_list()

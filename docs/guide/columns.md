@@ -74,8 +74,9 @@ report
 
 ## Line up the decimal points
 
-Columns of numbers, and columns that you name in [`.big_n()`](../reference/big_n.md), are
-lined up without asking. Other columns of text need `align="decimal"`:
+Columns of numbers are lined up without asking. So are columns of text that you name in
+[`.big_n()`](../reference/big_n.md), if the font is Courier New. Other columns of text need
+`align="decimal"`:
 
 ```python
 lab = pd.DataFrame(
@@ -116,6 +117,21 @@ tr.Report(age, columns={"label": "", "placebo": "Placebo"}).style(
 ```
 
 `align_by=` is for whole columns.
+
+### Center the values in Arial and Times New Roman
+
+In Arial and Times New Roman, `120 [107, 138]` below `22.9 (5.0)` looks as if it had slipped to the
+right when the first numbers are lined up. So `align="auto"` lines the numbers up in Courier New
+and centers each value in the other two fonts. It is the default for the columns in `.big_n()`:
+
+```python
+tr.Report(age, columns={"label": "", "placebo": "Placebo"}).style(
+    columns="placebo", align="auto"
+).page(font="Times New Roman")
+```
+
+Stars such as `**` hang behind the centered value. To line up the numbers in every font, write
+`align="decimal"`.
 
 ## Widths
 
