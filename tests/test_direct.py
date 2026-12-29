@@ -211,6 +211,14 @@ def test_a_figure_in_a_list_keeps_its_notes(plot, made):
     assert 'alt="It goes up."' in made(listed, "html").decode()
 
 
+def test_the_last_note_of_a_figure_stays_the_last_one(plot):
+    result = Result((plot, {"footnotes": ["A note."], "last_footnotes": ["CI, ..."]}))
+    for report in (tr.figure(result), tr.figure([result])):
+        report = report.footnote("Mine.").footnote("Source: x", position="first")
+        words = [([], ["Source: x", "A note.", "Mine.", "CI, ..."])]
+        assert page_words(report) == words
+
+
 def test_each_figure_of_a_list_has_its_own_notes(plot, made):
     first = Result((plot, {"footnotes": ["One."], "alt": "First."}))
     second = Result(([plot, plot], {"titles": ["Two"], "footnotes": ["A.", "B."]}))

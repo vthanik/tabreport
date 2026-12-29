@@ -308,6 +308,16 @@ def test_a_table_in_a_notebook(sales):
 # ---- our own steps ----------------------------------------------------------
 
 
+def test_our_notes_above_and_below_those_of_the_table(sales, made):
+    report = tr.Report(sales.tab_source_note("Theirs.")).footnote("Ours.")
+    report = report.footnote("Last.", position="last")
+    report = report.footnote("Source: x", position="first")
+    lines = readers.pdf_lines(made(report, "pdf"))[0]
+    names = {"Source: x", "Theirs.", "Ours.", "Last."}
+    found = [one for one in lines if one in names]
+    assert found == ["Source: x", "Theirs.", "Ours.", "Last."]
+
+
 def test_our_title_notes_and_page(sales, made):
     report = (
         tr.Report(sales)

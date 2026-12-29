@@ -4,6 +4,9 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **A footnote can come first or last.** `.footnote("Source: ADSL.", position="first")` prints it above
+  all others, and `position="last"` below all others, also below those with a mark. [An
+  example](reference/footnote.md#choose-the-order).
 - **The brackets of a column stand in one place.** `2 ( 2.8)` in one group and `2 (2.8)` in the
   next one were in the same column, because each group was lined up alone. Now all groups share
   one place. A group whose first numbers have other decimals, such as another laboratory test, still

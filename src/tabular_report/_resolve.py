@@ -158,8 +158,9 @@ def resolve(
     titles = [line(t, "The title") for t in says.titles]
     if titles:
         titles[-1] = marks.add(titles[-1], "title")
-    notes = [line(t, "The footnote") for t in says.notes]
+    notes = [line(t, "The footnote") for t in (*says.first_notes, *says.notes)]
     notes += [one.text for one in marks.notes]
+    notes += [line(t, "The footnote") for t in says.last_notes]
 
     def feet(part: _Section) -> tuple[Line, ...]:
         """The notes below one section. Its own note comes first."""

@@ -186,6 +186,21 @@ def test_titles_replace_and_notes_add():
     assert [n.text[0].text for n in table.notes] == ["a", "b", "c"]
 
 
+def test_a_note_can_be_the_first_or_the_last_one():
+    report = small().footnote("CI, ...", position="last").footnote("plain")
+    report = report.footnote("marked", columns="a").footnote(
+        "Source: x", position="first"
+    )
+    texts = ["".join(p.text for p in n.text) for n in table_of(report).notes]
+    assert texts == ["Source: x", "plain", texts[2], "CI, ..."]
+    assert texts[2].endswith("marked")
+    for wrong in ({"columns": "a"}, {"own_page": True}):
+        with pytest.raises(tr.TabularReportError, match="without a place"):
+            small().footnote("x", position="first", **wrong)
+    with pytest.raises(tr.TabularReportError, match="'first' or 'last'"):
+        small().footnote("x", position="top")
+
+
 def test_braces():
     assert table_of(small().title("{{x}}")).titles[0].text[0].text == "{x}"
     with pytest.raises(ValueError, match="write it twice"):

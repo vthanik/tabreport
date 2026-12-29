@@ -255,6 +255,7 @@ class Report:
         spanner: str | Sequence[str] | None = None,
         part: Literal["header", "group", "section", "title"] | None = None,
         own_page: bool = False,
+        position: Literal["first", "last"] | None = None,
     ) -> Report:
         """Add footnotes below the table.
 
@@ -277,16 +278,34 @@ class Report:
                 ``"header"`` for all column labels.
             own_page: Print the footnotes on a separate page after the table. Only for
                 footnotes without a target.
+            position: ``"first"`` prints the footnotes above all others, usual for the
+                source of the data. ``"last"`` prints them below all others, also below
+                those with a mark. By default, a footnote without a target follows the
+                earlier ones, and footnotes with a mark come after it. Only for
+                footnotes without a target.
 
         Returns:
             A new report with the added footnotes.
 
         Raises:
             TabularReportError: If a target does not exist, if ``spanner`` and ``part``
-                are combined, or if ``own_page`` is used with a target.
+                are combined, or if ``own_page`` or ``position`` is used with a target.
         """
         texts = _lines(lines, "footnote()")
         plain = all(x is None for x in (rows, columns, spanner, part))
+        if position is not None:
+            if position not in ("first", "last"):
+                raise InputError(
+                    f"footnote(): position= is 'first' or 'last', not {position!r}."
+                )
+            if not plain or own_page:
+                raise InputError(
+                    "footnote(): position= is for lines below the table without a "
+                    "place."
+                )
+            if position == "first":
+                return self._with(first_notes=(*self._says.first_notes, *texts))
+            return self._with(last_notes=(*self._says.last_notes, *texts))
         if own_page:
             if not plain:
                 raise InputError("footnote(): own_page= is for lines without a place.")
@@ -1084,7 +1103,9 @@ class Report:
         Without ``panels`` it is one table for Markdown, where a column has no width.
         """
         says = self._says
-        says = replace(says, notes=(*says.notes, *says.own_notes), own_notes=())
+        says = replace(
+            says, last_notes=(*says.last_notes, *says.own_notes), own_notes=()
+        )
         if self._figure is not None:
             return _figure.lay_out(self._figure, says)
         if self._styled is not None:
@@ -1421,6 +1442,8 @@ def _over(says: Settings, said: Mapping[str, Any]) -> Settings:
         new["titles"] = tuple(said["titles"])
     if "footnotes" in said:
         new["notes"] = tuple(said["footnotes"])
+    if "last_footnotes" in said:
+        new["last_notes"] = tuple(said["last_footnotes"])
     if "keep_together" in said:
         new["keep_together"] = said["keep_together"] or ()
     if "repeat_groups" in said:

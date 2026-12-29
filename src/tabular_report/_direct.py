@@ -22,6 +22,7 @@ _TEXTS = (_is_texts, "a list of texts")
 _KINDS: dict[str, tuple[Callable[[Any], bool], str]] = {
     "titles": _TEXTS,
     "footnotes": _TEXTS,
+    "last_footnotes": _TEXTS,
     "keep_together": (lambda value: isinstance(value, bool), "True or False"),
     "repeat_groups": (
         lambda value: isinstance(value, bool | str),
@@ -30,8 +31,15 @@ _KINDS: dict[str, tuple[Callable[[Any], bool], str]] = {
     "columns": (lambda value: isinstance(value, Mapping), "a dictionary"),
     "alt": (lambda value: isinstance(value, str), "text"),
 }
-TABLE = ("titles", "footnotes", "keep_together", "repeat_groups", "columns")
-FIGURE = ("titles", "footnotes", "alt")
+TABLE = (
+    "titles",
+    "footnotes",
+    "last_footnotes",
+    "keep_together",
+    "repeat_groups",
+    "columns",
+)
+FIGURE = ("titles", "footnotes", "last_footnotes", "alt")
 """What a result can say about itself."""
 
 

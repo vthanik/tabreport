@@ -114,7 +114,10 @@ def lay_out(figure: Figure, says: Settings) -> tuple[Table, ...]:
         said = figure.said[number - 1] if figure.said else {}
         own = says.titles or said.get("titles", ())
         titles = [line(text, "The title") for text in own]
-        own = (*said.get("footnotes", ()), *says.notes)
+        own = (
+            *says.first_notes, *said.get("footnotes", ()), *says.notes,
+            *said.get("last_footnotes", ()), *says.last_notes,
+        )  # fmt: skip
         around = frame(says, titles, [line(text, "The footnote") for text in own])
         wide, high = _room(around)
         alt = said.get("alt") if figure.alt is None else figure.alt

@@ -101,6 +101,9 @@ class Settings:
     columns: tuple[tuple[str, str], ...]
     titles: tuple[str, ...] = ()
     notes: tuple[str, ...] = ()
+    first_notes: tuple[str, ...] = ()
+    last_notes: tuple[str, ...] = ()
+    """Notes below those with a mark."""
     own_notes: tuple[str, ...] = ()
     """Notes on a page of their own."""
     marked: tuple[Note, ...] = ()

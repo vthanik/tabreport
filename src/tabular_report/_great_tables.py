@@ -407,10 +407,15 @@ class _Sheet:
                 body = self.grouped(body)
             body = self.nested(body)
             foot = [row for tag, row in made if tag == "tfoot"]
-            for note in says.notes:
-                own = Look(align="left", pad_top=2.0, pad_left=0.0, pad_right=0.0)
-                text = line(note, "The footnote")
-                foot.append(Row((Cell(text, own, len(part)),), height=0.0))
+            own = Look(align="left", pad_top=2.0, pad_left=0.0, pad_right=0.0)
+            first, last = (
+                [
+                    Row((Cell(line(note, "The footnote"), own, len(part)),), height=0.0)
+                    for note in notes
+                ]
+                for notes in (says.first_notes, (*says.notes, *says.last_notes))
+            )
+            foot = [*first, *foot, *last]
             body = body or [Row((Cell((), PLAIN, len(part)),), height=0.0)]
             if foot:
                 # Notes are never alone on a page.

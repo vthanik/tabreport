@@ -105,6 +105,7 @@ All settings are optional:
 |---|---|---|
 | `titles` | `list[str]` | `.title("...")` |
 | `footnotes` | `list[str]` | `.footnote("...")` |
+| `last_footnotes` | `list[str]` | `.footnote("...", position="last")` |
 | `keep_together` | `bool` | `.page(keep_together=True)` |
 | `repeat_groups` | `bool` or `str` | `.page(repeat_groups="(cont.)")` |
 | `columns` | `dict`, for a data frame | `tr.Report(columns=...)` |

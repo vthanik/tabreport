@@ -52,6 +52,21 @@ report.footnote(
 )
 ```
 
+### Choose the order
+
+By default, plain footnotes come first, in the order of the calls, and then those with a mark. `position`
+moves a line above or below all others. Many reports start with the source and end with the
+abbreviations:
+
+```python
+(
+    report.footnote("Abbreviations: SD, standard deviation.", position="last")
+    .footnote("Percentages are based on all subjects of the group.")
+    .footnote("All treatment groups together.", columns="Total")
+    .footnote("Source: the public CDISC pilot study.", position="first")
+)
+```
+
 ### Print long footnotes on their own page
 
 ```{.python .pages}
