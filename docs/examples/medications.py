@@ -35,7 +35,7 @@ report = (
     .title("Table 14.1.7", "Prior Medication by Drug Class", "Safety Population")
     .footnote("The most frequent drugs of two classes are shown.")
     .style(columns="drug", indent_by="level")
-    .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254})
+    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254})
 )
 
 report.save("medications.pdf", "medications.docx", "medications.rtf", "medications.md")

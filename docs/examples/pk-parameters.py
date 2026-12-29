@@ -38,7 +38,7 @@ report = (
         "Pharmacokinetic Population",
     )
     .footnote("CV% = geometric coefficient of variation.")
-    .big_n({"drug_50": 24, "drug_100": 23})
+    .show_n({"drug_50": 24, "drug_100": 23})
     .groups("parameter")
     .style(columns="parameter", format=tr.markdown)
 )

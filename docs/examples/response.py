@@ -42,7 +42,7 @@ report = (
         "Best Overall Response and Response Rates",
         "Efficacy Evaluable Population",
     )
-    .big_n({"placebo": 86, "drug_50": 84, "drug_100": 84})
+    .show_n({"placebo": 86, "drug_50": 84, "drug_100": 84})
     .groups("group_label")
 )
 

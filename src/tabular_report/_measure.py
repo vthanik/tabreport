@@ -105,6 +105,17 @@ def em(text: str, font: str, bold: bool = False, italic: bool = False) -> float:
     return wide * _WIDER if font == SYSTEM else wide
 
 
+def in_digits(text: str, font: str) -> float:
+    """Width of a text on a screen, where digits are the only signs we know well."""
+    digit = em("0", font)
+    # Points and brackets of the system fonts are narrower than those of Arial.
+    other = 0.9 if font == SYSTEM else 1.0
+    return sum(
+        1.0 if sign.isdigit() or sign == FIGURE else em(sign, font) / digit * other
+        for sign in text
+    )
+
+
 @lru_cache(maxsize=256)
 def _kind(font: str) -> str | None:
     known = generic(_GENERIC.get(font, font))

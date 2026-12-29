@@ -39,7 +39,7 @@ report = (
         "Safety Population",
     )
     .footnote("TEAE = treatment-emergent adverse event.")
-    .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254})
+    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254})
 )
 
 report.save("ae-overview.pdf", "ae-overview.docx", "ae-overview.rtf", "ae-overview.md")

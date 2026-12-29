@@ -106,6 +106,9 @@ class Cell:
     columns: int = 1
     indent: int = 0
     rows: int = 1
+    room: float = 0
+    """Width of the widest text in a column of lined up numbers, in digits. 0 where
+    all signs are equally wide. A screen starts all texts of the column at one place."""
 
     @property
     def plain(self) -> str:

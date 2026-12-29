@@ -175,7 +175,7 @@ def test_no_rows():
     assert table_of(report).body[0].cells[0].columns == 2
 
 
-# ---- title, footnote, big_n, groups -----------------------------------------
+# ---- title, footnote, show_n, groups -----------------------------------------
 
 
 def test_titles_replace_and_notes_add():
@@ -207,10 +207,10 @@ def test_braces():
         table_of(small().title("{x}"))
 
 
-def test_big_n():
+def test_show_n():
     report = tr.Report(tr.data.demographics(), columns=ARMS)
-    first = report.big_n({"placebo": 86, "drug_50": 96}, text="(N={n})")
-    table = table_of(first.big_n({"drug_50": 97}))
+    first = report.show_n({"placebo": 86, "drug_50": 96}, text="(N={n})")
+    table = table_of(first.show_n({"drug_50": 97}))
     assert [c.plain for c in table.header[0].cells] == [
         "Placebo\n(N=86)",
         "Drug 50\n(N=97)",
@@ -218,9 +218,9 @@ def test_big_n():
         "Total",
     ]
     with pytest.raises(ValueError, match="is not shown"):
-        report.big_n({"variable": 1})
+        report.show_n({"variable": 1})
     with pytest.raises(ValueError, match=r"Write \{n\}"):
-        report.big_n({"placebo": 1}, text="N={N}")
+        report.show_n({"placebo": 1}, text="N={N}")
 
 
 def test_groups():
@@ -401,7 +401,7 @@ def test_numbers_stay_on_one_line_while_words_can_wrap():
 
     def widths(a):
         report = small(a=a, b=["199 (78.3)"], c=["52 (60.5)"])
-        report = report.big_n({"b": 254, "c": 86}).pipe(tr.journal)
+        report = report.show_n({"b": 254, "c": 86}).pipe(tr.journal)
         return table_of(report).widths
 
     alone, table = widths(["x"]), widths(words)
@@ -412,7 +412,7 @@ def test_numbers_stay_on_one_line_while_words_can_wrap():
 
 def test_numbers_wrap_when_nothing_else_makes_the_table_fit():
     many = {f"c{i}": ["100 (100.0)"] for i in range(9)}
-    report = small(**many).big_n(dict.fromkeys(many, 100)).pipe(tr.journal)
+    report = small(**many).show_n(dict.fromkeys(many, 100)).pipe(tr.journal)
     assert sum(table_of(report).widths) == pytest.approx(6.5)
 
 
@@ -448,7 +448,7 @@ def test_numbers_stay_whole_where_the_labels_cannot():
     data = pd.DataFrame({f"t{i}": ["some words " * 9] for i in range(5)})
     data["n"] = ["199 (78.3)"]
     report = tr.Report(data, columns={name: label for name in data} | {"n": "N"})
-    report = report.style(columns="n", align="center").big_n({"n": 254})
+    report = report.style(columns="n", align="center").show_n({"n": 254})
     table = table_of(report)
     assert sum(table.widths) == pytest.approx(9.0)
     need = (em("199 (78.3)", "Courier New") * 9 / 1000 + 10.8) / 72
@@ -478,7 +478,7 @@ def test_a_long_label_takes_free_room():
 def test_the_line_of_the_numbers_never_breaks():
     data = pd.DataFrame({"a": ["x"], "n": ["1"]})
     report = tr.Report(data, columns={"a": "", "n": "Drug"})
-    report = report.big_n({"n": 1234}, text="(N = {n})")
+    report = report.show_n({"n": 1234}, text="(N = {n})")
     assert lines_of(report, "n") == ["Drug", "(N = 1234)"]
 
 
@@ -646,7 +646,7 @@ def test_the_line_of_the_numbers_can_be_a_text_without_a_number():
     )
 
     def label(**more):
-        return report.big_n({"placebo": 86}, **more)._whole()[0].header[-1].cells[1]
+        return report.show_n({"placebo": 86}, **more)._whole()[0].header[-1].cells[1]
 
     assert label(text="n (%)").plain == "Placebo\nn (%)"
     assert label(text="").plain == "Placebo"

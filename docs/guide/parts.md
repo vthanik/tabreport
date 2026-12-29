@@ -12,7 +12,7 @@ of them.
 | Section | The value this page is about. Each value starts a new page | [`.split_by()`](groups.md) |
 | Spanner | A heading over several columns | [`.spanners()`](headings.md) |
 | Column label | The name of a column, as the reader sees it | [`columns=`](columns.md) |
-| Number of subjects | How many people are in this column | [`.big_n()`](notes.md) |
+| Number of subjects | How many people are in this column | [`.show_n()`](notes.md) |
 | Group heading | A line above the rows that belong together | [`.groups()`](groups.md) |
 | Cells | Your data. Bold, colours, borders and alignment | [`.style()`](styling.md) |
 | Note | A line under the table | [`.footnote()`](notes.md) |
@@ -22,7 +22,7 @@ of them.
 
 Each line below makes one part of the picture. The page header and footer are only on paper:
 save the table to see them. This table has two sections, so the numbers of subjects are given
-for each of them in `.split_by()`. Without sections, use `.big_n()`.
+for each of them in `.split_by()`. Without sections, use `.show_n()`.
 
 ```python
 import tabular_report as tr
@@ -49,7 +49,7 @@ pressure = pressure[pressure["visit"].isin(["Baseline", "Week 8"])]
     .split_by(
         "sex",
         label="Sex: {sex}",
-        big_n={
+        show_n={
             "F": {"placebo": 53, "drug_50": 55, "drug_100": 35},
             "M": {"placebo": 33, "drug_50": 41, "drug_100": 37},
         },

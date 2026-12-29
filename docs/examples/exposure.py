@@ -35,7 +35,7 @@ report = (
         },
     )
     .title("Table 14.1.8", "Exposure to Study Drug", "Safety Population")
-    .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
+    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
     .groups("variable")
 )
 

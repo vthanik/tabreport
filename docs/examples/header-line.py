@@ -47,7 +47,9 @@ report = (
         "Note: Percentages are based on the number of subjects in each arm.",
         "Note: SD = standard deviation.",
     )
-    .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254}, text="(N={n})")
+    .show_n(
+        {"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254}, text="(N={n})"
+    )
     .spanners({"Active treatment": ["drug_50", "drug_100"]})
     .groups("variable")
 )

@@ -21,7 +21,7 @@ axes.spines[["top", "right"]].set_visible(False)
 demographics = (
     tr.Report(tr.data.demographics(), columns={"stat_label": "Statistic", **arms})
     .title("Table 14.1.14", "Demographics")
-    .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
+    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
     .groups("variable")
     .pipe(house_style)
     .page(orientation="portrait")

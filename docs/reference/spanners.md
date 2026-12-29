@@ -2,7 +2,7 @@
 
 ## See also
 
-- [`Report.big_n`](big_n.md) prints the number of subjects below a column label.
+- [`Report.show_n`](show_n.md) prints the number of subjects below a column label.
 - [Headings](../guide/headings.md) in the guide.
 
 ## Examples

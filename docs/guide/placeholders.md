@@ -12,7 +12,7 @@ word, and the package prints the value. Each word works only in its own place.
 | `{program}` | The name of the Python file that makes the table | `t_14_1_1.py` | `.page()` |
 | `{program_path}` | The same, with its folders | `/study/t_14_1_1.py` | `.page()` |
 | `{datetime}` | The date and time when the table is made, in UTC (world time) | `28DEC2026 17:55:14` | `.page()` |
-| `{n}` | The number of subjects in the column | `86` | `.big_n()` |
+| `{n}` | The number of subjects in the column | `86` | `.show_n()` |
 | `{sex}`, or any other column of your data | The value of that column | `F` | `.split_by()` |
 
 !!! note "In a notebook"
@@ -44,11 +44,11 @@ shows no page header and no page footer.
 
 ## The number of subjects
 
-[`.big_n()`](../reference/big_n.md) takes a number for each column. In `text=`, `{n}` stands
+[`.show_n()`](../reference/show_n.md) takes a number for each column. In `text=`, `{n}` stands
 for that number. If you say nothing, the text is `N={n}`.
 
 ```python
-report.big_n({"placebo": 86, "drug_50": 96}, text="(N={n})")
+report.show_n({"placebo": 86, "drug_50": 96}, text="(N={n})")
 ```
 
 !!! tip "N or n"

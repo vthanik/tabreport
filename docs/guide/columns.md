@@ -75,7 +75,7 @@ report
 ## Line up the decimal points
 
 Columns of numbers are lined up without asking. So are columns of text that you name in
-[`.big_n()`](../reference/big_n.md), if the font is Courier New. Other columns of text need
+[`.show_n()`](../reference/show_n.md), if the font is Courier New. Other columns of text need
 `align="decimal"`:
 
 ```python
@@ -122,7 +122,7 @@ tr.Report(age, columns={"label": "", "placebo": "Placebo"}).style(
 
 In Arial and Times New Roman, `120 [107, 138]` below `22.9 (5.0)` looks as if it had slipped to the
 right when the first numbers are lined up. So `align="auto"` lines the numbers up in Courier New
-and in the system font of a screen, and centers each value in the other two fonts. It is the default for the columns in `.big_n()`:
+and in the system font of a screen, and centers each value in the other two fonts. It is the default for the columns in `.show_n()`:
 
 ```python
 tr.Report(age, columns={"label": "", "placebo": "Placebo"}).style(

@@ -101,7 +101,7 @@ def test_sections_are_one_table_with_their_own_counts(made):
     report = (
         tr.Report(data, columns={"stat": "Statistic", "p": "Placebo", "q": "Drug"})
         .title("T")
-        .split_by("sex", label="Sex: {sex}", big_n={"F": {"p": 53}, "M": {"p": 33}})
+        .split_by("sex", label="Sex: {sex}", show_n={"F": {"p": 53}, "M": {"p": 33}})
         .style(columns=["p", "q"], align="left")
     )
     assert lines(report, made)[3:] == [

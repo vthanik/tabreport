@@ -370,7 +370,7 @@ class Report:
             return where, columns, _numbers(rows, where), labels
         return where, columns, self._data.rows(rows), labels
 
-    def big_n(
+    def show_n(
         self, counts: Mapping[str, float | str], text: str | None = None
     ) -> Report:
         """Print the number of subjects below the column labels, such as ``N=86``.
@@ -391,20 +391,20 @@ class Report:
             TabularReportError: If a column does not exist or is not printed, or if
                 ``text`` holds another word in curly brackets.
         """
-        self._need_frame("big_n()")
+        self._need_frame("show_n()")
         shown = [name for name, _ in self._says.columns]
         for name in counts:
-            self._data.check(name, "big_n()")
+            self._data.check(name, "show_n()")
             if name not in shown:
-                raise InputError(f"big_n(): column {name!r} is not shown.")
+                raise InputError(f"show_n(): column {name!r} is not shown.")
         if text is not None and re.search(r"(?<!\{)\{(?!n\})\w*\}", text):
             raise InputError(
-                f"big_n(): text={text!r} has another word than n in its brackets. "
+                f"show_n(): text={text!r} has another word than n in its brackets. "
                 "Write {n}, as in 'N={n}'."
             )
         return self._with(
-            big_n={**self._says.big_n, **counts},
-            big_n_text=self._says.big_n_text if text is None else text,
+            show_n={**self._says.show_n, **counts},
+            show_n_text=self._says.show_n_text if text is None else text,
         )
 
     def groups(
@@ -546,7 +546,7 @@ class Report:
             align: Horizontal alignment. ``"decimal"`` aligns numbers at the decimal
                 point; it is the default for columns of numbers. ``"auto"`` does so in
                 Courier New, and centers the values in Arial and Times New Roman; it is
-                the default for the columns named in ``big_n()``.
+                the default for the columns named in ``show_n()``.
             valign: Vertical alignment, for a cell that is taller than its text.
             border: Border on all four sides, given as width, line style and color in
                 any order: ``"1pt solid navy"``. The line styles are ``solid``,
@@ -1010,7 +1010,7 @@ class Report:
         column: str | None,
         *,
         label: str | None = None,
-        big_n: Mapping[Any, Mapping[str, float | str]] | None = None,
+        show_n: Mapping[Any, Mapping[str, float | str]] | None = None,
         note: str | None = None,
     ) -> Report:
         """Split the table into sections, one for each value of a column.
@@ -1024,9 +1024,9 @@ class Report:
             label: The line above each section, with column names in curly brackets:
                 ``"Sex: {sex}"``. A column can be used if it has a single value in each
                 section. Default: the label of the column, a colon and its value.
-            big_n: The numbers of subjects in each section:
+            show_n: The numbers of subjects in each section:
                 ``{"F": {"placebo": 53}, "M": {"placebo": 33}}``. They override those of
-                ``big_n()``. Default: the numbers of ``big_n()`` in every section.
+                ``show_n()``. Default: the numbers of ``show_n()`` in every section.
             note: A line below each section, above the footnotes. It accepts column
                 names in curly brackets, as ``label`` does. Default: no line.
 
@@ -1034,7 +1034,7 @@ class Report:
             A new report with sections.
 
         Raises:
-            TabularReportError: If a column does not exist, if ``big_n`` names a value
+            TabularReportError: If a column does not exist, if ``show_n`` names a value
                 that is not in the data, or if a placeholder has several values in one
                 section.
         """
@@ -1051,13 +1051,13 @@ class Report:
                 _lines((text,), "split_by()")
                 known = dict.fromkeys(self._data.names, "")
                 line(text, f"split_by(): {where}", known)
-        counts = {value: dict(n) for value, n in (big_n or {}).items()}
+        counts = {value: dict(n) for value, n in (show_n or {}).items()}
         values = set(self._data.columns[column])
         shown = dict(self._says.columns)
         for value, n in counts.items():
             if value not in values:
                 raise InputError(
-                    f"split_by(): big_n= names {value!r}, which is not in column "
+                    f"split_by(): show_n= names {value!r}, which is not in column "
                     f"{column!r}."
                 )
             for name in n:

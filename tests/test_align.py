@@ -240,7 +240,9 @@ def column_a(report):
 def test_mixed_values_are_centered_except_in_a_typewriter_font(steps, lined_up, said):
     report = tr.Report(MIXED, columns={"label": "", "a": "Drug"})
     # Counts below the label mean numbers too, without a word from the user.
-    report = report.style(columns="a", align="auto") if said else report.big_n({"a": 9})
+    report = (
+        report.style(columns="a", align="auto") if said else report.show_n({"a": 9})
+    )
     texts, sides = column_a(steps(report))
     assert sides == {"center"}
     assert (texts != list(MIXED["a"])) is lined_up

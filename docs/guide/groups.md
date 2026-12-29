@@ -172,7 +172,7 @@ bp = tr.data.blood_pressure_by_sex().query("visit == 'Baseline' and paramcd == '
 (
     tr.Report(bp, columns={"stat_label": "Statistic", **arms})
     .title("Diastolic blood pressure at baseline")
-    .split_by("sex", label="Sex: {sex}", big_n={"F": {"placebo": 53, "drug_50": 55}})
+    .split_by("sex", label="Sex: {sex}", show_n={"F": {"placebo": 53, "drug_50": 55}})
 )
 ```
 

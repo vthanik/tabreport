@@ -78,7 +78,7 @@ REFERENCE = {
     "texts": (
         "Titles, headings and notes",
         "Add text above and below the table, and above its columns.",
-        "title big_n spanners footnote",
+        "title show_n spanners footnote",
     ),
     "rows": (
         "Rows and cells",

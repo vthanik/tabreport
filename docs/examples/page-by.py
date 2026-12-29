@@ -1,7 +1,7 @@
 """One page for each group
 
 `.split_by()` starts a new page for each value of a column and prints that value above
-the header. `big_n=` gives each section its own number of subjects.
+the header. `show_n=` gives each section its own number of subjects.
 """
 
 import pandas as pd
@@ -43,11 +43,11 @@ report = (
     )
     .title("Table 14.3.5.3", "Systolic Blood Pressure by Sex", "Safety Population")
     .groups("visit")
-    .big_n({}, text="(N={n})")
+    .show_n({}, text="(N={n})")
     .split_by(
         "sex",
         label="Sex: {sex}",
-        big_n={
+        show_n={
             "F": {"placebo": 53, "drug_50": 55, "drug_100": 35, "Total": 143},
             "M": {"placebo": 33, "drug_50": 41, "drug_100": 37, "Total": 111},
         },

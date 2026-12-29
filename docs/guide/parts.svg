@@ -47,7 +47,7 @@
   <rect x="0" y="230" width="500" height="28"/>
   <path class="to" d="M500 244h34"/>
   <text x="546" y="249" class="name">Number of subjects</text>
-  <text x="696" y="249" class="step">.big_n({...})</text>
+  <text x="696" y="249" class="step">.show_n({...})</text>
   <text x="216" y="249" class="b" text-anchor="middle">N=53</text>
   <text x="326" y="249" class="b" text-anchor="middle">N=55</text>
   <text x="436" y="249" class="b" text-anchor="middle">N=35</text>

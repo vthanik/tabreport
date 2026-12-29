@@ -28,7 +28,7 @@ def listing(rows=254):
         }
     )
     report = tr.Report(data, columns={"subject": "Subject", "value": "Value"})
-    return report.title("Listing 1").footnote("End.").big_n({"value": rows})
+    return report.title("Listing 1").footnote("End.").show_n({"value": rows})
 
 
 class Screen:

@@ -30,6 +30,7 @@ from ._measure import (
     em,
     family,
     fit,
+    in_digits,
     in_lines,
     widest_line,
     widest_part,
@@ -86,6 +87,8 @@ class _Column:
     broken: bool
     """The label has line breaks of its own, which say how wide it is."""
     head: Look
+    room: float = 0
+    """How wide its lined up numbers are, as in `Cell`."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -150,6 +153,7 @@ def resolve(
                 here = slice(part.start, part.stop)
                 runs = found.run[here] if says.blank_line else [0] * len(order[here])
                 column.texts[here] = _aligned(column, here, runs, says)
+            column.room = _room(column, page.font)
         elif column.hangs and lined_up:
             column.texts = _hung(column, page)
     note = Look(align="left")
@@ -484,10 +488,10 @@ def _column(
     sections: Sequence[_Section],
 ) -> _Column:
     whole = _whole(says, name)
-    counts = [says.big_n]
+    counts = [says.show_n]
     if says.split:
-        own = says.split.big_n
-        counts = [{**says.big_n, **own.get(p.value, {})} for p in sections]
+        own = says.split.show_n
+        counts = [{**says.show_n, **own.get(p.value, {})} for p in sections]
     counted = any(name in count for count in counts)
     usual = "auto" if counted else "left"
     said = whole.get("align") or (says.numbers if name in data.numeric else usual)
@@ -519,7 +523,7 @@ def _column(
         own_indent=depth is not None,
         kinds=[data.columns[kinds][i] if kinds else None for i in order],
         labels=[
-            pieces(_with_n(label, n.get(name), says.big_n_text), where) for n in counts
+            pieces(_with_n(label, n.get(name), says.show_n_text), where) for n in counts
         ],
         broken="\n" in label,
         head=label_look(says, name, _side(side)),
@@ -708,6 +712,22 @@ def _aligned(
         old if not pad else type(old)(new) if isinstance(old, Markdown) else new
         for old, new, pad in zip(old_texts, texts, own, strict=True)
     ]
+
+
+def _room(column: _Column, font: str) -> float:
+    """How wide the lined up numbers are, in digits."""
+    if family(font) == "mono":
+        return 0
+    own = zip(column.texts, column.padded, strict=True)
+    seen = {
+        "".join(p.text for p in pieces(text, ""))
+        if isinstance(text, Markdown)
+        else text
+        for text, pad in own
+        if pad
+    }
+    texts = {line for text in seen for line in text.split("\n")}
+    return round(max((in_digits(text, font) for text in texts), default=0), 1)
 
 
 def _as_digits(room: re.Match[str]) -> str:
@@ -999,7 +1019,12 @@ def _body(
             ]
             kept.extend(looks)
         cells = [
-            Cell(text_of(c, i), look_of(k, looks[k], i, fill), 1, c.indent[i])
+            Cell(
+                text_of(c, i),
+                look_of(k, looks[k], i, fill),
+                indent=c.indent[i],
+                room=c.room if c.padded[i] else 0,
+            )
             for k, c in enumerate(columns)
         ]
         for k, c in enumerate(columns):

@@ -324,6 +324,9 @@ def _cell(cell: Cell, row: Row, table: Table, tag: str, short: bool) -> str:
     if tag == "th":
         spans += f' scope="{"colgroup" if cell.columns > 1 else "col"}"'
     text = _text(cell.text, own)
+    if cell.room and own.align == "center" and cell.plain.strip():
+        room = f"display:inline-block;min-width:{cell.room:g}ch;text-align:left"
+        text = f'<span style="{room}">{text}</span>'
     if short and cell.rows == 1 and own.border_bottom:
         # As wide as the room for the text, so that it touches no line beside it.
         line = {"border-bottom": look.pop("border-bottom")}

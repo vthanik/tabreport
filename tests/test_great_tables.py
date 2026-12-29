@@ -352,7 +352,7 @@ def test_a_look_can_be_used_twice(sales):
 
 STEPS = {
     "columns=": lambda t: tr.Report(t, columns={"units": "Units"}),
-    "big_n()": lambda t: tr.Report(t).big_n({"units": 3}),
+    "show_n()": lambda t: tr.Report(t).show_n({"units": 3}),
     "groups()": lambda t: tr.Report(t).groups("area"),
     "style()": lambda t: tr.Report(t).style(columns="units", bold=True),
     "spanners()": lambda t: tr.Report(t).spanners({"A": ["units"]}),

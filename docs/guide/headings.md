@@ -57,7 +57,7 @@ age = pd.DataFrame(
         },
     )
     .spanners({"Study 1": ["a1", "p1"], "Study 2": ["a2", "p2"]})
-    .big_n({"a1": 72, "p1": 86, "a2": 70, "p2": 84})
+    .show_n({"a1": 72, "p1": 86, "a2": 70, "p2": 84})
     .style(spanner="Study 1", color="seagreen")
 )
 ```

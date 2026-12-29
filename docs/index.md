@@ -26,7 +26,7 @@ arms = {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"}
 (
     tr.Report(demo, columns={"stat_label": "Statistic", **arms})
     .title("Table 14.1.1", "Demographics", "Safety Population")
-    .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
+    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
     .groups("variable")
     .footnote("SD = standard deviation.")
 )
@@ -102,7 +102,7 @@ A report is one chain. Each step adds one thing. The new lines are marked.
     (
         tr.Report(demo, columns={...})
         .groups("variable")
-        .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
+        .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
     )
     ```
 
@@ -116,7 +116,7 @@ A report is one chain. Each step adds one thing. The new lines are marked.
     step = (
         tr.Report(demo, columns={"stat_label": "Statistic", **arms})
         .groups("variable")
-        .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
+        .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
     )
     step
     ```
@@ -133,7 +133,7 @@ A report is one chain. Each step adds one thing. The new lines are marked.
     (
         tr.Report(demo, columns={...})
         .groups("variable")
-        .big_n({...})
+        .show_n({...})
         .title("Table 14.1.1", "Demographics")
         .footnote("Source: the public CDISC pilot study.")
         .footnote("Standard deviation.", rows={"stat_label": "Mean (SD)"})
@@ -166,7 +166,7 @@ A report is one chain. Each step adds one thing. The new lines are marked.
     (
         tr.Report(demo, columns={...})
         .groups("variable")
-        .big_n({...})
+        .show_n({...})
         .title("Table 14.1.1", "Demographics")
         .footnote(...)
         .page(font="Arial", font_size=9)

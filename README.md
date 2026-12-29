@@ -48,7 +48,7 @@ report = (
         },
     )
     .title("Table 14.1.1", "Demographics", "Safety Population")
-    .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
+    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
     .groups("variable")
     .footnote("SD = standard deviation.")
 )
@@ -60,7 +60,7 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf")
 | Step | What it adds |
 |---|---|
 | `.title()` | the lines above the table |
-| `.big_n()` | the number of subjects under a column label |
+| `.show_n()` | the number of subjects under a column label |
 | `.groups()` | headings for groups of rows |
 | `.spanners()` | headings over several columns |
 | `.style()` | bold, colours, lines, widths, number formats, for the cells you name |
@@ -88,7 +88,7 @@ report = (
         },
     )
     .title("Table 14.3.2", "Adverse Events", "Safety Population")
-    .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
+    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
     .style(columns="term", indent_by="indent_level")
     .style(rows={"row_type": "soc"}, bold=True)
     .page(

@@ -491,7 +491,7 @@ NUMBERS = pd.DataFrame(
 
 
 def test_a_screen_has_the_font_of_the_computer(tmp_path):
-    report = tr.Report(NUMBERS).big_n({"a": 86})
+    report = tr.Report(NUMBERS).show_n({"a": 86})
     report.save(tmp_path / "t.html", tmp_path / "t.docx")
     for text in (report._repr_html_(), (tmp_path / "t.html").read_text("utf-8")):
         assert "Courier" not in text
@@ -512,7 +512,7 @@ def test_a_font_that_you_set_counts_on_a_screen_too():
 
 
 def test_numbers_line_up_in_the_font_of_a_screen():
-    text = tr.Report(NUMBERS).big_n({"a": 86})._repr_html_()
+    text = tr.Report(NUMBERS).show_n({"a": 86})._repr_html_()
     assert "font-variant-numeric:tabular-nums" in text
     digit = "\u2007"  # as wide as a digit in every font
     assert f">{digit}3" in text  # below the 6 of 86
@@ -520,7 +520,26 @@ def test_numbers_line_up_in_the_font_of_a_screen():
         tr.Report(NUMBERS).page(font="Courier New")._repr_html_()
     )
     # Plain text is lined up by counting letters.
-    assert digit not in str(tr.Report(NUMBERS).big_n({"a": 86}))
+    assert digit not in str(tr.Report(NUMBERS).show_n({"a": 86}))
+
+
+def test_all_numbers_of_a_column_start_at_one_place_on_a_screen():
+
+    values = ["86", "75.2 (8.59)", "53 (61.6%)", ""]
+    report = tr.Report(pd.DataFrame({"x": list("abcd"), "a": values}))
+    report = report.show_n({"a": 86})
+    rooms = re.findall(
+        r"display:inline-block;min-width:([0-9.]+)ch", report._repr_html_()
+    )
+    # Centered texts of different widths would push their first numbers apart.
+    assert len(rooms) == 3 and len({*rooms}) == 1
+    assert 8 < float(rooms[0]) < 11
+    # A row with a side of its own has no part in it, and Courier New needs no help.
+    own = report.style(
+        rows=lambda d: d["x"] == "a", columns="a", align="left"
+    )._repr_html_()
+    assert own.count("min-width") == 2
+    assert "min-width" not in report.page(font="Courier New")._repr_html_()
 
 
 def test_a_screen_has_room_for_the_widest_system_font():

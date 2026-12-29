@@ -80,7 +80,7 @@ class Split:
 
     column: str
     label: str
-    big_n: Mapping[Any, Mapping[str, Any]] = field(default_factory=dict)
+    show_n: Mapping[Any, Mapping[str, Any]] = field(default_factory=dict)
     note: str | None = None
 
 
@@ -109,8 +109,8 @@ class Settings:
     own_notes: tuple[str, ...] = ()
     """Notes on a page of their own."""
     marked: tuple[Note, ...] = ()
-    big_n: Mapping[str, Any] = field(default_factory=dict)
-    big_n_text: str = "N={n}"
+    show_n: Mapping[str, Any] = field(default_factory=dict)
+    show_n_text: str = "N={n}"
     groups: tuple[str, ...] = ()
     display: Literal["row", "column", "repeat"] = "row"
     blank_line: bool | tuple[str, ...] = True

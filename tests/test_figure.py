@@ -250,7 +250,7 @@ def test_notes_on_a_page_of_their_own(made):
     ("step", "words"),
     [
         (lambda r: r.groups("a"), "groups() is for a table"),
-        (lambda r: r.big_n({"a": 1}), "big_n() is for a table"),
+        (lambda r: r.show_n({"a": 1}), "show_n() is for a table"),
         (lambda r: r.style(bold=True), "style() is for a table"),
         (lambda r: r.style(part="header", bold=True), "part='header'"),
         (lambda r: r.style(columns="a", part="title", bold=True), "columns="),

@@ -69,7 +69,7 @@ report = (
         columns={"stat_label": "Statistic", "placebo": "Placebo", "drug_50": "Drug 50"},
     )
     .title("Table 1", "Demographics")
-    .big_n({"placebo": 86, "drug_50": 96})
+    .show_n({"placebo": 86, "drug_50": 96})
     .groups("variable")
     .footnote("SD: standard deviation.")
 )
@@ -98,7 +98,7 @@ demo = tr.data.demographics()
         columns={"stat_label": "Statistic", "placebo": "Placebo", "drug_50": "Drug 50"},
     )
     .title("Demographics")
-    .big_n({"placebo": 86, "drug_50": 96})
+    .show_n({"placebo": 86, "drug_50": 96})
     .groups("variable")
 )
 ```

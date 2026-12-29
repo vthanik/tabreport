@@ -23,7 +23,7 @@ report = tr.Report(
 (
     report.pipe(tr.journal)
     .title("Table 1. Baseline characteristics")
-    .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
+    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
     .groups("variable")
     .footnote("SD, standard deviation.")
 )

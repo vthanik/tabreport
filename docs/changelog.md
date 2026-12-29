@@ -4,12 +4,17 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **`.show_n()` prints the numbers of subjects.** It was `.big_n()`. `.split_by(show_n=)` has the same new
+  name. [An example](reference/show_n.md).
 - **9 points in files, 10 points on a screen.** Before, both had 10 points. PDF, Word and RTF now hold
   more on a page. Page breaks of your files can move. `.page(font_size=10)` gives the old size.
   [Fonts](guide/files.md#fonts).
 - **The system font on a screen.** A notebook and an HTML file show San Francisco on a Mac, Segoe UI on
   Windows and a font such as Ubuntu on Linux. Before, it was Courier New. PDF, Word and RTF keep Courier New.
   `.page(font="Courier New")` sets it for a screen too.
+- **Numbers stand exactly below each other on a screen.** In the font of the computer, the first numbers of a
+  column were up to 1.2 pixels apart, and more in cells with a `%` sign. Now it is at most 0.3 pixels in
+  San Francisco.
 - **A subtitle in the journal layout.** `tr.journal` prints the first title line in bold and the lines
   below it in normal type. Before, all lines were bold. [An example](guide/notes.md#a-subtitle).
 - **Bookmarks in a PDF of several tables.** `tr.save([demo, vitals], "all.pdf")` lists each table
@@ -19,7 +24,7 @@ What is new in the version that you install from GitHub. The newest change is at
   which](guide/files.md#on-linux).
 - **Values are centered in Arial and Times New Roman.** `75.2 (8.59)` above `120 [107, 138]` was lined
   up on its first number in every font, which looked crooked outside Courier New. This applies to the
-  columns in `.big_n()` and to the tables of `tabular-summary`. `.style(align="auto")` does the same for
+  columns in `.show_n()` and to the tables of `tabular-summary`. `.style(align="auto")` does the same for
   other columns, and `align="decimal"` lines the numbers up in every font. [How it
   works](guide/columns.md#center-the-values-in-arial-and-times-new-roman).
 - **A figure and a table on one page.** `tr.one_page([figure, table])` prints them below each other,
@@ -53,7 +58,7 @@ What is new in the version that you install from GitHub. The newest change is at
   `tabular-summary` brings, and printed them only without the list. In a list of several figures,
   each page now has the notes of its own figure. [An
   example](reference/figure.md#place-several-plots-under-one-title).
-- **The line below a column label can be a text without a number.** `.big_n(..., text="n (%)")`
+- **The line below a column label can be a text without a number.** `.show_n(..., text="n (%)")`
   was an error. A wrong word in curly brackets, such as `{N}`, still is one.
 - **A row can have its own side in a column that lines up its numbers.** With `align="center"` or
   `align="left"` for one row, that row now stands where you put it. Before, it got the spaces of the

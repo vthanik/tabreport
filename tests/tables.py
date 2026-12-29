@@ -50,7 +50,7 @@ def demo():
     return (
         tr.Report(tr.data.demographics(), columns={"stat_label": "Statistic", **ARMS})
         .title("Table 14.1.1", "Demographics", "Safety Population")
-        .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254})
+        .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254})
         .groups("variable")
         .footnote("Percentages are based on the number of subjects in each arm.")
     )
@@ -114,7 +114,7 @@ def ae():
             "Adverse Events by SOC and Preferred Term",
             "Safety Population",
         )
-        .big_n(SAFETY)
+        .show_n(SAFETY)
         .style(columns="term", indent_by="indent_level")
         .style(rows={"row_type": "soc"}, bold=True)
         .page(keep_together="soc", keep_rows=(3, 2), continuation="(continued)")
@@ -133,7 +133,7 @@ def spans():
     return (
         tr.Report(tr.data.demographics(), columns=labels)
         .title("Table 14.1.1", "Demographics", "Safety Population")
-        .big_n(SAFETY)
+        .show_n(SAFETY)
         .spanners({"Treatment": ["placebo", {"Active drug": ["drug_50", "drug_100"]}]})
         .groups("variable")
     )
@@ -166,7 +166,7 @@ def by_sex():
     return (
         tr.Report(pressure(), columns={"stat_label": "Statistic", **ARMS})
         .title("Table 14.3.7", "Systolic Blood Pressure by Sex", "Safety Population")
-        .split_by("sex", label="Sex: {sex}", big_n=SEXES)
+        .split_by("sex", label="Sex: {sex}", show_n=SEXES)
         .groups("visit")
         .footnote("SD: standard deviation.")
     )

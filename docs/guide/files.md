@@ -34,7 +34,7 @@ report = (
         demo,
         columns={"stat_label": "Statistic", "placebo": "Placebo", "drug_50": "Drug 50"},
     )
-    .big_n({"placebo": 86, "drug_50": 96})
+    .show_n({"placebo": 86, "drug_50": 96})
     .groups("variable")
 )
 print(report.frame.head(4))

@@ -37,7 +37,7 @@ report.split_by("sex", label="Sex: {sex}", note="{sex_n} subjects.")
 report.split_by(
     "sex",
     label="Sex: {sex}",
-    big_n={
+    show_n={
         "F": {"placebo": 52, "drug_50": 55, "drug_100": 35},
         "M": {"placebo": 33, "drug_50": 41, "drug_100": 37},
     },

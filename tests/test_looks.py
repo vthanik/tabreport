@@ -557,7 +557,7 @@ def journal():
         .page(stripe="#EEEEEE", page_header={"right": "Page {page}"}, lines="grid")
         .pipe(tr.journal)
         .title("Table 1. Baseline characteristics")
-        .big_n({"placebo": 86})
+        .show_n({"placebo": 86})
         .groups("variable")
         .footnote("SD, standard deviation.")
     )

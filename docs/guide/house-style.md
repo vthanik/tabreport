@@ -41,7 +41,7 @@ Roman, horizontal lines only, no colours.
     tr.Report(demo, columns=columns)
     .pipe(tr.journal)
     .title("Table 1. Baseline characteristics")
-    .big_n({"placebo": 86, "drug_50": 96})
+    .show_n({"placebo": 86, "drug_50": 96})
     .groups("variable")
     .footnote("SD, standard deviation.")
 )

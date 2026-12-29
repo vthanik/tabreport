@@ -30,7 +30,7 @@ report.title("*Pharmacokinetics* at 5 mg/m^2^")
 ### Format a label and a footnote
 
 ```python
-tr.Report(pk, columns={"name": "Parameter", "value": tr.markdown("**Value**")}).footnote(
-    tr.markdown("See [the study](https://example.com).")
-)
+tr.Report(
+    pk, columns={"name": "Parameter", "value": tr.markdown("**Value**")}
+).footnote(tr.markdown("See [the study](https://example.com)."))
 ```

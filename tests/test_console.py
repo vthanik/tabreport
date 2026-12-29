@@ -21,7 +21,7 @@ def test_a_report_prints_its_table() -> None:
     report = (
         tr.Report(SEX, columns={"row": "", "a": "Placebo", "b": "Drug"})
         .title("Table 1")
-        .big_n({"a": 86, "b": 9})
+        .show_n({"a": 86, "b": 9})
         .groups("what")
         .spanners({"Both": ["a", "b"]})
         .footnote("SD: standard deviation.")

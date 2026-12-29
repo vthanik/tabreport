@@ -36,11 +36,11 @@ tr.Report(demo, columns=columns).title(
 
 ## The number of subjects
 
-`.big_n()` prints the number below the column label. `text=` changes how it is written, and
+`.show_n()` prints the number below the column label. `text=` changes how it is written, and
 `{n}` stands for [the number](placeholders.md).
 
 ```python
-report = report.big_n({"placebo": 86, "Total": 254}, text="(N={n})")
+report = report.show_n({"placebo": 86, "Total": 254}, text="(N={n})")
 report
 ```
 

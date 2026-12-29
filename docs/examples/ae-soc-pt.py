@@ -30,7 +30,7 @@ report = (
         "Safety Population",
     )
     .footnote("A subject is counted once in each row.")
-    .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254})
+    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254})
     .style(columns="term", indent_by="indent_level")
     .style(rows={"row_type": "soc"}, bold=True)
     .page(keep_together="soc", continuation="(continued)")

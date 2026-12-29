@@ -26,7 +26,7 @@ report = (
         "Table 14.1.5", "Demographic and Baseline Characteristics", "Safety Population"
     )
     .footnote("Percentages are based on the number of subjects in each arm.")
-    .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254})
+    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254})
     .groups("variable")
 )
 

@@ -191,8 +191,8 @@ def test_a_value_is_never_read_as_markdown_or_as_a_name():
 
 
 def test_numbers_of_subjects_by_section():
-    report = tr.Report(pd.DataFrame(SITES), columns=["x", "n"]).big_n({"n": 9, "x": 8})
-    report = report.split_by("site", big_n={"s1": {"n": 5}})
+    report = tr.Report(pd.DataFrame(SITES), columns=["x", "n"]).show_n({"n": 9, "x": 8})
+    report = report.split_by("site", show_n={"s1": {"n": 5}})
     first, second = tables_of(report)
     assert [c.plain for c in first.header[1].cells] == ["x\nN=8", "n\nN=9"]
     assert [c.plain for c in second.header[1].cells] == ["x\nN=8", "n\nN=5"]
@@ -213,7 +213,7 @@ def test_a_group_of_one_row_is_counted_in_its_section():
 
 def test_a_number_of_subjects_that_is_wide_in_one_section_only():
     report = tr.Report(pd.DataFrame(SITES), columns=["x", "n"])
-    report = report.split_by("site", big_n={"s1": {"n": 123456789}})
+    report = report.split_by("site", show_n={"s1": {"n": 123456789}})
     for table in tables_of(report):
         assert table.widths[1] * 72 >= len("N=123456789") * 5.4 + 2 * 5.4
 
@@ -237,8 +237,8 @@ def test_no_rows_and_no_split():
         (lambda r: r.split_by("sit"), "site"),
         (lambda r: r.split_by("site", label="{sitte}"), "sitte"),
         (lambda r: r.split_by("site", label="{x}"), "{x} has several values"),
-        (lambda r: r.split_by("site", big_n={"s3": {}}), "'s3', which is not in"),
-        (lambda r: r.split_by("site", big_n={"s1": {"y": 1}}), "'y'"),
+        (lambda r: r.split_by("site", show_n={"s3": {}}), "'s3', which is not in"),
+        (lambda r: r.split_by("site", show_n={"s1": {"y": 1}}), "'y'"),
         (lambda r: r.split_by("site").groups("site"), "both groups"),
         (lambda r: r.groups("site").split_by("site"), "both groups"),
     ],
@@ -253,7 +253,7 @@ def test_something_must_be_left_to_print():
     with pytest.raises(ValueError, match="no other column is left"):
         tr.Report(data, columns=["a", "b"]).groups("a").split_by("b")
     with pytest.raises(ValueError, match="'c' is not shown"):
-        tr.Report(data, columns=["a"]).split_by("b", big_n={"2": {"c": 1}})
+        tr.Report(data, columns=["a"]).split_by("b", show_n={"2": {"c": 1}})
 
 
 def test_the_text_of_a_report_names_what_is_hidden():
