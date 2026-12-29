@@ -59,8 +59,9 @@ def _table(table: Table, converted: bool, below: bool) -> str:
     if figure:  # As wide as on paper, or less if the screen has less room.
         box += f";max-width:{page.available:g}in;margin-left:auto;margin-right:auto"
     margin = {"left": "0 auto 0 0", "right": "0 0 0 auto"}.get(table.place, "0 auto")
+    # marimo makes a table a block, which then stands on the left.
     look = (
-        f"border-collapse:collapse;border:0;margin:{margin};"
+        f"display:table;border-collapse:collapse;border:0;margin:{margin};"
         f"{'width:100%;table-layout:fixed;' if figure else _OWN_WIDTH}"
         f"background:#FFFFFF;color:#000000;line-height:1.2;{font}"
     )
@@ -163,6 +164,8 @@ def _cell(cell: Cell, row: Row, table: Table, tag: str, short: bool) -> str:
         (side if own.pad_left is None else own.pad_left) + cell.indent * table.indent,
     ]
     look = {
+        # marimo gives headings the colour of its page: white, in the dark.
+        **({"color": "#000000"} if tag == "th" else {}),
         "padding": " ".join(f"{pad:g}pt" for pad in pads),
         "border": "0",
         "text-align": "left",

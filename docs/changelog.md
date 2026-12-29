@@ -4,6 +4,8 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **Tables look right in marimo.** Inside `mo.md()`, column labels were white on white in a
+  dark notebook, and the table stood on the left. [How to use it](guide/notebooks.md#in-marimo).
 - **A 0 from a SAS transport file prints as 0.** `pandas.read_sas()` reads a 0 in an XPT file
   as `5.397605346934028e-79`. Every number that is nearer to 0 than `1e-70` is now 0: in the
   cells, before `format=`, and in the conditions of `rows=` and `cells=`.

@@ -76,6 +76,7 @@ class Made(dict[str, str]):
 def table(report: tr.Report) -> str:
     """The table as it is, on the background of the site."""
     html = str(report._repr_html_()).replace("background:#FFFFFF;color:#000000;", "")
+    html = html.replace('style="color:#000000;padding', 'style="padding')
     html = re.sub(r"([\w-]+):([^;\"]*?)(#[0-9A-F]{6})", _night, html)
     # Without a class, the site puts a table in a box of its own, with a scrollbar.
     html = html.replace("<table ", '<table class="is-made" ')

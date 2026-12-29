@@ -1,4 +1,4 @@
-# Jupyter and Quarto
+# Jupyter, marimo and Quarto
 
 You do not have to save a file to see a table. End a cell with the report, and the table is
 shown below it. The tables on this site are made in this way.
@@ -26,6 +26,36 @@ A table that is wider than the screen can be moved sideways. It shows no scrollb
 
 If you want the file and not the view, end the cell with `.save("demo.pdf");`. The
 semicolon at the end hides the view.
+
+## In marimo
+
+End a cell with the report, as in Jupyter. The table stands on white paper, also when the
+notebook is dark.
+
+To put a table between words, `mo.as_html()` turns the report into something that `mo.md()`
+can hold:
+
+```{.python .skip}
+import marimo as mo
+
+mo.md(f"""
+## Who took part
+
+The groups are alike in age and sex.
+
+{mo.as_html(report)}
+""")
+```
+
+A button that makes the Word file, and keeps nothing on the disk:
+
+```{.python .skip}
+import io
+
+buffer = io.BytesIO()
+report.save(buffer, format="docx")
+mo.download(buffer.getvalue(), filename="demographics.docx")
+```
 
 ## In a Quarto document
 
