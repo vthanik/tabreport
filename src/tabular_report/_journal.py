@@ -26,6 +26,7 @@ def journal(report: Report) -> Report:
     lines = dict.fromkeys(("top", "header", "bottom", "spanner"), _LINE)
     return (
         report._with(numbers="center")
+        ._inside(lambda one: one._with(numbers="center"))
         .page(
             orientation="portrait",
             font="Times New Roman",

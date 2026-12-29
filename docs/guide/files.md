@@ -134,6 +134,10 @@ numbers go on from table to table.
 With `data=True`, each table gets a CSV file with its place in the list: `all-1.csv`,
 `all-2.csv` and `all-3.csv`. A figure in the list has none.
 
+To put several of them on the **same** page, use
+[`tr.one_page()`](figures.md#a-figure-and-a-table-on-one-page). With `data=True`, each table of
+that page gets a CSV file too: `page-1.csv` for the first part, `page-2.csv` for the second.
+
 ## Fonts
 
 The widths of the columns come from a list inside the package, so Word and RTF files need no

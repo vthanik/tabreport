@@ -114,11 +114,17 @@ class _Rows:
 
 
 def resolve(
-    data: Frame, says: Settings, lined_up: bool = True, fitted: bool = True
+    data: Frame,
+    says: Settings,
+    lined_up: bool = True,
+    fitted: bool = True,
+    known: dict[str, str] | None = None,
 ) -> tuple[Table, ...]:
     """``lined_up``: numbers get the spaces that put them below each other.
 
     ``fitted``: the columns are made as wide as the page allows.
+
+    ``known``: the marks that other tables on the same page have.
     """
     page = says.page
     shown = says.shown
@@ -144,6 +150,7 @@ def resolve(
         levels(says, shown),
         Body(order, [(p.start, p.stop) for p in sections], found.starts, found.flat),
         note,
+        known,
     )
     for column in columns:
         column.labels = [marks.add(t, "header", column.name) for t in column.labels]
@@ -231,6 +238,7 @@ def notes_page(says: Settings, table: Table) -> Table:
         body=tuple(Row((Cell(one.text, one.look),)) for one in looks),
         notes=(),
         panel=0,
+        strips=(),
     )
 
 

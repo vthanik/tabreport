@@ -25,11 +25,15 @@ _COLONS = {"left": ":---", "center": ":---:", "right": "---:"}
 
 def render(tables: Sequence[Table]) -> bytes:
     """Sections of one table become one table, with a line above each section."""
-    parts = [_table(list(group)) for _, group in groupby(tables, _frame)]
+    parts = _parts(tables)
     lines = parts[0]
     for part in parts[1:]:
         lines += _RULE + part
     return ("\n".join(lines) + "\n").encode()
+
+
+def _parts(tables: Sequence[Table]) -> list[list[str]]:
+    return [_table(list(group)) for _, group in groupby(tables, _frame)]
 
 
 def _frame(table: Table) -> object:
@@ -57,6 +61,10 @@ def _table(sections: list[Table]) -> list[str]:
         out += ["# " + _text(text, replace(look, bold=None)) for text, look in titles]
         # Without titles of our own no gap is set, but a table needs one.
         out += [""] * (first.gaps.title_below if first.titles else 1)
+    if first.strips:
+        for part in _parts(first.every[1:]):
+            out += [*([""] if out and out[-1] else []), *part]
+        return out + _end(first)
     if any(row.kind == "figure" for row in first.body):
         return [*out, *_figure(first.body[0].cells[0]), *_end(first)]
     heads = [_labels(table) for table in sections]
@@ -98,11 +106,21 @@ def _figure(cell: Cell) -> list[str]:
     return [f'<div align="{cell.look.align}">{pictures}</div>']
 
 
+def lines_above(table: Table) -> str:
+    """The titles for a file that Quarto makes."""
+    lines = "\\\n".join(_text(one.text, one.look) for one in table.titles)
+    return f'::: {{style="text-align: center"}}\n{lines}\n:::' if lines else ""
+
+
+def lines_below(table: Table) -> list[str]:
+    """The notes for a file that Quarto makes."""
+    return [_start(_text(note.text, note.look)) for note in table.notes]
+
+
 def figures(tables: Sequence[Table]) -> str:
     """Figures for a file that Quarto makes. Its other formats know no HTML."""
     out = []
     for table in tables:
-        lines = "\\\n".join(_text(one.text, one.look) for one in table.titles)
         image = table.body[0].cells[0].text[0].image
         if image is None:  # A page with notes.
             out.append("\n\n".join(_text(r.cells[0].text, PLAIN) for r in table.body))
@@ -110,10 +128,10 @@ def figures(tables: Sequence[Table]) -> str:
         data = base64.b64encode(image.data).decode("ascii")
         about = _plain(Piece(image.alt)).replace('"', "&quot;")
         out += [
-            f'::: {{style="text-align: center"}}\n{lines}\n:::' if lines else "",
+            lines_above(table),
             f"![](data:image/{image.kind};base64,{data})"
             f'{{width={image.width / 72:.2f}in fig-align="center" fig-alt="{about}"}}',
-            *(_start(_text(note.text, note.look)) for note in table.notes),
+            *lines_below(table),
         ]
     return "\n\n".join(part for part in out if part)
 

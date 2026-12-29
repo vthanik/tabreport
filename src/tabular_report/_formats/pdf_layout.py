@@ -5,8 +5,9 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
+from itertools import chain
 
-from .._errors import InputError
+from .._errors import InputError, too_high
 from .._measure import em
 from .._model import Band as Edge
 from .._model import (
@@ -125,6 +126,9 @@ class Layout:
     """The same for the page header."""
     foot: float
     """Height of the page footer."""
+    parts: tuple[tuple[tuple[Band, ...], float, float], ...] = ()
+    """The rows of each part of a page from ``one_page()``, and how far it stands from
+    the left margin and below ``top``."""
 
 
 def lay_out(table: Table) -> Layout:
@@ -152,7 +156,6 @@ def lay_out(table: Table) -> Layout:
         return tuple(_spans([_band(row, edges, table, least) for row in done]))
 
     first, later = head(table.panel > 0), head(True)
-    body = _spans(_nested(table, edges, least))
     top, right, bottom, left = (m / 20 for m in page.margin_twips)
     width, height = (t / 20 for t in page.twips)
     # A table that is too wide starts at the margin, so nothing is lost on the left.
@@ -167,8 +170,33 @@ def lay_out(table: Table) -> Layout:
         top = max(top, page_top + _height(page_edge(table, table.page_header)))
     foot = _height(page_edge(table, table.page_footer))
     room = height - top - bottom - foot - _height((*later, *notes))
+    if table.strips:
+        parts = _placed(table, _height(first), room, least)
+        return Layout(first, later, ((),), notes, start, top, page_top, foot, parts)
+    body = _spans(_nested(table, edges, least))
     pages = _closed(_pages(body, room))
     return Layout(first, later, pages, notes, start, top, page_top, foot)
+
+
+def _placed(
+    table: Table, down: float, room: float, least: float
+) -> tuple[tuple[tuple[Band, ...], float, float], ...]:
+    """Put the parts of a page below and beside each other, ``down`` from the top."""
+    out = []
+    end = down + room
+    for strip in table.strips:
+        down += strip.gap * least
+        heights = [0.0]
+        for one in strip.tables:
+            part = lay_out(one)
+            bands = tuple(chain(part.head, *part.pages))
+            left = (one.page.margins[3] - table.page.margins[3]) * 72 + part.left
+            out.append((bands, left, down))
+            heights.append(_height(bands))
+        down += max(heights)
+    if down > end + 1e-6:
+        raise too_high(down - end)
+    return tuple(out)
 
 
 def _height(bands: Sequence[Band]) -> float:

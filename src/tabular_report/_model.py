@@ -16,6 +16,8 @@ Kind = Literal["body", "group", "blank", "spanner", "section", "title", "figure"
 Script = Literal["super", "sub"]
 Field = Literal["page", "npages"]
 
+BESIDE = 0.25
+"""Inches between two parts beside each other."""
 INK = "#212529"
 """Colour of the rules. Formats that have an automatic colour may use that."""
 GREY = "#ADB5BD"
@@ -225,6 +227,14 @@ class Table:
     columns that did not fit beside the first ones, or with more rows."""
     foot: int = 0
     """How many of the last rows of the body are notes, as ``great_tables`` has them."""
+    strips: tuple[Strip, ...] = ()
+    """The parts of a page from ``one_page()``, from top to bottom. Such a table has
+    only titles and notes of its own, no header and no body."""
+
+    @property
+    def every(self) -> tuple[Table, ...]:
+        """This table and those inside it."""
+        return (self, *(table for strip in self.strips for table in strip.tables))
 
     @property
     def name(self) -> str:
@@ -241,4 +251,24 @@ class Table:
         for width in self.widths:
             at += width * 1440
             out.append(round(at))
+        return tuple(out)
+
+
+@dataclass(frozen=True, slots=True)
+class Strip:
+    """Tables beside each other, or only one.
+
+    The margins of the page of each one are the edges of its place.
+    """
+
+    tables: tuple[Table, ...]
+    gap: int = 0
+    """Empty lines above."""
+
+    @property
+    def columns(self) -> tuple[float, ...]:
+        """The width of each place in inches, and of the space between two."""
+        out: list[float] = []
+        for table in self.tables:
+            out += [BESIDE] * bool(out) + [table.page.available]
         return tuple(out)

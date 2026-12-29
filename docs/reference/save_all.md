@@ -3,6 +3,7 @@
 ## See also
 
 - [`Report.save`](save.md) saves a single report, at the end of its chain.
+- [`one_page`](one_page.md) prints several reports on the same page.
 - [`figure`](figure.md) creates a report from a plot.
 - [Files](../guide/files.md) in the guide.
 

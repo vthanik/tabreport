@@ -7,12 +7,13 @@ import re
 import tempfile
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import replace
+from itertools import chain
 from pathlib import Path
 from typing import IO, TYPE_CHECKING, Any, Literal, cast, get_args
 
 import narwhals as nw
 
-from . import _direct, _figure, _values
+from . import _direct, _figure, _one_page, _values
 from ._bands import as_band
 from ._colors import as_hex
 from ._errors import InputError, TabularReportError, warn
@@ -20,10 +21,11 @@ from ._frame import Frame
 from ._great_tables import Styled, from_great_tables, lay_out
 from ._lines import as_border, as_lines
 from ._measure import FAMILIES, family
-from ._model import Align, Table, VAlign
+from ._model import Align, Page, Table, VAlign
 from ._quarto import can_click, in_quarto, quarto_target
 from ._resolve import notes_page, resolve
 from ._settings import (
+    AROUND,
     COLUMN_ONLY,
     SPACING,
     Note,
@@ -66,8 +68,6 @@ _ACCEPTS: dict[Part, tuple[str, ...]] = {
 """What ``style()`` can change in each part."""
 _WITH_ROWS = ("body", "group", "section")
 _WITH_COLUMNS = ("body", "header", "spanner", "group")
-_AROUND = ("title", "footnote", "page_header", "page_footer")
-"""The parts that a figure has too."""
 
 
 class Report:
@@ -110,7 +110,7 @@ class Report:
             a column twice, or if ``columns`` is used with a ``great_tables`` table.
     """
 
-    __slots__ = ("_figure", "_frame", "_says", "_styled")
+    __slots__ = ("_figure", "_frame", "_parts", "_says", "_styled")
 
     def __init__(
         self,
@@ -118,6 +118,7 @@ class Report:
         columns: Mapping[str, str] | Sequence[str] | None = None,
     ) -> None:
         self._figure: _figure.Figure | None = None
+        self._parts: _one_page.Parts = ()
         data, said = _direct.unpacked(data, _direct.TABLE)
         columns = said.get("columns") if columns is None else columns
         if isinstance(data, Report):
@@ -141,13 +142,18 @@ class Report:
         columns: Mapping[str, str] | Sequence[str] | None,
     ) -> None:
         """Become a copy of a finished report. What is said here wins."""
-        self._styled, self._figure = other._styled, other._figure
-        if self._styled is None and self._figure is None:
-            self._frame = other._frame
+        self._copy(other)
         self._says = _over(other._says, said)
         if columns is not None:
             self._need_frame("Report(columns=)")
             self._says = replace(self._says, columns=self._labelled(columns))
+
+    def _copy(self, other: Report) -> None:
+        """Take what the other holds."""
+        self._styled, self._figure = other._styled, other._figure
+        self._parts = other._parts
+        if hasattr(other, "_frame"):
+            self._frame = other._frame
 
     def _labelled(
         self, columns: Mapping[str, str] | Sequence[str] | None
@@ -176,9 +182,7 @@ class Report:
 
     def _with(self, **changes: Any) -> Report:
         new = object.__new__(type(self))
-        new._styled, new._figure = self._styled, self._figure
-        if self._styled is None and self._figure is None:
-            new._frame = self._frame
+        new._copy(self)
         new._says = replace(self._says, **changes)
         return new
 
@@ -192,6 +196,17 @@ class Report:
             raise _styled(step)
         if self._figure is not None:
             raise InputError(f"{step} is for a table, and this is a figure.")
+        if self._parts:
+            raise InputError(
+                f"{step} is for a table, and this is a page with several parts. Use "
+                "it on the table before tr.one_page()."
+            )
+
+    def _inside(self, change: Callable[[Report], Report]) -> Report:
+        """The same step for each part of a page."""
+        new = self._with()
+        new._parts = tuple(tuple(map(change, row)) for row in self._parts)
+        return new
 
     def __repr__(self) -> str:
         """The table as text. A terminal and ``print()`` show it."""
@@ -203,8 +218,9 @@ class Report:
             what = f"{count} figures" if count > 1 else "1 figure"
             return "\n".join([f"<Report: {what}>", *(f"  {t}" for t in says.titles)])
         page = replace(says.page, font="Courier New")  # Every letter is equally wide.
-        text = render(self._with(page=page)._whole(panels=False), says.view)
-        if self._styled is not None:
+        whole = self._with(page=page)._whole(panels=False, drawn=False)
+        text = render(whole, "all" if self._parts else says.view)
+        if self._styled is not None or self._parts:
             return text
         used = {*says.shown, *says.groups, says.split.column if says.split else None}
         hidden = [n for n in self._data.names if n not in used]
@@ -561,7 +577,7 @@ class Report:
             TabularReportError: If a column does not exist, if a property does not apply
                 to the selected part, or if nothing is set.
         """
-        if self._figure is None or part not in _AROUND:
+        if (self._figure is None and not self._parts) or part not in AROUND:
             self._need_frame(f"style({'' if part is None else f'part={part!r}'})")
         said = {
             "bold": bold,
@@ -789,7 +805,8 @@ class Report:
             ("empty_text", empty_text),
         ):
             # A house style for tables can be used for a figure, which has no rows.
-            if value is not None and self._figure is None:
+            # A page gives these settings to its tables.
+            if value is not None and self._figure is None and not self._parts:
                 self._need_frame(f"page({name}=)")
         changes: dict[str, Any] = {}
         if size is not None:
@@ -876,7 +893,25 @@ class Report:
             breaks["footnote_marks"] = _one_of(footnote_marks, kinds, "footnote_marks")
         if empty_text is not None:
             breaks["empty_text"] = _lines((empty_text,), "page()")[0]
-        return self._with(page=page, **breaks)
+        new = self._with(page=page, **breaks)
+        if not self._parts:
+            return new
+        text = {"font": font, "font_size": font_size, "place": place}
+        rows = {
+            "row_height": row_height,
+            "lines": lines,
+            "spacing": spacing,
+            "stripe": stripe,
+            "full_width": full_width,
+            "decimal_mark": decimal_mark,
+            "empty_text": empty_text,
+        }
+
+        def change(one: Report) -> Report:
+            # A great_tables table is finished, so it takes only the first three.
+            return one.page(**cast(Any, text if one._styled else text | rows))
+
+        return new._inside(change)
 
     def _panels(self, panels: Any) -> int | tuple[tuple[str, ...], ...]:
         """A number of pages, or the columns of each page."""
@@ -1030,8 +1065,8 @@ class Report:
             TabularReportError: If ``rows`` is neither a positive whole number nor
                 ``"all"``, or if the report holds a figure.
         """
-        if self._figure is not None:
-            raise InputError("view() is for a table, and this is a figure.")
+        if self._figure is not None or self._parts:
+            self._need_frame("view()")
         if rows != "all" and not _is_count(rows):
             raise InputError(
                 f"view(): rows= is a number from 1 up, such as 30, or 'all', "
@@ -1088,6 +1123,11 @@ class Report:
                     "A figure has no printed values, so there is no data to give."
                 )
             return self._figure.frame
+        if self._parts:
+            raise InputError(
+                "This page has several parts. Use .frame of each table, or save them "
+                "all: .save('page.pdf', data=True)."
+            )
         if self._styled is not None:
             values = _values.of_html(self._styled.table)
             return _values.as_frame(values, self._styled.library)
@@ -1097,15 +1137,19 @@ class Report:
             values = replace(values, rows=[])  # Else the words that say so.
         return _values.as_frame(values, nw.get_native_namespace(self._data.frame))
 
-    def _whole(self, panels: bool = True) -> tuple[Table, ...]:
+    def _whole(self, panels: bool = True, drawn: bool = True) -> tuple[Table, ...]:
         """The table for a screen: no pages, and the panels below each other.
 
         Without ``panels`` it is one table for Markdown, where a column has no width.
+        Without ``drawn``, the plots of a page with several parts are only named.
         """
         says = self._says
         says = replace(
             says, last_notes=(*says.last_notes, *says.own_notes), own_notes=()
         )
+        if self._parts:
+            says = replace(says, last_notes=(*self._says.last_notes, *self._own_notes))
+            return (_one_page.lay_out(self._parts, says, panels, drawn),)
         if self._figure is not None:
             return _figure.lay_out(self._figure, says)
         if self._styled is not None:
@@ -1115,8 +1159,28 @@ class Report:
             return resolve(self._data, says)
         return resolve(self._data, replace(says, panels=1), fitted=False)
 
+    @property
+    def _own_notes(self) -> tuple[str, ...]:
+        """The notes on a page of their own, first those of the parts."""
+        inside = (one._own_notes for row in self._parts for one in row)
+        return tuple(dict.fromkeys([*chain(*inside), *self._says.own_notes]))
+
+    def _tables(
+        self, says: Settings, known: dict[str, str], fitted: bool
+    ) -> tuple[Table, ...]:
+        """This table as a part of a page. ``known`` holds the marks of the others."""
+        if self._styled is not None:
+            return lay_out(self._styled, says, screen=not fitted)
+        if not fitted:
+            says = replace(says, rows_per_page=None, panels=1)
+        return resolve(self._data, says, fitted=fitted, known=known)
+
     def _paged(self, says: Settings) -> tuple[Table, ...]:
-        if self._figure is not None:
+        tables: tuple[Table, ...]
+        if self._parts:
+            says = replace(says, own_notes=self._own_notes)
+            tables = (_one_page.lay_out(self._parts, says),)
+        elif self._figure is not None:
             tables = _figure.lay_out(self._figure, says)
         elif self._styled is not None:
             tables = lay_out(self._styled, says)
@@ -1132,9 +1196,11 @@ class Report:
         from ._formats.html_pages import pages
 
         target = quarto_target()
-        if self._figure is not None:
-            _figure.close(self._figure)
-        if target == "docx" or (self._figure and target not in ("", "html")):
+        for one in (self, *chain(*self._parts)):
+            if one._figure is not None:
+                _figure.close(one._figure)
+        drawn = self._figure or self._parts
+        if target == "docx" or (drawn and target not in ("", "html")):
             return None
         if target in ("pdf", "latex", "beamer"):
             warn(
@@ -1144,7 +1210,7 @@ class Report:
         tables, size = self._whole(), self._says.view
         # A document holds the whole table, so pages are only for who asks for them.
         document = in_quarto() and not (size and can_click())
-        if self._figure is None and size != "all" and not document:
+        if not drawn and size != "all" and not document:
             found = pages(tables, size)
             if found:
                 return by_page(tables, found)
@@ -1153,17 +1219,41 @@ class Report:
     def _repr_markdown_(self) -> str | None:
         """A real Word table, if Quarto makes a Word file. A figure for all files."""
         target = quarto_target()
-        if target in ("", "html") or (self._figure is None and target != "docx"):
+        drawn = self._figure or self._parts
+        if target in ("", "html") or (not drawn and target != "docx"):
             return None
         from ._formats.docx import fragment
         from ._formats.md import figures
 
         # Quarto's own page is upright, with the same margins as ours.
         page = replace(self._says.page, orientation="portrait")
+        if self._parts:
+            return self._parts_for_quarto(page, target)
         tables = self._paged(replace(self._says, page=page))
         if self._figure is not None:
             return figures(tables)
         return f"```{{=openxml}}\n{fragment(tables)}\n```"
+
+    def _parts_for_quarto(self, page: Page, target: str) -> str:
+        """The parts below each other, because a table cannot stand beside a figure."""
+        from ._formats.docx import fragment
+        from ._formats.html import fragment as html
+        from ._formats.md import figures, lines_above, lines_below
+
+        parts = tuple((one,) for row in self._parts for one in row)
+        says = replace(
+            self._says, page=page, last_notes=(*self._says.last_notes, *self._own_notes)
+        )
+        whole = _one_page.lay_out(parts, says, endless=True)
+        out = [lines_above(whole)]
+        for table in whole.every[1:]:
+            if table.body[0].kind == "figure":
+                out.append(figures([table]))
+            elif target == "docx":
+                out.append(f"```{{=openxml}}\n{fragment([table])}\n```")
+            else:  # Quarto makes a table of its own out of it.
+                out.append(f"```{{=html}}\n{html([table], converted=True)}\n```")
+        return "\n\n".join(filter(None, [*out, *lines_below(whole)]))
 
     def save(
         self,
@@ -1291,7 +1381,7 @@ def figure(
         return new
     source = None if held is plot else plot
     new = object.__new__(Report)
-    new._styled = None
+    new._styled, new._parts = None, ()
     if isinstance(held, list | tuple) and any(map(_direct.tells, held)):
         pairs = [_direct.unpacked(one, _direct.FIGURE) for one in held]
         many = [(one, each) for some, each in pairs for one in _figure.as_plots(some)]
@@ -1300,6 +1390,84 @@ def figure(
     new._figure = _figure.Figure(_figure.as_plots(held), source=source, **own)
     new._says = _over(Settings(columns=()), said)
     return new
+
+
+def one_page(
+    parts: Sequence[Report | SupportsReport | Sequence[Report | SupportsReport]],
+) -> Report:
+    """Print several tables and figures together on one page.
+
+    The parts share one title and one set of footnotes::
+
+        tr.one_page([figure, table]).title("Figure 1").save("figure.pdf")
+
+    The parts of a list stand below each other. A list inside the list puts its parts
+    beside each other: ``tr.one_page([[figure, table]])``.
+
+    A figure becomes smaller until the tables fit, but its letters never become smaller
+    than 6.5 points. Give a figure its ``width`` and ``height`` to choose the size
+    yourself. A table keeps its size. If it stands beside another part, its text may
+    wrap.
+
+    - ``title()`` sets the title of the page. A part that has a title of its own keeps
+      it, directly above the part.
+    - The footnotes of all parts are printed once below the page, and the marks go on
+      from part to part. Several lines that start with ``Abbreviations:`` become one
+      sorted line, the last one.
+    - The paper, the page header and the page footer are those of the first part that
+      sets them. ``page()`` on the result changes them, and also the font and the lines
+      of all tables.
+
+    Args:
+        parts: The tables and figures, from top to bottom. Each one is a report from
+            ``tr.Report()`` or ``tr.figure()``, or a result of a package that defines
+            ``__tabular_report__()``. A list inside the list holds the parts of one row,
+            from left to right.
+
+    Returns:
+        A report that holds the page. ``title()``, ``footnote()`` without a target,
+        ``page()``, ``pipe()`` and ``save()`` work on it, and so does ``style()`` with
+        ``part="title"``, ``"footnote"``, ``"page_header"`` or ``"page_footer"``.
+
+    Raises:
+        TabularReportError: If ``parts`` is not a list of tables and figures. When the
+            page is saved or displayed: if the parts do not fit on one page, or if a
+            part has several pages of its own.
+    """
+    # A result of a package can be a list too, but it is one part.
+    alone = _direct.tells(parts) or not isinstance(parts, list | tuple)
+    rows = [] if alone else [_beside_each_other(one) for one in parts]
+    if not rows or not all(rows):
+        raise InputError(
+            "one_page() needs a list of tables and figures: tr.one_page([figure, "
+            "table]). A list inside the list puts them beside each other: "
+            "tr.one_page([[figure, table]])."
+        )
+    every = tuple(tuple(map(_part, row)) for row in rows)
+    new = object.__new__(Report)
+    new._styled, new._figure, new._parts = None, None, every
+    new._says = _one_page.settings(every)
+    return new
+
+
+def _beside_each_other(one: Any) -> Sequence[Any]:
+    many = isinstance(one, list | tuple) and not _direct.tells(one)
+    return cast(Sequence[Any], one) if many else (one,)
+
+
+def _part(one: Any) -> Report:
+    if not isinstance(one, Report) and not _direct.tells(one):
+        raise InputError(
+            f"one_page(): {type(one).__name__!r} is not a table or a figure of this "
+            "package. Use tr.Report(...) for data and tr.figure(...) for a plot."
+        )
+    report = _as_report(one)
+    if report._parts:
+        raise InputError(
+            "one_page(): a page cannot stand inside another. Put all parts in one "
+            "list: tr.one_page([a, [b, c]])."
+        )
+    return report
 
 
 def save(
@@ -1384,7 +1552,7 @@ def _save(
             made[kind] = _render(tables, kind)
     written = [
         (
-            path.with_stem(f"{path.stem}-{number}") if number else path,
+            path.with_stem(f"{path.stem}{number}"),
             _values.written(frame, path.suffix[1:].lower()),
         )
         for path, number, frame in values
@@ -1417,16 +1585,22 @@ def _beside(data: Any, paths: Sequence[Path]) -> list[Path]:
     return [_in_folder(path)]
 
 
-def _frames(reports: Sequence[Report], numbered: bool) -> list[tuple[int, Any]]:
-    """The printed values of each table, with its place in the list."""
-    if not numbered:
-        return [(0, reports[0].frame)]
-    tables = [
-        (i, one)
-        for i, one in enumerate(reports, 1)
+def _frames(reports: Sequence[Report], numbered: bool) -> list[tuple[str, Any]]:
+    """The printed values of each table, with its place in the list: ``"-2"``.
+
+    In a page with several parts, their place in the page follows: ``"-2-1"``.
+    """
+    tables = []
+    for i, one in enumerate(reports, 1):
+        place = f"-{i}" if numbered else ""
+        inside = enumerate(chain(*one._parts), 1)
+        tables += [(f"{place}-{n}", part) for n, part in inside] or [(place, one)]
+    found = [
+        (place, one)
+        for place, one in tables
         if one._figure is None or one._figure.frame is not None
     ]
-    return [(i, one.frame) for i, one in tables or [(1, reports[0])]]
+    return [(place, one.frame) for place, one in found or tables[:1]]
 
 
 def _in_folder(path: Path) -> Path:

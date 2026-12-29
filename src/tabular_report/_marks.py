@@ -50,7 +50,12 @@ def find_marks(
     levels: Sequence[Sequence[tuple[Spanner | None, tuple[str, ...]]]],
     body: Body,
     look: Look,
+    known: dict[str, str] | None = None,
 ) -> Marks:
+    """``known``: notes of other tables on this page, with their marks.
+
+    New ones are added.
+    """
     out = Marks()
     found = []
     for note in says.marked:
@@ -60,7 +65,7 @@ def find_marks(
         else:
             warn(f"footnote(): {note.text!r} marks nothing, so it is left out.")
     found.sort(key=lambda one: one[0])
-    known: dict[str, str] = {}
+    known = {} if known is None else known
     for _, note, places in found:
         mark = known.get(note.text)
         if mark is None:

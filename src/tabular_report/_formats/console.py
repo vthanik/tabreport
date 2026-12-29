@@ -24,6 +24,12 @@ def render(tables: Sequence[Table], rows: int | str | None) -> str:
     """All sections below each other. Titles and notes stand once if they are equal."""
     out: list[str] = []
     for i, table in enumerate(tables):
+        if table.strips:
+            inside = render(table.every[1:], rows).splitlines()
+            width = max(map(len, inside), default=0)
+            out += [*_lines(table.titles, width), *inside]
+            out += _lines(table.notes, max(width, 70), "left")
+            continue
         before = tables[i - 1] if i else None
         after = tables[i + 1] if i + 1 < len(tables) else None
         grid = _grid(table, rows)

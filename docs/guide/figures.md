@@ -69,12 +69,63 @@ figures = [tr.figure(plot).title("Figure 3", name) for name, plot in plots.items
 tr.save([table, *figures], "all.pdf", "all.docx")
 ```
 
+## A figure and a table on one page
+
+Some figures need a table with their numbers. `tr.one_page()` prints both on the same page, with one
+title and one set of notes. Give it a list, and the parts stand below each other:
+
+```python
+import pandas as pd
+
+numbers = pd.DataFrame(
+    {"visit": ["Baseline", "Week 8", "Week 16"], "mean": [75.7, 73.4, 72.4]}
+)
+table = tr.Report(numbers, columns={"visit": "Visit", "mean": "Mean (mmHg)"})
+
+page = tr.one_page([tr.figure(plot), table]).title(
+    "Figure 2", "Mean Diastolic Blood Pressure"
+)
+page
+```
+
+To print them beside each other, put a second list inside the first:
+
+```{.python .pages}
+tr.one_page([[tr.figure(plot), table]]).title("Figure 2", "Mean Diastolic Blood Pressure")
+```
+
+What happens to the parts:
+
+- The figure gets smaller until the table fits, but its letters never get smaller than 6.5 points.
+  Say `tr.figure(plot, width=4, height=2.5)` to choose the size yourself.
+- The notes of all parts stand together below the page, each of them once. If several parts have
+  a line that starts with `Abbreviations:`, you get one line with all of them from A to Z, below
+  the other notes.
+- The marks of the notes go on from part to part, so an `a` means the same on the whole page.
+- A title of a part stays directly above that part. `.title()` after `tr.one_page()` is the
+  title of the page.
+- The paper and the page header are those of the first part that has them. `.page()` after
+  `tr.one_page()` changes the whole page, also the font and the lines of the tables.
+
+!!! note "When the parts do not fit"
+
+    You get an error that says how much room is missing and what you can do. For a tall page, try
+    `.page(orientation="portrait")` or `.page(font_size=8)`. A long table needs pages of its own:
+    save both with [`tr.save([figure, table], "all.pdf")`](../reference/save_all.md).
+
+In a Markdown file and in a Quarto document for Word, the parts always stand below each other. In a
+Quarto document, Word breaks the pages.
+
 ## Which steps work
 
 `.title()`, `.footnote("text")`, `.page()`, `.pipe()` and `.save()` work as for a table.
 `.style()` works with `part="title"`, `"footnote"`, `"page_header"` and `"page_footer"`.
 You can use the [house style](house-style.md) of your tables too: what it says about rows
 and lines does nothing here.
+
+The same steps work after `tr.one_page()`. There, what `.page()` says about rows and lines goes to
+the tables. Steps for one table, such as `.groups()`, belong to that table before you give it to
+`tr.one_page()`.
 
 ## In words
 

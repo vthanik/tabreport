@@ -53,7 +53,7 @@ EXAMPLES = {
         "Adverse events": "ae-overview ae-soc-pt ae-severity ae-grade "
         "ae-events ae-exposure-adjusted ae-subgroup deaths",
         "Laboratory": "change-from-baseline lab-shift lab-grade lab-marked",
-        "Vital signs and ECG": "vital-signs ecg figure",
+        "Vital signs and ECG": "vital-signs ecg figure figure-with-table",
         "Pharmacokinetics": "pk-parameters",
         "Listings": "listing listing-disposition listing-concentrations "
         "listing-adverse-events listing-laboratory listing-ecg listing-pages "
@@ -73,7 +73,7 @@ REFERENCE = {
     "starting": (
         "Create a report",
         "Turn a data frame, a `great_tables` table or a plot into a report.",
-        "report figure",
+        "report figure one_page",
     ),
     "texts": (
         "Titles, headings and notes",
@@ -290,6 +290,7 @@ def example(name: str) -> tuple[str, list[list[str]], str, Made]:
     parts = [f"---\nhide: [toc]\n---\n\n# {title}", words]
     if cut:
         what = "figure" if "tr.figure(" in chain else "table"
+        what = "page" if "tr.one_page(" in chain else what
         parts += [listing(data), f"Make the {what}:"]
     parts.append(listing(cut + chain))
     parts.append(made.put(view(saved[-1], into / name), f"examples-{name}"))

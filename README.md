@@ -141,6 +141,9 @@ report = tr.figure(plot).title("Figure 14.2.1", "Mean Diastolic Blood Pressure")
 
 <img src="https://vthanik.github.io/tabular-report/readme/figure.png" width="620" alt="A line plot of the mean blood pressure at three visits, with the title Figure 14.2.1 above it.">
 
+`tr.one_page([figure, table])` prints a figure and a table on the same page, with one title and one
+set of notes. `tr.one_page([[figure, table]])` prints them beside each other.
+
 `tr.save([first, second], "all.pdf")` puts several tables and figures in one file, with one
 count of the pages.
 

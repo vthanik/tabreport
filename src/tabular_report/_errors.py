@@ -38,3 +38,15 @@ def warn(message: str) -> None:
         frame = frame.f_back
         level += 1
     warnings.warn(message, TabularReportWarning, stacklevel=level)
+
+
+ALONE = "or save each on its own page: tr.save([a, b], 'all.pdf')"
+
+
+def too_high(missing: float, why: str = "") -> InputError:
+    """The error for a page of ``one_page()`` that is too full by so many points."""
+    return InputError(
+        f"one_page(): the parts are {max(missing / 72, 0.01):.2f} in too high for one "
+        f"page. {why}Use a smaller font, .page(font_size=8), smaller margins, portrait "
+        f"orientation or fewer rows, {ALONE}."
+    )

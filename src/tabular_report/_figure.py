@@ -21,6 +21,11 @@ from ._resolve import frame
 from ._settings import Settings
 from ._text import line
 
+LETTERS = 6.5
+"""A figure that shares its page gets no smaller than these letters, in points."""
+_PICTURE = 2 / 3
+"""How small a picture gets whose letters we cannot measure."""
+
 
 @dataclass(frozen=True, slots=True)
 class Figure:
@@ -101,14 +106,6 @@ def _is_plotnine(plot: Any) -> bool:
 
 def lay_out(figure: Figure, says: Settings) -> tuple[Table, ...]:
     """One finished table for each plot, with the plot as its only cell."""
-    look = Look(
-        align=figure.align,
-        valign=figure.valign,
-        pad_top=0,
-        pad_bottom=0,
-        pad_left=0,
-        pad_right=0,
-    )
     out = []
     for number, plot in enumerate(figure.plots, 1):
         said = figure.said[number - 1] if figure.said else {}
@@ -119,23 +116,103 @@ def lay_out(figure: Figure, says: Settings) -> tuple[Table, ...]:
             *said.get("last_footnotes", ()), *says.last_notes,
         )  # fmt: skip
         around = frame(says, titles, [line(text, "The footnote") for text in own])
-        wide, high = _room(around)
+        wide, high = room(around)
+        if high < 36:
+            raise InputError(
+                "The titles and footnotes leave no room for the figure. Use smaller "
+                "margins, a smaller font or fewer lines."
+            )
         alt = said.get("alt") if figure.alt is None else figure.alt
         if alt is None:
             alt = " ".join("".join(p.text for p in text) for text in titles)
-        width, height = _size(figure, _shape(plot), wide / 72, high / 72)
-        try:
-            data = _drawn(plot, width, height, figure.dpi)
-        except Exception as error:
-            which = f"plot {number}" if len(figure.plots) > 1 else "the plot"
-            raise InputError(f"figure(): {which} cannot be drawn: {error}") from error
-        image = Image(data, width * 72, height * 72, alt)
-        row = Row((Cell((Piece("", image=image),), look),), "figure", height=high)
-        out.append(replace(around, widths=(wide / 72,), body=(row,)))
+        size = _size(figure, _shape(plot), wide / 72, high / 72)
+        image = picture(figure, size, size, alt, number)
+        out.append(
+            replace(around, widths=(wide / 72,), body=(cell(figure, image, high),))
+        )
     return tuple(out)
 
 
-def _room(around: Table) -> tuple[float, float]:
+def cell(figure: Figure, image: Image, high: float) -> Row:
+    """The row that holds the plot, ``high`` points high."""
+    look = Look(
+        align=figure.align,
+        valign=figure.valign,
+        pad_top=0,
+        pad_bottom=0,
+        pad_left=0,
+        pad_right=0,
+    )
+    return Row((Cell((Piece("", image=image),), look),), "figure", height=high)
+
+
+Size = tuple[float, float]
+"""Width and height in inches."""
+
+
+def picture(
+    figure: Figure, size: Size, canvas: Size, alt: str, number: int = 1
+) -> Image:
+    """The plot drawn on ``canvas``, and printed in this size."""
+    part = size[0] / canvas[0]
+    try:
+        data = _drawn(figure.plots[number - 1], *canvas, figure.dpi * part)
+    except Exception as error:
+        which = f"plot {number}" if len(figure.plots) > 1 else "the plot"
+        raise InputError(f"figure(): {which} cannot be drawn: {error}") from error
+    return Image(data, size[0] * 72, size[1] * 72, alt)
+
+
+def most(figure: Figure, wide: float, high: float) -> Size:
+    """The size in this room. A size that is said stays, or is an error."""
+    return _size(figure, _shape(figure.plots[0]), wide, high)
+
+
+def canvas(figure: Figure, size: Size) -> Size:
+    """How large the plot is drawn, if ``size`` is the most it can have.
+
+    It is not drawn smaller than it was made: there its letters would run into each
+    other. So it gets smaller as a picture does, with all that is in it.
+    """
+    plot = figure.plots[0]
+    if isinstance(plot, bytes) or figure.width or figure.height:
+        return size
+    own = _shape(plot)
+    return own if own[0] < size[0] else size
+
+
+def least(figure: Figure, size: Size) -> Size:
+    """The smallest size in which the letters can still be read."""
+    if figure.width or figure.height:
+        return size
+    width, height = canvas(figure, size)
+    letters = _letters(figure.plots[0])
+    part = _PICTURE if letters is None else min(1.0, LETTERS / letters)
+    return width * part, height * part
+
+
+def _letters(plot: Any) -> float | None:
+    """The smallest letters of a plot in points. None if we cannot know it."""
+    if isinstance(plot, bytes):
+        return None
+    from matplotlib.text import Text
+
+    try:
+        made = plot.draw() if _is_plotnine(plot) else plot
+        made.draw_without_rendering()  # Only then has an axis its numbers.
+    except Exception as error:
+        raise InputError(f"figure(): the plot cannot be drawn: {error}") from error
+    sizes = [
+        float(text.get_fontsize())
+        for text in made.findobj(Text)
+        if text.get_visible() and text.get_text().strip()
+    ]
+    if made is not plot:
+        sys.modules["matplotlib.pyplot"].close(made)
+    return min(sizes, default=None)
+
+
+def room(around: Table) -> tuple[float, float]:
     """Width and height in points that titles, notes and page lines leave free.
 
     Counted as in R, so that a figure has the same size in every kind of file.
@@ -160,13 +237,7 @@ def _room(around: Table) -> tuple[float, float]:
         head = 1.4 * page.font_size * count
         empty += math.ceil(max(0.0, max(18.0, top - head) + head - top) / row)
     text = sum(_height(one, page, wide) for one in (*around.titles, *around.notes))
-    free = high - empty * row - text
-    if free < 36:
-        raise InputError(
-            "The titles and footnotes leave no room for the figure. Use smaller "
-            "margins, a smaller font or fewer lines."
-        )
-    return wide, free
+    return wide, high - empty * row - text
 
 
 def _height(one: Line, page: Page, room: float) -> float:

@@ -4,6 +4,11 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **A figure and a table on one page.** `tr.one_page([figure, table])` prints them below each other,
+  and `tr.one_page([[figure, table]])` beside each other. They share one title and one set of
+  footnotes. The figure gets smaller to leave room for the table. [An
+  example](examples/figure-with-table.md) and [how it
+  works](guide/figures.md#a-figure-and-a-table-on-one-page).
 - **A footnote can come first or last.** `.footnote("Source: ADSL.", position="first")` prints it above
   all others, and `position="last"` below all others, also below those with a mark. [An
   example](reference/footnote.md#choose-the-order).

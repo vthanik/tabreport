@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable, Sequence
 from dataclasses import replace
+from itertools import accumulate
 from textwrap import wrap
 
 from .._measure import FAMILIES, generic
@@ -19,6 +20,7 @@ from .._model import (
     Page,
     Piece,
     Row,
+    Strip,
     Table,
     Text,
 )
@@ -39,6 +41,8 @@ _TURN = {90: "\\cltxbtlr", 270: "\\cltxtbrl"}
 _OFF = {"bold": "\\b0", "italic": "\\i0", "strike": "\\strike0"}
 _OFF |= {"underline": "\\ulnone"}
 _SIDES = ("top", "bottom", "left", "right")
+_THIN = "\\pard\\plain\\sl-20\\slmult0\\fs2"
+"""A paragraph that is 1 pt high."""
 
 
 def render(tables: Sequence[Table]) -> bytes:
@@ -48,10 +52,11 @@ def render(tables: Sequence[Table]) -> bytes:
 class _Writer:
     def __init__(self, tables: Sequence[Table]) -> None:
         self.tables = tables
-        looks = [look for table in tables for look in _looks(table)]
+        every = [one for table in tables for one in table.every]
+        looks = [look for table in every for look in _looks(table)]
         self.colors = list(dict.fromkeys(c for k in looks for c in _colors(k)))
         fonts = [tables[0].page.font, "Courier New"]
-        fonts += [table.page.font for table in tables]
+        fonts += [table.page.font for table in every]
         fonts += [look.font for look in looks if look.font]
         extra = [f for f in dict.fromkeys(fonts) if f not in fonts[:2]]
         self.fonts = [*fonts[:2], *extra]
@@ -123,6 +128,11 @@ class _Writer:
             for band in table.page_footer:
                 out += self.band(band, "top")
             out += [*([] if table.notes or table.page_footer else nothing), "}"]
+        return [*out, *self.rows(), f"\\pard\\plain{self.size}\\par"]
+
+    def rows(self) -> list[str]:
+        """The titles, the header and the body, or the parts of a page."""
+        table, out = self.table, []
         for line in above(table, continued=True):
             if isinstance(line, Row):
                 out += self.cells(line, header=True)
@@ -133,7 +143,31 @@ class _Writer:
                 out += self.cells(row, header=True)
         for row in table.body:
             out += self.cells(row, header=False)
-        return [*out, f"\\pard\\plain{self.size}\\par"]
+        for strip in table.strips:
+            if out:
+                empty = [f"\\pard\\plain{self.size}\\par"] * strip.gap
+                out += empty or [f"{_THIN}\\par"]
+            parts = []
+            for one in strip.tables:
+                self.use(one)
+                parts.append(self.rows())
+            self.use(table)
+            out += parts[0] if len(parts) == 1 else self.beside(strip, parts)
+        return out
+
+    def beside(self, strip: Strip, parts: Sequence[Sequence[str]]) -> list[str]:
+        """One row with a part in every second cell, each a table of its own."""
+        start = strip.tables[0].page.margins[3] - self.table.page.margins[3]
+        edges = [round(at * 1440) for at in accumulate(strip.columns, initial=start)]
+        row = [f"\\trowd\\trgaph0\\trleft{edges[0]}"]
+        row += [f"\\clvertalt\\cellx{edge}" for edge in edges[1:]]
+        out = [*row]
+        for i, part in enumerate(parts):
+            if i:
+                out.append("\\pard\\plain\\intbl\\cell")
+            out += [*_nested(part), f"{_THIN}\\intbl\\cell"]
+        # Word wants to know the row once more after the tables inside it.
+        return [*out, *row, "\\row"]
 
     def section(self, page: Page) -> str:
         width, height = page.twips
@@ -361,6 +395,28 @@ class _Writer:
             link = _escape(piece.link.replace('"', "%22"))
             text = f'{{\\field{{\\*\\fldinst HYPERLINK "{link}"}}{{\\fldrslt {text}}}}}'
         return text
+
+
+def _nested(lines: Sequence[str]) -> list[str]:
+    """The rows of a table as those of a table in a cell.
+
+    There, what a row says about itself stands after its text.
+    """
+    out: list[str] = []
+    row: list[str] = []
+    for line in lines:
+        if line.startswith("\\pard"):
+            text = line.replace("\\intbl", "\\intbl\\itap2", 1).removesuffix("\\cell")
+            out.append(f"{text}\\nestcell{{\\nonesttables\\par}}")
+        elif line == "\\row":
+            inner = "\n".join(row)
+            out.append(
+                f"{{\\*\\nesttableprops\n{inner}\n\\nestrow}}{{\\nonesttables\\par}}"
+            )
+            row = []
+        else:
+            row.append(line)
+    return out
 
 
 def _looks(table: Table) -> Iterable[Look]:

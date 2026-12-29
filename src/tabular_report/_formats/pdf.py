@@ -52,7 +52,7 @@ def render(tables: Sequence[Table]) -> bytes:
     canvas.setCreator("tabular-report")
     canvas.setAuthor("")
     canvas.setSubject("")
-    _check(tables)
+    _check([one for table in tables for one in table.every])
     layouts = [lay_out(table) for table in tables]
     total = sum(len(layout.pages) for layout in layouts)
     number = 1
@@ -98,6 +98,8 @@ def _draw(
         below = page_edge(table, table.page_footer, number + i, total)
         pen.bands(above, left, height - layout.page_top)
         pen.bands([*head, *rows], left + layout.left, height - layout.top)
+        for bands, right, down in layout.parts:
+            pen.bands(bands, left + right, height - layout.top - down)
         pen.bands(layout.notes, left, notes)
         pen.bands(below, left, foot)
         canvas.showPage()

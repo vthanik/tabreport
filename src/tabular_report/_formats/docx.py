@@ -21,6 +21,7 @@ from .._model import (
     Page,
     Piece,
     Row,
+    Strip,
     Table,
     Text,
 )
@@ -141,7 +142,9 @@ class _Writer:
         self.tight = _TIGHT if embedded else ""
         self.empty = f"<w:p><w:pPr>{_TIGHT}</w:pPr></w:p>" if embedded else "<w:p/>"
         self.pages = list(
-            dict.fromkeys((t.page.font, t.page.font_size) for t in tables)
+            dict.fromkeys(
+                (t.page.font, t.page.font_size) for table in tables for t in table.every
+            )
         )
         """The fonts of the tables. The first is that of the file."""
         self.links: list[tuple[str, str, str]] = [
@@ -186,7 +189,7 @@ class _Writer:
             # The end of a section stands in the paragraph after its table.
             if parts:
                 parts.append(f"<w:p><w:pPr>{section}</w:pPr></w:p>")
-            parts.append(self.styled(self.one()))
+            parts.append(self.one())
             section = self.section(table.page)
         parts.append(section)
         return (
@@ -195,6 +198,8 @@ class _Writer:
 
     def one(self) -> str:
         table = self.table
+        if table.strips:
+            return self.several(table)
         grid = "".join(f'<w:gridCol w:w="{w}"/>' for w in self.widths)
         rows = [
             self.row(line, header=True) if isinstance(line, Row) else self.title(line)
@@ -205,11 +210,59 @@ class _Writer:
         rows += [self.row(row, header=False) for row in table.body]
         if self.embedded:
             rows += [self.title(note, head=False) for note in table.notes]
-        return (
+        made = (
             f'<w:tbl><w:tblPr><w:tblW w:w="{sum(self.widths)}" w:type="dxa"/>'
             f'<w:jc w:val="{self.table.place}"/><w:tblLayout w:type="fixed"/>'
             "</w:tblPr>"
             f"<w:tblGrid>{grid}</w:tblGrid>{''.join(rows)}</w:tbl>"
+        )
+        return made if self.embedded else self.styled(made)
+
+    def several(self, table: Table) -> str:
+        """The parts of a page. Two tables without a paragraph between them are one."""
+        out = [self.styled(self.titles())] if table.titles else []
+        for strip in table.strips:
+            if out:
+                out.append(self.styled("<w:p/>" * strip.gap or _THIN))
+            parts = []
+            for one in strip.tables:
+                self.use(one)
+                parts.append(self.one())
+            self.use(table)
+            out.append(parts[0] if len(parts) == 1 else self.beside(strip, parts))
+        return "".join(out)
+
+    def titles(self) -> str:
+        width = sum(self.widths)
+        rows = "".join(self.title(x) for x in above(self.table) if isinstance(x, Line))
+        return (
+            f'<w:tbl><w:tblPr><w:tblW w:w="{width}" w:type="dxa"/>'
+            '<w:jc w:val="center"/><w:tblLayout w:type="fixed"/></w:tblPr>'
+            f'<w:tblGrid><w:gridCol w:w="{width}"/></w:tblGrid>{rows}</w:tbl>'
+        )
+
+    def beside(self, strip: Strip, parts: Sequence[str]) -> str:
+        """A table with one row, and with a part in every second cell."""
+        widths = [round(width * 1440) for width in strip.columns]
+        start = strip.tables[0].page.margins[3] - self.table.page.margins[3]
+        grid = "".join(f'<w:gridCol w:w="{w}"/>' for w in widths)
+        none = "".join(
+            f'<w:{side} w:w="0" w:type="dxa"/>'
+            for side in ("top", "left", "bottom", "right")
+        )
+        cells = [self.styled("<w:p/>")] * len(widths)
+        thin = self.styled(_THIN)  # A cell ends with a paragraph.
+        cells[::2] = [f"{part}{thin}" for part in parts]
+        inner = "".join(
+            f'<w:tc><w:tcPr><w:tcW w:w="{w}" w:type="dxa"/></w:tcPr>{cell}</w:tc>'
+            for w, cell in zip(widths, cells, strict=True)
+        )
+        return (
+            f'<w:tbl><w:tblPr><w:tblW w:w="{sum(widths)}" w:type="dxa"/>'
+            f'<w:tblInd w:w="{round(start * 1440)}" w:type="dxa"/>'
+            f'<w:tblLayout w:type="fixed"/><w:tblCellMar>{none}</w:tblCellMar>'
+            f"</w:tblPr><w:tblGrid>{grid}</w:tblGrid><w:tr><w:trPr><w:cantSplit/>"
+            f"</w:trPr>{inner}</w:tr></w:tbl>"
         )
 
     def section(self, page: Page) -> str:

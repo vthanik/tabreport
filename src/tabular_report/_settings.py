@@ -84,6 +84,8 @@ class Split:
     note: str | None = None
 
 
+AROUND = ("title", "footnote", "page_header", "page_footer")
+"""The parts that a figure has too."""
 SPACING = {
     "title": (1, 1),
     "header": (0, 0),

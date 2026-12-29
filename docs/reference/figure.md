@@ -3,6 +3,7 @@
 ## See also
 
 - [`Report.save`](save.md) writes the figure to a file.
+- [`one_page`](one_page.md) prints a figure and a table on the same page.
 - [`save`](save_all.md) writes several figures and tables to one file.
 - [Figures](../guide/figures.md) in the guide.
 

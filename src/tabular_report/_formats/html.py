@@ -13,12 +13,15 @@ from dataclasses import replace
 from html import escape
 
 from .._measure import FAMILIES, generic
-from .._model import Border, Cell, Image, Line, Look, Piece, Row, Table, Text
+from .._model import BESIDE, Border, Cell, Image, Line, Look, Piece, Row, Table, Text
 from . import above, inset
 from .html_pages import Pages, Part, around
 
 _GENERIC = {"sans": "sans-serif", "serif": "serif", "mono": "monospace"}
 _SIDES = ("top", "right", "bottom", "left")
+_FLEX = {"left": "flex-start", "top": "flex-start"}
+_FLEX |= {"right": "flex-end", "bottom": "flex-end"}
+_FLEX |= {"center": "center", "middle": "center"}
 _OWN_WIDTH = "width:auto;table-layout:auto;"
 _TITLES = "caption-side:top;padding:0;color:inherit;text-align:inherit"
 
@@ -64,6 +67,8 @@ def _table(
     pages: Sequence[Part] = (),
     many: bool = False,
 ) -> str:
+    if table.strips:
+        return _several(table, converted, below)
     page = table.page
     figure = any(row.kind == "figure" for row in table.body)
     font = _css({"font-family": _font(page.font), "font-size": f"{page.font_size:g}pt"})
@@ -124,6 +129,51 @@ def _table(
     )
     # For PDF, Quarto takes no border for a black one.
     return re.sub(r"(?<=[;\"])border:0;", "", out) if converted else out
+
+
+def _several(table: Table, converted: bool, below: bool) -> str:
+    """The parts of a page. Those beside each other go below each other on a phone."""
+    page = table.page
+    font = _css({"font-family": _font(page.font), "font-size": f"{page.font_size:g}pt"})
+    box = (
+        f"max-width:{page.available:g}in;margin:{'3em' if below else '0'} auto 0;"
+        f"background:#FFFFFF;color:#000000;line-height:1.2;{font}"
+    )
+    lines = [row for row in above(table) if isinstance(row, Line)]
+    if table.titles:
+        del lines[: table.gaps.title_above]
+    out = [_line(line) for line in lines]
+    for strip in table.strips:
+        out += [_line(Line(()))] * strip.gap
+        inside = [_table(one, converted, False) for one in strip.tables]
+        if len(inside) > 1:
+            boxes = "".join(map(_beside, strip.tables, inside))
+            side = _FLEX[strip.tables[0].place]
+            look = f"display:flex;flex-wrap:wrap;gap:{BESIDE}in;justify-content:{side}"
+            inside = [f'<div style="{look}">{boxes}</div>']
+        out += inside
+    if table.notes:
+        look = "border-collapse:collapse;border:0;margin:0;width:100%;color:#000000"
+        inner = f"<tbody>{_notes(table)}</tbody>"
+        out.append(f'<table style="{look};{font}">{inner}</table>')
+    return f'<div class="tabular-report" style="{box}">{"".join(out)}</div>'
+
+
+def _beside(table: Table, inner: str) -> str:
+    """A part in its place. A table is as wide as its text.
+
+    That can be more than on paper, so a picture gives up some of its width before it
+    goes below the table.
+    """
+    look = "max-width:100%"
+    if table.body[0].kind == "figure":
+        wide = table.page.available
+        side = table.body[0].cells[0].look.valign or "top"
+        look = (
+            f"flex:1 1 {0.85 * wide:.3f}in;max-width:min({wide:.3f}in,100%);"
+            f"align-self:{_FLEX[side]}"
+        )
+    return f'<div style="{look}">{inner}</div>'
 
 
 def _widths(table: Table) -> list[float]:
