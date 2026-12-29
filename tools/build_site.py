@@ -703,7 +703,7 @@ def main() -> None:
     pages = [path.relative_to(DOCS) for path in DOCS.rglob("*.md")]
     readme()
     made = Made()
-    with ProcessPoolExecutor(6) as pool:
+    with ProcessPoolExecutor(3) as pool:
         done = pool.map(page, pages)
         shown = dict(zip(names, pool.map(example, names), strict=True))
         for more in (*done, *(one[3] for one in shown.values())):
