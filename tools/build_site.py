@@ -9,6 +9,7 @@ from __future__ import annotations
 import ast
 import colorsys
 import contextlib
+import hashlib
 import inspect
 import io
 import json
@@ -603,10 +604,13 @@ def main() -> None:
 def fill(made: Made) -> None:
     """Put the finished HTML in the place of its words."""
     left = dict(made)
+    # A new look gets a new address, so that no browser shows an old one.
+    look = hashlib.sha1((DOCS / "style.css").read_bytes()).hexdigest()[:8]
     word = re.compile(r"(?:<p>)?(MADE-[\w-]+?-END)(?:</p>)?")
     for file in (SITE / "_site").rglob("*.html"):
         text = file.read_text("utf-8")
         new = word.sub(lambda found: left.pop(found[1]), text)
+        new = new.replace('style.css">', f'style.css?{look}">')
         if new != text:
             file.write_text(new, "utf-8")
     index = SITE / "_site/search.json"
