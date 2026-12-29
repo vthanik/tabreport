@@ -245,3 +245,8 @@ def test_each_figure_of_a_list_has_its_own_notes(plot, made):
 def test_a_table_in_a_list_of_figures_is_an_error(plot):
     with pytest.raises(tr.TabularReportError, match="needs a matplotlib figure"):
         tr.figure([plot, Result(DATA)])
+
+
+def test_a_figure_is_sent_to_the_right_function():
+    with pytest.raises(tr.TabularReportError, match="is a figure"):
+        tr.Report(Result((DATA, {"alt": "A curve"})))

@@ -61,6 +61,11 @@ def unpacked(given: Any, known: tuple[str, ...]) -> tuple[Any, dict[str, Any]]:
     held, said = out
     where = f"__tabular_report__() of {type(given).__name__!r}"
     for name, value in said.items():
+        if name == "alt" and known is TABLE:  # only a figure has one
+            raise InputError(
+                f"This {type(given).__name__!r} is a figure. Use tr.figure() to put it "
+                "on a page."
+            )
         if name not in known:
             raise InputError(f"{where} has a setting {name!r}. Known are {known}.")
         good, kind = _KINDS[name]
