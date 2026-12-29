@@ -588,7 +588,8 @@ def _aligned(
     old_texts = column.texts[here]
     # Each kind of row in each group is a block of its own.
     known: dict[tuple[int, str], int] = {}
-    pairs = zip(runs, map(str, column.kinds[here]), strict=True)
+    kinds = [str(kind) for kind in column.kinds[here]]
+    pairs = zip(runs, kinds, strict=True)
     blocks = [known.setdefault(pair, len(known)) for pair in pairs]
     fonts = {
         (look.font or page.font, bool(look.bold), bool(look.italic))
@@ -602,6 +603,7 @@ def _aligned(
         blocks,
         lambda t: round(em(t, font, bold, italic) / space),
         says.decimal_mark,
+        kinds,
     )
     return [
         old if not pad else type(old)(new) if isinstance(old, Markdown) else new

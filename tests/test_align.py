@@ -19,7 +19,7 @@ CASES = json.loads(
 @pytest.mark.parametrize(
     "case", CASES, ids=lambda c: f"{c['font']}-{c['grouped']}-{c['cells'][0]!r}"
 )
-def test_decimals_as_in_r(case):
+def test_decimals_as_in_r(case, groups_as_in_r):
     data = pd.DataFrame({"g": list("aabb"), "l": list("abcd"), "x": case["cells"]})
     report = tr.Report(data, columns=["l", "x"]).style(columns="x", align="decimal")
     report = report.page(font=case["font"])
@@ -102,11 +102,11 @@ def test_rows_of_the_same_kind_line_up_together():
         report.style(columns="x", align_by="lines")
 
 
-def test_groups_still_line_up_on_their_own():
+def test_rows_of_the_same_kind_line_up_in_all_groups():
     data = statistics().assign(g=list("aaaabbbb"))
     report = tr.Report(data, columns=["label", "x"]).groups("g")
     report = report.style(columns="x", align="decimal", align_by="line")
-    assert cells(report)[1] == "_75.2 (8.59)_"
+    assert cells(report)[1] == "_75.2 (_8.59)"
     assert cells(report)[5] == "162.8 (12.77)"
 
 
@@ -165,3 +165,47 @@ def test_a_row_with_its_own_side_gets_no_spaces():
 
 def body_side(report):
     return resolve(report._data, report._says)[0].body[0].cells[1].look.align
+
+
+def in_groups(texts, **more):
+    data = pd.DataFrame({"g": list("aaabbb"), "l": list("abcdef"), "x": texts})
+    report = tr.Report(data, columns=["l", "x"]).groups("g")
+    return cells(report.style(columns="x", align="decimal", **more))
+
+
+def test_the_brackets_of_all_groups_stand_in_one_place():
+    assert in_groups(
+        ["20 (23.3)", "8 (9.3)", "0", "8 (9.3)", "2 (2.3)", "3 (3.5)"]
+    ) == ["20 (23.3)", "_8 (_9.3)", "_0_______", "_8 (_9.3)", "_2 (_2.3)", "_3 (_3.5)"]
+
+
+def test_a_group_with_only_full_counts_stands_in_the_same_place():
+    out = in_groups(["86 (100%)", "9 (100%)", "", "8 (9.3%)", "12 (14%)", "0"])
+    assert [t.index("(") for t in out if "(" in t] == [3] * 4
+    assert out[0] == "86 (100%)__" and out[3] == "_8 (__9.3%)"
+
+
+def test_a_group_with_other_decimals_does_not_push_the_brackets_away():
+    assert in_groups(
+        ["17.6 (9.22)", "-1.0 (5.33)", "7.9 (15.61)"]
+        + ["4.25 (0.425)", "-0.04 (0.447)", "0.01 (0.464)"]
+    ) == [
+        *("17.6 (_9.22)_", "-1.0 (_5.33)_", "_7.9 (15.61)_"),
+        *("_4.25 (0.425)", "-0.04 (0.447)", "_0.01 (0.464)"),
+    ]
+
+
+def test_other_kinds_of_rows_stay_apart_in_all_groups():
+    data = pd.DataFrame(
+        {
+            "g": list("aabb"),
+            "l": list("abcd"),
+            "kind": ["n", "count"] * 2,
+            "x": ["86 (0)", "8 (12.5)", "72 (1)", "2 (2.5)"],
+        }
+    )
+    report = tr.Report(data, columns=["l", "x"]).groups("g")
+    out = cells(report.style(columns="x", align="decimal", align_by="kind"))
+    assert [text.strip("_") for text in out] == [
+        *("86 (0)", "8 (12.5)", "72 (1)", "2 (_2.5)")
+    ]

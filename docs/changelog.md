@@ -4,6 +4,10 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **The brackets of a column stand in one place.** `2 ( 2.8)` in one group and `2 (2.8)` in the
+  next one were in the same column, because each group was lined up alone. Now all groups share
+  one place. A group whose first numbers have other decimals, such as another laboratory test, still
+  lines up by itself. [How it works](guide/columns.md#line-up-the-decimal-points).
 - **A row can have its own side in a column that lines up its numbers.** With `align="center"` or
   `align="left"` for one row, that row now stands where you put it. Before, it got the spaces of the
   numbers and stood beside the middle.

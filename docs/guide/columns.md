@@ -87,8 +87,11 @@ tr.Report(lab, columns={"test": "Test", "mean": "Mean (SD)"}).style(
 )
 ```
 
-All rows of a column line up together, or all rows of a group if you use
-[`.groups()`](../reference/groups.md). That is not right if the rows hold different things: the
+All rows of a column line up together. If you use [`.groups()`](../reference/groups.md), the
+brackets of `2 (2.8)` and `12 (14.0)` stand in one place in all groups. Only a group whose first
+numbers have other decimals, such as `4.25 (0.425)` below `140 (3.2)`, lines up by itself.
+
+Lining up is not right if the rows hold different things: the
 `-` of `52 - 89` has nothing to do with the bracket of `75.2 (8.59)`. Add a column that says what
 each row holds, and name it in `align_by=`. Rows with the same word line up, and the others do
 not disturb them. The column itself is not printed:

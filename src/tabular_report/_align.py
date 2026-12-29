@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Hashable, Mapping, Sequence
 from dataclasses import dataclass
 
 NBSP = "\u00a0"
@@ -59,16 +59,20 @@ def align(
     sections: Sequence[int],
     measure: Measure,
     mark: str | None = None,
+    kinds: Sequence[Hashable] | None = None,
 ) -> list[str]:
     """Pad ``values`` so that their numbers line up.
 
     ``sections`` numbers the block of rows each value is in. Every block lines
     up on its own, and the first numbers of all blocks line up together.
+    ``kinds`` says what each value is. Two blocks of the same kind share one place for
+    their brackets, unless their first numbers have other decimals: "4.25 (0.425)"
+    would push the bracket of "140 (3.2)" away from its number.
     ``measure`` gives the width of a text in spaces. ``mark`` is the decimal mark;
     without it, the texts decide.
     """
     if any("\n" in v for v in values):
-        return _align_lines(values, sections, measure, mark)
+        return _align_lines(values, sections, measure, mark, kinds)
     texts = [re.sub(rf"[ {NBSP}]+", " ", v) for v in values]
     texts = [re.sub(r"([(\[]) ", r"\1", t).strip() for t in texts]
     comma = mark == "," if mark else _decimal_comma(texts)
@@ -80,10 +84,15 @@ def align(
     blocks: dict[int, list[int]] = {}
     for i, block in enumerate(sections):
         blocks.setdefault(block, []).append(i)
-    for rows in blocks.values():
-        shape = _shape([splits[i] for i in rows], floor, measure)
+    shapes = {
+        block: _shape([splits[i] for i in rows], floor, measure)
+        for block, rows in blocks.items()
+    }
+    if kinds is not None:
+        _share(shapes, {block: kinds[rows[0]] for block, rows in blocks.items()})
+    for block, rows in blocks.items():
         for i in rows:
-            out[i] = _render(splits[i], shape, measure)
+            out[i] = _render(splits[i], shapes[block], measure)
     widths = [measure(t) for t in out]
     widest = max(widths, default=0)
     out = [t + NBSP * (widest - w) for t, w in zip(out, widths, strict=True)]
@@ -96,11 +105,14 @@ def _align_lines(
     sections: Sequence[int],
     measure: Measure,
     mark: str | None,
+    kinds: Sequence[Hashable] | None,
 ) -> list[str]:
     lines = [v.replace("\r\n", "\n").split("\n") for v in values]
     flat = [line for own in lines for line in own]
     where = [s for own, s in zip(lines, sections, strict=True) for _ in own]
-    done = iter(align(flat, where, measure, mark))
+    if kinds is not None:
+        kinds = [k for own, k in zip(lines, kinds, strict=True) for _ in own]
+    done = iter(align(flat, where, measure, mark, kinds))
     return ["\n".join(next(done) for _ in own) for own in lines]
 
 
@@ -152,6 +164,23 @@ def _shape(splits: Sequence[_Split], floor: int, measure: Measure) -> _Shape | N
                 shape.decimals[k] = max(shape.decimals[k], measure(number.decimals))
     shape.whole[0] = max(shape.whole[0], floor)
     return shape
+
+
+def _share(shapes: dict[int, _Shape | None], kinds: Mapping[int, Hashable]) -> None:
+    """Give the blocks that can stand below each other the same places."""
+    alike: dict[Hashable, list[_Shape]] = {}
+    for block, shape in shapes.items():
+        if shape is not None:
+            key = (kinds[block], shape.key, shape.decimals[0])
+            alike.setdefault(key, []).append(shape)
+    for same in alike.values():
+        for k in range(len(same[0].whole)):
+            whole = max(shape.whole[k] for shape in same)
+            decimals = max(shape.decimals[k] for shape in same)
+            marked = any(shape.marked[k] for shape in same)
+            for shape in same:
+                shape.whole[k], shape.decimals[k] = whole, decimals
+                shape.marked[k] = marked
 
 
 def _slot(number: _Number, k: int, shape: _Shape, measure: Measure) -> str:
