@@ -610,7 +610,8 @@ def explained(what: Any, name: str, head: str = "##") -> str:
         inside = "\n".join(rows)
         out.append(f"{head} Parameters")
         out.append(f'<div class="parameters" markdown>\n\n{inside}\n</div>')
-    out.append(f"{head} Returns\n\n{_linked(said.get('Returns', '`None`'), name)}")
+    nothing = "A new report." if isinstance(what, type) else "`None`"
+    out.append(f"{head} Returns\n\n{_linked(said.get('Returns', nothing), name)}")
     if raises := entries(said.get("Raises", "")):
         lines = [
             f"[`{error}`](errors.md)\n:   {_block(_linked(why, name))}\n"
