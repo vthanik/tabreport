@@ -1,6 +1,15 @@
 # Groups of rows
 
-Clinical tables come in blocks: age, then sex, then race. There are three ways to show them.
+Clinical tables come in blocks: a test, then a visit, then the numbers. `display=` says how the
+names of the blocks print:
+
+| `display=` | What you see |
+|---|---|
+| `"row"` | A heading above each group. This is the default |
+| `"column"` | The names stay in columns, and each one is printed once |
+| `"repeat"` | The names stay in columns, and every row has them |
+
+Adverse events with a class and its terms in one column are a [fourth way](#levels-in-one-column).
 
 ## A heading above each group
 
@@ -15,8 +24,8 @@ arms = {"placebo": "Placebo", "drug_50": "Drug 50"}
 tr.Report(demo, columns={"stat_label": "Statistic", **arms}).groups("variable")
 ```
 
-The rows below a heading are indented, and there is an empty line between two groups. Use
-`blank_line=False` to take it away. With two columns, the first one is the outer group:
+The rows below a heading are indented, and there is
+[an empty line](#an-empty-line-between-groups) between two groups. With two columns, the first one is the outer group:
 
 ```python
 vitals = tr.data.vital_signs().query("visit in ['Baseline', 'Week 8']").head(8)
@@ -24,9 +33,19 @@ vitals = tr.data.vital_signs().query("visit in ['Baseline', 'Week 8']").head(8)
 tr.Report(vitals, columns={"stat_label": "Statistic", **arms}).groups("param", "visit")
 ```
 
-## Each value printed once
+## Each name printed once
 
-In a listing, the subject stands in its own column and is printed only in the first row.
+The same table as a listing. The test and the visit keep their own columns, so name them in
+`columns=` too:
+
+```python
+names = {"param": "Parameter", "visit": "Visit", "stat_label": "Statistic"}
+
+tr.Report(vitals, columns={**names, **arms}).groups("param", "visit", display="column")
+```
+
+If a page ends inside a group, the next page prints the names again. Here is a listing of
+subjects:
 
 ```python
 import pandas as pd
@@ -47,6 +66,28 @@ events = pd.DataFrame(
     )
     .groups("subject", display="column")
     .style(columns="end", missing="Ongoing")
+)
+```
+
+## The name in every row
+
+Take `display="repeat"` if somebody will sort or filter the table, or check it with a program:
+
+```python
+tr.Report(vitals, columns={**names, **arms}).groups("param", "visit", display="repeat")
+```
+
+## An empty line between groups
+
+A table with headings has one between two groups, a listing has none. `blank_line=True` or
+`False` changes that. The name of a column puts it only between the groups of this column. Here
+it stands between two tests, not between two visits:
+
+```python
+two = tr.data.vital_signs().query("visit == ['Baseline', 'Week 8']").iloc[[0, 1, 4, 5, 8, 9, 12, 13]]
+
+tr.Report(two, columns={**names, **arms}).groups(
+    "param", "visit", display="column", blank_line="param"
 )
 ```
 

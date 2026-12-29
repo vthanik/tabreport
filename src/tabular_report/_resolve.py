@@ -85,7 +85,7 @@ class _Rows:
     starts: list[list[bool]]
     """For each level, whether a heading stands above the row."""
     run: list[int]
-    """The number of the innermost group."""
+    """The number of the group. Between two of them stands the empty line."""
     flat: list[bool]
     """The row prints its group itself, so it needs no heading."""
     keep: list[bool]
@@ -460,23 +460,28 @@ def _rows(
     new = [[False] * height for _ in texts]
     goes_on = [[False] * height for _ in texts]
     run, at = [0] * height, -1
+    # The number of the last level that an empty line stands between.
+    parts = says.groups if isinstance(says.blank_line, bool) else says.blank_line
+    apart = max((says.groups.index(name) for name in parts), default=-1)
+    gap, gaps = [0] * height, -1
     for i in range(height):
         changed = i in first
         for level, own in enumerate(texts):
             changed = changed or own[i] != own[i - 1]
             new[level][i] = changed or i in pages
             goes_on[level][i] = i in parted and not changed
+            gaps += changed and level == apart
         at += changed
-        run[i] = max(at, 0)
-    if says.display == "column":
+        run[i], gap[i] = max(at, 0), max(gaps, 0)
+    if says.display != "row":
         by_name = {column.name: column for column in columns}
         for level, name in enumerate(says.groups):
-            if name in by_name:
+            if name in by_name and says.display == "column":
                 column = by_name[name]
                 pairs = zip(column.texts, new[level], strict=True)
                 column.texts = [text if start else "" for text, start in pairs]
         above = _above(columns[0], run, first)
-        return _Rows([], [], run, [False] * height, keep, [], above)
+        return _Rows([], [], gap, [False] * height, keep, [], above)
     host = columns[0]
     size = Counter(run)
     flat = [False] * height
@@ -497,7 +502,7 @@ def _rows(
             if not flat[i]:
                 host.indent[i] = sum(bool(own[i].strip()) for own in texts)
     above = _above(host, run, first)
-    return _Rows(texts, starts, run, flat, keep, goes_on, above)
+    return _Rows(texts, starts, gap, flat, keep, goes_on, above)
 
 
 def _above(host: _Column, run: Sequence[int], first: Set[int]) -> list[tuple[int, ...]]:

@@ -312,10 +312,10 @@ class Report:
     def groups(
         self,
         *columns: str,
-        display: Literal["row", "column"] = "row",
-        blank_line: bool | None = None,
+        display: Literal["row", "column", "repeat"] = "row",
+        blank_line: bool | str | Sequence[str] | None = None,
     ) -> Report:
-        """Put a heading above each group of rows with the same value.
+        """Say which rows belong together, and how the name of their group prints.
 
         The rows must already be in order. A second call replaces the first.
 
@@ -323,9 +323,11 @@ class Report:
             columns: The columns that hold the groups. With several, the first is the
                 outer group.
             display: ``"row"`` prints a heading above each group. ``"column"`` keeps the
-                columns and prints each value once, as in a listing.
+                columns and prints each value once, as in a listing. ``"repeat"`` keeps
+                the columns and prints the value in every row.
             blank_line: An empty line between two groups. If you do not say, there is
-                one between groups with headings, and none in a listing.
+                one between groups with headings, and none in a listing. The name of one
+                of the columns puts it only between the groups of that column.
         """
         self._need_frame("groups()")
         if not columns:
@@ -334,9 +336,19 @@ class Report:
             self._data.check(name, "groups()")
         if len(set(columns)) < len(columns):
             raise InputError("groups() names a column twice.")
-        if display not in ("row", "column"):
-            raise InputError("groups(): display= is 'row' or 'column'.")
-        blank = display == "row" if blank_line is None else blank_line
+        if display not in ("row", "column", "repeat"):
+            raise InputError("groups(): display= is 'row', 'column' or 'repeat'.")
+        blank: bool | tuple[str, ...]
+        if blank_line is None or isinstance(blank_line, bool):
+            blank = display == "row" if blank_line is None else blank_line
+        else:
+            blank = (blank_line,) if isinstance(blank_line, str) else tuple(blank_line)
+            for name in blank:
+                if name not in columns:
+                    raise InputError(
+                        f"groups(): blank_line={name!r} is not one of the groups: "
+                        f"{', '.join(columns)}."
+                    )
         new = self._with(groups=columns, display=display, blank_line=blank)
         return new._checked("groups()")
 

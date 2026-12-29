@@ -4,6 +4,10 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **The name of a group in every row, and empty lines where you want them.**
+  `.groups("param", "visit", display="repeat")` prints the names in every row.
+  `blank_line="param"` puts an empty line only between two tests, not between two visits. [All
+  ways to show groups](guide/groups.md).
 - **A gap between two headings in Word and RTF.** The line below a heading over several columns
   ran into the line of the next heading. It now ends where the columns of the heading end, as in
   PDF and HTML.

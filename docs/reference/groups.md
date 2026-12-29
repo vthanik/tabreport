@@ -22,3 +22,19 @@ tr.Report(demo, columns={"variable": "Parameter", **columns}).groups(
     "variable", display="column"
 )
 ```
+
+The group in every row:
+
+```python
+tr.Report(demo, columns={"variable": "Parameter", **columns}).groups(
+    "variable", display="repeat"
+)
+```
+
+An empty line between the groups of a listing:
+
+```python
+tr.Report(demo, columns={"variable": "Parameter", **columns}).groups(
+    "variable", display="column", blank_line=True
+)
+```

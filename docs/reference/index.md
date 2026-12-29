@@ -15,7 +15,7 @@ then `.save(...)`.
 |---|---|
 | [`.title()`](title.md) | Title lines above the table |
 | [`.big_n()`](big_n.md) | The number of subjects below a column label |
-| [`.groups()`](groups.md) | A heading above each group of rows |
+| [`.groups()`](groups.md) | Groups of rows: headings, or names in columns |
 | [`.spanners()`](spanners.md) | Headings over several columns |
 | [`.style()`](style.md) | How cells look |
 | [`.footnote()`](footnote.md) | Lines and marked notes below the table |

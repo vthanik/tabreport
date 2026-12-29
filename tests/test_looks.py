@@ -457,6 +457,39 @@ def test_blank_lines_of_a_listing():
     assert kinds == ["body", "body", "body", "blank", "body"]
 
 
+def test_repeat_prints_the_value_in_every_row():
+    report = small().groups("site", "arm", display="repeat")
+    got = [words(row)[:2] for row in table_of(report).body]
+    assert got == [["1", "A"], ["1", "A"], ["1", "B"], ["2", "B"]]
+
+
+@pytest.mark.parametrize("display", ["column", "repeat", "row"])
+def test_a_blank_line_only_between_the_groups_of_one_column(display):
+    def blanks(blank_line):
+        report = small().groups("site", "arm", display=display, blank_line=blank_line)
+        kinds = [row.kind for row in table_of(report).body if row.kind != "group"]
+        return [i for i, kind in enumerate(kinds) if kind == "blank"]
+
+    assert blanks("site") == [3]
+    assert blanks(["arm"]) == blanks(True) == [2, 4]
+    assert blanks([]) == blanks(False) == []
+
+
+def test_a_column_that_is_not_shown_only_makes_blank_lines():
+    shown = small().groups("site", display="column", blank_line=True)
+    kinds = [row.kind for row in table_of(shown).body]
+    hidden = tr.Report(pd.DataFrame(DATA), columns=["n"]).groups(
+        "site", display="column", blank_line=True
+    )
+    assert [row.kind for row in table_of(hidden).body] == kinds
+    assert "blank" in kinds
+
+
+def test_the_name_of_a_blank_line_must_be_a_group():
+    with pytest.raises(ValueError, match="blank_line='n' is not one of the groups"):
+        small().groups("site", blank_line="n")
+
+
 @pytest.mark.parametrize("lines", ["default", "grid"])
 def test_no_rows(lines, made):
     report = tr.Report(pd.DataFrame(DATA).iloc[:0]).title("T")

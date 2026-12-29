@@ -101,8 +101,9 @@ class Settings:
     big_n: Mapping[str, Any] = field(default_factory=dict)
     big_n_text: str = "N={n}"
     groups: tuple[str, ...] = ()
-    display: Literal["row", "column"] = "row"
-    blank_line: bool = True
+    display: Literal["row", "column", "repeat"] = "row"
+    blank_line: bool | tuple[str, ...] = True
+    """``True``: between all groups. Names: only between the groups of these columns."""
     spanners: tuple[Spanner, ...] = ()
     split: Split | None = None
     styles: tuple[Style, ...] = ()
