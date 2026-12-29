@@ -39,11 +39,16 @@ line-length = 88
 extend-exclude = ["tests/great_tables", "docs/great_tables"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+select = ["E", "W", "F", "I", "N", "D", "B", "UP", "SIM", "RUF"]
 ignore = ["RUF001", "RUF002", "RUF003"]
 
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
 [tool.ruff.lint.per-file-ignores]
-"docs/examples/*" = ["E501"]
+"docs/*" = ["D", "E501"]
+"tests/*" = ["D"]
+"tools/*" = ["D"]
 
 [tool.mypy]
 strict = true

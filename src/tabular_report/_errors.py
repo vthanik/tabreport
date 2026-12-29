@@ -17,10 +17,6 @@ class InputError(TabularReportError, ValueError):
     """Something passed to the package is wrong."""
 
 
-class NotAvailableYet(TabularReportError, NotImplementedError):
-    """Planned, but not built yet."""
-
-
 class TabularReportWarning(UserWarning):
     """Every warning of this package."""
 

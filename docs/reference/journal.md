@@ -1,10 +1,8 @@
-# `tr.journal`
-
 {{signature}}
 
 ## See also
 
-- [`.pipe()`](pipe.md) puts this look, or your own, into the chain.
+- [`Report.pipe`](pipe.md) puts this look, or your own, into the chain.
 
 ## Examples
 

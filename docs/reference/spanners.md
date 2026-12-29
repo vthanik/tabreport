@@ -1,10 +1,8 @@
-# `.spanners()`
-
 {{signature}}
 
 ## See also
 
-- [`.big_n()`](big_n.md) for the number of subjects.
+- [`Report.big_n`](big_n.md) for the number of subjects.
 - [Headings](../guide/headings.md) in the guide.
 
 ## Examples

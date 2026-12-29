@@ -1,10 +1,8 @@
-# `.footnote()`
-
 {{signature}}
 
 ## See also
 
-- [`.title()`](title.md) for the lines above the table.
+- [`Report.title`](title.md) for the lines above the table.
 - [Titles and notes](../guide/notes.md) in the guide.
 
 ## Examples

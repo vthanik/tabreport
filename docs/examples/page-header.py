@@ -33,7 +33,7 @@ report = (
             "Total": "Total",
         },
     )
-    .title("Table 14.3.1.9", "Overview of Adverse Events", "Safety Population")
+    .title("Table 14.3.1.8", "Overview of Adverse Events", "Safety Population")
     .style(columns=["placebo", "drug_50", "drug_100", "Total"], align="decimal")
     .page(
         page_header={

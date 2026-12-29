@@ -4,9 +4,11 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
-- **A website that is easier to read.** The examples are listed as the outputs of a study: study
-  population, efficacy, safety, listings. The [API reference](reference/index.md) starts with a
-  box for each group, and each page has the call, the parameters, what comes back, and examples.
+- **A website that is easier to read.** The examples follow the order of a study report. The
+  [API reference](reference/index.md) has a box for each group and the full name of each function,
+  such as `tabular_report.Report.page`. [How to add a blank line](guide/groups.md#add-a-blank-line)
+  has its own part in the guide.
+- **Smaller page buttons in a notebook.** They were larger than the text of the table.
 - **No gap inside a name such as "Week 8".** In a column that lines up its numbers, `Week 8` was
   printed as `Week  8` above `Week 12`. A number behind a word now stays with its word.
 - **Panels on the screen too.** With `.page(panels=2)`, notebooks and web pages show the two

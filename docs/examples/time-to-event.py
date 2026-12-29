@@ -29,7 +29,7 @@ report = (
             "drug_100": "Drug 100\n(N=72)",
         },
     )
-    .title("Table 14.2.2", "Time to First Event", "ITT Population")
+    .title("Table 14.2.2", "Time to First Event", "Full Analysis Set")
     .footnote(
         "Medians are Kaplan-Meier estimates. NE = not estimable.",
         "The hazard ratio is shown with its 95% confidence interval.",

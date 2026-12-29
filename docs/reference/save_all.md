@@ -1,5 +1,3 @@
-# `tr.save()`
-
 This puts several tables and figures into one file. To save one table, end its chain with
 [`.save()`](save.md).
 
@@ -7,7 +5,7 @@ This puts several tables and figures into one file. To save one table, end its c
 
 ## See also
 
-- [`.save()`](save.md) for one table.
+- [`Report.save`](save.md) for one table.
 
 ## Examples
 

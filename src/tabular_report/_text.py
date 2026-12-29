@@ -24,10 +24,15 @@ _ADDRESS = re.compile(
 )
 
 
-class markdown(str):
-    """Text in Markdown, such as ``tr.markdown("**bold** and x^2^")``."""
+class Markdown(str):
+    """Text that :func:`markdown` marked. All other text prints as it is."""
 
     __slots__ = ()
+
+
+def markdown(text: str) -> Markdown:
+    """Read a text as Markdown, such as ``tr.markdown("**bold** and x^2^")``."""
+    return Markdown(text)
 
 
 def clean(text: str, where: str) -> str:
@@ -44,7 +49,7 @@ def clean(text: str, where: str) -> str:
 def pieces(text: str, where: str) -> Text:
     """The text of a cell, label, title or note. Plain text is never parsed."""
     done = clean(text, where)
-    if isinstance(text, markdown):
+    if isinstance(text, Markdown):
         return _parse(done)
     return (Piece(done),) if done else ()
 
@@ -82,7 +87,7 @@ def line(
         )
 
     done = re.sub(r"\{\{|\}\}|\{[^{}]*\}?|\}", swap, text)
-    out = pieces(markdown(done) if isinstance(text, markdown) else done, where)
+    out = pieces(Markdown(done) if isinstance(text, Markdown) else done, where)
     if used:
         left = iter(used)
         out = tuple(

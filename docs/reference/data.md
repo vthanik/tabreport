@@ -1,4 +1,4 @@
-# `tr.data`
+# `tabular_report.data`
 
 Four small tables from the public CDISC pilot study. Each function gives a pandas data
 frame, or a Polars one if pandas is not installed. In the percentages, means and quartiles

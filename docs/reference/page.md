@@ -1,10 +1,8 @@
-# `.page()`
-
 {{signature}}
 
 ## See also
 
-- [`.split_by()`](split_by.md) starts a new page for each value.
+- [`Report.split_by`](split_by.md) starts a new page for each value.
 - [Pages](../guide/pages.md) in the guide shows what each parameter does to the page.
 
 ## Examples

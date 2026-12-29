@@ -335,8 +335,10 @@ def _pages(rows: Sequence[Band], room: float) -> list[tuple[Band, ...]]:
         current, left, again = [], room, 0
 
     def begin(row: Band) -> Band:
-        """Print the headings again that are still open above ``row``, or give the row
-        the names of its groups."""
+        """Print the headings again that are still open above ``row``.
+
+        In a listing, give the row the names of its groups instead.
+        """
         nonlocal left, again
         if not current and _height(row.under) + _smallest(row) <= room:
             current.extend(row.under)

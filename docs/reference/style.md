@@ -1,11 +1,10 @@
-# `.style()`
-
 {{signature}}
 
 ## See also
 
-- [`tr.journal`](journal.md) is a finished look.
+- [`journal`](journal.md) is a finished look.
 - [Styling](../guide/styling.md) in the guide.
+- [Add a blank line](../guide/groups.md#add-a-blank-line) between groups of rows.
 
 ## Examples
 

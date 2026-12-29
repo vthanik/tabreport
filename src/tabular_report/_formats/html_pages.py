@@ -105,15 +105,15 @@ height:1px;margin:0;opacity:0;pointer-events:none}}}}
 {{all}}:checked~input{{{{display:none!important}}}}
 {{all}}:checked~.trp-bar.{{name}}-all{{{{display:flex!important}}}}
 {{it}} .trp-bar{{{{flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;
-padding:10px 4px;font:14px/1.4 Arial,Helvetica,sans-serif;color:{_INK}}}}}
-{{it}} .trp-bar>*{{{{box-sizing:border-box;min-width:2.2em;margin:0;padding:3px 6px;
+padding:12px 4px 6px;font:12px/1.4 Arial,Helvetica,sans-serif;color:{_INK}}}}}
+{{it}} .trp-bar>*{{{{box-sizing:border-box;min-width:2.2em;margin:0;padding:3px 7px;
 border:1px solid transparent;border-radius:3px;text-align:center;font:inherit;
 color:{_INK}}}}}
 {{it}} .trp-bar>*::before{{{{content:attr(data-said)}}}}
-{{it}} .trp-bar>label{{{{border-color:{_INK};background:#FFFFFF;cursor:pointer;
+{{it}} .trp-bar>label{{{{border-color:#B4BAC1;background:#FFFFFF;cursor:pointer;
 user-select:none}}}}
 {{it}} .trp-bar>label:hover{{{{text-decoration:underline}}}}
-{{it}} .trp-bar>.trp-now{{{{border:2px solid {_INK};font-weight:bold}}}}
+{{it}} .trp-bar>.trp-now{{{{border-color:{_INK};font-weight:bold}}}}
 {{it}} .trp-bar>.trp-out{{{{visibility:hidden}}}}
 {{it}} .trp-bar>.trp-rows{{{{margin:0 4px}}}}
 {{it}}>[type=radio]:focus-visible~.trp-bar .trp-now,

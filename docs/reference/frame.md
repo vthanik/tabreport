@@ -1,5 +1,3 @@
-# `.frame`
-
 {{signature}}
 
 ## See also

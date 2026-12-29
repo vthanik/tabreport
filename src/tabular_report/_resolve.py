@@ -38,7 +38,7 @@ from ._model import (
 )
 from ._nesting import blanks, continued, parents, words
 from ._settings import Settings
-from ._text import clean, line, markdown, pieces
+from ._text import Markdown, clean, line, pieces
 
 INDENT = "  "
 """One level of indent, as text of the base font."""
@@ -289,8 +289,10 @@ def _same(data: Frame, name: str, picked: Sequence[int], split: str) -> str:
 
 
 def _cut(part: _Section, keep: Sequence[bool], most: int | None) -> list[_Section]:
-    """A section in parts of ``most`` rows. A part ends before a block that stays
-    together, but not if it would then be empty."""
+    """A section in parts of ``most`` rows.
+
+    A part ends before a block that stays together, but not if it would then be empty.
+    """
     if most is None or part.start == part.stop:
         return [part]
     out, start = [], part.start
@@ -418,7 +420,7 @@ def _with_n(label: str, n: Any, text: str) -> str:
     if n is None:
         return label
     out = f"{label}\n{text.replace('{n}', _count(n))}"
-    return markdown(out) if isinstance(label, markdown) else out
+    return Markdown(out) if isinstance(label, Markdown) else out
 
 
 def _count(n: Any) -> str:
@@ -588,7 +590,7 @@ def _aligned(
         says.decimal_mark,
     )
     return [
-        type(old)(new) if isinstance(old, markdown) else new
+        type(old)(new) if isinstance(old, Markdown) else new
         for old, new in zip(old_texts, texts, strict=True)
     ]
 
@@ -727,7 +729,7 @@ def _body(
 
     def text_of(column: _Column, i: int) -> Text:
         value = column.texts[i]
-        key = (value, isinstance(value, markdown))
+        key = (value, isinstance(value, Markdown))
         if key not in known:
             known[key] = pieces(value, f"column {column.name!r}")
         return marks.add(known[key], "body", column.name, i) if marks.at else known[key]

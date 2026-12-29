@@ -43,15 +43,16 @@ LONG = 40
 
 EXAMPLES = {
     "Clinical trial": {
-        "14.1 Study population": "enrolment disposition deviations populations "
-        "demographics medical-history medications exposure",
-        "14.2 Efficacy": "response time-to-event estimates",
-        "14.3.1 Adverse events and deaths": "ae-overview ae-soc-pt ae-severity "
-        "ae-events ae-exposure-adjusted ae-subgroup deaths",
-        "14.3.4 Laboratory": "change-from-baseline lab-shift lab-grade lab-marked",
-        "14.3.5 Vital signs and ECG": "vital-signs ecg figure",
-        "14.4 Pharmacokinetics": "pk-parameters",
-        "16.2 Listings": "column-pages listing listing-pages coloured-cells",
+        "Disposition": "enrolment disposition deviations populations",
+        "Demographics and baseline": "demographics medical-history medications",
+        "Exposure": "exposure",
+        "Efficacy": "response time-to-event estimates",
+        "Adverse events": "ae-overview ae-soc-pt ae-severity ae-events "
+        "ae-exposure-adjusted ae-subgroup deaths",
+        "Laboratory": "change-from-baseline lab-shift lab-grade lab-marked",
+        "Vital signs and ECG": "vital-signs ecg figure",
+        "Pharmacokinetics": "pk-parameters",
+        "Listings": "column-pages listing listing-pages coloured-cells",
     },
     "More": {
         "Page and layout": "spanning-headers spanning-headers-2 footnotes-symbols "
@@ -60,8 +61,8 @@ EXAMPLES = {
         "From great_tables": "timetable",
     },
 }
-"""The order of an analysis plan, with the section numbers of ICH E3. In each section
-the tables come first, then the figures."""
+"""The order of a study report (ICH E3), without its numbers: each company has its
+own. In each section the tables come first, then the figures."""
 REFERENCE = {
     "starting": (
         "Start a report",
@@ -304,12 +305,14 @@ def _plain(text: str) -> str:
 
 
 def _row(name: str, title: str, report: tr.Report) -> list[str]:
-    """A line of the list of outputs: number, title, population."""
-    number, *more = [*report._says.titles, ""]
-    if not re.match(r"(Table|Figure|Listing) \d", number):
-        return ["", f"[{title}]({name}.md)", ""]
+    """A line of the list of outputs: title, kind, population. The number of the table
+    is left out, because each company numbers in its own way."""
+    first, *more = [*report._says.titles, ""]
+    kind = re.match(r"(Table|Figure|Listing) \d", first)
+    if not kind:
+        return [f"[{title}]({name}.md)", "Table", ""]
     says = [str(line).strip("*") for line in more if line]
-    return [f"[{number}]({name}.md)", says[0], says[1] if len(says) > 1 else ""]
+    return [f"[{says[0]}]({name}.md)", kind[1], says[1] if len(says) > 1 else ""]
 
 
 def outputs(shown: dict[str, tuple]) -> str:
@@ -320,7 +323,7 @@ def outputs(shown: dict[str, tuple]) -> str:
         for group, names in groups.items():
             rows = [row for name in names.split() for row in shown[name][1]]
             out.append(f'### {group}\n\n<div class="outputs" markdown>\n')
-            out.append("| Number | Title | Population |\n|---|---|---|")
+            out.append("| Title | Kind | Population |\n|---|---|---|")
             out[-1] += "".join(f"\n| {' | '.join(row)} |" for row in rows)
             out.append("</div>")
     return "\n\n".join(out)
@@ -350,12 +353,9 @@ def menu() -> str:
 
 
 def _called(name: str) -> str:
-    """``.page()`` for a step, ``tr.figure()`` for a function."""
-    if name in ("data", "journal"):
-        return f"tr.{name}"
-    if isinstance(getattr(tr.Report, name, None), property):
-        return f".{name}"
-    return f".{name}()" if hasattr(tr.Report, name) else f"tr.{_public(name)}()"
+    """``Report.page`` for a step, ``figure`` for a function: the path without the name
+    of the package, which only the title of the page has."""
+    return f"Report.{name}" if hasattr(tr.Report, name) else _public(name)
 
 
 def reference() -> dict[str, str]:
@@ -516,7 +516,7 @@ def signature(name: str) -> str:
         )
     if says:
         sys.exit(f"{name}: these parameters do not exist: {list(says)}")
-    line = _called(name).removesuffix("()")
+    line = _called(name)
     if not isinstance(what, property):
         given = given or ["report"]
         short = f"{line}({', '.join(given)})"
@@ -524,7 +524,7 @@ def signature(name: str) -> str:
         below = "".join(f"    {one},\n" for one in given)
         line = short if len(short) < 72 else f"{line}(\n{below})"
     text = text.replace("::\n", ":\n")
-    out = f"```python\n{line}\n```\n\n{text}\n"
+    out = f"# `tabular_report.{_called(name)}`\n\n```python\n{line}\n```\n\n{text}\n"
     if rows:
         out += '\n## Parameters\n\n<div class="parameters" markdown>\n\n'
         out += "\n".join(rows) + "\n</div>\n"

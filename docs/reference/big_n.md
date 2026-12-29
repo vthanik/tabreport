@@ -1,10 +1,8 @@
-# `.big_n()`
-
 {{signature}}
 
 ## See also
 
-- [`.spanners()`](spanners.md) for a heading over several columns.
+- [`Report.spanners`](spanners.md) for a heading over several columns.
 - [Headings](../guide/headings.md) in the guide.
 
 ## Examples

@@ -1,4 +1,4 @@
-# `tr.markdown()`
+# `tabular_report.markdown`
 
 ```{.python .skip}
 tr.markdown(text)
@@ -17,7 +17,7 @@ Use it for titles, notes and labels. For a whole column, write
 
 ## See also
 
-- [`.title()`](title.md) and [`.footnote()`](footnote.md) take such a text.
+- [`Report.title`](title.md) and [`Report.footnote`](footnote.md) take such a text.
 - [`.style(format=tr.markdown)`](style.md) for the cells of a column.
 
 ## Examples

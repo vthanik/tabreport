@@ -25,7 +25,7 @@ tr.Report(demo, columns={"stat_label": "Statistic", **arms}).groups("variable")
 ```
 
 The rows below a heading are indented, and there is
-[an empty line](#an-empty-line-between-groups) between two groups. With two columns, the first one is the outer group:
+[an empty line](#add-a-blank-line) between two groups. With two columns, the first one is the outer group:
 
 ```python
 vitals = tr.data.vital_signs().query("visit in ['Baseline', 'Week 8']").head(8)
@@ -82,19 +82,61 @@ Take `display="repeat"` if somebody will sort or filter the table, or check it w
 tr.Report(vitals, columns={**names, **arms}).groups("param", "visit", display="repeat")
 ```
 
-## An empty line between groups
+## Add a blank line
 
-A table with headings has one between two groups, a listing has none. `blank_line=True` or
-`False` changes that. The name of a column puts it only between the groups of this column. Here
-it stands between two tests, not between two visits:
+`blank_line=` is a parameter of [`.groups()`](../reference/groups.md). It puts an empty line between
+two groups:
+
+| Your table | You write |
+|---|---|
+| Has headings, `display="row"` | Nothing. The line is there |
+| Has headings, but should have no line | `.groups("variable", blank_line=False)` |
+| Is a listing, `display="column"` or `"repeat"` | `.groups("subject", display="column", blank_line=True)` |
+| Has two levels, and only the outer one gets a line | `.groups("param", "visit", blank_line="param")` |
+| Has the names of its groups in its own rows | `.groups("soc", display="column", blank_line=True)`, and `soc` is not in `columns=` |
+
+**Only between the outer groups.** Here the line stands between two tests, not between two visits:
 
 ```python
-two = tr.data.vital_signs().query("visit == ['Baseline', 'Week 8']").iloc[[0, 1, 4, 5, 8, 9, 12, 13]]
+two = (
+    tr.data.vital_signs()
+    .query("visit == ['Baseline', 'Week 8']")
+    .iloc[[0, 1, 4, 5, 8, 9, 12, 13]]
+)
 
 tr.Report(two, columns={**names, **arms}).groups(
     "param", "visit", display="column", blank_line="param"
 )
 ```
+
+**In a table that has its groups in its own rows**, such as adverse events by class and term. The
+data has a column `soc` with the class of each row. Name it in `.groups()`, but not in `columns=`.
+Then it does not print, and only makes the empty lines:
+
+```python
+ae = tr.data.adverse_events().head(9)
+
+(
+    tr.Report(ae, columns={"term": "Class\n  Term", **arms})
+    .groups("soc", display="column", blank_line=True)
+    .style(columns="term", indent_by="indent_level")
+    .style(rows={"row_type": "soc"}, bold=True)
+)
+```
+
+**Anywhere else.** Make a column that changes its value where you want the line. Here it stands after
+the second row:
+
+```python
+some = tr.data.adverse_events().head(5).assign(part=[1, 1, 2, 2, 2])
+
+tr.Report(some, columns={"term": "Term", **arms}).groups(
+    "part", display="column", blank_line=True
+)
+```
+
+The empty line is in PDF, Word, RTF, HTML and notebooks. For more room in all rows, use
+`.page(row_height=...)` instead.
 
 ## Levels in one column
 
@@ -102,14 +144,14 @@ In a table of adverse events, a class and its terms share one column. A second c
 data says how deep each row is: 0, 1 or 2.
 
 ```python
-ae = tr.data.adverse_events().head(9)
-
 (
     tr.Report(ae, columns={"term": "Class\n  Term", **arms})
     .style(columns="term", indent_by="indent_level")
     .style(rows={"row_type": "soc"}, bold=True)
 )
 ```
+
+To put an empty line before each class, see [Add a blank line](#add-a-blank-line).
 
 ## Keep a group together on the page
 

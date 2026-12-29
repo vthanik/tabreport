@@ -29,7 +29,7 @@ report = (
             "p_value": "p-value",
         },
     )
-    .title("Table 14.2.3", "Treatment Difference by Model", "ITT Population")
+    .title("Table 14.2.3", "Treatment Difference by Model", "Full Analysis Set")
     .footnote("CI = confidence interval. NE = not estimable.")
     .style(columns=["estimate", "lower_ci", "upper_ci"], format=".2f", missing="NE")
     .style(

@@ -193,8 +193,10 @@ def _render(split: _Split, shape: _Shape | None, measure: Measure) -> str:
 
 
 def _before_comma(slot: str, number: _Number, rest: str, after_space: bool) -> str:
-    """A comma or a closing bracket stands right after its number; the padding goes
-    behind it."""
+    """Put a comma or a closing bracket right after its number.
+
+    The padding goes behind it.
+    """
     closed = re.match(r"%?[)\]]", rest)
     if closed:
         bare = slot.rstrip(NBSP)

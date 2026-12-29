@@ -11,7 +11,7 @@ from typing import Any
 import narwhals as nw
 
 from ._errors import InputError, warn
-from ._text import clean, markdown
+from ._text import Markdown, clean
 
 Mask = tuple[bool, ...]
 
@@ -293,5 +293,5 @@ def as_text(value: Any, name: str) -> str:
         return f"{value:.15g}"
     if isinstance(value, str):
         done = clean(value, f"column {name!r}")
-        return markdown(done) if isinstance(value, markdown) else done
+        return Markdown(done) if isinstance(value, Markdown) else done
     return str(value)

@@ -1,12 +1,10 @@
-# `.title()`
-
 {{signature}}
 
 ## See also
 
-- [`.footnote()`](footnote.md) for the lines below the table.
+- [`Report.footnote`](footnote.md) for the lines below the table.
 - [Words in curly brackets](../guide/placeholders.md), such as the page number.
-- [`tr.markdown()`](markdown.md) for bold and raised letters.
+- [`markdown`](markdown.md) for bold and raised letters.
 
 ## Examples
 

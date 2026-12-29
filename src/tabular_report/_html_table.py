@@ -192,6 +192,10 @@ def _box(
 # ---- lines ------------------------------------------------------------------
 
 
+_Edge = tuple[str, int, int]
+"""Which way a line runs, and where: its row and its column."""
+
+
 def _collapse(
     rows: Sequence[HtmlRow],
     count: int,
@@ -204,10 +208,9 @@ def _collapse(
     ``hidden`` wins, then the wider line, then the style, then the cell over its
     row, section and table, then the cell further up or to the left.
     """
-    Edge = tuple[str, int, int]
-    best: dict[Edge, tuple[tuple[float, ...], Line]] = {}
+    best: dict[_Edge, tuple[tuple[float, ...], Line]] = {}
 
-    def offer(line: Line | None, level: int, edges: list[Edge]) -> None:
+    def offer(line: Line | None, level: int, edges: list[_Edge]) -> None:
         if line is None:
             return
         rank = (line.style == "hidden", line.width, RANK[line.style], level)
@@ -235,7 +238,7 @@ def _collapse(
         around(style.borders, 2, start, stop, 0, count)
     around(root.borders, 1, 0, len(rows), 0, count)
 
-    def seen(edge: Edge) -> Line | None:
+    def seen(edge: _Edge) -> Line | None:
         line = best[edge][1] if edge in best else None
         return None if line is None or line.style == "hidden" else line
 

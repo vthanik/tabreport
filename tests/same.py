@@ -18,7 +18,9 @@ def brackets(text: str) -> str:
 
 
 def unnumbered(text: str) -> str:
-    """Without the number of the output, which follows the list of outputs here."""
+    """Without the number of the output, and with the population as it is called in R.
+    Here it has the name of ICH E9."""
+    text = text.replace("Full Analysis Set", "ITT Population")
     return re.sub(r"\b(Table|Listing|Figure) \d+(\.\d+)+", r"\1 0", text)
 
 

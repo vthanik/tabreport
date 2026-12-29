@@ -124,8 +124,11 @@ def _table(
 
 
 def _widths(table: Table) -> list[float]:
-    """The columns with room for the lines beside them, which a browser takes from the
-    text: half of a line stands in the column on each side of it."""
+    """The columns with room for the lines beside them.
+
+    A browser takes that room from the text: half of a line stands in the column on
+    each side of it.
+    """
     lines = [0.0] * (len(table.widths) + 1)
     for row in (*table.header, *table.body):
         at = 0
@@ -214,8 +217,11 @@ def _line(line: Line) -> str:
 
 
 def _row(row: Row, table: Table, tag: str, short: bool = False, mark: str = "") -> str:
-    """One row. ``mark``: "again" is a row that only a page has, and "gap" one that a
-    page does not start with."""
+    """One row.
+
+    ``mark``: "again" is a row that only a page has, and "gap" one that a page does
+    not start with.
+    """
     cells = "".join(
         _cell(cell, row, table, tag, short) for cell in row.cells if cell.rows > 0
     )
