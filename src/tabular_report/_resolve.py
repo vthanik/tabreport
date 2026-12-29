@@ -36,6 +36,7 @@ from ._model import (
     Table,
     Text,
 )
+from ._nesting import blanks, continued, parents, words
 from ._settings import Settings
 from ._text import clean, line, markdown, pieces
 
@@ -57,6 +58,8 @@ class _Column:
     looks: list[Look]
     indent: list[int]
     own_indent: bool
+    kinds: list[Any]
+    """Rows with the same one line up together."""
     labels: list[Text]
     """The label in each section."""
     head: Look
@@ -86,9 +89,14 @@ class _Rows:
     flat: list[bool]
     """The row prints its group itself, so it needs no heading."""
     keep: list[bool]
+    goes_on: list[list[bool]]
+    """For each level, whether the group of the row started on an earlier page."""
+    above: list[tuple[int, ...]]
+    """The rows that this row is indented under."""
 
 
-def resolve(data: Frame, says: Settings) -> tuple[Table, ...]:
+def resolve(data: Frame, says: Settings, lined_up: bool = True) -> tuple[Table, ...]:
+    """``lined_up``: numbers get the spaces that put them below each other."""
     page = says.page
     shown = says.shown
     check_spanners(says, shown)
@@ -101,7 +109,7 @@ def resolve(data: Frame, says: Settings) -> tuple[Table, ...]:
     starts = {part.start for cut in cuts for part in cut}
     found = _rows(data, says, columns, order, sections, starts, keep)
     for column in columns:
-        if column.decimal:
+        if column.decimal and lined_up:
             for part in sections:
                 here = slice(part.start, part.stop)
                 runs = found.run[here] if says.blank_line else [0] * len(order[here])
@@ -370,7 +378,7 @@ def _column(
     side = whole.get("align") or automatic
     texts = _texts(data, says, name)
     looks = _looks(says, name, side, data.height)
-    depth = whole.get("indent_by")
+    depth, kinds = whole.get("indent_by"), whole.get("align_by")
     indent = (
         [max(0, int(v or 0)) for v in data.columns[depth]]
         if depth
@@ -387,6 +395,7 @@ def _column(
         looks=[looks[i] for i in order],
         indent=[indent[i] for i in order],
         own_indent=depth is not None,
+        kinds=[data.columns[kinds][i] if kinds else None for i in order],
         labels=[
             pieces(_with_n(label, n.get(name), says.big_n_text), where) for n in counts
         ],
@@ -445,15 +454,18 @@ def _rows(
     """
     height = len(order)
     first = {part.start for part in sections}
+    parted = pages - first
     raws = [_texts(data, says, name) for name in says.groups]
     texts = [[raw[i] for i in order] for raw in raws]
     new = [[False] * height for _ in texts]
+    goes_on = [[False] * height for _ in texts]
     run, at = [0] * height, -1
     for i in range(height):
         changed = i in first
         for level, own in enumerate(texts):
             changed = changed or own[i] != own[i - 1]
             new[level][i] = changed or i in pages
+            goes_on[level][i] = i in parted and not changed
         at += changed
         run[i] = max(at, 0)
     if says.display == "column":
@@ -463,7 +475,8 @@ def _rows(
                 column = by_name[name]
                 pairs = zip(column.texts, new[level], strict=True)
                 column.texts = [text if start else "" for text, start in pairs]
-        return _Rows([], [], run, [False] * height, keep)
+        above = _above(columns[0], run, first)
+        return _Rows([], [], run, [False] * height, keep, [], above)
     host = columns[0]
     size = Counter(run)
     flat = [False] * height
@@ -483,7 +496,18 @@ def _rows(
         for i in range(height):
             if not flat[i]:
                 host.indent[i] = sum(bool(own[i].strip()) for own in texts)
-    return _Rows(texts, starts, run, flat, keep)
+    above = _above(host, run, first)
+    return _Rows(texts, starts, run, flat, keep, goes_on, above)
+
+
+def _above(host: _Column, run: Sequence[int], first: Set[int]) -> list[tuple[int, ...]]:
+    """The rows that each row is indented under, inside its group."""
+    depths = [
+        depth * len(INDENT) + blanks(text) if text.strip() else None
+        for depth, text in zip(host.indent, host.texts, strict=True)
+    ]
+    starts = [i in first or run[i] != run[i - 1] for i in range(len(run))]
+    return parents(depths, starts)
 
 
 def _kept(
@@ -523,6 +547,10 @@ def _aligned(
 ) -> list[str]:
     page = says.page
     old_texts = column.texts[here]
+    # Each kind of row in each group is a block of its own.
+    known: dict[tuple[int, str], int] = {}
+    pairs = zip(runs, map(str, column.kinds[here]), strict=True)
+    blocks = [known.setdefault(pair, len(known)) for pair in pairs]
     fonts = {
         (look.font or page.font, bool(look.bold), bool(look.italic))
         for look, text in zip(column.looks[here], old_texts, strict=True)
@@ -532,7 +560,7 @@ def _aligned(
     space = em(NBSP, font, bold, italic)
     texts = align(
         old_texts,
-        runs,
+        blocks,
         lambda t: round(em(t, font, bold, italic) / space),
         says.decimal_mark,
     )
@@ -711,6 +739,48 @@ def _body(
     heading = laid(Look(bold=True, align="left"), side_pads(says))
     kept: list[Look] = []  # Their id() is a key, so they must stay alive.
     grouped = any(style.part == "group" for style in says.styles)
+    more = words(says, bool(found.starts))
+    again: dict[int, Row] = {}
+    """Rows that others are indented under, as they are printed on the next page."""
+    open_: dict[int, Row] = {}
+    """The same for the headings, by level."""
+
+    def under(i: int, level: int) -> tuple[Row, ...]:
+        """What is printed again above a row, or above a heading of this level."""
+        if more is None or found.flat[i]:
+            return ()
+        levels = enumerate(found.texts[:level])
+        return tuple(open_[k] for k, own in levels if own[i].strip())
+
+    def cells_of(i: int) -> tuple[Cell, ...]:
+        fill = fills[i]
+        looks = [column.looks[i] for column in columns]
+        if grouped and found.flat[i]:
+            name = says.groups[0]
+            looks = [
+                replace(_group_look(says, look, name, order[i]), align=look.align)
+                if column is not host
+                else _group_look(says, look, name, order[i])
+                for look, column in zip(looks, columns, strict=True)
+            ]
+            kept.extend(looks)
+        cells = [
+            Cell(text_of(c, i), look_of(k, looks[k], i, fill), 1, c.indent[i])
+            for k, c in enumerate(columns)
+        ]
+        for k, c in enumerate(columns):
+            if c.decimal and (looks[k].underline or looks[k].strike):
+                cells[k] = _spaces_bare(cells[k])
+        return tuple(cells)
+
+    def rows_above(i: int) -> tuple[Row, ...]:
+        if more is None or columns[0] is not host:
+            return ()
+        for k in found.above[i]:
+            if k not in again:
+                again[k] = continued(Row(cells_of(k), "body", True), more)
+        return tuple(again[k] for k in found.above[i])
+
     out: list[Row] = []
     for i in range(part.start, part.stop):
         fill = fills[i]
@@ -741,25 +811,16 @@ def _body(
                 depth = sum(bool(own[i].strip()) for own in found.texts[:level])
                 row = whole(text, look, "group", fill, True)
                 cell = replace(row.cells[0], indent=depth)
-                out.append(replace(row, cells=(cell,)))
-        looks = [column.looks[i] for column in columns]
-        if grouped and found.flat[i]:
-            name = says.groups[0]
-            looks = [
-                replace(_group_look(says, look, name, order[i]), align=look.align)
-                if column is not host
-                else _group_look(says, look, name, order[i])
-                for look, column in zip(looks, columns, strict=True)
-            ]
-            kept.extend(looks)
-        cells = [
-            Cell(text_of(c, i), look_of(k, looks[k], i, fill), 1, c.indent[i])
-            for k, c in enumerate(columns)
-        ]
-        for k, c in enumerate(columns):
-            if c.decimal and (looks[k].underline or looks[k].strike):
-                cells[k] = _spaces_bare(cells[k])
-        out.append(Row(tuple(cells), "body", found.keep[i], says.row_height))
+                row = replace(row, cells=(cell,), under=under(i, level))
+                if more is not None:
+                    open_[level] = continued(row, more)
+                    row = open_[level] if found.goes_on[level][i] else row
+                out.append(row)
+        over = rows_above(i)
+        if i == part.start:
+            out += over
+        row = Row(cells_of(i), "body", found.keep[i], says.row_height)
+        out.append(replace(row, under=(*under(i, len(found.texts)), *over)))
     out[-1] = replace(out[-1], keep=False)
     return tuple(out)
 

@@ -76,10 +76,13 @@ class Made(dict[str, str]):
 def table(report: tr.Report) -> str:
     """The table as it is, on the background of the site."""
     html = str(report._repr_html_()).replace("background:#FFFFFF;color:#000000;", "")
+    html = html.replace('style="color:#000000;padding', 'style="padding')
     html = re.sub(r"([\w-]+):([^;\"]*?)(#[0-9A-F]{6})", _night, html)
     # Without a class, the site puts a table in a box of its own, with a scrollbar.
     html = html.replace("<table ", '<table class="is-made" ')
     html = f'<div class="made">{html}</div>'
+    if "trp-bar" in html:  # It has buttons of its own.
+        return html
     return part(html, "rows") if html.count("<tr") > LONG else html
 
 
@@ -415,7 +418,8 @@ def signature(name: str) -> str:
         kind = str(one.annotation)
         for pattern, plain in _WORDS:
             kind = re.sub(pattern, plain, kind)
-        kind = _KINDS.get(key, kind)
+        if name != "view":  # Its rows are a number.
+            kind = _KINDS.get(key, kind)
         if " or " not in kind:
             kind = re.sub(r", (?=[^,]*$)", " or ", kind)
         about = " ".join(says.pop(key).split())

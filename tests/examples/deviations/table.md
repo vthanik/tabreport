@@ -14,7 +14,7 @@
 | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; |
 | **Study conduct** | &nbsp; | &nbsp; | &nbsp; | &nbsp; |
 | &nbsp;&nbsp;Visit outside the window |  9 (10.5) | 12 (12.5) |  8 (11.1) | 29 (11.4) |
-| &nbsp;&nbsp;Prohibited medication |  4 ( 4.7) |  6 ( 6.2) |  5 ( 6.9) | 15 ( 5.9) |
+| &nbsp;&nbsp;Prohibited medication |  4 ( 4.7) |  6 ( 6.3) |  5 ( 6.9) | 15 ( 5.9) |
 | &nbsp;&nbsp;Wrong dose taken |  1 ( 1.2) |  3 ( 3.1) |  2 ( 2.8) |  6 ( 2.4) |
 
 A subject can be counted in more than one row.

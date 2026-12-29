@@ -11,7 +11,7 @@
 | &nbsp;&nbsp;ERYTHEMA |  8 ( 9.3) | 14 (14.6) | 14 (19.4) |  36 (14.2) |
 | &nbsp;&nbsp;RASH |  5 ( 5.8) | 13 (13.5) |  8 (11.1) |  26 (10.2) |
 | &nbsp;&nbsp;HYPERHIDROSIS |  2 ( 2.3) |  4 ( 4.2) |  8 (11.1) |  14 ( 5.5) |
-| &nbsp;&nbsp;SKIN IRRITATION |  3 ( 3.5) |  6 ( 6.2) |  5 ( 6.9) |  14 ( 5.5) |
+| &nbsp;&nbsp;SKIN IRRITATION |  3 ( 3.5) |  6 ( 6.3) |  5 ( 6.9) |  14 ( 5.5) |
 | **GENERAL DISORDERS AND ADMINISTRATION SITE CONDITIONS** | **15 (17.4)** | **36 (37.5)** | **30 (41.7)** |  **81 (31.9)** |
 | &nbsp;&nbsp;APPLICATION SITE PRURITUS |  6 ( 7.0) | 23 (24.0) | 21 (29.2) |  50 (19.7) |
 | &nbsp;&nbsp;APPLICATION SITE ERYTHEMA |  3 ( 3.5) | 13 (13.5) | 14 (19.4) |  30 (11.8) |
@@ -36,7 +36,7 @@
 | &nbsp;&nbsp;ATRIAL FIBRILLATION |  1 ( 1.2) |  2 ( 2.1) |  2 ( 2.8) |   5 ( 2.0) |
 | &nbsp;&nbsp;SUPRAVENTRICULAR EXTRASYSTOLES |  1 ( 1.2) |  1 ( 1.0) |  1 ( 1.4) |   3 ( 1.2) |
 | &nbsp;&nbsp;VENTRICULAR EXTRASYSTOLES |  0 ( 0.0) |  2 ( 2.1) |  1 ( 1.4) |   3 ( 1.2) |
-| **INFECTIONS AND INFESTATIONS** | **12 (14.0)** |  **6 ( 6.2)** | **11 (15.3)** |  **29 (11.4)** |
+| **INFECTIONS AND INFESTATIONS** | **12 (14.0)** |  **6 ( 6.3)** | **11 (15.3)** |  **29 (11.4)** |
 | &nbsp;&nbsp;NASOPHARYNGITIS |  2 ( 2.3) |  4 ( 4.2) |  6 ( 8.3) |  12 ( 4.7) |
 | &nbsp;&nbsp;UPPER RESPIRATORY TRACT INFECTION |  6 ( 7.0) |  1 ( 1.0) |  3 ( 4.2) |  10 ( 3.9) |
 | &nbsp;&nbsp;INFLUENZA |  1 ( 1.2) |  1 ( 1.0) |  1 ( 1.4) |   3 ( 1.2) |
@@ -54,7 +54,7 @@
 | &nbsp;&nbsp;INSOMNIA |  2 ( 2.3) |  0 ( 0.0) |  2 ( 2.8) |   4 ( 1.6) |
 | &nbsp;&nbsp;ANXIETY |  0 ( 0.0) |  3 ( 3.1) |  0 ( 0.0) |   3 ( 1.2) |
 | &nbsp;&nbsp;DELUSION |  1 ( 1.2) |  0 ( 0.0) |  1 ( 1.4) |   2 ( 0.8) |
-| **MUSCULOSKELETAL AND CONNECTIVE TISSUE DISORDERS** |  **3 ( 3.5)** |  **6 ( 6.2)** |  **5 ( 6.9)** |  **14 ( 5.5)** |
+| **MUSCULOSKELETAL AND CONNECTIVE TISSUE DISORDERS** |  **3 ( 3.5)** |  **6 ( 6.3)** |  **5 ( 6.9)** |  **14 ( 5.5)** |
 | &nbsp;&nbsp;BACK PAIN |  1 ( 1.2) |  1 ( 1.0) |  3 ( 4.2) |   5 ( 2.0) |
 | &nbsp;&nbsp;ARTHRALGIA |  1 ( 1.2) |  2 ( 2.1) |  1 ( 1.4) |   4 ( 1.6) |
 | &nbsp;&nbsp;SHOULDER PAIN |  1 ( 1.2) |  2 ( 2.1) |  0 ( 0.0) |   3 ( 1.2) |

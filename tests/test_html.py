@@ -180,3 +180,16 @@ def test_the_view_shows_no_scrollbar_and_stands_in_the_middle():
     box, table = view.split("<table")[:2]
     assert "overflow-x:auto;scrollbar-width:none;" in box
     assert "margin:0 auto;" in table.split(">")[0]
+
+
+def test_a_notebook_with_a_style_of_its_own_changes_no_heading():
+    # marimo gives headings the colour of its page, which is white in dark mode, and
+    # makes a table a block, which then stands on the left.
+    report = tr.Report(SMALL).style(part="header", columns="b", color="navy")
+    tags = html_read(report._repr_html_()).tags
+    (table,) = [a["style"] for t, a in tags if t == "table"]
+    assert table.startswith("display:table;") and "margin:0 auto;" in table
+    plain_one, own = [a["style"].split(";") for t, a in tags if t == "th"]
+    assert "color:#000000" in plain_one
+    assert "color:#000080" in own and "color:#000000" not in own
+    assert not any("color:#000000" in a["style"] for t, a in tags if t == "td")

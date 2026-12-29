@@ -87,6 +87,33 @@ tr.Report(lab, columns={"test": "Test", "mean": "Mean (SD)"}).style(
 )
 ```
 
+All rows of a column line up together, or all rows of a group if you use
+[`.groups()`](../reference/groups.md). That is not right if the rows hold different things: the
+`-` of "52 - 89" has nothing to do with the bracket of "75.2 (8.59)". Add a column that says what
+each row holds, and name it in `align_by=`. Rows with the same word line up, and the others do
+not disturb them. The column itself is not printed:
+
+```python
+age = pd.DataFrame(
+    {
+        "label": [
+            "Age, mean (SD)",
+            "Age, min - max",
+            "Weight, mean (SD)",
+            "Weight, min - max",
+        ],
+        "kind": ["mean", "range", "mean", "range"],
+        "placebo": ["75.2 (8.59)", "52 - 89", "162.8 (12.77)", "134.0 - 186.2"],
+    }
+)
+
+tr.Report(age, columns={"label": "", "placebo": "Placebo"}).style(
+    columns="placebo", align="decimal", align_by="kind"
+)
+```
+
+`align_by=` is for whole columns. `align_by=None` goes back to the default.
+
 ## Widths
 
 A column is as wide as its longest text. If the table does not fit on the page, text columns

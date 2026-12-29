@@ -9,7 +9,9 @@ from dataclasses import replace
 from pathlib import Path
 from typing import IO, Any, Final, Literal, get_args
 
-from . import _figure
+import narwhals as nw
+
+from . import _direct, _figure, _values
 from ._bands import as_band
 from ._colors import as_hex
 from ._errors import InputError, TabularReportError, warn
@@ -19,7 +21,7 @@ from ._great_tables import Styled, from_great_tables, lay_out
 from ._lines import as_border, as_lines
 from ._measure import FAMILIES, family
 from ._model import Align, Table, VAlign
-from ._quarto import quarto_target
+from ._quarto import can_click, in_quarto, quarto_target
 from ._resolve import notes_page, resolve
 from ._settings import (
     COLUMN_ONLY,
@@ -96,14 +98,41 @@ class Report:
         columns: Mapping[str, str] | Sequence[str] | None = None,
     ) -> None:
         self._figure: Figure | None = None
+        data, said = _direct.unpacked(data, _direct.TABLE)
+        columns = said.get("columns") if columns is None else columns
+        if isinstance(data, Report):
+            self._take(data, said, columns)
+            return
+        first = _over(Settings(columns=()), said)
         if type(data).__module__.split(".")[0] == "great_tables":
             if columns is not None:
                 raise _styled("Report(columns=)")
             self._styled: Styled | None = from_great_tables(data)
-            self._says = Settings(columns=(), page=self._styled.page)
+            self._says = replace(first, page=self._styled.page)
             return
         self._styled = None
         self._frame = Frame(data)
+        self._says = replace(first, columns=self._labelled(columns))
+
+    def _take(
+        self,
+        other: Report,
+        said: Mapping[str, Any],
+        columns: Mapping[str, str] | Sequence[str] | None,
+    ) -> None:
+        """Become a copy of a finished report. What is said here wins."""
+        self._styled, self._figure = other._styled, other._figure
+        if self._styled is None and self._figure is None:
+            self._frame = other._frame
+        self._says = _over(other._says, said)
+        if columns is not None:
+            self._need_frame("Report(columns=)")
+            self._says = replace(self._says, columns=self._labelled(columns))
+
+    def _labelled(
+        self, columns: Mapping[str, str] | Sequence[str] | None
+    ) -> tuple[tuple[str, str], ...]:
+        """The columns that are printed, with their labels."""
         if columns is None:
             labels = self._own_labels(self._data.names)
         elif isinstance(columns, Mapping):
@@ -120,7 +149,7 @@ class Report:
             self._data.check(name, "columns=")
             if not isinstance(label, str):
                 raise InputError(f"The label of column {name!r} must be text.")
-        self._says = Settings(columns=tuple(labels.items()))
+        return tuple(labels.items())
 
     def _own_labels(self, names: Iterable[str]) -> dict[str, str]:
         return {name: self._data.labels.get(name, name) for name in names}
@@ -348,6 +377,7 @@ class Report:
         width: float | str | None = _NOT_SAID,
         wrap: bool | None = _NOT_SAID,
         indent_by: str | None = _NOT_SAID,
+        align_by: str | None = _NOT_SAID,
         format: str | Callable[[Any], Any] | None = _NOT_SAID,
         missing: str | None = _NOT_SAID,
     ) -> Report:
@@ -397,6 +427,9 @@ class Report:
             wrap: ``False`` keeps the text of whole columns on one line. Other columns
                 wrap first if the table is too wide.
             indent_by: A column of the data with the level of each row: 0, 1, 2.
+            align_by: A column of the data that says which rows line up together, for
+                numbers of ``align="decimal"``. Rows with the same value do, such as all
+                rows with a mean. Default: all rows of a group.
             format: A number format such as ``",.2f"``, or a function that gets one
                 value. For whole columns.
             missing: The text for a missing value. For whole columns.
@@ -417,6 +450,7 @@ class Report:
             "width": width,
             "wrap": wrap,
             "indent_by": indent_by,
+            "align_by": align_by,
             "format": format,
             "missing": missing,
         }
@@ -484,6 +518,8 @@ class Report:
             self._data.check(depth, "style()")
             if depth not in self._data.numeric:
                 raise InputError(f"style(): column {depth!r} must hold numbers.")
+        if (kinds := said.get("align_by")) is not None:
+            self._data.check(kinds, "style()")
         width = said.get("width")
         if width is not None:
             text = width[:-1] if isinstance(width, str) and width[-1:] == "%" else width
@@ -506,6 +542,7 @@ class Report:
         keep_together: str | Sequence[str] | bool | None = _NOT_SAID,
         keep_rows: Mapping[str, int] | Sequence[int] | Literal["all"] = _NOT_SAID,
         continuation: str | None = _NOT_SAID,
+        repeat_groups: bool | str = _NOT_SAID,
         panels: int | Sequence[Sequence[str]] | None = _NOT_SAID,
         repeat_columns: str | Sequence[str] | None = _NOT_SAID,
         page_header: Mapping[str, str | Sequence[str] | None] | None = _NOT_SAID,
@@ -548,6 +585,13 @@ class Report:
                 goes on. Word breaks the pages of Word and RTF files itself, so there it
                 is printed only with ``rows_per_page=`` and ``panels=``. Default: no
                 text.
+            repeat_groups: Where a page ends inside a group, the next page starts with
+                the heading of the group and ``(continued)``. A text such as
+                ``"(cont.)"`` changes the words, and ``False`` leaves it out. ``True``
+                does it also for groups that are only made by an indent. It is for PDF
+                files: in Word and RTF files, it needs ``rows_per_page=``. Default: on
+                for tables with headings from ``.groups()``, and for the groups of a
+                ``great_tables`` table.
             panels: ``2`` splits a wide table into two sets of columns, each on its own
                 pages. Or the columns of each page: ``[["placebo"], ["drug_50",
                 "drug_100"]]``. Default: ``1``.
@@ -646,6 +690,12 @@ class Report:
             breaks["row_height"] = row_height
         if continuation is not _NOT_SAID:
             breaks["continuation"] = _lines((continuation or "",), "page()")[0]
+        if repeat_groups is not _NOT_SAID:
+            if not isinstance(repeat_groups, bool | str):
+                raise InputError(
+                    "page(): repeat_groups= is True, False or text such as '(cont.)'."
+                )
+            breaks["repeat_groups"] = repeat_groups
         if panels is not _NOT_SAID:
             breaks["panels"] = 1 if panels is None else self._panels(panels)
         if repeat_columns is not _NOT_SAID:
@@ -786,6 +836,27 @@ class Report:
         new = self._with(split=Split(column, label, counts, note))
         return new._checked("split_by()")
 
+    def view(self, *, rows: int | Literal["all"]) -> Report:
+        """How many rows a notebook shows at a time. It changes no file.
+
+        Without this step, a table of up to 100 rows is shown whole. A longer one is
+        shown 50 rows at a time, with buttons to turn the pages. A Quarto document
+        always has the whole table, unless you ask for pages here: a web page then has
+        the buttons.
+
+        Args:
+            rows: The rows on one page, such as ``30``. ``"all"`` always shows the whole
+                table.
+        """
+        if self._figure is not None:
+            raise InputError("view() is for a table, and this is a figure.")
+        if rows != "all" and not _is_count(rows):
+            raise InputError(
+                f"view(): rows= is a number from 1 up, such as 30, or 'all', "
+                f"not {rows!r}."
+            )
+        return self._with(view=rows)
+
     def pipe(
         self, function: Callable[..., Report], *args: Any, **kwargs: Any
     ) -> Report:
@@ -803,6 +874,28 @@ class Report:
         return out
 
     # ---- files --------------------------------------------------------------
+
+    @property
+    def frame(self) -> Any:
+        """The values as they are printed, as a data frame of the library of your data.
+
+        It has one row for each row of the table, and holds only text: after the labels,
+        the hidden columns and the formats. Use it to check a table with a program.
+        """
+        if self._figure is not None:
+            if self._figure.frame is None:
+                raise InputError(
+                    "A figure has no printed values, so there is no data to give."
+                )
+            return self._figure.frame
+        if self._styled is not None:
+            values = _values.of_html(self._styled.table)
+            return _values.as_frame(values, self._styled.library)
+        says = replace(self._says, marked=(), panels=1, rows_per_page=None)
+        values = _values.of_tables(resolve(self._data, says, lined_up=False))
+        if not self._data.height:
+            values = replace(values, rows=[])  # Else the words that say so.
+        return _values.as_frame(values, nw.get_native_namespace(self._data.frame))
 
     def _whole(self) -> tuple[Table, ...]:
         """The table for a screen, which has no pages and so no panels."""
@@ -827,7 +920,8 @@ class Report:
 
     def _repr_html_(self) -> str | None:
         """What Jupyter and Quarto show when a cell ends with the report."""
-        from ._formats.html import fragment
+        from ._formats.html import by_page, fragment
+        from ._formats.html_pages import pages
 
         target = quarto_target()
         if self._figure is not None:
@@ -839,7 +933,14 @@ class Report:
                 "Quarto keeps only words and lines of this table in a PDF made with "
                 "LaTeX. Use 'format: typst' for the PDF, or 'format: docx'."
             )
-        return fragment(self._whole(), converted=target not in ("", "html"))
+        tables, size = self._whole(), self._says.view
+        # A document holds the whole table, so pages are only for who asks for them.
+        document = in_quarto() and not (size and can_click())
+        if self._figure is None and size != "all" and not document:
+            found = pages(tables, size)
+            if found:
+                return by_page(tables, found)
+        return fragment(tables, converted=target not in ("", "html"))
 
     def _repr_markdown_(self) -> str | None:
         """A real Word table, if Quarto makes a Word file. A figure for all files."""
@@ -860,6 +961,7 @@ class Report:
         self,
         *files: str | os.PathLike[str] | IO[bytes],
         format: Literal["rtf", "docx", "pdf", "html", "md"] | None = None,
+        data: bool | str | os.PathLike[str] = False,
     ) -> Report:
         """Write one or more files. The ending decides the format.
 
@@ -870,8 +972,12 @@ class Report:
             files: File names ending in ``.pdf``, ``.docx``, ``.rtf``, ``.md`` or
                 ``.html``. Or an open file in memory, together with ``format=``.
             format: Needed only for a file in memory, or for a name with another ending.
+            data: ``True`` also writes the printed values, to check the table with a
+                program: ``t.csv`` beside ``t.pdf``. Or another place and kind:
+                ``"qc/t.csv"``, ``"qc/t.parquet"`` or ``"qc/t.json"``. Default:
+                ``False``.
         """
-        save([self], *files, format=format)
+        _save([self], files, format, data, numbered=False)
         return self
 
 
@@ -880,9 +986,9 @@ def figure(
     *,
     width: float | None = None,
     height: float | None = None,
-    align: Literal["left", "center", "right"] = "center",
-    valign: Literal["top", "middle", "bottom"] = "middle",
-    dpi: float = 300,
+    align: Literal["left", "center", "right"] = _NOT_SAID,
+    valign: Literal["top", "middle", "bottom"] = _NOT_SAID,
+    dpi: float = _NOT_SAID,
     alt: str | None = None,
 ) -> Report:
     """Put a plot or a picture on a page, with titles, notes and page lines around it.
@@ -913,22 +1019,39 @@ def figure(
         alt: What the plot shows, in words, for people who cannot see it. Default: the
             titles.
     """
-    for value, name in ((width, "width"), (height, "height"), (dpi, "dpi")):
-        if value is not None or name == "dpi":
-            _figure.checked(value, name)
-    _figure.one_of(align, get_args(Align), "align")
-    _figure.one_of(valign, get_args(VAlign), "valign")
+    held, said = _direct.unpacked(plot, _direct.FIGURE)
+    alt = said.get("alt") if alt is None else alt
+    own: dict[str, Any] = {"width": width, "height": height, "alt": alt}
+    own = {name: value for name, value in own.items() if value is not None}
+    more = {"align": align, "valign": valign, "dpi": dpi}
+    own |= {name: value for name, value in more.items() if value is not _NOT_SAID}
+    for name in ("width", "height", "dpi"):
+        if name in own:
+            _figure.checked(own[name], name)
+    _figure.one_of(own.get("align", "center"), get_args(Align), "align")
+    _figure.one_of(own.get("valign", "middle"), get_args(VAlign), "valign")
+    if isinstance(held, Report):
+        if held._figure is None:
+            raise InputError(
+                "figure() needs a plot, and this holds a table: use tr.Report()."
+            )
+        new = Report(held)
+        new._figure = replace(held._figure, **own)
+        new._says = _over(held._says, said)
+        return new
+    source = None if held is plot else plot
     new = object.__new__(Report)
     new._styled = None
-    new._figure = Figure(_figure.as_plots(plot), width, height, align, valign, dpi, alt)
-    new._says = Settings(columns=())
+    new._figure = Figure(_figure.as_plots(held), source=source, **own)
+    new._says = _over(Settings(columns=()), said)
     return new
 
 
 def save(
-    reports: Sequence[Report],
+    reports: Sequence[Any],
     *files: str | os.PathLike[str] | IO[bytes],
     format: Literal["rtf", "docx", "pdf", "html", "md"] | None = None,
+    data: bool | str | os.PathLike[str] = False,
 ) -> None:
     """Write several tables and figures to one file: ``tr.save([a, b], "all.docx")``.
 
@@ -936,22 +1059,45 @@ def save(
     page numbers go on from table to table.
 
     Args:
-        reports: The reports, in the order of the file.
+        reports: The reports, in the order of the file. A result of another package
+            that knows how it is printed can stand among them.
         files: As in ``Report.save()``.
         format: As in ``Report.save()``.
+        data: As in ``Report.save()``, with one file for each table: ``all-1.csv`` and
+            ``all-2.csv`` beside ``all.docx``. The number is the place in the list. A
+            figure has no such file. Default: ``False``.
     """
     if (
         not isinstance(reports, Sequence)
         or not reports
-        or not all(isinstance(one, Report) for one in reports)
+        or not all(isinstance(one, Report) or _direct.tells(one) for one in reports)
     ):
         raise InputError("save() needs a list of reports: tr.save([a, b], 'all.pdf').")
+    _save([_as_report(one) for one in reports], files, format, data, numbered=True)
+
+
+def _as_report(one: Any) -> Report:
+    if isinstance(one, Report):
+        return one
+    held, _ = _direct.unpacked(one, (*_direct.TABLE, *_direct.FIGURE))
+    return figure(one) if _figure.is_plot(held) else Report(one)
+
+
+def _save(
+    reports: Sequence[Report],
+    files: Sequence[str | os.PathLike[str] | IO[bytes]],
+    format: str | None,
+    data: bool | str | os.PathLike[str],
+    numbered: bool,
+) -> None:
     if not files:
         raise InputError("save() needs the name of a file, such as 'table.pdf'.")
     targets = [_target(f, format) for f in files]
     paths = [t.resolve() for t, _ in targets if isinstance(t, Path)]
     if len(set(paths)) < len(paths):
         raise InputError("save(): the same file is named twice.")
+    beside = _beside(data, [t for t, _ in targets if isinstance(t, Path)])
+    values = [(p, n, f) for p in beside for n, f in _frames(reports, numbered)]
     tables: list[Table] = []
     made: dict[str, bytes] = {}
     for _, kind in targets:
@@ -970,7 +1116,74 @@ def save(
         elif kind not in made:
             tables = tables or [t for one in reports for t in one._paged(one._says)]
             made[kind] = _render(tables, kind)
-    _write([(target, made[kind]) for target, kind in targets])
+    written = [
+        (
+            path.with_stem(f"{path.stem}-{number}") if number else path,
+            _values.written(frame, path.suffix[1:].lower()),
+        )
+        for path, number, frame in values
+    ]
+    _write([*((target, made[kind]) for target, kind in targets), *written])
+
+
+def _beside(data: Any, paths: Sequence[Path]) -> list[Path]:
+    """The files for the printed values."""
+    if data is False:
+        return []
+    if data is True:
+        if not paths:
+            raise InputError(
+                "save(): data=True puts the data beside a file, and only files in "
+                "memory are named. Give it a name: data='table.csv'."
+            )
+        # A name such as "t_14.1" with format= has no ending.
+        names = [p.stem if p.suffix.lower() in _ENDINGS else p.name for p in paths]
+        both = zip(paths, names, strict=True)
+        return list(dict.fromkeys(path.with_name(f"{name}.csv") for path, name in both))
+    if not isinstance(data, str | os.PathLike):
+        raise InputError("save(): data= is True, False or the name of a file.")
+    path = Path(data).expanduser()
+    if path.suffix[1:].lower() not in _values.KINDS:
+        raise InputError(
+            f"save(): data= does not know the ending {path.suffix!r}. Use .csv, "
+            ".parquet or .json."
+        )
+    return [_in_folder(path)]
+
+
+def _frames(reports: Sequence[Report], numbered: bool) -> list[tuple[int, Any]]:
+    """The printed values of each table, with its place in the list."""
+    if not numbered:
+        return [(0, reports[0].frame)]
+    tables = [
+        (i, one)
+        for i, one in enumerate(reports, 1)
+        if one._figure is None or one._figure.frame is not None
+    ]
+    return [(i, one.frame) for i, one in tables or [(1, reports[0])]]
+
+
+def _in_folder(path: Path) -> Path:
+    if not path.parent.is_dir():
+        raise InputError(f"The folder {str(path.parent)!r} does not exist.")
+    return path
+
+
+def _over(says: Settings, said: Mapping[str, Any]) -> Settings:
+    """``says`` with the settings that a result of another package brings."""
+    new: dict[str, Any] = {}
+    if "titles" in said:
+        new["titles"] = tuple(said["titles"])
+    if "footnotes" in said:
+        new["notes"] = tuple(said["footnotes"])
+    if "keep_together" in said:
+        new["keep_together"] = said["keep_together"] or ()
+    if "repeat_groups" in said:
+        new["repeat_groups"] = said["repeat_groups"]
+    return replace(says, **new)
+
+
+_ENDINGS = (".rtf", ".docx", ".pdf", ".html", ".md")
 
 
 def _styled(step: str) -> InputError:
@@ -1073,16 +1286,14 @@ def _target(
     file: str | os.PathLike[str] | IO[bytes], format: str | None
 ) -> tuple[Path | IO[bytes], str]:
     if isinstance(file, str | os.PathLike):
-        path = Path(file).expanduser()
+        path = _in_folder(Path(file).expanduser())
         ending = "." + format if format else path.suffix.lower()
-        if not path.parent.is_dir():
-            raise InputError(f"The folder {str(path.parent)!r} does not exist.")
         target: Path | IO[bytes] = path
     else:
         if format is None:
             raise InputError("To write to memory, name the format: format='pdf'.")
         ending, target = "." + format, file
-    if ending not in (".rtf", ".docx", ".pdf", ".html", ".md"):
+    if ending not in _ENDINGS:
         raise InputError(
             f"save() does not know the ending {ending!r}. Use .rtf, .docx, .pdf, "
             ".html or .md."

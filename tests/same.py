@@ -8,6 +8,15 @@ PROGRAM = r"(?:\w+\.(?:R|py)|pytest|&lt;interactive&gt;|<interactive>)"
 STAMP = PROGRAM + r" \d{2}[A-Z]{3}\d{4} \d\d:\d\d:\d\d"
 
 
+def brackets(text: str) -> str:
+    """What R wrote, with the spaces that line numbers up behind a closing bracket.
+
+    R writes "(100  )" where another cell has "(62.5)". Here it is "(100)  ": the gap
+    before the bracket looked like a mistake in tables of n (%).
+    """
+    return re.sub(r"((?:\\u160\?|\u00a0)+)(%?[)\]])", r"\2\1", text)
+
+
 def rtf(text: str) -> list[str]:
     """The lines of an RTF file.
 

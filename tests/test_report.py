@@ -496,6 +496,7 @@ def test_a_report_can_go_to_another_process():
 def test_writers_know_only_the_finished_table():
     folder = Path(tr.__file__).parent / "_formats"
     allowed = {"_model", "_measure", "_errors", "_text", "", "pdf_fonts", "pdf_layout"}
+    allowed.add("html_pages")
     for file in folder.glob("*.py"):
         for node in ast.walk(ast.parse(file.read_text("utf-8"))):
             if isinstance(node, ast.ImportFrom) and node.level:

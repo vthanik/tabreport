@@ -8,6 +8,7 @@
 - A PDF does not print Arabic, Hebrew or Hindi in the right way yet, and has no letters for
   Chinese, Japanese or Korean. You get a warning. Use the Word file for these.
 - In Word and RTF files, Word makes the page breaks, unless you use `rows_per_page=`.
+  Only then can a page start with the heading of a group and "(continued)", as in a PDF.
 - PDF files have no marks for screen readers. Give readers who need them the Word file.
 - Plots are pictures in every file, with 300 dots for an inch. They are not vector
   graphics.

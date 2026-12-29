@@ -70,6 +70,9 @@ ae = tr.data.adverse_events().head(9)
 `.page(keep_together="soc")` ends a page only between two classes. See
 [Where a page may end](pages.md#where-a-page-may-end).
 
+If a page of a PDF ends inside a group, the next page starts with the heading and "(continued)".
+[How to change or stop this](pages.md#the-heading-of-a-group-on-the-next-page).
+
 ## One page for each value
 
 [`.split_by()`](../reference/split_by.md) starts a new page for each value of a column, and

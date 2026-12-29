@@ -95,5 +95,7 @@ nav:
           - reference/footnote.md
           - reference/split_by.md
           - reference/page.md
+          - reference/view.md
           - reference/pipe.md
       - Helpers: [reference/journal.md, reference/markdown.md, reference/data.md]
+  - Changes: changelog.md

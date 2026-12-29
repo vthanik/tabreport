@@ -146,7 +146,7 @@ count of the pages.
 
 ## Notebooks and Quarto
 
-End a cell with the report. Jupyter and Quarto show the table below the code, and nothing
+End a cell with the report. Jupyter, marimo and Quarto show the table below the code, and nothing
 has to be saved. A Quarto Word document gets a real Word table that you can edit.
 
 ## What you can save

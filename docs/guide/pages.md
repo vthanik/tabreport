@@ -55,6 +55,49 @@ every page. `keep_together=` names a column: rows with the same value in it stay
     In Word and RTF files, Word decides where a page ends. It follows `keep_together=`, but it
     cannot print "(continued)" there. With `rows_per_page=`, you decide, and it can.
 
+## The heading of a group on the next page
+
+A page can end inside a group. In a PDF, the next page then starts with the heading of that
+group and the word "(continued)". With groups inside groups, all headings that are still open
+are printed again. If a page starts with a new group, nothing is repeated.
+
+You get this without asking if the table has headings from `.groups()`, or is a `great_tables`
+table with groups:
+
+```{.python .pages}
+vitals = tr.data.vital_signs()
+arms = {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"}
+
+(
+    tr.Report(vitals, columns={"stat_label": "Statistic", **arms})
+    .title("Table 14.3.4", "Vital signs")
+    .groups("param", "visit")
+)
+```
+
+In a table of adverse events, the class and the term often stand in one column, and only the
+indent shows which is which. Ask for the headings there with `repeat_groups=True`. The next page
+starts with the class, without its numbers:
+
+```{.python .pages}
+(
+    tr.Report(ae, columns=columns)
+    .title("Table 14.3.2", "Adverse events")
+    .style(columns="term", indent_by="indent_level")
+    .page(repeat_groups=True)
+)
+```
+
+| You write | You get |
+|---|---|
+| nothing | "(continued)" after headings from `.groups()` and `great_tables` |
+| `repeat_groups=True` | the same, and also for groups that are made only by an indent |
+| `repeat_groups="(cont.)"` | your own words |
+| `repeat_groups=False` | no heading at the top of the next page |
+
+In Word and RTF files, this needs `rows_per_page=`, because Word breaks the other pages itself.
+There, `repeat_groups=False` takes away only the words: the heading stays.
+
 ## Where a page may end
 
 With `keep_together="soc"`, a page ends only between two classes. If a class does not fit on

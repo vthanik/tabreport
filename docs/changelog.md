@@ -1,0 +1,33 @@
+# Changes
+
+What is new in the version that you install from GitHub. The newest change is at the top.
+
+## Version 0.1.0 (not finished yet)
+
+- **Say which rows line up together.** `.style(columns="placebo", align_by="kind")` takes a
+  column of your data. Rows with the same word in it line up, so that a row with a mean and a row
+  with a range do not push each other apart. [How it
+  works](guide/columns.md#line-up-the-decimal-points).
+- **No gap before a closing bracket.** Next to `12 (62.5)`, a full count was printed as
+  `24 (100  )`. It is now `24 (100)`, and the space stands behind the bracket.
+- **A long table does not fill the notebook.** Jupyter and marimo show a table with more than 100
+  rows 50 at a time, with buttons to turn the pages. `.view(rows=30)` changes the number, and
+  `.view(rows="all")` shows the whole table. Files do not change. [How it
+  works](guide/notebooks.md#a-long-table).
+- **The heading of a group stands again on the next page.** If a page of a PDF ends inside a
+  group, the next page starts with the heading and "(continued)". `.page(repeat_groups=False)`
+  stops this, and `repeat_groups="(cont.)"` changes the words. [How it
+  works](guide/pages.md#the-heading-of-a-group-on-the-next-page).
+- **The printed values as data.** `report.frame` is a data frame with what is printed, and
+  `.save("t.rtf", data=True)` writes it to `t.csv`. [How to check a table with
+  it](guide/files.md#the-printed-values-to-check-the-table).
+- **Results of other packages.** `tr.Report()` and `tr.figure()` take any object that has a
+  method `__tabular_report__()`. The method can also give a finished report. [For authors of
+  other packages](reference/report.md#for-authors-of-other-packages).
+- **Tables look right in marimo.** Inside `mo.md()`, column labels were white on white in a
+  dark notebook, and the table stood on the left. [How to use it](guide/notebooks.md#in-marimo).
+- **A 0 from a SAS transport file prints as 0.** `pandas.read_sas()` reads a 0 in an XPT file
+  as `5.397605346934028e-79`. Every number that is nearer to 0 than `1e-70` is now 0: in the
+  cells, before `format=`, and in the conditions of `rows=` and `cells=`.
+- **A half goes up in the example data.** 6 of 96 is now `6 (6.3)` and not `6 (6.2)`, as SAS
+  prints it. This changes 6 values in `tr.data` and 4 in the examples of this site.

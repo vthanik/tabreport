@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+import same
 
 import tabular_report as tr
 from tabular_report._resolve import resolve
@@ -25,4 +26,107 @@ def test_decimals_as_in_r(case):
         report = report.groups("g")
     table = resolve(report._data, report._says)[0]
     got = [row.cells[-1].plain for row in table.body if row.kind == "body"]
-    assert got == case["aligned"]
+    # One difference is meant, and `brackets()` says why.
+    assert got == [same.brackets(text) for text in case["aligned"]]
+
+
+def cells(report, column=1):
+    body = resolve(report._data, report._says)[0].body
+    texts = [r.cells[column].plain for r in body if r.kind == "body"]
+    return [text.replace("\u00a0", "_") for text in texts]
+
+
+def test_no_gap_stands_before_a_closing_bracket():
+    data = pd.DataFrame(
+        {
+            "l": list("abcd"),
+            "n": ["123 (100)", "12 (3.4)", "1 (10.25)", "0"],
+            "p": ["12 (100%)", "3 (62.5%)", "1 [2]", "4 [2.25]"],
+            "e": ["12 (100) [7]", "3 (62.5) [12.5]", "1 (2) [3]", "4"],
+            "ci": ["1.5 (1, 2)", "2.25 (0.5, 12.75)", "3 (1.1, 2.2)", "7"],
+        }
+    )
+    names = ["n", "p", "ci", "e"]
+    report = tr.Report(data, columns=["l", *names]).style(
+        columns=names, align="decimal"
+    )
+    assert cells(report, 1) == [
+        "123 (100)___",
+        "_12 (__3.4)_",
+        "__1 (_10.25)",
+        "__0_________",
+    ]
+    assert cells(report, 2) == [
+        "12 (100%)__",
+        "_3 (_62.5%)",
+        "_1 [2]_____",
+        "_4 [2.25]__",
+    ]
+    assert cells(report, 4) == [
+        "12 (100)__ [_7]__",
+        "_3 (_62.5) [12.5]",
+        "_1 (__2)__ [_3]__",
+        "_4_______________",
+    ]
+    third = cells(report, 3)
+    assert third[1] == "2.25 (0.5, 12.75)" and third[2] == "3___ (1.1, _2.2)_"
+    for text in (*cells(report, 1), *cells(report, 2), *third):
+        assert "_)" not in text and "_%" not in text and "_]" not in text
+
+
+def statistics():
+    return pd.DataFrame(
+        {
+            "label": ["n (missing)", "Mean (SD)", "Median", "Min - Max"] * 2,
+            "line": ["n", "mean", "median", "range"] * 2,
+            "x": [
+                *("86 (0)", "75.2 (8.59)", "76.0", "52 - 89"),
+                *("9 (1)", "162.8 (12.77)", "60.6", "134.0 - 186.2"),
+            ],
+        }
+    )
+
+
+def test_rows_of_the_same_kind_line_up_together():
+    report = tr.Report(statistics(), columns=["label", "x"])
+    report = report.style(columns="x", align="decimal")
+    # Without it, the longest cells of the whole column decide.
+    assert cells(report)[0] == "_86__ (_0)___"
+    by_line = report.style(columns="x", align_by="line")
+    assert cells(by_line) == [
+        *("_86 (0)______", "_75.2 (_8.59)", "_76.0________", "_52__ - _89__"),
+        *("__9 (1)______", "162.8 (12.77)", "_60.6________", "134.0 - 186.2"),
+    ]
+    # The last one counts, and None goes back.
+    assert cells(by_line.style(columns="x", align_by=None)) == cells(report)
+    with pytest.raises(tr.TabularReportError, match="'lines'"):
+        report.style(columns="x", align_by="lines")
+
+
+def test_groups_still_line_up_on_their_own():
+    data = statistics().assign(g=list("aaaabbbb"))
+    report = tr.Report(data, columns=["label", "x"]).groups("g")
+    report = report.style(columns="x", align="decimal", align_by="line")
+    assert cells(report)[1] == "_75.2 (8.59)_"
+    assert cells(report)[5] == "162.8 (12.77)"
+
+
+def test_the_order_of_the_rows_does_not_matter():
+    data = statistics().assign(s=list("aabbaabb"))
+    report = tr.Report(data, columns=["label", "x"]).split_by("s")
+    report = report.style(columns="x", align="decimal", align_by="line")
+    assert [len(t.body) for t in resolve(report._data, report._says)] == [4, 4]
+    assert cells(report) == [
+        "_86 (0)______",
+        "_75.2 (_8.59)",
+        "__9 (1)______",
+        "162.8 (12.77)",
+    ]
+
+
+def test_a_missing_key_is_a_kind_of_its_own():
+    data = statistics()
+    data.loc[[0, 4], "line"] = None
+    report = tr.Report(data, columns=["label", "x"])
+    report = report.style(columns="x", align="decimal", align_by="line")
+    assert cells(report)[0] == "_86 (0)______"

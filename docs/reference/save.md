@@ -15,6 +15,13 @@ report = tr.Report(tr.data.demographics()).title("Demographics")
 report.save("demo.docx", Path("demo.pdf"))
 ```
 
+The printed values as a CSV file beside it, `demo.csv`, to [check the
+table](../guide/files.md#the-printed-values-to-check-the-table):
+
+```python
+report.save("demo.rtf", data=True)
+```
+
 A web app can send the file without writing it to the disk:
 
 ```python

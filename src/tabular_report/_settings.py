@@ -10,7 +10,7 @@ from ._frame import Mask
 from ._lines import DEFAULT
 from ._model import Align, Border, Page
 
-COLUMN_ONLY = ("width", "wrap", "indent_by", "format", "missing")
+COLUMN_ONLY = ("width", "wrap", "indent_by", "align_by", "format", "missing")
 """Settings of `Style` that are for whole columns."""
 
 Part = Literal[
@@ -114,6 +114,11 @@ class Settings:
     """Rows of a block before and after a page break in it. None: no break in it."""
     rows_per_page: int | None = None
     continuation: str = ""
+    repeat_groups: bool | str | None = None
+    """The headings of a group again on the next page, or the words after them. None:
+    if the table has rows for its groups."""
+    view: int | Literal["all"] | None = None
+    """The rows of a page on the screen. None: pages only for a long table."""
     panels: int | tuple[tuple[str, ...], ...] = 1
     """How many sets of columns, or the columns of each."""
     repeat_columns: tuple[str, ...] | None = None
