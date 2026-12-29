@@ -122,8 +122,8 @@ tr.Report(age, columns={"label": "", "placebo": "Placebo"}).style(
 A column is as wide as its longest text. If the table does not fit on the page, text columns
 are wrapped. Numbers, and a date with its time, are wrapped last.
 
-A long label breaks into two lines if the page has room, else into three or four. If you break it yourself
-with `\n`, each of your lines stays whole:
+A long label breaks into two lines if the page has room, else into three or four. If you break it
+yourself with `\n`, each of your lines stays whole:
 
 ```python
 visits = pd.DataFrame({"id": ["01-701"], "day": ["2026-04-07"], "well": ["2026-04-19"]})
