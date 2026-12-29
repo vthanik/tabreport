@@ -25,6 +25,7 @@ from ._marks import Body, Marks, find_marks
 from ._measure import (
     MIN_WIDTH,
     em,
+    family,
     fit,
     in_lines,
     widest_line,
@@ -414,6 +415,33 @@ def _side(align_: str) -> Any:
     return "center" if align_ == "decimal" else align_
 
 
+_PADDING = str.maketrans("", "", "\u2004\u2007")
+"""Spaces as wide as a minus and as a digit, which only line numbers up."""
+
+
+def _automatic(says: Settings, whole: Mapping[str, Any]) -> str:
+    """What ``align="auto"`` means in this column.
+
+    Only in a typewriter font a value with a bracket and one without look right with
+    their numbers in line. In other fonts they look as if they had slipped aside.
+    """
+    mono = family(whole.get("font") or says.page.font) == "mono"
+    return says.numbers if mono else "center"
+
+
+def _with_side(says: Settings, side: str) -> Settings:
+    """The settings with ``side`` instead of ``"auto"``."""
+    return replace(
+        says,
+        styles=tuple(
+            replace(one, settings={**one.settings, "align": side})
+            if one.settings.get("align") == "auto"
+            else one
+            for one in says.styles
+        ),
+    )
+
+
 def _own_side(says: Settings, name: str, row: int, side: str) -> str:
     """The side of one cell. The last step that names one wins."""
     for style in reversed(says.styles):
@@ -453,10 +481,14 @@ def _column(
         own = says.split.big_n
         counts = [{**says.big_n, **own.get(p.value, {})} for p in sections]
     counted = any(name in count for count in counts)
-    number = name in data.numeric or counted
-    automatic = says.numbers if number else "left"
-    side = whole.get("align") or automatic
+    usual = "auto" if counted else "left"
+    said = whole.get("align") or (says.numbers if name in data.numeric else usual)
+    number = name in data.numeric or counted or said == "auto"
+    side = _automatic(says, whole) if said == "auto" else said
+    says = _with_side(says, side)
     texts = _texts(data, says, name)
+    if said == "auto" and side == "center":
+        texts = [type(text)(text.translate(_PADDING)) for text in texts]
     looks = _looks(says, name, side, data.height)
     depth, kinds = whole.get("indent_by"), whole.get("align_by")
     indent = (

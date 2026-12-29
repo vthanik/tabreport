@@ -492,7 +492,7 @@ class Report:
         background: str | None = None,
         font: str | None = None,
         font_size: float | None = None,
-        align: Literal["left", "center", "right", "decimal"] | None = None,
+        align: Literal["left", "center", "right", "decimal", "auto"] | None = None,
         valign: Literal["top", "middle", "bottom"] | None = None,
         border: str | None = None,
         border_top: str | None = None,
@@ -542,8 +542,9 @@ class Report:
             font: Font family: ``"Courier New"``, ``"Arial"`` or ``"Times New Roman"``.
             font_size: Font size in points.
             align: Horizontal alignment. ``"decimal"`` aligns numbers at the decimal
-                point; it is already the default for columns of numbers and for the
-                columns named in ``big_n()``.
+                point; it is the default for columns of numbers. ``"auto"`` does so in
+                Courier New, and centers the values in Arial and Times New Roman; it is
+                the default for the columns named in ``big_n()``.
             valign: Vertical alignment, for a cell that is taller than its text.
             border: Border on all four sides, given as width, line style and color in
                 any order: ``"1pt solid navy"``. The line styles are ``solid``,
@@ -635,8 +636,8 @@ class Report:
                 shown = "font_size" if name == "size" else name
                 shown = "padding" if name in _PADS else shown
                 raise InputError(f"style(): {shown}= cannot be used with a {part}.")
-        if part != "body" and said.get("align") == "decimal":
-            raise InputError(f"style(): align='decimal' is not for a {part}.")
+        if part != "body" and (side := said.get("align")) in ("decimal", "auto"):
+            raise InputError(f"style(): align={side!r} is not for a {part}.")
 
     def _check_style(self, said: dict[str, Any]) -> None:
         for name in ("color", "background"):
@@ -655,7 +656,7 @@ class Report:
         for name in ("bold", "italic", "underline", "wrap"):
             if not isinstance(said.get(name), bool | None):
                 raise InputError(f"style(): {name}= must be True or False.")
-        sides = ("left", "center", "right", "decimal", None)
+        sides = ("left", "center", "right", "decimal", "auto", None)
         if said.get("align") not in sides:
             raise InputError(f"style(): align= must be one of {sides[:-1]}.")
         if (depth := said.get("indent_by")) is not None:

@@ -9,6 +9,7 @@ import same
 
 import tabular_report as tr
 from tabular_report._align import NBSP, align
+from tabular_report._errors import InputError
 from tabular_report._resolve import resolve
 
 CASES = json.loads(
@@ -208,3 +209,58 @@ def test_other_kinds_of_rows_stay_apart_in_all_groups():
     assert [text.strip("_") for text in out] == [
         *("86 (0)", "8 (12.5)", "72 (1)", "2 (_2.5)")
     ]
+
+
+MIXED = pd.DataFrame(
+    {"label": ["Age", "Women", "Stage"], "a": ["75.2 (8.59)", "53 (61.6)", "3"]}
+)
+
+
+def column_a(report):
+    (table,) = resolve(report._data, report._says)
+    texts = ["".join(run.text for run in row.cells[1].text) for row in table.body]
+    return texts, {row.cells[1].look.align for row in table.body}
+
+
+@pytest.mark.parametrize(
+    ("steps", "lined_up"),
+    [
+        (lambda r: r, True),
+        (lambda r: r.page(font="Arial"), False),
+        (lambda r: r.page(font="Times New Roman"), False),
+        (lambda r: r.pipe(tr.journal), False),
+        (lambda r: r.pipe(tr.journal).page(font="Courier New"), False),
+        (lambda r: r.style(columns="a", font="Arial"), False),
+        (lambda r: r.page(font="Arial").style(columns="a", font="Courier New"), True),
+        (lambda r: r.page(font="Arial").style(columns="a", align="decimal"), True),
+    ],
+)
+@pytest.mark.parametrize("said", [True, False])
+def test_mixed_values_are_centered_except_in_a_typewriter_font(steps, lined_up, said):
+    report = tr.Report(MIXED, columns={"label": "", "a": "Drug"})
+    # Counts below the label mean numbers too, without a word from the user.
+    report = report.style(columns="a", align="auto") if said else report.big_n({"a": 9})
+    texts, sides = column_a(steps(report))
+    assert sides == {"center"}
+    assert (texts != list(MIXED["a"])) is lined_up
+
+
+def test_a_column_of_plain_numbers_keeps_its_decimal_points_in_line():
+    numbers = pd.DataFrame({"label": ["x", "y"], "a": [1.25, 10.5]})
+    report = tr.Report(numbers, columns={"label": "", "a": "A"}).page(font="Arial")
+    texts, _ = column_a(report)
+    assert texts != ["1.25", "10.5"]
+
+
+def test_centered_values_lose_the_spaces_that_lined_them_up():
+    """`tabular-summary` puts such spaces in front of stars and letters."""
+    padded = pd.DataFrame({"label": ["x"], "a": ["1.2 (\u2007\u20043.1)*"]})
+    report = tr.Report(padded, columns={"label": "", "a": "A"})
+    report = report.style(columns="a", align="auto").page(font="Arial")
+    assert column_a(report)[0] == ["1.2 (3.1)*"]
+
+
+def test_auto_is_only_for_the_cells_of_the_table():
+    report = tr.Report(MIXED, columns={"label": "", "a": "Drug"})
+    with pytest.raises(InputError, match="align='auto' is not for a title"):
+        report.style(part="title", align="auto")
