@@ -795,6 +795,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Line up the decimal points">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#center-the-values-in-arial-and-times-new-roman" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Center the values in Arial and Times New Roman
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -5037,6 +5054,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Line up the decimal points">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#center-the-values-in-arial-and-times-new-roman" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Center the values in Arial and Times New Roman
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -5298,8 +5332,9 @@ levels of its column.</p>
 must match SAS, round them before you make the table.</p>
 </div>
 <h2 id="line-up-the-decimal-points">Line up the decimal points<a class="headerlink" href="#line-up-the-decimal-points" title="Permanent link">&para;</a></h2>
-<p>Columns of numbers, and columns that you name in <a href="../reference/big_n.html"><code>.big_n()</code></a>, are
-lined up without asking. Other columns of text need <code>align="decimal"</code>:</p>
+<p>Columns of numbers are lined up without asking. So are columns of text that you name in
+<a href="../reference/big_n.html"><code>.big_n()</code></a>, if the font is Courier New. Other columns of text need
+<code>align="decimal"</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="n">lab</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
     <span class="p">{</span><span class="s2">"test"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Sodium"</span><span class="p">,</span> <span class="s2">"Albumin"</span><span class="p">],</span> <span class="s2">"mean"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"139.2 (2.9)"</span><span class="p">,</span> <span class="s2">"4.1 (0.35)"</span><span class="p">]}</span>
 <span class="p">)</span>
@@ -5335,6 +5370,17 @@ not disturb them. The column itself is not printed:</p>
 </code></pre></div>
 <div class="made"><div class="tabular-report" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:'Courier New',Courier,'Nimbus Mono PS','Liberation Mono',monospace;font-size:10pt"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:'Courier New',Courier,'Nimbus Mono PS','Liberation Mono',monospace;font-size:10pt"><colgroup><col style="width:1.581in"><col style="width:1.247in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Age, mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"> 75.2 ( 8.59)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Age, min - max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"> 52   -  89  </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Weight, mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">162.8 (12.77)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Weight, min - max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">134.0 - 186.2</td></tr></tbody></table></div></div>
 <p><code>align_by=</code> is for whole columns.</p>
+<h3 id="center-the-values-in-arial-and-times-new-roman">Center the values in Arial and Times New Roman<a class="headerlink" href="#center-the-values-in-arial-and-times-new-roman" title="Permanent link">&para;</a></h3>
+<p>In Arial and Times New Roman, <code>120 [107, 138]</code> below <code>22.9 (5.0)</code> looks as if it had slipped to the
+right when the first numbers are lined up. So <code>align="auto"</code> lines the numbers up in Courier New
+and centers each value in the other two fonts. It is the default for the columns in <code>.big_n()</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">age</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"label"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">})</span><span class="o">.</span><span class="n">style</span><span class="p">(</span>
+    <span class="n">columns</span><span class="o">=</span><span class="s2">"placebo"</span><span class="p">,</span> <span class="n">align</span><span class="o">=</span><span class="s2">"auto"</span>
+<span class="p">)</span><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">font</span><span class="o">=</span><span class="s2">"Times New Roman"</span><span class="p">)</span>
+</code></pre></div>
+<div class="made"><div class="tabular-report" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:'Times New Roman',Times,'Nimbus Roman','Liberation Serif',serif;font-size:10pt"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:'Times New Roman',Times,'Nimbus Roman','Liberation Serif',serif;font-size:10pt"><colgroup><col style="width:1.248in"><col style="width:0.916in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Age, mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">75.2 (8.59)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Age, min - max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">52 - 89</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Weight, mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">162.8 (12.77)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Weight, min - max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">134.0 - 186.2</td></tr></tbody></table></div></div>
+<p>Stars such as <code>**</code> hang behind the centered value. To line up the numbers in every font, write
+<code>align="decimal"</code>.</p>
 <h2 id="widths">Widths<a class="headerlink" href="#widths" title="Permanent link">&para;</a></h2>
 <p>A column is as wide as its longest text. If the table does not fit on the page, text columns
 are wrapped. Numbers, and a date with its time, are wrapped last.</p>

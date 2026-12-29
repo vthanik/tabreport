@@ -5100,6 +5100,11 @@
 <p>What is new in the version that you install from GitHub. The newest change is at the top.</p>
 <h2 id="version-010-not-finished-yet">Version 0.1.0 (not finished yet)<a class="headerlink" href="#version-010-not-finished-yet" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>Values are centered in Arial and Times New Roman.</strong> <code>75.2 (8.59)</code> above <code>120 [107, 138]</code> was lined
+  up on its first number in every font, which looked crooked outside Courier New. This applies to the
+  columns in <code>.big_n()</code> and to the tables of <code>tabular-summary</code>. <code>.style(align="auto")</code> does the same for
+  other columns, and <code>align="decimal"</code> lines the numbers up in every font. <a href="guide/columns.html#center-the-values-in-arial-and-times-new-roman">How it
+  works</a>.</li>
 <li><strong>A figure and a table on one page.</strong> <code>tr.one_page([figure, table])</code> prints them below each other,
   and <code>tr.one_page([[figure, table]])</code> beside each other. They share one title and one set of
   footnotes. The figure gets smaller to leave room for the table. <a href="examples/figure-with-table.html">An
