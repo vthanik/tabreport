@@ -226,3 +226,7 @@ def test_any_text_reads_back_with_its_looks(text, around):
     ]
     got = pieces(markdown(_marked(full, _TAGS)), "")
     assert letters(got) == letters(full)
+
+
+def test_signs_in_two_pieces_do_not_act():
+    assert _text((Piece("<"), Piece("a>")), PLAIN) == "&lt;a>"

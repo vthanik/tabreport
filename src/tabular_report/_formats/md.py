@@ -226,6 +226,22 @@ def _text(text: Text, around: Look) -> str:
     return out
 
 
+def _joined(text: Sequence[Piece]) -> list[Piece]:
+    """Neighbours with the same marks as one piece.
+
+    Signs that act together, such as "<" and "a>", could stand in two of them.
+    """
+    out: list[Piece] = []
+    for piece in text:
+        if out and not (piece.image or out[-1].image):
+            last = out[-1]
+            if all((get(piece) or None) == (get(last) or None) for _, get in _KINDS):
+                piece = replace(piece, text=last.text + piece.text)
+                out.pop()
+        out.append(piece)
+    return out
+
+
 # From the outside in, if two are equally long.
 _KINDS: tuple[tuple[str, Callable[[Piece], object]], ...] = (
     ("bold", lambda p: p.look and p.look.bold),
@@ -255,6 +271,7 @@ _TAGS = {
 
 def _marked(text: Sequence[Piece], marks: dict[str, str], done: str = "") -> str:
     """Put marks around the longest part that shares a look, then look inside."""
+    text = _joined(text)
     out: list[str] = []
     at = 0
     while at < len(text):
