@@ -50,6 +50,8 @@ class _Column:
 
     name: str
     decimal: bool
+    padded: list[bool]
+    """In a decimal column: the rows without another side of their own."""
     number: bool
     """Holds numbers or counts, so its text wraps last."""
     width: float | str | None
@@ -357,6 +359,16 @@ def _side(align_: str) -> Any:
     return "center" if align_ == "decimal" else align_
 
 
+def _own_side(says: Settings, name: str, row: int, side: str) -> str:
+    """The side of one cell. The last step that names one wins."""
+    for style in reversed(says.styles):
+        if style.part == "body" and style.settings.get("align"):
+            hit = style.hits(name)
+            if hit is True or (hit is not False and hit[row]):
+                return str(style.settings["align"])
+    return side
+
+
 def _whole(says: Settings, name: str) -> dict[str, Any]:
     """What the styles say about a whole column."""
     out: dict[str, Any] = {}
@@ -401,6 +413,7 @@ def _column(
     return _Column(
         name=name,
         decimal=side == "decimal",
+        padded=[_own_side(says, name, i, side) == "decimal" for i in order],
         number=number,
         width=whole.get("width"),
         wrap=whole.get("wrap") is not False,
@@ -571,6 +584,7 @@ def _aligned(
     column: _Column, here: slice, runs: Sequence[int], says: Settings
 ) -> list[str]:
     page = says.page
+    own = column.padded[here]
     old_texts = column.texts[here]
     # Each kind of row in each group is a block of its own.
     known: dict[tuple[int, str], int] = {}
@@ -578,20 +592,20 @@ def _aligned(
     blocks = [known.setdefault(pair, len(known)) for pair in pairs]
     fonts = {
         (look.font or page.font, bool(look.bold), bool(look.italic))
-        for look, text in zip(column.looks[here], old_texts, strict=True)
-        if text.strip()
+        for look, text, pad in zip(column.looks[here], old_texts, own, strict=True)
+        if pad and text.strip()
     }
     font, bold, italic = fonts.pop() if len(fonts) == 1 else (page.font, False, False)
     space = em(NBSP, font, bold, italic)
     texts = align(
-        old_texts,
+        [text if pad else "" for text, pad in zip(old_texts, own, strict=True)],
         blocks,
         lambda t: round(em(t, font, bold, italic) / space),
         says.decimal_mark,
     )
     return [
-        type(old)(new) if isinstance(old, Markdown) else new
-        for old, new in zip(old_texts, texts, strict=True)
+        old if not pad else type(old)(new) if isinstance(old, Markdown) else new
+        for old, new, pad in zip(old_texts, texts, own, strict=True)
     ]
 
 

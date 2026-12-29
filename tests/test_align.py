@@ -147,3 +147,21 @@ def test_the_number_in_a_name_gets_no_gap(texts):
 def test_a_number_after_a_sign_still_lines_up():
     assert align(["p = 0.02", "$5.0", "NE"], [0, 0, 0], len)[1].startswith("$")
     assert align(["n = 5", "n = 12"], [0, 0], len)[0] == f"n = {NBSP}5"
+
+
+def test_a_row_with_its_own_side_gets_no_spaces():
+    data = pd.DataFrame({"l": list("abcd"), "x": ["N = 41", "9 (22.0)", "12", "x"]})
+    report = tr.Report(data).style(columns="x", align="decimal")
+    centred = report.style(columns="x", rows={"l": "a"}, align="center")
+    left = report.style(columns="x", rows={"l": "a"}, align="left")
+    numbers = ["_9 (22.0)", "12_______"]
+    assert cells(centred)[:3] == ["N = 41", *numbers]
+    assert cells(left)[:3] == ["N = 41", *numbers]
+    assert body_side(centred) == "center" and body_side(left) == "left"
+    # A later step for the whole column wins.
+    again = centred.style(columns="x", align="decimal")
+    assert cells(again) == cells(report) != cells(centred)
+
+
+def body_side(report):
+    return resolve(report._data, report._says)[0].body[0].cells[1].look.align

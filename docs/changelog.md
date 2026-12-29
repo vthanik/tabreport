@@ -4,6 +4,9 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **A row can have its own side in a column that lines up its numbers.** With `align="center"` or
+  `align="left"` for one row, that row now stands where you put it. Before, it got the spaces of the
+  numbers and stood beside the middle.
 - **A rewritten API reference.** Each parameter lists its type (`str`, `list[str]`, `dict`), its
   choices and its default. Each page says what is returned and when an error is raised, and has an
   example for the important parameters. [Errors and warnings](reference/errors.md) have a page too.
