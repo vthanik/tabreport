@@ -438,6 +438,10 @@ def test_a_long_label_takes_free_room():
     less = table_of(tr.Report(data, columns={"day": label, "n": "N", "c": "C"}))
     alone = table_of(tr.Report(data[["c"]])).widths[0]
     assert sum(less.widths) <= 9.0 and less.widths[2] >= alone - 1 / 72
+    # Also if other text must wrap for it, it has no more than four.
+    data["c"] = ["many words " * 30]
+    full = tr.Report(data, columns={"day": label, "n": "N", "c": "C"})
+    assert len(lines_of(full, "day")) == 4
     # A short label does not make its column wider than the text.
     short = tr.Report(data, columns={"day": "Day", "n": "N", "c": "C"})
     assert table_of(short).widths[0] < 1.1

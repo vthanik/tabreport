@@ -9,8 +9,8 @@ What is new in the version that you install from GitHub. The newest change is at
   one place. A group whose first numbers have other decimals, such as another laboratory test, still
   lines up by itself. [How it works](guide/columns.md#line-up-the-decimal-points).
 - **Column labels use the room of the page.** A long label above a narrow column broke into its
-  single words. Now it has two lines if there is room, else as few as fit. Line breaks that you
-  write stay, and no line of yours breaks once more. [How widths
+  single words. Now it has two lines if there is room, and no more than four if other text can
+  wrap instead. A label that you break yourself keeps your lines. [How widths
   work](guide/columns.md#widths).
 - **A time stays beside its date.** In a table that is a little too wide, `2026-04-07 13:05` was
   printed on two lines, because every text column gave up some of its width. Now other text is

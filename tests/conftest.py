@@ -33,4 +33,4 @@ def layout_as_in_r(monkeypatch):
     """
     monkeypatch.setattr(_align, "_share", lambda shapes, kinds: None)
     monkeypatch.setattr(_resolve, "_heading_lines", lambda column, page: 0.0)
-    monkeypatch.setattr(_resolve, "LINES", ())
+    monkeypatch.setattr(_resolve, "FEWEST", _resolve.MOST)

@@ -52,8 +52,8 @@ from ._text import Markdown, clean, line, pieces
 
 INDENT = "  "
 """One level of indent, as text of the base font."""
-LINES = (2, 3, 4)
-"""Into how many lines a label may break if there is room: the fewest that fit."""
+FEWEST, MOST = 2, 4
+"""Lines of a long label: if the page has room, and if other text must wrap for it."""
 
 
 @dataclass(slots=True)
@@ -724,33 +724,42 @@ def _label_width(labels: Sequence[str], look: Look, page: Page) -> float:
 
 
 def _heading_lines(column: _Column, page: Page) -> float:
-    """The width that leaves the lines of a label whole, in inches.
+    """The width that a label needs, in inches.
 
-    Only its own line breaks count, and the line of the number of subjects.
+    Its own line breaks stay, and so does the line of the number of subjects. A label
+    without line breaks has at most `MOST` lines, also if other text must wrap for it.
     """
-    font, size, bold, italic = _font(column.head, page)
+    font, _, bold, italic = _font(column.head, page)
     lines = [_plain(label).split("\n") for label in column.labels]
     whole = [one for own in lines for one in (own if column.broken else own[1:])]
-    if not whole:
+    need = widest_line(whole, font, bold, italic)
+    return max(_inches(need, column.head, page), _in_lines(column, MOST, page))
+
+
+def _inches(width: float, look: Look, page: Page) -> float:
+    """A column for text of this width, with the space at both sides."""
+    return (width * _font(look, page)[1] / 1000 + _pads(look, page)) / 72
+
+
+def _in_lines(column: _Column, most: int, page: Page) -> float:
+    """The width at which a label without line breaks has no more than ``most``."""
+    if column.broken:
         return 0.0
-    points = widest_line(whole, font, bold, italic) * size / 1000
-    return (points + _pads(column.head, page)) / 72
+    font, _, bold, italic = _font(column.head, page)
+    texts = {_plain(label).split("\n")[0] for label in column.labels}
+    need = max(in_lines(text, most, font, bold, italic) for text in texts)
+    return _inches(need, column.head, page)
 
 
 def _fewer_lines(
     columns: Sequence[_Column], fixed: Sequence[bool], widths: list[float], page: Page
 ) -> list[float]:
     """Give free room to columns whose labels would break into many lines."""
-    for most in LINES:
-        out = list(widths)
-        for i, column in enumerate(columns):
-            if fixed[i] or column.broken:
-                continue
-            font, size, bold, italic = _font(column.head, page)
-            texts = {_plain(label).split("\n")[0] for label in column.labels}
-            need = max(in_lines(text, most, font, bold, italic) for text in texts)
-            inches = (need * size / 1000 + _pads(column.head, page)) / 72
-            out[i] = max(out[i], inches)
+    for most in range(FEWEST, MOST):
+        out = [
+            wide if firm else max(wide, _in_lines(column, most, page))
+            for column, wide, firm in zip(columns, widths, fixed, strict=True)
+        ]
         if sum(out) <= page.available:
             return out
     return widths
