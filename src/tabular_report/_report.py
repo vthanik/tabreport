@@ -525,7 +525,7 @@ class Report:
             align_by: Name of a column in the data that says which rows are aligned
                 together when ``align="decimal"``. Rows with the same value are aligned
                 with each other, such as all rows that show a mean. Default: all rows of
-                a group.
+                the column.
             format: Number format for whole columns: a Python format string such as
                 ``",.2f"``, or a function that receives one value and returns the text.
             missing: Text for missing values, in whole columns. Default: an empty cell.

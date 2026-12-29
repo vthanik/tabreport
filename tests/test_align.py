@@ -186,10 +186,9 @@ def test_a_group_with_only_full_counts_stands_in_the_same_place():
 
 
 def test_a_group_with_other_decimals_does_not_push_the_brackets_away():
-    assert in_groups(
-        ["17.6 (9.22)", "-1.0 (5.33)", "7.9 (15.61)"]
-        + ["4.25 (0.425)", "-0.04 (0.447)", "0.01 (0.464)"]
-    ) == [
+    alt = ["17.6 (9.22)", "-1.0 (5.33)", "7.9 (15.61)"]
+    potassium = ["4.25 (0.425)", "-0.04 (0.447)", "0.01 (0.464)"]
+    assert in_groups([*alt, *potassium]) == [
         *("17.6 (_9.22)_", "-1.0 (_5.33)_", "_7.9 (15.61)_"),
         *("_4.25 (0.425)", "-0.04 (0.447)", "_0.01 (0.464)"),
     ]
