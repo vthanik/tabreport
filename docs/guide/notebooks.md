@@ -145,7 +145,7 @@ has all rows.
 - **With the keyboard:** press <kbd>Tab</kbd> until a page number has a blue frame. The arrow
   keys then turn the pages.
 - **Groups:** if a page starts inside a group, it starts with the heading of the group and
-  "(continued)". [How to change this](pages.md#the-heading-of-a-group-on-the-next-page).
+  `(continued)`. [How to change this](pages.md#the-heading-of-a-group-on-the-next-page).
 - **Sections** of `.split_by()` each start a new page.
 - **On paper:** if you print the notebook, all rows are printed.
 - **A notebook from someone else:** JupyterLab shows no buttons until you trust the notebook. You
@@ -157,7 +157,7 @@ End a cell with the report, as in Jupyter. The table stands on white paper, also
 notebook is dark. A long table has the same buttons.
 
 While you edit a notebook, marimo puts a high result in a box of its own, which you can scroll.
-The button "Expand output", to the right of the cell, opens the box. Or show fewer rows, so that
+The button `Expand output`, to the right of the cell, opens the box. Or show fewer rows, so that
 no box is needed: `.view(rows=20)`. An app and an exported web page have no such box.
 
 To put a table between words, `mo.as_html()` turns the report into something that `mo.md()`

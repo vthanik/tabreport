@@ -89,7 +89,7 @@ tr.Report(lab, columns={"test": "Test", "mean": "Mean (SD)"}).style(
 
 All rows of a column line up together, or all rows of a group if you use
 [`.groups()`](../reference/groups.md). That is not right if the rows hold different things: the
-`-` of "52 - 89" has nothing to do with the bracket of "75.2 (8.59)". Add a column that says what
+`-` of `52 - 89` has nothing to do with the bracket of `75.2 (8.59)`. Add a column that says what
 each row holds, and name it in `align_by=`. Rows with the same word line up, and the others do
 not disturb them. The column itself is not printed:
 

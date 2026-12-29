@@ -53,12 +53,12 @@ every page. `keep_together=` names a column: rows with the same value in it stay
 !!! note "Word breaks its own pages"
 
     In Word and RTF files, Word decides where a page ends. It follows `keep_together=`, but it
-    cannot print "(continued)" there. With `rows_per_page=`, you decide, and it can.
+    cannot print `(continued)` there. With `rows_per_page=`, you decide, and it can.
 
 ## The heading of a group on the next page
 
 A page can end inside a group. In a PDF, the next page then starts with the heading of that
-group and the word "(continued)". With groups inside groups, all headings that are still open
+group and the word `(continued)`. With groups inside groups, all headings that are still open
 are printed again. If a page starts with a new group, nothing is repeated.
 
 You get this without asking if the table has headings from `.groups()`, or is a `great_tables`
@@ -90,7 +90,7 @@ starts with the class, without its numbers:
 
 | You write | You get |
 |---|---|
-| nothing | "(continued)" after headings from `.groups()` and `great_tables` |
+| nothing | `(continued)` after headings from `.groups()` and `great_tables` |
 | `repeat_groups=True` | the same, and also for groups that are made only by an indent |
 | `repeat_groups="(cont.)"` | your own words |
 | `repeat_groups=False` | no heading at the top of the next page |

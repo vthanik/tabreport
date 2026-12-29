@@ -20,7 +20,7 @@ What is new in the version that you install from GitHub. The newest change is at
   such as `tabular_report.Report.page`. [How to add a blank line](guide/groups.md#add-a-blank-line)
   has its own part in the guide.
 - **Smaller page buttons in a notebook.** They were larger than the text of the table.
-- **No gap inside a name such as "Week 8".** In a column that lines up its numbers, `Week 8` was
+- **No gap inside a name such as `Week 8`.** In a column that lines up its numbers, `Week 8` was
   printed as `Week  8` above `Week 12`. A number behind a word now stays with its word.
 - **Panels on the screen too.** With `.page(panels=2)`, notebooks and web pages show the two
   parts below each other, as in the file. Before, they showed one table and said that it is too
@@ -49,7 +49,7 @@ What is new in the version that you install from GitHub. The newest change is at
   `.view(rows="all")` shows the whole table. Files do not change. [How it
   works](guide/notebooks.md#a-long-table).
 - **The heading of a group stands again on the next page.** If a page of a PDF ends inside a
-  group, the next page starts with the heading and "(continued)". `.page(repeat_groups=False)`
+  group, the next page starts with the heading and `(continued)`. `.page(repeat_groups=False)`
   stops this, and `repeat_groups="(cont.)"` changes the words. [How it
   works](guide/pages.md#the-heading-of-a-group-on-the-next-page).
 - **The printed values as data.** `report.frame` is a data frame with what is printed, and
