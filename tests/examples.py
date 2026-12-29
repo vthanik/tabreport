@@ -2,15 +2,20 @@
 
 Each file in docs/examples/ runs by itself. tools/make_examples.R stores R's files
 for the same tables in tests/examples/. There is none for the timetable, which is made
-with great_tables, for tables that R splits over pages in another way, and for the two
-with figures: tests/test_figure.py compares those.
+with great_tables, for tables that R splits over pages in another way, for the listings
+that the R package has no article for, and for the two with figures:
+tests/test_figure.py compares those.
 """
 
 from pathlib import Path
 
 HERE = Path(__file__).parent / "examples"
 FILES = sorted((HERE.parents[1] / "docs/examples").glob("*.py"))
-ONLY_HERE = {"timetable", "listing-pages", "column-pages", "figure", "several-outputs"}
+ONLY_HERE = {
+    "timetable", "listing-pages", "column-pages", "figure", "several-outputs",
+    "listing-disposition", "listing-concentrations", "listing-adverse-events",
+    "listing-laboratory",
+}  # fmt: skip
 FILES = [path for path in FILES if path.stem not in ONLY_HERE]
 
 
