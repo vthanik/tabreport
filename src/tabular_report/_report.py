@@ -9,7 +9,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import IO, Any, Final, Literal, get_args
 
-from . import _figure
+from . import _direct, _figure
 from ._bands import as_band
 from ._colors import as_hex
 from ._errors import InputError, TabularReportError, warn
@@ -96,11 +96,14 @@ class Report:
         columns: Mapping[str, str] | Sequence[str] | None = None,
     ) -> None:
         self._figure: Figure | None = None
+        data, said = _direct.unpacked(data, _direct.TABLE)
+        columns = said.get("columns") if columns is None else columns
+        first = _first(said)
         if type(data).__module__.split(".")[0] == "great_tables":
             if columns is not None:
                 raise _styled("Report(columns=)")
             self._styled: Styled | None = from_great_tables(data)
-            self._says = Settings(columns=(), page=self._styled.page)
+            self._says = replace(first, page=self._styled.page)
             return
         self._styled = None
         self._frame = Frame(data)
@@ -120,7 +123,7 @@ class Report:
             self._data.check(name, "columns=")
             if not isinstance(label, str):
                 raise InputError(f"The label of column {name!r} must be text.")
-        self._says = Settings(columns=tuple(labels.items()))
+        self._says = replace(first, columns=tuple(labels.items()))
 
     def _own_labels(self, names: Iterable[str]) -> dict[str, str]:
         return {name: self._data.labels.get(name, name) for name in names}
@@ -916,12 +919,14 @@ def figure(
     for value, name in ((width, "width"), (height, "height"), (dpi, "dpi")):
         if value is not None or name == "dpi":
             _figure.checked(value, name)
+    held, said = _direct.unpacked(plot, _direct.FIGURE)
+    alt = said.get("alt") if alt is None else alt
     _figure.one_of(align, get_args(Align), "align")
     _figure.one_of(valign, get_args(VAlign), "valign")
     new = object.__new__(Report)
     new._styled = None
-    new._figure = Figure(_figure.as_plots(plot), width, height, align, valign, dpi, alt)
-    new._says = Settings(columns=())
+    new._figure = Figure(_figure.as_plots(held), width, height, align, valign, dpi, alt)
+    new._says = _first(said)
     return new
 
 
@@ -971,6 +976,16 @@ def save(
             tables = tables or [t for one in reports for t in one._paged(one._says)]
             made[kind] = _render(tables, kind)
     _write([(target, made[kind]) for target, kind in targets])
+
+
+def _first(said: Mapping[str, Any]) -> Settings:
+    """The settings that a result of another package brings."""
+    return Settings(
+        columns=(),
+        titles=tuple(said.get("titles", ())),
+        notes=tuple(said.get("footnotes", ())),
+        keep_together=said.get("keep_together") or (),
+    )
 
 
 def _styled(step: str) -> InputError:
