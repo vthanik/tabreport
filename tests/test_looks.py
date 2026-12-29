@@ -616,6 +616,9 @@ def test_an_empty_line_below_the_column_labels(lines, made):
     assert lines_at(table, "left")[1] == ("xxxx" if lines == "grid" else ".")
     word = docx_parts(made(report, "docx"))["word/document.xml"]
     assert word.count("<w:tblHeader/>") == 3
+    # As high as an empty row between two groups, which holds a space.
+    rows = re.findall(r"<w:tr>.*?</w:tr>", word)
+    assert "<w:t " in rows[1] and "<w:t " in rows[2]
     assert made(report, "rtf").count(b"\\trhdr") == 3
     page = made(report, "html").decode()
     head = page[page.index("<thead") : page.index("</thead>")]

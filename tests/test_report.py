@@ -428,6 +428,19 @@ def test_the_line_breaks_of_a_label_say_how_wide_it_is():
     assert sum(table_of(full).widths) == pytest.approx(9.0)
 
 
+def test_numbers_stay_whole_where_the_labels_cannot():
+    label = "A line of a label that is wide/\nand one more"
+    data = pd.DataFrame({f"t{i}": ["some words " * 9] for i in range(5)})
+    data["n"] = ["199 (78.3)"]
+    report = tr.Report(data, columns={name: label for name in data} | {"n": "N"})
+    report = report.style(columns="n", align="center").big_n({"n": 254})
+    table = table_of(report)
+    assert sum(table.widths) == pytest.approx(9.0)
+    need = (em("199 (78.3)", "Courier New") * 10 / 1000 + 10.8) / 72
+    assert table.widths[-1] >= need - 1e-9
+    assert len(lines_of(report, "t0")) > 2
+
+
 def test_a_long_label_takes_free_room():
     label = "First day on which the subject felt well again"
     data = pd.DataFrame({"day": ["2026-04-07"], "n": ["1"], "c": ["x"]})
