@@ -14,7 +14,7 @@ FILES = sorted((HERE.parents[1] / "docs/examples").glob("*.py"))
 ONLY_HERE = {
     "timetable", "listing-pages", "column-pages", "figure", "several-outputs",
     "listing-disposition", "listing-concentrations", "listing-adverse-events",
-    "listing-laboratory",
+    "listing-laboratory", "listing-ecg",
 }  # fmt: skip
 FILES = [path for path in FILES if path.stem not in ONLY_HERE]
 

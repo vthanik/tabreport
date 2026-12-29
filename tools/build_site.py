@@ -56,7 +56,8 @@ EXAMPLES = {
         "Vital signs and ECG": "vital-signs ecg figure",
         "Pharmacokinetics": "pk-parameters",
         "Listings": "listing listing-disposition listing-concentrations "
-        "listing-adverse-events listing-laboratory listing-pages column-pages "
+        "listing-adverse-events listing-laboratory listing-ecg listing-pages "
+        "column-pages "
         "coloured-cells",
     },
     "More": {
