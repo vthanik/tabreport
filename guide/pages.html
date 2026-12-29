@@ -5251,11 +5251,11 @@ every page. <code>keep_together=</code> names a column: rows with the same value
 <div class="admonition note">
 <p class="admonition-title">Word breaks its own pages</p>
 <p>In Word and RTF files, Word decides where a page ends. It follows <code>keep_together=</code>, but it
-cannot print "(continued)" there. With <code>rows_per_page=</code>, you decide, and it can.</p>
+cannot print <code>(continued)</code> there. With <code>rows_per_page=</code>, you decide, and it can.</p>
 </div>
 <h2 id="the-heading-of-a-group-on-the-next-page">The heading of a group on the next page<a class="headerlink" href="#the-heading-of-a-group-on-the-next-page" title="Permanent link">&para;</a></h2>
 <p>A page can end inside a group. In a PDF, the next page then starts with the heading of that
-group and the word "(continued)". With groups inside groups, all headings that are still open
+group and the word <code>(continued)</code>. With groups inside groups, all headings that are still open
 are printed again. If a page starts with a new group, nothing is repeated.</p>
 <p>You get this without asking if the table has headings from <code>.groups()</code>, or is a <code>great_tables</code>
 table with groups:</p>
@@ -5290,7 +5290,7 @@ starts with the class, without its numbers:</p>
 <tbody>
 <tr>
 <td>nothing</td>
-<td>"(continued)" after headings from <code>.groups()</code> and <code>great_tables</code></td>
+<td><code>(continued)</code> after headings from <code>.groups()</code> and <code>great_tables</code></td>
 </tr>
 <tr>
 <td><code>repeat_groups=True</code></td>
