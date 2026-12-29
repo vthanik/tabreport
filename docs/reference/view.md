@@ -18,6 +18,13 @@ report = tr.Report(events, columns=["term", "placebo", "drug_50", "drug_100"])
 report.view(rows=5)
 ```
 
+A [terminal](../guide/notebooks.md#in-a-terminal) shows the first rows of a long table. `.view()`
+sets how many:
+
+```python
+print(report.view(rows=5))
+```
+
 The whole table, also if it has more than 100 rows:
 
 ```{.python .skip}

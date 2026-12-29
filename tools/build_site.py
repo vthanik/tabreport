@@ -24,6 +24,7 @@ import warnings
 from concurrent.futures import ProcessPoolExecutor
 from html import escape
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 import matplotlib
@@ -36,6 +37,7 @@ matplotlib.use("Agg")  # Plots need no window.
 
 ROOT = Path(__file__).parents[1]
 DOCS, SITE = ROOT / "docs", ROOT / "site"
+REPO = "https://github.com/vthanik/tabular-report"
 OUT = SITE / "pages"
 PAGES = 3
 """How many pages are shown where a page is the point."""
@@ -48,8 +50,8 @@ EXAMPLES = {
         "Demographics and baseline": "demographics medical-history medications",
         "Exposure": "exposure",
         "Efficacy": "response time-to-event estimates",
-        "Adverse events": "ae-overview ae-soc-pt ae-severity ae-events "
-        "ae-exposure-adjusted ae-subgroup deaths",
+        "Adverse events": "ae-overview ae-soc-pt ae-severity ae-grade "
+        "ae-events ae-exposure-adjusted ae-subgroup deaths",
         "Laboratory": "change-from-baseline lab-shift lab-grade lab-marked",
         "Vital signs and ECG": "vital-signs ecg figure",
         "Pharmacokinetics": "pk-parameters",
@@ -479,6 +481,58 @@ _WORDS = (
 )
 
 
+def call(path: str, what: Any, code: str = "") -> str:
+    """How a function is called, with the types and defaults that it really has."""
+    if isinstance(what, property):
+        back = _types(inspect.signature(what.fget).return_annotation)
+        return _call(path, None, back, code)
+    here = inspect.signature(what)
+    rows, named = [], False
+    for key, one in here.parameters.items():
+        if key == "self":
+            continue
+        star = {one.VAR_POSITIONAL: "*", one.VAR_KEYWORD: "**"}.get(one.kind, "")
+        if one.kind is one.KEYWORD_ONLY and not named:
+            rows.append("<span>*,</span>")  # From here on, each one needs its name.
+        named = named or one.kind in (one.KEYWORD_ONLY, one.VAR_POSITIONAL)
+        row = f"{star}<b>{key}</b>"
+        if one.annotation is not one.empty:
+            row += f": <i>{_types(one.annotation)}</i>"
+        if one.default is not one.empty:
+            text = repr(one.default)
+            text = json.dumps(one.default) if isinstance(one.default, str) else text
+            row += f" = {escape(text, quote=False)}"
+        rows.append(f"<span>{row},</span>")
+    back = "" if inspect.isclass(what) else _types(here.return_annotation)
+    return _call(path, rows, back, code)
+
+
+def _call(path: str, rows: list[str] | None, back: str, code: str) -> str:
+    before, _, name = path.rpartition(".")
+    line = f"{before}{'.' * bool(before)}<strong>{name}</strong>"
+    if rows is not None:
+        line += f"({''.join(rows)})" if rows else "()"
+    if back:
+        line += f" \u2192 <i>{back}</i>"
+    if code:
+        line += f'<a class="source" href="{code}">[source]</a>'
+    return f'<div class="call"><code>{line}</code></div>'
+
+
+def _types(said: Any) -> str:
+    """The types as Python writes them, with the quotes of this website."""
+    said = said if isinstance(said, str) else getattr(said, "__name__", str(said))
+    return escape(said.replace("'", '"'), quote=False)
+
+
+def _source(what: Any) -> str:
+    """The place of a function on GitHub."""
+    what = what.fget if isinstance(what, property) else what
+    lines, first = inspect.getsourcelines(what)
+    file = Path(inspect.getsourcefile(what) or "").relative_to(ROOT)
+    return f"{REPO}/blob/main/{file}#L{first}-L{first + len(lines) - 1}"
+
+
 def signature(name: str) -> str:
     """How a function is called, what it says about itself, its parameters, and what
     comes back."""
@@ -486,9 +540,9 @@ def signature(name: str) -> str:
     what = getattr(tr.Report, name) if step else getattr(tr, _public(name))
     text, _, args = (inspect.getdoc(what) or "").partition("\nArgs:\n")
     says = dict(re.findall(r"^    (\w+): (.*(?:\n        .*)*)", args, re.M))
-    call = {} if isinstance(what, property) else inspect.signature(what).parameters
-    given, rows = [], []
-    for key, one in call.items():
+    words = {} if isinstance(what, property) else inspect.signature(what).parameters
+    rows = []
+    for key, one in words.items():
         if key == "self" or not args:
             continue
         star = {one.VAR_POSITIONAL: "*", one.VAR_KEYWORD: "**"}.get(one.kind, "")
@@ -503,13 +557,8 @@ def signature(name: str) -> str:
         about, _, default = about.partition(" Default: ")
         if default:
             default = default.removesuffix(".")
-        elif one.default not in (one.empty, None) and str(one.default) != _UNSET:
+        elif one.default not in (one.empty, None):
             default = f"`{json.dumps(one.default)}`".replace("`false`", "`False`")
-        plain = re.fullmatch(r"`+([^`]+)`+", default)
-        if star or (one.default is one.empty and one.kind is not one.KEYWORD_ONLY):
-            given.append(f"{star}{key}")
-        else:
-            given.append(f"{key}={plain[1] if plain else '...'}")
         if default:
             default = f' <span class="default">Default: {default}</span>'
         rows.append(
@@ -517,15 +566,10 @@ def signature(name: str) -> str:
         )
     if says:
         sys.exit(f"{name}: these parameters do not exist: {list(says)}")
-    line = _called(name)
-    if not isinstance(what, property):
-        given = given or ["report"]
-        short = f"{line}({', '.join(given)})"
-        # One below the other, as soon as they do not fit on a line.
-        below = "".join(f"    {one},\n" for one in given)
-        line = short if len(short) < 72 else f"{line}(\n{below})"
+    path = _called(name)
+    line = call(path if "." in path else f"tabular_report.{path}", what, _source(what))
     text = text.replace("::\n", ":\n")
-    out = f"# `tabular_report.{_called(name)}`\n\n```python\n{line}\n```\n\n{text}\n"
+    out = f"# `tabular_report.{_called(name)}`\n\n{line}\n\n{text}\n"
     if rows:
         out += '\n## Parameters\n\n<div class="parameters" markdown>\n\n'
         out += "\n".join(rows) + "\n</div>\n"
@@ -542,7 +586,6 @@ _BACK = {
     "save_all": "Nothing. The file is in your folder.",
     "frame": "A data frame of texts, of the kind that you gave: pandas or Polars.",
 }
-_UNSET = "<not given>"
 _KINDS = {
     "data": "data frame or great_tables table",
     "rows": "dictionary, condition or function",

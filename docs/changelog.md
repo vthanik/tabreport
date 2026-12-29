@@ -4,6 +4,13 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **A terminal shows the table.** `report` in `python` or `ipython`, and `print(report)` in a script,
+  give the title, the table and the notes as text. Before, you saw only the number of rows and
+  columns. [An example](guide/notebooks.md#in-a-terminal).
+- **Every option you leave out is `None`.** `None` means: leave it as it is. To take something away,
+  write `"none"` for a border, a line or stripes, and `{}` for the page header and footer. The
+  [API reference](reference/index.md) now shows each function as Python has it, with types, defaults
+  and a link to its code.
 - **A website that is easier to read.** The examples follow the order of a study report. The
   [API reference](reference/index.md) has a box for each group and the full name of each function,
   such as `tabular_report.Report.page`. [How to add a blank line](guide/groups.md#add-a-blank-line)

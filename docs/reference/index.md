@@ -17,7 +17,7 @@ You do not need to know Python well. These are the only signs that you meet in t
 | `(font_size=9)` | A parameter with its value. A parameter that you leave out keeps its default |
 | `.title("Table 1")` | A step. The dot joins it to the report before it |
 | `True`, `False` | Yes and no, without quotation marks |
-| `None` | Nothing, or not given |
+| `None` | Not given. The setting stays as it is |
 | `# a note` | A note for people. Python does not read it |
 
 ## How a page is built

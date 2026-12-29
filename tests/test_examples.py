@@ -1,4 +1,4 @@
-"""The tables of the 36 example articles of the R package are the same in Python.
+"""The tables of the 37 example articles of the R package are the same in Python.
 
 Four differences are allowed: "(continued)" on the second panel in Word, no names of
 panels in Markdown, which has no pages, no gap before a closing bracket, and a gap
@@ -64,4 +64,4 @@ def test_markdown_is_the_same_as_r(folder, made):
 def test_every_example_is_here():
     folders = {path.name for path in OF_EXAMPLES.iterdir() if path.is_dir()}
     assert folders == set(EXAMPLES)
-    assert len(folders) == 36
+    assert len(folders) == 37

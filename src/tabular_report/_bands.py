@@ -22,13 +22,11 @@ def as_band(
     value: Any, old: Mapping[str, tuple[str, ...]], where: str
 ) -> Mapping[str, tuple[str, ...]]:
     """What ``page_header=`` says, laid on what an earlier step said."""
-    if value is None:
-        return {}
     if not isinstance(value, Mapping):
         raise InputError(
             f"page(): {where}= needs a dictionary: {{'right': 'Page {{page}}'}}."
         )
-    out = dict(old)
+    out = dict(old) if value else {}
     for slot, text in value.items():
         if slot not in SLOTS:
             raise InputError(f"page(): {where}= has no {slot!r}. Known are {SLOTS}.")

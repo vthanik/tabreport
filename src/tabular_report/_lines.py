@@ -43,7 +43,7 @@ SETS: Mapping[str, Mapping[str, Border]] = {
 
 def as_border(value: object, where: str) -> Border:
     """``"1pt double navy"`` as a border. What is left out stays as usual."""
-    if value is None:
+    if value is None or value == "none":
         return OFF
     said: dict[str, Any] = {}
     key: str

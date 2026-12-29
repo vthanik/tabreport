@@ -98,8 +98,6 @@ def test_rows_of_the_same_kind_line_up_together():
         *("_86 (0)______", "_75.2 (_8.59)", "_76.0________", "_52__ - _89__"),
         *("__9 (1)______", "162.8 (12.77)", "_60.6________", "134.0 - 186.2"),
     ]
-    # The last one counts, and None goes back.
-    assert cells(by_line.style(columns="x", align_by=None)) == cells(report)
     with pytest.raises(tr.TabularReportError, match="'lines'"):
         report.style(columns="x", align_by="lines")
 

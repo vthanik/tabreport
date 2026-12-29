@@ -23,10 +23,10 @@ def journal(report: Report) -> Report:
             orientation="portrait",
             font="Times New Roman",
             font_size=10,
-            page_header=None,
-            page_footer=None,
+            page_header={},
+            page_footer={},
             lines="none",
-            stripe=None,
+            stripe="none",
         )
         .page(lines=lines)
         .style(part="title", align="left")

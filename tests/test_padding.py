@@ -61,14 +61,6 @@ def test_padding_of_the_header():
     look = report._paged(report._says)[0].header[0].cells[0].look
     assert (look.pad_top, look.pad_bottom) == (12, 3)
     assert looks(report).pad_top is None
-    back = report.style(part="header", padding=None)
-    look = back._paged(back._says)[0].header[0].cells[0].look
-    assert (look.pad_top, look.pad_bottom) == (3, 3)
-
-
-def test_none_takes_the_padding_back():
-    report = tr.Report(DATA)
-    assert looks(report.style(padding=7).style(padding=None)) == looks(report)
 
 
 def test_padding_in_word():

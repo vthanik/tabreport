@@ -19,8 +19,8 @@ scores = pl.DataFrame({"team": ["Red", "Blue"], "won": [7, 4], "lost": [2, 5]})
 tr.Report(scores, columns=["team", "won"])
 ```
 
-Print the report to see what is in it. The columns that are not shown are listed, so a
-forgotten one is easy to see:
+In a terminal, or with `print()`, the report is text. The last line lists the columns that are not
+shown, so a forgotten one is easy to see:
 
 ```python
 print(tr.Report(scores, columns={"team": "Team", "won": "Won"}))

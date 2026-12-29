@@ -132,10 +132,10 @@ report.style(columns="2024", border_left="1pt double seagreen").style(
 )
 ```
 
-`None` takes a line away, also one that the table has by itself:
+`"none"` takes a line away, also one that the table has by itself:
 
 ```python
-report.page(lines={"top": None, "bottom": "1.5pt"})
+report.page(lines={"top": "none", "bottom": "1.5pt"})
 ```
 
 ## Space around the text
@@ -163,8 +163,8 @@ alone.
 
 ## If two styles speak about one cell
 
-The later one wins, and only for what it names. `None` takes a setting back.
+The later one wins, and only for what it names. What you leave out stays as it is.
 
 ```python
-report.style(bold=True, color="navy").style(columns="2022", color="crimson", bold=None)
+report.style(bold=True, color="navy").style(columns="2022", color="crimson", bold=False)
 ```

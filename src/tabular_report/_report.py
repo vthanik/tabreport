@@ -7,7 +7,7 @@ import tempfile
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
-from typing import IO, Any, Final, Literal, get_args
+from typing import IO, TYPE_CHECKING, Any, Literal, get_args
 
 import narwhals as nw
 
@@ -15,7 +15,6 @@ from . import _direct, _figure, _values
 from ._bands import as_band
 from ._colors import as_hex
 from ._errors import InputError, TabularReportError, warn
-from ._figure import Figure
 from ._frame import Frame
 from ._great_tables import Styled, from_great_tables, lay_out
 from ._lines import as_border, as_lines
@@ -35,13 +34,16 @@ from ._settings import (
 )
 from ._text import line
 
+if TYPE_CHECKING:
+    import polars as pl
+    from great_tables import GT
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
+    from narwhals.typing import IntoDataFrame
+    from plotnine import ggplot
 
-class _NotSaid:
-    def __repr__(self) -> str:
-        return "<not given>"
+    from ._direct import SupportsReport
 
-
-_NOT_SAID: Final[Any] = _NotSaid()
 
 _SIDES = ("top", "bottom", "left", "right")
 _EDGES = tuple(f"border_{side}" for side in _SIDES)
@@ -94,10 +96,10 @@ class Report:
 
     def __init__(
         self,
-        data: Any,
+        data: IntoDataFrame | GT | Report | SupportsReport,
         columns: Mapping[str, str] | Sequence[str] | None = None,
     ) -> None:
-        self._figure: Figure | None = None
+        self._figure: _figure.Figure | None = None
         data, said = _direct.unpacked(data, _direct.TABLE)
         columns = said.get("columns") if columns is None else columns
         if isinstance(data, Report):
@@ -174,21 +176,21 @@ class Report:
             raise InputError(f"{step} is for a table, and this is a figure.")
 
     def __repr__(self) -> str:
+        """The table as text. A terminal and ``print()`` show it."""
+        from ._formats.console import render
+
         says = self._says
-        what = self._styled and str(self._styled)
         if self._figure is not None:
             count = len(self._figure.plots)
             what = f"{count} figures" if count > 1 else "1 figure"
-        if what:
             return "\n".join([f"<Report: {what}>", *(f"  {t}" for t in says.titles)])
-        shown = says.shown
-        used = {*shown, *says.groups, says.split.column if says.split else None}
-        lines = [f"<Report: {self._data.height} rows, {len(shown)} columns>"]
-        lines += [f"  {t}" for t in self._says.titles]
-        lines.append(f"  shown: {', '.join(shown)}")
-        if hidden := [n for n in self._data.names if n not in used]:
-            lines.append(f"  not shown: {', '.join(hidden)}")
-        return "\n".join(lines)
+        page = replace(says.page, font="Courier New")  # Every letter is equally wide.
+        text = render(self._with(page=page)._whole(panels=False), says.view)
+        if self._styled is not None:
+            return text
+        used = {*says.shown, *says.groups, says.split.column if says.split else None}
+        hidden = [n for n in self._data.names if n not in used]
+        return f"{text}\nColumns not shown: {', '.join(hidden)}" if hidden else text
 
     def _checked(self, step: str) -> Report:
         """Stop if a step hides too much."""
@@ -217,7 +219,12 @@ class Report:
     def footnote(
         self,
         *lines: str,
-        rows: Any = None,
+        rows: Mapping[str, Any]
+        | pl.Expr
+        | Callable[[Any], Any]
+        | int
+        | Sequence[int]
+        | None = None,
         columns: str | Sequence[str] | None = None,
         spanner: str | Sequence[str] | None = None,
         part: Literal["header", "group", "section", "title"] | None = None,
@@ -355,9 +362,14 @@ class Report:
     def style(
         self,
         *,
-        rows: Any = None,
+        rows: Mapping[str, Any]
+        | pl.Expr
+        | Callable[[Any], Any]
+        | int
+        | Sequence[int]
+        | None = None,
         columns: str | Sequence[str] | None = None,
-        cells: Any = None,
+        cells: pl.Expr | Callable[[Any], Any] | None = None,
         spanner: str | Sequence[str] | None = None,
         part: Literal[
             "body",
@@ -371,32 +383,32 @@ class Report:
             "table",
         ]
         | None = None,
-        bold: bool | None = _NOT_SAID,
-        italic: bool | None = _NOT_SAID,
-        underline: bool | None = _NOT_SAID,
-        color: str | None = _NOT_SAID,
-        background: str | None = _NOT_SAID,
-        font: str | None = _NOT_SAID,
-        font_size: float | None = _NOT_SAID,
-        align: Literal["left", "center", "right", "decimal"] | None = _NOT_SAID,
-        valign: Literal["top", "middle", "bottom"] | None = _NOT_SAID,
-        border: str | None = _NOT_SAID,
-        border_top: str | None = _NOT_SAID,
-        border_bottom: str | None = _NOT_SAID,
-        border_left: str | None = _NOT_SAID,
-        border_right: str | None = _NOT_SAID,
-        padding: float | Mapping[str, float] | None = _NOT_SAID,
-        width: float | str | None = _NOT_SAID,
-        wrap: bool | None = _NOT_SAID,
-        indent_by: str | None = _NOT_SAID,
-        align_by: str | None = _NOT_SAID,
-        format: str | Callable[[Any], Any] | None = _NOT_SAID,
-        missing: str | None = _NOT_SAID,
+        bold: bool | None = None,
+        italic: bool | None = None,
+        underline: bool | None = None,
+        color: str | None = None,
+        background: str | None = None,
+        font: str | None = None,
+        font_size: float | None = None,
+        align: Literal["left", "center", "right", "decimal"] | None = None,
+        valign: Literal["top", "middle", "bottom"] | None = None,
+        border: str | None = None,
+        border_top: str | None = None,
+        border_bottom: str | None = None,
+        border_left: str | None = None,
+        border_right: str | None = None,
+        padding: float | Mapping[str, float] | None = None,
+        width: float | str | None = None,
+        wrap: bool | None = None,
+        indent_by: str | None = None,
+        align_by: str | None = None,
+        format: str | Callable[[Any], Any] | None = None,
+        missing: str | None = None,
     ) -> Report:
         """How cells look. If two styles name the same thing, the later one wins.
 
         First say which cells, then how they look. Without a place, the style is for
-        every cell of the body. ``None`` takes a setting back.
+        every cell of the body. What you leave out stays as it is.
 
         Args:
             rows: Which rows: ``{"column": value}``, a condition such as ``pl.col("n") >
@@ -425,7 +437,7 @@ class Report:
                 what kind and which colour, in any order. The kinds are ``solid``,
                 ``dashed``, ``dotted``, ``double`` and ``dashdot``. What you leave out
                 is ``0.5pt``, ``solid`` and nearly black, so ``"1pt"`` is a solid,
-                nearly black line. ``None`` takes the line away.
+                nearly black line. ``"none"`` takes the line away.
             border_top: The upper side only, written like ``border``, and it wins over
                 ``border``.
             border_bottom: The lower side only.
@@ -468,10 +480,10 @@ class Report:
         }
         sides = (border_top, border_bottom, border_left, border_right)
         for name, value in zip(_EDGES, sides, strict=True):
-            said[name] = border if value is _NOT_SAID else value
-        if padding is not _NOT_SAID:
+            said[name] = border if value is None else value
+        if padding is not None:
             said |= _padding(padding)
-        said = {k: v for k, v in said.items() if v is not _NOT_SAID}
+        said = {k: v for k, v in said.items() if v is not None}
         if not said:
             raise InputError("style() needs a setting, such as bold=True.")
         self._check_style(said)
@@ -522,7 +534,7 @@ class Report:
             raise InputError("style(): valign= is 'top', 'middle' or 'bottom'.")
         for name in ("bold", "italic", "underline", "wrap"):
             if not isinstance(said.get(name), bool | None):
-                raise InputError(f"style(): {name}= must be True, False or None.")
+                raise InputError(f"style(): {name}= must be True or False.")
         sides = ("left", "center", "right", "decimal", None)
         if said.get("align") not in sides:
             raise InputError(f"style(): align= must be one of {sides[:-1]}.")
@@ -545,33 +557,33 @@ class Report:
     def page(
         self,
         *,
-        size: Literal["letter", "a4"] = _NOT_SAID,
-        orientation: Literal["landscape", "portrait"] = _NOT_SAID,
-        margins: float | Sequence[float] = _NOT_SAID,
-        font: str = _NOT_SAID,
-        font_size: float = _NOT_SAID,
-        rows_per_page: int | None = _NOT_SAID,
-        keep_together: str | Sequence[str] | bool | None = _NOT_SAID,
-        keep_rows: Mapping[str, int] | Sequence[int] | Literal["all"] = _NOT_SAID,
-        continuation: str | None = _NOT_SAID,
-        repeat_groups: bool | str = _NOT_SAID,
-        panels: int | Sequence[Sequence[str]] | None = _NOT_SAID,
-        repeat_columns: str | Sequence[str] | None = _NOT_SAID,
-        page_header: Mapping[str, str | Sequence[str] | None] | None = _NOT_SAID,
-        page_footer: Mapping[str, str | Sequence[str] | None] | None = _NOT_SAID,
-        lines: str | Mapping[str, str | None] | None = _NOT_SAID,
-        spacing: Mapping[str, int | Sequence[int]] | None = _NOT_SAID,
-        stripe: str | Sequence[str | None] | None = _NOT_SAID,
-        full_width: bool = _NOT_SAID,
-        place: Literal["left", "center", "right"] = _NOT_SAID,
-        row_height: float | None = _NOT_SAID,
-        decimal_mark: Literal[".", ","] | None = _NOT_SAID,
-        footnote_marks: Literal["letters", "numbers", "symbols"] = _NOT_SAID,
-        empty_text: str = _NOT_SAID,
+        size: Literal["letter", "a4"] | None = None,
+        orientation: Literal["landscape", "portrait"] | None = None,
+        margins: float | Sequence[float] | None = None,
+        font: str | None = None,
+        font_size: float | None = None,
+        rows_per_page: int | None = None,
+        keep_together: str | Sequence[str] | bool | None = None,
+        keep_rows: Mapping[str, int] | Sequence[int] | Literal["all"] | None = None,
+        continuation: str | None = None,
+        repeat_groups: bool | str | None = None,
+        panels: int | Sequence[Sequence[str]] | None = None,
+        repeat_columns: str | Sequence[str] | None = None,
+        page_header: Mapping[str, str | Sequence[str] | None] | None = None,
+        page_footer: Mapping[str, str | Sequence[str] | None] | None = None,
+        lines: str | Mapping[str, str | None] | None = None,
+        spacing: Mapping[str, int | Sequence[int]] | None = None,
+        stripe: str | Sequence[str | None] | None = None,
+        full_width: bool | None = None,
+        place: Literal["left", "center", "right"] | None = None,
+        row_height: float | None = None,
+        decimal_mark: Literal[".", ","] | None = None,
+        footnote_marks: Literal["letters", "numbers", "symbols"] | None = None,
+        empty_text: str | None = None,
     ) -> Report:
         """The page layout, the page breaks, and the lines of the table.
 
-        A second call changes only what it names.
+        A second call changes only what it names. What you leave out stays as it is.
 
         Args:
             size: The paper. Default: ``"letter"``.
@@ -612,10 +624,11 @@ class Report:
             page_header: Lines at the top edge of the paper, with a ``"left"``,
                 ``"center"`` and ``"right"`` side: ``{"right": "Page {page} of
                 {npages}"}``. A list has several lines. Also known are ``{program}``,
-                ``{program_path}`` and ``{datetime}`` (in UTC). Default: empty.
+                ``{program_path}`` and ``{datetime}`` (in UTC). ``{}`` takes the lines
+                away. Default: empty.
             page_footer: The same at the bottom edge of the paper. Default: empty.
             lines: ``"default"``, ``"grid"``, ``"frame"`` or ``"none"``. Or a dictionary
-                that changes some lines: ``{"top": None, "header": "1pt solid navy"}``.
+                that changes some lines: ``{"top": "none", "header": "1pt navy"}``.
                 The names are ``top``, ``header``, ``bottom``, ``spanner``, ``rows``,
                 ``footnote``, ``left``, ``right`` and ``columns``. A line is written
                 like ``border=`` in ``.style()``: ``"1pt"`` alone is solid and nearly
@@ -623,7 +636,8 @@ class Report:
             spacing: The number of empty lines above and below the ``title``, ``body``,
                 ``section`` and ``footnote``: ``{"title": (1, 2)}``. Default: ``1`` for
                 title and section, ``0`` for the others.
-            stripe: A colour for every second row, or two colours. Default: no colour.
+            stripe: A colour for every second row, or two colours. ``"none"`` takes them
+                away. Default: no colour.
             full_width: ``True`` makes the table as wide as the page. Default:
                 ``False``.
             place: Where a table stands that is not as wide as the page. Default:
@@ -650,24 +664,24 @@ class Report:
             ("empty_text", empty_text),
         ):
             # A house style for tables can be used for a figure, which has no rows.
-            if value is not _NOT_SAID and self._figure is None:
+            if value is not None and self._figure is None:
                 self._need_frame(f"page({name}=)")
         changes: dict[str, Any] = {}
-        if size is not _NOT_SAID:
+        if size is not None:
             changes["size"] = _one_of(size, ("letter", "a4"), "size")
-        if orientation is not _NOT_SAID:
+        if orientation is not None:
             sides = ("landscape", "portrait")
             changes["orientation"] = _one_of(orientation, sides, "orientation")
-        if margins is not _NOT_SAID:
+        if margins is not None:
             four = (
                 (margins,) * 4 if isinstance(margins, int | float) else tuple(margins)
             )
             if len(four) != 4 or any(m < 0 for m in four):
                 raise InputError("page(): margins= is one number of inches, or four.")
             changes["margins"] = tuple(float(m) for m in four)
-        if font is not _NOT_SAID:
+        if font is not None:
             changes["font"] = FAMILIES[family(font)][0]
-        if font_size is not _NOT_SAID:
+        if font_size is not None:
             if not font_size > 0:
                 raise InputError("page(): font_size= must be more than 0.")
             changes["font_size"] = float(font_size)
@@ -675,10 +689,10 @@ class Report:
         if page.available <= 1:
             raise InputError("page(): these margins leave no room for the table.")
         breaks: dict[str, Any] = {}
-        if keep_together is not _NOT_SAID:
+        if keep_together is not None:
             if isinstance(keep_together, bool):
                 breaks["keep_together"] = keep_together or ()
-            elif self._styled is not None and keep_together is not None:
+            elif self._styled is not None:
                 raise InputError(
                     "page(): a great_tables table keeps its own groups together, with "
                     "keep_together=True."
@@ -686,56 +700,56 @@ class Report:
             else:
                 names = self._names(keep_together, "keep_together")
                 breaks["keep_together"] = names or ()
-        if rows_per_page is not _NOT_SAID:
-            if rows_per_page is not None and not _is_count(rows_per_page):
+        if rows_per_page is not None:
+            if not _is_count(rows_per_page):
                 raise InputError(
                     "page(): rows_per_page= must be a whole number from 1."
                 )
             breaks["rows_per_page"] = rows_per_page
-        if keep_rows is not _NOT_SAID:
+        if keep_rows is not None:
             breaks["keep_rows"] = None if keep_rows == "all" else _two(keep_rows)
-        if place is not _NOT_SAID:
+        if place is not None:
             breaks["place"] = _one_of(place, ("left", "center", "right"), "place")
-        if row_height is not _NOT_SAID:
-            if row_height is not None and not row_height > 0:
+        if row_height is not None:
+            if not row_height > 0:
                 raise InputError("page(): row_height= must be more than 0.")
             breaks["row_height"] = row_height
-        if continuation is not _NOT_SAID:
-            breaks["continuation"] = _lines((continuation or "",), "page()")[0]
-        if repeat_groups is not _NOT_SAID:
+        if continuation is not None:
+            breaks["continuation"] = _lines((continuation,), "page()")[0]
+        if repeat_groups is not None:
             if not isinstance(repeat_groups, bool | str):
                 raise InputError(
                     "page(): repeat_groups= is True, False or text such as '(cont.)'."
                 )
             breaks["repeat_groups"] = repeat_groups
-        if panels is not _NOT_SAID:
-            breaks["panels"] = 1 if panels is None else self._panels(panels)
-        if repeat_columns is not _NOT_SAID:
+        if panels is not None:
+            breaks["panels"] = self._panels(panels)
+        if repeat_columns is not None:
             breaks["repeat_columns"] = self._names(repeat_columns, "repeat_columns")
         says = self._says
-        if page_header is not _NOT_SAID:
+        if page_header is not None:
             breaks["page_header"] = as_band(
                 page_header, says.page_header, "page_header"
             )
-        if page_footer is not _NOT_SAID:
+        if page_footer is not None:
             breaks["page_footer"] = as_band(
                 page_footer, says.page_footer, "page_footer"
             )
-        if lines is not _NOT_SAID:
+        if lines is not None:
             breaks["lines"] = as_lines(lines, says.lines)
-        if spacing is not _NOT_SAID:
+        if spacing is not None:
             breaks["spacing"] = _spacing(spacing, says.spacing)
-        if stripe is not _NOT_SAID:
+        if stripe is not None:
             breaks["stripe"] = _stripe(stripe)
-        if full_width is not _NOT_SAID:
+        if full_width is not None:
             breaks["full_width"] = bool(full_width)
-        if decimal_mark is not _NOT_SAID:
-            marks = (None, ".", ",")
+        if decimal_mark is not None:
+            marks = (".", ",")
             breaks["decimal_mark"] = _one_of(decimal_mark, marks, "decimal_mark")
-        if footnote_marks is not _NOT_SAID:
+        if footnote_marks is not None:
             kinds = ("letters", "numbers", "symbols")
             breaks["footnote_marks"] = _one_of(footnote_marks, kinds, "footnote_marks")
-        if empty_text is not _NOT_SAID:
+        if empty_text is not None:
             breaks["empty_text"] = _lines((empty_text,), "page()")[0]
         return self._with(page=page, **breaks)
 
@@ -854,7 +868,8 @@ class Report:
         Without this step, a table of up to 100 rows is shown whole. A longer one is
         shown 50 rows at a time, with buttons to turn the pages. A Quarto document
         always has the whole table, unless you ask for pages here: a web page then has
-        the buttons.
+        the buttons. A terminal shows the first 25 rows of a table with more than 60,
+        or as many as you say here.
 
         Args:
             rows: The rows on one page, such as ``30``. ``"all"`` always shows the whole
@@ -1000,13 +1015,20 @@ class Report:
 
 
 def figure(
-    plot: Any,
+    plot: Figure
+    | Axes
+    | ggplot
+    | str
+    | os.PathLike[str]
+    | bytes
+    | SupportsReport
+    | Sequence[Any],
     *,
     width: float | None = None,
     height: float | None = None,
-    align: Literal["left", "center", "right"] = _NOT_SAID,
-    valign: Literal["top", "middle", "bottom"] = _NOT_SAID,
-    dpi: float = _NOT_SAID,
+    align: Literal["left", "center", "right"] = "center",
+    valign: Literal["top", "middle", "bottom"] = "middle",
+    dpi: float = 300,
     alt: str | None = None,
 ) -> Report:
     """Put a plot or a picture on a page, with titles, notes and page lines around it.
@@ -1042,7 +1064,9 @@ def figure(
     own: dict[str, Any] = {"width": width, "height": height, "alt": alt}
     own = {name: value for name, value in own.items() if value is not None}
     more = {"align": align, "valign": valign, "dpi": dpi}
-    own |= {name: value for name, value in more.items() if value is not _NOT_SAID}
+    usual = {"align": "center", "valign": "middle", "dpi": 300}
+    # A finished figure keeps what it says about itself, unless you ask for more.
+    own |= {name: value for name, value in more.items() if value != usual[name]}
     for name in ("width", "height", "dpi"):
         if name in own:
             _figure.checked(own[name], name)
@@ -1060,13 +1084,13 @@ def figure(
     source = None if held is plot else plot
     new = object.__new__(Report)
     new._styled = None
-    new._figure = Figure(_figure.as_plots(held), source=source, **own)
+    new._figure = _figure.Figure(_figure.as_plots(held), source=source, **own)
     new._says = _over(Settings(columns=()), said)
     return new
 
 
 def save(
-    reports: Sequence[Any],
+    reports: Sequence[Report | SupportsReport],
     *files: str | os.PathLike[str] | IO[bytes],
     format: Literal["rtf", "docx", "pdf", "html", "md"] | None = None,
     data: bool | str | os.PathLike[str] = False,
@@ -1212,10 +1236,8 @@ def _styled(step: str) -> InputError:
 
 
 def _spacing(
-    value: Mapping[str, int | Sequence[int]] | None, old: Mapping[str, tuple[int, int]]
+    value: Mapping[str, int | Sequence[int]], old: Mapping[str, tuple[int, int]]
 ) -> Mapping[str, tuple[int, int]]:
-    if value is None:
-        return SPACING
     out = dict(old)
     for name, gap in value.items():
         if name not in SPACING:
@@ -1232,12 +1254,12 @@ def _spacing(
 
 
 def _stripe(
-    value: str | Sequence[str | None] | None,
+    value: str | Sequence[str | None],
 ) -> tuple[str | None, str | None]:
-    two = (None, value) if value is None or isinstance(value, str) else tuple(value)
+    two = ("none", value) if isinstance(value, str) else tuple(value)
     if len(two) != 2:
         raise InputError("page(): stripe= is one colour, or two.")
-    odd, even = (None if color is None else as_hex(color) for color in two)
+    odd, even = (None if color in (None, "none") else as_hex(color) for color in two)
     return odd, even
 
 
@@ -1245,9 +1267,7 @@ def _is_count(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and value > 0
 
 
-def _padding(value: Any) -> dict[str, float | None]:
-    if value is None:
-        return dict.fromkeys(_PADS)
+def _padding(value: Any) -> dict[str, float]:
     sides = value if isinstance(value, Mapping) else dict.fromkeys(_SIDES, value)
     good = all(
         isinstance(pad, int | float) and not isinstance(pad, bool) and pad >= 0

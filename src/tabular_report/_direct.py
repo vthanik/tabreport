@@ -3,9 +3,15 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from typing import Any
+from typing import Any, Protocol
 
 from ._errors import InputError
+
+
+class SupportsReport(Protocol):
+    """A result of another package that says itself how it is printed."""
+
+    def __tabular_report__(self) -> Any: ...
 
 
 def _is_texts(value: Any) -> bool:

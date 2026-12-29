@@ -333,11 +333,14 @@ def test_no_match_warns_for_rows_and_not_for_cells():
         report.style(cells=pl.col("2022") > 100, bold=True)
 
 
-def test_the_later_style_wins_and_none_takes_away():
+def test_the_later_style_wins_and_none_changes_nothing():
     report = small().style(bold=True, color="red").style(columns="n", color="blue")
     assert looks(report, "color")[0] == ["#FF0000", "#0000FF"]
     assert looks(report, "bold")[0] == [True, True]
-    assert looks(report.style(bold=None), "bold")[0] == [None, None]
+    again = report.style(bold=None, color="blue")
+    assert looks(again, "bold")[0] == [True, True]
+    with pytest.raises(ValueError, match="needs a setting"):
+        report.style(bold=None)
 
 
 @pytest.mark.parametrize(
@@ -345,7 +348,7 @@ def test_the_later_style_wins_and_none_takes_away():
     [
         ({}, "needs a setting"),
         ({"color": "reddish"}, "not a colour"),
-        ({"bold": "yes"}, "True, False or None"),
+        ({"bold": "yes"}, "True or False"),
         ({"align": "middle"}, "align="),
         ({"width": "4"}, "width="),
         ({"width": "0%"}, "width="),

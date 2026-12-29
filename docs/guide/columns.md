@@ -112,7 +112,7 @@ tr.Report(age, columns={"label": "", "placebo": "Placebo"}).style(
 )
 ```
 
-`align_by=` is for whole columns. `align_by=None` goes back to the default.
+`align_by=` is for whole columns.
 
 ## Widths
 

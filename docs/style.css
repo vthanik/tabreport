@@ -131,6 +131,14 @@
 .md-typeset .functions table:not([class]) tbody tr:nth-child(even) { background: var(--wash) !important; }
 .md-typeset .functions code { font-weight: 700; color: inherit; }
 
+/* How a function is called: one parameter on each line, as in the reference of Polars */
+.md-typeset .call { margin: 1.2em 0 1.4em; }
+.md-typeset .call code { display: block; position: relative; background: none; padding: 0; font-size: .85em; line-height: 1.75; }
+.md-typeset .call strong { color: var(--main); font-weight: 700; }
+.md-typeset .call span { display: block; padding-left: 4em; text-indent: -2em; }
+.md-typeset .call i { font-style: italic; }
+.md-typeset .call .source { float: right; }
+
 /* The page of a function: a band for its parameters and for what comes back */
 .md-typeset :is(h2#parameters, h2#returns, h2#see-also) { margin: 1.6em 0 .6em; padding: .25em .6em; background: var(--md-code-bg-color); font-size: .8rem; font-weight: 700; }
 .md-typeset :is(h2#parameters, h2#returns, h2#see-also) ~ :is(p, ul, .parameters) { margin-left: 1rem; }

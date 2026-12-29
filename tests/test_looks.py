@@ -60,7 +60,7 @@ def test_a_set_of_lines_replaces_all():
     table = table_of(small().page(lines={"rows": "1pt solid"}).page(lines="none"))
     for side in ("top", "bottom", "left", "right"):
         assert set("".join(lines_at(table, side))) == {"."}
-    table = table_of(small().page(lines="none").page(lines=None))
+    table = table_of(small().page(lines="none"))
     assert set("".join(lines_at(table, "top"))) == {"."}
 
 
@@ -82,8 +82,8 @@ def test_a_grid_has_no_line_away_from_the_table():
 
 def test_a_style_wins_over_the_line_of_the_table():
     report = small().page(lines="grid")
-    report = report.style(columns="n", border_left=None)
-    report = report.style(columns="id", border="1pt solid red", border_top=None)
+    report = report.style(columns="n", border_left="none")
+    report = report.style(columns="id", border="1pt solid red", border_top="none")
     table = table_of(report)
     assert [bool(c.look.border_left) for c in table.body[1].cells] == [1, 1, 1, 0]
     look = table.body[1].cells[2].look
@@ -148,7 +148,7 @@ def test_stripes_count_rows_of_data_only():
         "#FF0000",
         "#0000FF",
     ]
-    assert backgrounds(small().page(stripe="red").page(stripe=None)) == [None] * 4
+    assert backgrounds(small().page(stripe="red").page(stripe="none")) == [None] * 4
 
 
 def test_an_own_background_wins_over_a_stripe():
@@ -393,7 +393,7 @@ def test_a_page_header_changes_side_by_side():
     bands = table_of(report).page_header
     got = [[(side, text[0].text) for side, text in band.slots] for band in bands]
     assert got == [[("center", "d"), ("right", "b")], [("right", "c")]]
-    assert table_of(report.page(page_header=None)).page_header == ()
+    assert table_of(report.page(page_header={})).page_header == ()
 
 
 def test_what_a_page_header_knows(monkeypatch):

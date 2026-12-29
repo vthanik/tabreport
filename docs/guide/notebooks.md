@@ -1,7 +1,89 @@
-# Jupyter, marimo and Quarto
+# Terminal, Jupyter, marimo and Quarto
 
 You do not have to save a file to see a table. End a cell with the report, and the table is
-shown below it. The tables on this site are made in this way.
+shown below it. The tables on this site are made in this way. A terminal shows the same table as
+text.
+
+## In a terminal
+
+Start `python` or `ipython` and write the name of the report. You see the title, the table and the
+notes:
+
+=== "python"
+
+    ```{.text .no-copy}
+    >>> import tabular_report as tr
+    >>> demo = tr.data.demographics().head(5)
+    >>> columns = {"stat_label": "Age", "placebo": "Placebo", "drug_50": "Drug 50"}
+    >>> report = tr.Report(demo, columns=columns).title("Table 1")
+    >>> report
+                  Table 1
+    ───────────────────────────────────
+    Age        Placebo      Drug 50
+    ───────────────────────────────────
+    n          86           96
+    Mean (SD)  75.2 (8.59)  76.0 (8.11)
+    Median     76.0         78.0
+    Q1, Q3     69.3, 81.8   71.0, 82.0
+    Min, Max   52, 89       51, 88
+    ───────────────────────────────────
+    Columns not shown: variable, drug_100, Total
+    ```
+
+=== "ipython"
+
+    ```{.text .no-copy}
+    In [1]: import tabular_report as tr
+
+    In [2]: demo = tr.data.demographics().head(5)
+
+    In [3]: columns = {"stat_label": "Age", "placebo": "Placebo", "drug_50": "Drug 50"}
+
+    In [4]: report = tr.Report(demo, columns=columns).title("Table 1")
+
+    In [5]: report
+    Out[5]:
+                  Table 1
+    ───────────────────────────────────
+    Age        Placebo      Drug 50
+    ───────────────────────────────────
+    n          86           96
+    Mean (SD)  75.2 (8.59)  76.0 (8.11)
+    Median     76.0         78.0
+    Q1, Q3     69.3, 81.8   71.0, 82.0
+    Min, Max   52, 89       51, 88
+    ───────────────────────────────────
+    Columns not shown: variable, drug_100, Total
+    ```
+
+A script shows nothing by itself. Write `print(report)` there:
+
+```python
+import tabular_report as tr
+
+demo = tr.data.demographics()
+
+report = (
+    tr.Report(
+        demo,
+        columns={"stat_label": "Statistic", "placebo": "Placebo", "drug_50": "Drug 50"},
+    )
+    .title("Table 1", "Demographics")
+    .big_n({"placebo": 86, "drug_50": 96})
+    .groups("variable")
+    .footnote("SD: standard deviation.")
+)
+
+print(report)
+```
+
+- **The last line** names the columns of your data that the table does not show. It is only for
+  you, and no file has it.
+- **A long table:** with more than 60 rows you see the first 25. `.view(rows=100)` shows 100 rows,
+  and `.view(rows="all")` shows all.
+- **Fonts, colors and lines** of your own are not in the text. Save a file to see them.
+- **A figure** cannot be shown as text. You see `<Report: 1 figure>`. Save it to look at it:
+  `report.save("figure.pdf")`.
 
 ## In Jupyter
 

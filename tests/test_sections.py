@@ -1,5 +1,6 @@
 """Headings over columns, sections, panels, and rows that stay together."""
 
+import inspect
 import io
 
 import pandas as pd
@@ -257,8 +258,9 @@ def test_something_must_be_left_to_print():
 
 def test_the_text_of_a_report_names_what_is_hidden():
     text = repr(tr.Report(pd.DataFrame(SITES)).split_by("site"))
-    assert "shown: city, x, n" in text
-    assert "not shown" not in text
+    assert "site: s1" in text and "not shown" not in text
+    text = repr(tr.Report(pd.DataFrame(SITES), columns=["city"]).split_by("site"))
+    assert text.endswith("Columns not shown: x, n")
 
 
 # ---- panels -----------------------------------------------------------------
@@ -427,6 +429,15 @@ def test_page_settings_change_only_what_they_name():
     again = report.page(font_size=8)
     assert again._says.panels == 2
     assert again._says.continuation == "more"
-    assert again.page(continuation=None, keep_together=None)._says.continuation == ""
+    assert again.page(continuation=None)._says.continuation == "more"
+    assert again.page(continuation="")._says.continuation == ""
+    assert again.page(keep_together=False)._says.keep_together == ()
+
+
+def test_every_setting_that_you_can_leave_out_is_none():
+    # What a reader sees in the reference is what Python does.
+    for step in (tr.Report.style, tr.Report.page):
+        words = inspect.signature(step).parameters
+        assert {one.default for key, one in words.items() if key != "self"} == {None}
     with pytest.raises(ValueError, match="aa"):
         small().page(keep_together=["aa"])

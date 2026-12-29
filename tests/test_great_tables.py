@@ -361,7 +361,7 @@ def test_a_step_for_data_frames_says_what_to_do(sales, step):
 
 def test_what_the_report_says_about_itself(sales):
     shown = str(tr.Report(sales).title("Table 1"))
-    assert "a great_tables table" in shown and "Table 1" in shown
+    assert "Table 1" in shown and "Sales by product" in shown and "Mouse" in shown
 
 
 # ---- too wide ---------------------------------------------------------------
