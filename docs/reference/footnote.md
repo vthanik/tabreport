@@ -23,7 +23,8 @@ report.footnote("Source: the public CDISC pilot study.")
 
 ### Mark a column or a row
 
-The marks are assigned in the order in which they appear in the table:
+The marks are assigned in the order in which they appear in the table. The mark is raised in the
+table and in front of the footnote:
 
 ```python
 report.footnote("All treatment groups together.", columns="Total").footnote(

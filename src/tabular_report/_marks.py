@@ -70,13 +70,18 @@ def find_marks(
         mark = known.get(note.text)
         if mark is None:
             mark = known[note.text] = _mark(len(known), says.footnote_marks)
-            text = (Piece(mark), Piece(" "), *line(note.text, "The footnote"))
-            out.notes.append(Line(text, look))
+            text = line(note.text, "The footnote")
+            out.notes.append(Line((*_start(mark), *text), look))
         for _, name in places:
             marks = out.at.setdefault(name, [])
             if mark not in marks:
                 marks.append(mark)
     return out
+
+
+def _start(mark: str) -> Text:
+    """The mark before its note, raised as in the table."""
+    return Piece(mark, script="super"), Piece(" ")
 
 
 def _mark(number: int, kind: str) -> str:

@@ -276,8 +276,9 @@ class Report:
         """Add footnotes below the table.
 
         Without a target, the text is printed as a plain line. With a target (``rows``,
-        ``columns``, ``spanner`` or ``part``), the footnote gets a mark, and the same
-        mark is printed at the target. Footnotes with the same text share one mark.
+        ``columns``, ``spanner`` or ``part``), the footnote starts with a raised mark,
+        and the same mark is printed at the target. Footnotes with the same text share
+        one mark.
 
         Each call adds footnotes to those already there.
 

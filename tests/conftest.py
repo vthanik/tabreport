@@ -2,8 +2,9 @@ import io
 
 import pytest
 
-from tabular_report import _align, _resolve
+from tabular_report import _align, _marks, _resolve
 from tabular_report._formats import docx, rtf
+from tabular_report._model import Piece
 
 
 @pytest.fixture
@@ -29,8 +30,10 @@ def lines_as_in_r(monkeypatch):
 def layout_as_in_r(monkeypatch):
     """R lines the brackets up in each group alone, so they move between groups.
 
-    And it breaks a label into its words where the numbers below it are narrow.
+    It breaks a label into its words where the numbers below it are narrow, and the
+    mark before a note is not raised.
     """
+    monkeypatch.setattr(_marks, "_start", lambda mark: (Piece(mark), Piece(" ")))
     monkeypatch.setattr(_align, "_share", lambda shapes, kinds: None)
     monkeypatch.setattr(_resolve, "_heading_lines", lambda column, page: 0.0)
     monkeypatch.setattr(_resolve, "FEWEST", _resolve.MOST)

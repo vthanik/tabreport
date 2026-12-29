@@ -35,7 +35,8 @@ report
 
 ## Notes
 
-Text alone is a plain line below the table. With a place, the note gets a mark.
+Text alone is a plain line below the table. With a place, the note gets a
+mark. The same small raised mark stands at the place and in front of the note.
 
 ```python
 report = (

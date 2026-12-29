@@ -287,6 +287,38 @@ def test_the_same_note_has_one_mark():
 
 
 @pytest.mark.parametrize(
+    ("kind", "raised"),
+    [
+        ("rtf", r"{\super a\nosupersub} A note."),
+        ("html", '<sup style="font-size:65%;line-height:0">a</sup> A note.'),
+        ("md", "^a^ A note."),
+    ],
+)
+def test_the_mark_of_a_note_is_raised(made, kind, raised):
+    text = made(small().footnote("A note.", columns="n"), kind).decode()
+    assert raised in text
+    # As beside the label that it marks.
+    assert text.count(raised.removesuffix(" A note.")) == 2
+
+
+def test_the_mark_of_a_note_is_raised_in_word_and_pdf(made):
+    report = small().footnote("A note.", columns="n")
+    parts = docx_parts(made(report, "docx"))
+    mark = r'<w:vertAlign w:val="superscript"/></w:rPr><w:t [^>]*>a</w:t>'
+    assert len(re.findall(mark, parts["word/document.xml"])) == 1
+    assert len(re.findall(mark, parts["word/footer1.xml"])) == 1
+    with pdfplumber.open(io.BytesIO(made(report, "pdf"))) as file:
+        chars = file.pages[0].chars
+    at = next(
+        i
+        for i, c in enumerate(chars)
+        if c["text"] == "A" and i and chars[i + 2]["text"] == "n"
+    )
+    mark = next(c for c in reversed(chars[:at]) if c["text"] == "a")
+    assert mark["size"] < chars[at]["size"] and mark["bottom"] < chars[at]["bottom"]
+
+
+@pytest.mark.parametrize(
     ("kind", "want"),
     [
         ("letters", ["a", "b", "z", "aa"]),

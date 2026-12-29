@@ -9,6 +9,8 @@ What is new in the version that you install from GitHub. The newest change is at
   footnotes. The figure gets smaller to leave room for the table. [An
   example](examples/figure-with-table.md) and [how it
   works](guide/figures.md#a-figure-and-a-table-on-one-page).
+- **The mark in front of a footnote is raised**, as it is in the table. Before, it was printed as a
+  plain `a`, which looked like the first word of the note.
 - **A footnote can come first or last.** `.footnote("Source: ADSL.", position="first")` prints it above
   all others, and `position="last"` below all others, also below those with a mark. [An
   example](reference/footnote.md#choose-the-order).
