@@ -24,7 +24,7 @@ from .._model import (
     Table,
     Text,
 )
-from . import above, tail, turned
+from . import above, tail, turned, under
 
 _XML = '<?xml version="1.0" encoding="UTF-8"?>\n'
 _OFFICE = "http://schemas.openxmlformats.org/officeDocument/2006"
@@ -373,8 +373,9 @@ class _Writer:
         return f"<w:tr><w:trPr><w:{kind}/>{high}</w:trPr>{''.join(out)}</w:tr>"
 
     def cell(self, cell: Cell, width: int, header: bool, row: Row) -> str:
+        line, gap, cell = under(row, cell)
         look = turned(cell.look)
-        empty = row.kind == "spanner" and not cell.text and row.height is None
+        empty = row.kind == "spanner" and not (cell.text or line or row.height)
         space = 'w:space="0" ' if header else ""
         borders = "".join(
             f"<w:{side} {space}{_border(border)}/>"
@@ -409,10 +410,12 @@ class _Writer:
             text = (Piece("" if look.align else " "),)
         # The end of the paragraph is as high as its font, also without text.
         end = "" if row.height is None or not look.size else _run(_props(look))
+        rule = f'<w:bottom w:space="{gap // 20}" {_border(line)}/>' if line else ""
+        rule = f"<w:pBdr>{rule}</w:pBdr>" if rule else ""
         turn = f'<w:textDirection w:val="{_TURN[look.rotate]}"/>' if look.rotate else ""
         paragraph = (
             f"<w:p><w:pPr>{'<w:keepNext/>' if row.keep else ''}"
-            f"{self.after(low)}{left}{align}{end}</w:pPr>"
+            f"{rule}{self.after(low)}{left}{align}{end}</w:pPr>"
             f"{self.text(text, _props(look))}</w:p>"
         )
         return (

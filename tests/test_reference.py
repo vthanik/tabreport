@@ -2,8 +2,8 @@
 
 In the files of R, tools/half_up.py has rounded a half up, as SAS does. The only
 differences allowed here are the name of the program that made the file,
-"(continued)" on the second panel of a wide table in Word, and the names of panels
-in Markdown, which has no pages.
+"(continued)" on the second panel of a wide table in Word, the names of panels in
+Markdown, which has no pages, and the gap between the lines below two headings.
 """
 
 import re
@@ -25,7 +25,7 @@ SAME_IN_RTF = [
 
 
 @pytest.mark.parametrize("name", TABLES)
-def test_rtf_is_the_same_as_r(name, made):
+def test_rtf_is_the_same_as_r(name, made, lines_as_in_r):
     ours = made(TABLES[name](), "rtf").decode("ascii")
     theirs = (HERE / f"{name}.rtf").read_text()
     for r, python in SAME_IN_RTF:
@@ -35,7 +35,7 @@ def test_rtf_is_the_same_as_r(name, made):
 
 
 @pytest.mark.parametrize("name", TABLES)
-def test_word_is_the_same_as_r(name, made):
+def test_word_is_the_same_as_r(name, made, lines_as_in_r):
     ours = docx_parts(made(TABLES[name](), "docx"))
     folder = HERE / f"{name}_docx"
     theirs = {

@@ -22,7 +22,7 @@ from .._model import (
     Table,
     Text,
 )
-from . import above, row_height, tail, turned
+from . import above, row_height, tail, turned, under
 
 _CLASS = {"sans": "fswiss\\fprq2", "serif": "froman\\fprq2", "mono": "fmodern\\fprq1"}
 _ALIGN = {"left": "\\ql", "center": "\\qc", "right": "\\qr"}
@@ -223,6 +223,7 @@ class _Writer:
         edges = iter(self.table.edges)
         keep = "\\keepn" if row.keep else ""
         for cell in row.cells:
+            line, gap, cell = under(row, cell)
             cell = replace(cell, look=turned(cell.look))
             spanner = row.kind == "spanner"
             down = "" if cell.rows == 1 else "\\clvmgf" if cell.rows else "\\clvmrg"
@@ -246,6 +247,7 @@ class _Writer:
             low = 0 if spanner and not cell.text else tail(cell.look)
             left = f"\\sa{low}" if low else ""
             left += f"\\li{indent}" if indent else ""
+            left += f"\\brdrb{self.border(line, gap)}" if line else ""
             props, text = self.wrapped(cell.text, cell.look)
             if cell.columns > 1 or spanner:
                 text = f"{props} {text}" if text or spanner else ""
@@ -285,12 +287,13 @@ class _Writer:
     def shade(self, look: Look, word: str = "\\clcbpat") -> str:
         return f"{word}{self.color(look.background)}" if look.background else ""
 
-    def border(self, border: Border | None) -> str:
+    def border(self, border: Border | None, gap: int = 0) -> str:
         if border is None:
             return "\\brdrnone"
         color = "" if border.color == INK else f"\\brdrcf{self.color(border.color)}"
         width = max(1, round(border.width * 20))
-        return f"{_BORDER[border.style]}\\brdrw{width}{color}"
+        space = f"\\brsp{gap}" if gap else ""
+        return f"{_BORDER[border.style]}\\brdrw{width}{space}{color}"
 
     # ---- text ---------------------------------------------------------------
 

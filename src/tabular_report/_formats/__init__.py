@@ -4,7 +4,18 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from .._model import Align, Line, Look, Piece, Row, Table, Text, VAlign
+from .._model import (
+    Align,
+    Border,
+    Cell,
+    Line,
+    Look,
+    Piece,
+    Row,
+    Table,
+    Text,
+    VAlign,
+)
 
 
 def row_height(size: float) -> float:
@@ -86,3 +97,23 @@ def inset(row: Row) -> bool:
     """
     lines = any(c.look.border_left or c.look.border_right for c in row.cells)
     return row.kind == "spanner" and not lines
+
+
+def under(row: Row, cell: Cell) -> tuple[Border | None, int, Cell]:
+    """The line below a heading in Word and RTF, its distance in twips, and the cell.
+
+    There the line of a cell always runs into the next cell. That of a paragraph is
+    as wide as the room for the text. The cell gives up its line and the space above.
+    """
+    look = cell.look
+    line = look.border_bottom
+    if not line or not inset(row) or cell.rows != 1 or look.rotate:
+        return None, 0, cell
+    space = min(31, round(look.pad_bottom or 0))
+    look = replace(
+        look,
+        border_bottom=None,
+        pad_bottom=max(0, (look.pad_bottom or 0) - space),
+        valign="bottom",
+    )
+    return line, space * 20, replace(cell, look=look)
