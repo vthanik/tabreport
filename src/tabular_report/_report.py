@@ -247,9 +247,8 @@ class Report:
         call without arguments removes the title.
 
         Args:
-            lines: One string for each line. The second line is the subtitle. Write
-                ``{{`` to print a curly bracket. Use ``tr.markdown()`` for bold, italic
-                or superscript text.
+            lines: One string for each line. Write ``{{`` to print a curly bracket. Use
+                ``tr.markdown()`` for bold, italic or superscript text.
 
         Returns:
             A new report with this title.
