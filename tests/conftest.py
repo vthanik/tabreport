@@ -2,7 +2,7 @@ import io
 
 import pytest
 
-from tabular_report import _align
+from tabular_report import _align, _resolve
 from tabular_report._formats import docx, rtf
 
 
@@ -26,6 +26,11 @@ def lines_as_in_r(monkeypatch):
 
 
 @pytest.fixture
-def groups_as_in_r(monkeypatch):
-    """R lines the brackets up in each group alone, so they move between groups."""
+def layout_as_in_r(monkeypatch):
+    """R lines the brackets up in each group alone, so they move between groups.
+
+    And it breaks a label into its words where the numbers below it are narrow.
+    """
     monkeypatch.setattr(_align, "_share", lambda shapes, kinds: None)
+    monkeypatch.setattr(_resolve, "_heading_lines", lambda column, page: 0.0)
+    monkeypatch.setattr(_resolve, "LINES", ())

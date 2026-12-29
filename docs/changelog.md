@@ -8,6 +8,15 @@ What is new in the version that you install from GitHub. The newest change is at
   next one were in the same column, because each group was lined up alone. Now all groups share
   one place. A group whose first numbers have other decimals, such as another laboratory test, still
   lines up by itself. [How it works](guide/columns.md#line-up-the-decimal-points).
+- **Column labels use the room of the page.** A long label above a narrow column broke into its
+  single words. Now it has two lines if there is room, else as few as fit. Line breaks that you
+  write stay, and no line of yours breaks once more. [How widths
+  work](guide/columns.md#widths).
+- **A time stays beside its date.** In a table that is a little too wide, `2026-04-07 13:05` was
+  printed on two lines, because every text column gave up some of its width. Now other text is
+  wrapped first.
+- **An empty line below the column labels.** `.page(spacing={"header": (0, 1)})` adds it, on every
+  page.
 - **`tr.save(report, "a.pdf")` works for one report too.** Before, it needed a list.
 - **Figures in a list keep their notes.** `tr.figure([figure])` lost the footnotes that a figure of
   `tabular-summary` brings, and printed them only without the list. In a list of several figures,

@@ -57,6 +57,12 @@ report.page(full_width=True, row_height=20)
 report.title("Demographics").page(place="left", spacing={"title": (0, 2)})
 ```
 
+Many shells of tables have an empty line below the column labels. It is on every page:
+
+```{.python .pages}
+report.title("Demographics").page(spacing={"header": (0, 1)})
+```
+
 ### Start a new page after a number of rows
 
 `keep_together=True` moves a group to the next page instead of splitting it:

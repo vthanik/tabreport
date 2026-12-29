@@ -597,3 +597,72 @@ def test_a_group_that_is_not_shown_does_not_print_the_names_again():
     report = tr.Report(pd.DataFrame(rows), columns=names)
     report = report.groups("part", "test", display="column", blank_line="part")
     assert report._repr_html_().count("ALT") == 1
+
+
+# ---- an empty line below the column labels ----------------------------------
+
+
+@pytest.mark.parametrize("lines", ["default", "grid"])
+def test_an_empty_line_below_the_column_labels(lines, made):
+    report = small().page(spacing={"header": (0, 2)}, lines=lines)
+    table = table_of(report)
+    assert [row.kind for row in table.header] == ["body", "blank", "blank"]
+    assert [row.kind for row in table.body] == ["body"] * 4
+    # The line below the labels stays below the labels.
+    assert lines_at(table, "bottom")[:2] == [
+        "xxxx",
+        "...." if lines == "grid" else ".",
+    ]
+    assert lines_at(table, "left")[1] == ("xxxx" if lines == "grid" else ".")
+    word = docx_parts(made(report, "docx"))["word/document.xml"]
+    assert word.count("<w:tblHeader/>") == 3
+    assert made(report, "rtf").count(b"\\trhdr") == 3
+    page = made(report, "html").decode()
+    head = page[page.index("<thead") : page.index("</thead>")]
+    assert head.count("<tr") == 3 and head.count("<th ") == 4
+    empty = r"\| &nbsp; \| &nbsp; \| &nbsp; \| &nbsp; \|"
+    assert len(re.findall(empty, made(report, "md").decode())) == 2
+    # The values for checking, and the text of a terminal, are as before.
+    assert report.frame.equals(small().frame)
+    assert repr(report) == repr(small())
+
+
+def test_the_line_below_the_labels_is_on_every_page(made):
+    data = pd.DataFrame({"a": [f"r{i}" for i in range(90)]})
+
+    def first_row(report):
+        """How far the first row stands below the label, on each page."""
+        with pdfplumber.open(io.BytesIO(made(report, "pdf"))) as file:
+            out = []
+            for page in file.pages:
+                words = page.extract_words()
+                out.append(words[1]["top"] - words[0]["top"])
+            return out
+
+    plain, wide = (
+        first_row(tr.Report(data, columns={"a": "Label"}).page(**more))
+        for more in ({}, {"spacing": {"header": (0, 1)}})
+    )
+    assert len(wide) >= 3
+    assert [round(w - plain[0]) for w in wide] == [13] * len(wide)
+
+
+def test_the_labels_share_the_line_above_with_the_title():
+    report = small().title("T").split_by("site")
+    gaps = table_of(report.page(spacing={"header": (3, 0)})).gaps
+    assert (gaps.title_below, gaps.section_below) == (3, 3)
+
+
+# ---- parts without a heading ------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("part", "display"), [(["", "", " ", " "], "row"), ([1, 1, 2, 2], "column")]
+)
+def test_an_empty_line_stands_between_parts_without_a_heading(part, display, made):
+    data = pd.DataFrame({"part": part, "row": list("abcd"), "n": [1, 2, 3, 4]})
+    report = tr.Report(data, columns=["row", "n"])
+    report = report.groups("part", display=display, blank_line=True)
+    kinds = ["body", "body", "blank", "body", "body"]
+    assert [row.kind for row in table_of(report).body] == kinds
+    assert made(report, "md").decode().count("| &nbsp; | &nbsp; |") == 1

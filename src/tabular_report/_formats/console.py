@@ -52,7 +52,7 @@ def _grid(table: Table, rows: int | str | None) -> list[str]:
     most = rows or (SOME if end > LONG else end)
     body = table.body[: end if most == "all" else min(end, int(most))]
     names = [r for r in table.header if r.kind in ("section", "title")]
-    heads = [r for r in table.header if r.kind not in ("section", "title")]
+    heads = [r for r in table.header if r.kind not in ("section", "title", "blank")]
     width = _widths([*heads, *body], len(table.widths))
     total = sum(width) + 2 * (len(width) - 1)
     rule = "─" * total

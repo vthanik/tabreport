@@ -102,7 +102,10 @@ def _table(
         caption = "".join(_line(line) for line in lines)
         caption = f'<caption style="{_TITLES}">{caption}</caption>'
     short = not converted
-    head = "".join(_row(row, table, "th", short and inset(row)) for row in header)
+    head = "".join(
+        _row(row, table, "td" if row.kind == "blank" else "th", short and inset(row))
+        for row in header
+    )
     inner = "".join(
         _figure(row.cells[0]) if figure else _row(row, table, "td") for row in body
     )

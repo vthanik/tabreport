@@ -406,6 +406,66 @@ def test_a_warning_when_it_cannot_fit():
         table_of(small(a=["x" * 60], b=["y" * 60]))
 
 
+def lines_of(report, name):
+    """The label of a column as a PDF breaks it."""
+    from tabular_report._formats.pdf_layout import lay_out
+
+    table = table_of(report)
+    at = [n for n, _ in report._says.columns].index(name)
+    band = lay_out(table).head[-1]
+    return ["".join(p.text for p in line.spans) for line in band.boxes[at].lines]
+
+
+def test_the_line_breaks_of_a_label_say_how_wide_it_is():
+    label = "Unique identifier/\nDay of the visit"
+    report = small(day=["2026-04-07"], n=["1"])
+    report = tr.Report(report._data.frame, columns={"day": label, "n": "N"})
+    assert lines_of(report, "day") == ["Unique identifier/", "Day of the visit"]
+    # Then other columns wrap, not the label.
+    long = pd.DataFrame({"day": ["1"], "a": ["many words " * 30], "b": ["more " * 50]})
+    full = tr.Report(long, columns={"day": label, "a": "A", "b": "B"})
+    assert lines_of(full, "day") == ["Unique identifier/", "Day of the visit"]
+    assert sum(table_of(full).widths) == pytest.approx(9.0)
+
+
+def test_a_long_label_takes_free_room():
+    label = "First day on which the subject felt well again"
+    data = pd.DataFrame({"day": ["2026-04-07"], "n": ["1"], "c": ["x"]})
+    report = tr.Report(data, columns={"day": label, "n": "N", "c": "C"})
+    assert len(lines_of(report, "day")) == 2
+    # With less room there are more lines, but no wrapped text.
+    data["c"] = ["x" * 75]
+    less = table_of(tr.Report(data, columns={"day": label, "n": "N", "c": "C"}))
+    alone = table_of(tr.Report(data[["c"]])).widths[0]
+    assert sum(less.widths) <= 9.0 and less.widths[2] >= alone - 1 / 72
+    # A short label does not make its column wider than the text.
+    short = tr.Report(data, columns={"day": "Day", "n": "N", "c": "C"})
+    assert table_of(short).widths[0] < 1.1
+
+
+def test_the_line_of_the_numbers_never_breaks():
+    data = pd.DataFrame({"a": ["x"], "n": ["1"]})
+    report = tr.Report(data, columns={"a": "", "n": "Drug"})
+    report = report.big_n({"n": 1234}, text="(N = {n})")
+    assert lines_of(report, "n") == ["Drug", "(N = 1234)"]
+
+
+@pytest.mark.parametrize("full", [True, False])
+def test_a_time_stays_beside_its_date(full):
+    stamp = "2026-04-07 13:05"
+    data = pd.DataFrame(
+        {"start": [stamp], "stop": [f"Recovered/\n{stamp}"], "t": ["some words " * 9]}
+    )
+    report = tr.Report(data).page(full_width=full)
+    widths = table_of(report).widths
+    need = (em(stamp, "Courier New") * 10 / 1000 + 10.8) / 72
+    assert sum(widths) == pytest.approx(9.0)
+    assert min(widths[:2]) >= need - 1e-9
+    # Only if nothing else helps, it breaks.
+    many = pd.DataFrame({f"c{i}": [stamp] for i in range(8)})
+    assert sum(table_of(tr.Report(many)).widths) == pytest.approx(9.0)
+
+
 def test_widths_you_set():
     table = table_of(
         small().style(columns="a", width="50%").style(columns="n", width=1)

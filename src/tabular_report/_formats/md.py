@@ -70,6 +70,8 @@ def _table(sections: list[Table]) -> list[str]:
                 out.append(_start(_text(row.cells[0].text, row.cells[0].look)))
         rest = ["<br/>".join(c[n:]) for c, n in zip(head, same, strict=True)]
         out += [_bars(rest)] if any(rest) else []
+        gaps = [row for row in table.header if row.kind == "blank"]
+        out += [_row(row, len(table.widths)) for row in gaps]
         if _is_empty(table):
             message = _text(table.body[0].cells[0].text, PLAIN)
             out += ["", f'<div align="center">{message}</div>']
@@ -140,7 +142,7 @@ def _labels(table: Table) -> list[list[str]]:
     """The lines above each column. Markdown has one header row only."""
     out: list[list[str]] = [[] for _ in table.widths]
     for row in table.header:
-        if row.kind in ("section", "title"):
+        if row.kind in ("section", "title", "blank"):
             continue
         at = 0
         for cell in row.cells:

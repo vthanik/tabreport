@@ -32,7 +32,7 @@ def of_tables(tables: Sequence[Table]) -> Values:
     heads, rows = [], []
     for table in tables:
         count = len(table.widths)
-        above = [row for row in table.header if row.kind != "section"]
+        above = [row for row in table.header if row.kind not in ("section", "blank")]
         heads.append([_across(row.cells) for row in above])
         sections = [row for row in table.header if row.kind == "section"]
         for row in (*sections, *table.body):

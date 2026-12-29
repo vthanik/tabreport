@@ -406,7 +406,7 @@ class _Writer:
         left = f'<w:ind w:left="{indent}"/>' if indent else ""
         align = f'<w:jc w:val="{look.align}"/>' if look.align else ""
         text = cell.text
-        if not text and not header:
+        if not text and (not header or row.kind == "blank"):
             text = (Piece("" if look.align else " "),)
         # The end of the paragraph is as high as its font, also without text.
         end = "" if row.height is None or not look.size else _run(_props(look))

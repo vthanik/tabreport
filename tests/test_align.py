@@ -19,7 +19,7 @@ CASES = json.loads(
 @pytest.mark.parametrize(
     "case", CASES, ids=lambda c: f"{c['font']}-{c['grouped']}-{c['cells'][0]!r}"
 )
-def test_decimals_as_in_r(case, groups_as_in_r):
+def test_decimals_as_in_r(case, layout_as_in_r):
     data = pd.DataFrame({"g": list("aabb"), "l": list("abcd"), "x": case["cells"]})
     report = tr.Report(data, columns=["l", "x"]).style(columns="x", align="decimal")
     report = report.page(font=case["font"])

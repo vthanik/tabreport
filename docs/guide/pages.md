@@ -201,3 +201,9 @@ A table that is not as wide as the page stands in the centre. `place="left"` mov
 ```python
 small.page(place="left", row_height=20).style(valign="middle")
 ```
+
+`spacing=` sets the empty lines above and below a part. This leaves one below the column labels:
+
+```python
+small.page(spacing={"header": (0, 1)})
+```

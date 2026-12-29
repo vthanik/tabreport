@@ -22,9 +22,19 @@ from ._looks import (
     table_lines,
 )
 from ._marks import Body, Marks, find_marks
-from ._measure import MIN_WIDTH, em, fit, widest_line, widest_part, widest_word
+from ._measure import (
+    MIN_WIDTH,
+    em,
+    fit,
+    in_lines,
+    widest_line,
+    widest_part,
+    widest_value,
+    widest_word,
+)
 from ._model import (
     PLAIN,
+    Align,
     Border,
     Cell,
     Gaps,
@@ -42,6 +52,8 @@ from ._text import Markdown, clean, line, pieces
 
 INDENT = "  "
 """One level of indent, as text of the base font."""
+LINES = (2, 3, 4)
+"""Into how many lines a label may break if there is room: the fewest that fit."""
 
 
 @dataclass(slots=True)
@@ -64,6 +76,8 @@ class _Column:
     """Rows with the same one line up together."""
     labels: list[Text]
     """The label in each section."""
+    broken: bool
+    """The label has line breaks of its own, which say how wide it is."""
     head: Look
 
 
@@ -171,6 +185,9 @@ def resolve(
                 look = lined(part_look(says, "section", look, row))
                 text = marks.add(part.heading, "section", at)
                 header = (Row((Cell(text, look, len(some)),), "section"), *header)
+            # They belong to the header, so that every page has them.
+            empty = _empty([c.head.align for c in some], lines)
+            header = (*header, *[empty] * says.spacing["header"][1])
             for more, cut in enumerate(cuts[at]):
                 body = _body(
                     says, some, columns[0], found, order, cut, marks, fills, lines
@@ -229,9 +246,9 @@ def _gaps(says: Settings) -> Gaps:
     below = {part: gap[1] for part, gap in says.spacing.items()}
     return Gaps(
         title_above=above["title"],
-        title_below=max(below["title"], above["body"]),
+        title_below=max(below["title"], above["header"], above["body"]),
         section_above=above["section"],
-        section_below=max(below["section"], above["body"]),
+        section_below=max(below["section"], above["header"], above["body"]),
         notes_above=max(below["body"], above["footnote"]),
     )
 
@@ -425,6 +442,7 @@ def _column(
         labels=[
             pieces(_with_n(label, n.get(name), says.big_n_text), where) for n in counts
         ],
+        broken="\n" in label,
         head=label_look(says, name, _side(side)),
     )
 
@@ -639,6 +657,7 @@ def _widths(
     """The widths of the columns on each of the pages that stand side by side."""
     page = says.page
     natural, least, fixed = [], [], []
+    better = []  # Lines of the headings, and a date with its time, stay whole.
     for column in columns:
         by_font: dict[tuple[str, float, bool, bool, float], set[str]] = {}
         for i, (text, look, depth) in enumerate(
@@ -668,12 +687,15 @@ def _widths(
             return max(max(points, head) / 1000 / 72, MIN_WIDTH)
 
         wide = inches(widest_line)
+        lines = _heading_lines(column, page)
         width = column.width
         if isinstance(width, str):
             width = float(width[:-1]) / 100 * page.available
-        natural.append(wide if width is None else width)
+        natural.append(max(wide, lines) if width is None else width)
         whole = column.decimal or not column.wrap
         least.append(wide if whole else inches(widest_word))
+        whole = whole or column.number
+        better.append(max(wide if whole else inches(widest_value), lines))
         fixed.append(width is not None)
     out = []
     for picked, above in zip(panels, heads, strict=True):
@@ -681,14 +703,17 @@ def _widths(
         low = [least[i] for i in picked]
         firm = [fixed[i] for i in picked]
         # Words wrap first, and numbers only if the table still does not fit.
-        firmer = [
-            m if f or columns[i].number else w
-            for i, m, w, f in zip(picked, most, low, firm, strict=True)
-        ]
-        if sum(firmer) <= page.available:
-            low = firmer
+        parts = [*zip(picked, most, low, firm, strict=True)]
+        for firmer in (
+            [m if f else better[i] for i, m, _, f in parts],
+            [m if f or columns[i].number else w for i, m, w, f in parts],
+        ):
+            if sum(firmer) <= page.available:
+                low = firmer
+                break
         for level in reversed(above):
             _make_room(level, page, firm, most, low)
+        most = _fewer_lines([columns[i] for i in picked], firm, most, page)
         out.append(fit(most, low, firm, page.available, says.full_width))
     return out
 
@@ -696,6 +721,39 @@ def _widths(
 def _label_width(labels: Sequence[str], look: Look, page: Page) -> float:
     font, size, bold, italic = _font(look, page)
     return widest_part(labels, font, bold, italic) * size
+
+
+def _heading_lines(column: _Column, page: Page) -> float:
+    """The width that leaves the lines of a label whole, in inches.
+
+    Only its own line breaks count, and the line of the number of subjects.
+    """
+    font, size, bold, italic = _font(column.head, page)
+    lines = [_plain(label).split("\n") for label in column.labels]
+    whole = [one for own in lines for one in (own if column.broken else own[1:])]
+    if not whole:
+        return 0.0
+    points = widest_line(whole, font, bold, italic) * size / 1000
+    return (points + _pads(column.head, page)) / 72
+
+
+def _fewer_lines(
+    columns: Sequence[_Column], fixed: Sequence[bool], widths: list[float], page: Page
+) -> list[float]:
+    """Give free room to columns whose labels would break into many lines."""
+    for most in LINES:
+        out = list(widths)
+        for i, column in enumerate(columns):
+            if fixed[i] or column.broken:
+                continue
+            font, size, bold, italic = _font(column.head, page)
+            texts = {_plain(label).split("\n")[0] for label in column.labels}
+            need = max(in_lines(text, most, font, bold, italic) for text in texts)
+            inches = (need * size / 1000 + _pads(column.head, page)) / 72
+            out[i] = max(out[i], inches)
+        if sum(out) <= page.available:
+            return out
+    return widths
 
 
 def _make_room(
@@ -718,6 +776,28 @@ def _make_room(
 
 
 # ---- body -------------------------------------------------------------------
+
+
+def _empty(
+    sides: Sequence[Align | None], lines: Mapping[str, Border], fill: str | None = None
+) -> Row:
+    """An empty row. The lines beside and between the columns go on through it."""
+    left, right, between = (lines.get(name) for name in ("left", "right", "columns"))
+    if not between:
+        look = replace(lined(PLAIN, left=left, right=right), background=fill)
+        return Row((Cell((), look, len(sides)),), "blank")
+    cells = [
+        Cell(
+            (Piece("" if k else NBSP),),
+            lined(
+                Look(align=side, background=fill),
+                left=between if k else left,
+                right=right if k == len(sides) - 1 else None,
+            ),
+        )
+        for k, side in enumerate(sides)
+    ]
+    return Row(tuple(cells), "blank")
 
 
 def _body(
@@ -839,22 +919,8 @@ def _body(
         fill = fills[i]
         if says.blank_line and i > part.start and found.run[i] != found.run[i - 1]:
             stays = says.keep_rows is None and found.keep[i - 1]
-            if between:
-                # The lines between the columns go on through the empty row.
-                empty = [
-                    lined(
-                        Look(align=c.looks[i].align, background=fill),
-                        left=between if k else left,
-                        right=right if k == count - 1 else None,
-                    )
-                    for k, c in enumerate(columns)
-                ]
-                cells = [
-                    Cell((Piece("" if k else NBSP),), x) for k, x in enumerate(empty)
-                ]
-                out.append(Row(tuple(cells), "blank", stays))
-            else:
-                out.append(whole((), PLAIN, "blank", fill, stays))
+            sides = [c.looks[i].align for c in columns]
+            out.append(replace(_empty(sides, lines, fill), keep=stays))
         for level, starts in enumerate(found.starts):
             if starts[i]:
                 name = says.groups[level]

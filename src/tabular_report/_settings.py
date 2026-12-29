@@ -84,7 +84,13 @@ class Split:
     note: str | None = None
 
 
-SPACING = {"title": (1, 1), "body": (0, 0), "section": (1, 1), "footnote": (0, 0)}
+SPACING = {
+    "title": (1, 1),
+    "header": (0, 0),
+    "body": (0, 0),
+    "section": (1, 1),
+    "footnote": (0, 0),
+}
 """Empty lines above and below each part, if the user says nothing."""
 
 

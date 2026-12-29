@@ -729,10 +729,11 @@ class Report:
                   ``style()``.
 
                 Default: ``"default"``.
-            spacing: Empty lines above and below the ``title``, ``body``, ``section``
-                and ``footnote``. One number sets both; two numbers set above and below:
-                ``{"title": (1, 2)}``. Default: ``1`` for title and section, ``0`` for
-                body and footnote.
+            spacing: Empty lines above and below the ``title``, ``header`` (the column
+                labels), ``body``, ``section`` and ``footnote``. One number sets both;
+                two numbers set above and below: ``{"title": (1, 2)}``.
+                ``{"header": (0, 1)}`` leaves an empty line below the column labels, on
+                every page. Default: ``1`` for title and section, ``0`` for the others.
             stripe: Background color of every second row, or a list of two colors that
                 alternate. ``"none"`` removes the stripes. Default: ``"none"``.
             full_width: Whether to stretch the table to the full text width. Default:

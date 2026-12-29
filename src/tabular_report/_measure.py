@@ -126,6 +126,31 @@ def widest_part(labels: Sequence[str], font: str, bold: bool, italic: bool) -> f
     return widest_line(list(parts), font, bold, italic)
 
 
+def widest_value(texts: Sequence[str], font: str, bold: bool, italic: bool) -> float:
+    """As `widest_word`, but a date and its time, "2026-04-07 13:05", are one word."""
+    joined = [re.sub(r"(?<=[0-9]) (?=[0-9])", "\u00a0", text) for text in texts]
+    return widest_word(joined, font, bold, italic)
+
+
+def in_lines(text: str, most: int, font: str, bold: bool, italic: bool) -> float:
+    """The least width at which ``text`` needs no more than ``most`` lines."""
+    words = text.split(" ")
+    ends = range(1, len(words) + 1)
+    parts = {
+        em(" ".join(words[i:k]), font, bold, italic) for k in ends for i in range(k)
+    }
+
+    def lines(room: float) -> int:
+        count, start = 1, 0
+        for k in ends:
+            if em(" ".join(words[start:k]), font, bold, italic) > room:
+                count, start = count + 1, k - 1
+        return count
+
+    least = widest_part([text], font, bold, italic)
+    return next(w for w in sorted(parts) if w >= least and lines(w) <= most)
+
+
 def _room(widths: Sequence[float], available: float) -> float:
     """Up to 1 pt more for each column, from free room only.
 
