@@ -28,12 +28,12 @@ class Figure:
 
     plots: tuple[Any, ...]
     """Each is a PNG or JPEG file as bytes, or a plot."""
-    width: float | None
-    height: float | None
-    align: Align
-    valign: VAlign
-    dpi: float
-    alt: str | None
+    width: float | None = None
+    height: float | None = None
+    align: Align = "center"
+    valign: VAlign = "middle"
+    dpi: float = 300
+    alt: str | None = None
     source: Any = None
     """The result of another package that the plot came from."""
 
@@ -48,6 +48,13 @@ def as_plots(plot: Any) -> tuple[Any, ...]:
     if not many:
         raise InputError("figure(): the list of plots is empty.")
     return tuple(map(_as_plot, many))
+
+
+def is_plot(plot: Any) -> bool:
+    try:
+        return bool(as_plots(plot))
+    except InputError:
+        return False
 
 
 def _as_plot(plot: Any) -> Any:

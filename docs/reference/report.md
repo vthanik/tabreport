@@ -36,8 +36,8 @@ This part is for people who write a package that makes tables or plots. Users do
 
 Give your result a method with the name `__tabular_report__`. Then a user can write
 `tr.Report(result)`, and nothing has to be taken out of the result by hand. The method returns
-a data frame or a `great_tables` table. It can also return a tuple: the table, and a dictionary
-with what your result knows about itself.
+a data frame, a `great_tables` table, or a finished report that you made with `tr.Report()`. It
+can also return a tuple: the table, and a dictionary with what your result knows about itself.
 
 ```python
 import pandas as pd
@@ -68,6 +68,10 @@ Every setting can be left out:
 | `keep_together` | `True` or `False` | `.page(keep_together=True)` |
 | `repeat_groups` | `True`, `False` or a text such as `"(cont.)"` | `.page(repeat_groups=...)` |
 | `columns` | a dictionary of names and labels, for a data frame | `tr.Report(columns=...)` |
+
+If you return a finished report, the settings beside it win over what the report says, and
+`tr.Report(result, columns=...)` wins over both. `tr.save([result, report], "all.pdf")` takes
+your result too.
 
 The settings come first, so the steps of the user change them as usual: `.title()` replaces
 your titles, and `.footnote()` adds a note. In titles and notes, [curly

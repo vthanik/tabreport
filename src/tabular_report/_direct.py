@@ -29,6 +29,11 @@ FIGURE = ("titles", "footnotes", "alt")
 """What a result can say about itself."""
 
 
+def tells(given: Any) -> bool:
+    """Does it say itself how it is printed?"""
+    return hasattr(type(given), "__tabular_report__")
+
+
 def unpacked(given: Any, known: tuple[str, ...]) -> tuple[Any, dict[str, Any]]:
     """What ``given`` holds, and its settings. Most things hold only themselves."""
     # Of the type, because a pandas data frame can have a column of any name.

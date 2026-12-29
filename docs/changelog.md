@@ -12,8 +12,8 @@ What is new in the version that you install from GitHub. The newest change is at
   `.save("t.rtf", data=True)` writes it to `t.csv`. [How to check a table with
   it](guide/files.md#the-printed-values-to-check-the-table).
 - **Results of other packages.** `tr.Report()` and `tr.figure()` take any object that has a
-  method `__tabular_report__()`. [For authors of other
-  packages](reference/report.md#for-authors-of-other-packages).
+  method `__tabular_report__()`. The method can also give a finished report. [For authors of
+  other packages](reference/report.md#for-authors-of-other-packages).
 - **Tables look right in marimo.** Inside `mo.md()`, column labels were white on white in a
   dark notebook, and the table stood on the left. [How to use it](guide/notebooks.md#in-marimo).
 - **A 0 from a SAS transport file prints as 0.** `pandas.read_sas()` reads a 0 in an XPT file

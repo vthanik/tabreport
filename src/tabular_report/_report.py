@@ -100,7 +100,10 @@ class Report:
         self._figure: Figure | None = None
         data, said = _direct.unpacked(data, _direct.TABLE)
         columns = said.get("columns") if columns is None else columns
-        first = _first(said)
+        if isinstance(data, Report):
+            self._take(data, said, columns)
+            return
+        first = _over(Settings(columns=()), said)
         if type(data).__module__.split(".")[0] == "great_tables":
             if columns is not None:
                 raise _styled("Report(columns=)")
@@ -109,6 +112,27 @@ class Report:
             return
         self._styled = None
         self._frame = Frame(data)
+        self._says = replace(first, columns=self._labelled(columns))
+
+    def _take(
+        self,
+        other: Report,
+        said: Mapping[str, Any],
+        columns: Mapping[str, str] | Sequence[str] | None,
+    ) -> None:
+        """Become a copy of a finished report. What is said here wins."""
+        self._styled, self._figure = other._styled, other._figure
+        if self._styled is None and self._figure is None:
+            self._frame = other._frame
+        self._says = _over(other._says, said)
+        if columns is not None:
+            self._need_frame("Report(columns=)")
+            self._says = replace(self._says, columns=self._labelled(columns))
+
+    def _labelled(
+        self, columns: Mapping[str, str] | Sequence[str] | None
+    ) -> tuple[tuple[str, str], ...]:
+        """The columns that are printed, with their labels."""
         if columns is None:
             labels = self._own_labels(self._data.names)
         elif isinstance(columns, Mapping):
@@ -125,7 +149,7 @@ class Report:
             self._data.check(name, "columns=")
             if not isinstance(label, str):
                 raise InputError(f"The label of column {name!r} must be text.")
-        self._says = replace(first, columns=tuple(labels.items()))
+        return tuple(labels.items())
 
     def _own_labels(self, names: Iterable[str]) -> dict[str, str]:
         return {name: self._data.labels.get(name, name) for name in names}
@@ -926,9 +950,9 @@ def figure(
     *,
     width: float | None = None,
     height: float | None = None,
-    align: Literal["left", "center", "right"] = "center",
-    valign: Literal["top", "middle", "bottom"] = "middle",
-    dpi: float = 300,
+    align: Literal["left", "center", "right"] = _NOT_SAID,
+    valign: Literal["top", "middle", "bottom"] = _NOT_SAID,
+    dpi: float = _NOT_SAID,
     alt: str | None = None,
 ) -> Report:
     """Put a plot or a picture on a page, with titles, notes and page lines around it.
@@ -959,24 +983,36 @@ def figure(
         alt: What the plot shows, in words, for people who cannot see it. Default: the
             titles.
     """
-    for value, name in ((width, "width"), (height, "height"), (dpi, "dpi")):
-        if value is not None or name == "dpi":
-            _figure.checked(value, name)
     held, said = _direct.unpacked(plot, _direct.FIGURE)
     alt = said.get("alt") if alt is None else alt
-    _figure.one_of(align, get_args(Align), "align")
-    _figure.one_of(valign, get_args(VAlign), "valign")
+    own: dict[str, Any] = {"width": width, "height": height, "alt": alt}
+    own = {name: value for name, value in own.items() if value is not None}
+    more = {"align": align, "valign": valign, "dpi": dpi}
+    own |= {name: value for name, value in more.items() if value is not _NOT_SAID}
+    for name in ("width", "height", "dpi"):
+        if name in own:
+            _figure.checked(own[name], name)
+    _figure.one_of(own.get("align", "center"), get_args(Align), "align")
+    _figure.one_of(own.get("valign", "middle"), get_args(VAlign), "valign")
+    if isinstance(held, Report):
+        if held._figure is None:
+            raise InputError(
+                "figure() needs a plot, and this holds a table: use tr.Report()."
+            )
+        new = Report(held)
+        new._figure = replace(held._figure, **own)
+        new._says = _over(held._says, said)
+        return new
     source = None if held is plot else plot
-    plots = _figure.as_plots(held)
     new = object.__new__(Report)
     new._styled = None
-    new._figure = Figure(plots, width, height, align, valign, dpi, alt, source)
-    new._says = _first(said)
+    new._figure = Figure(_figure.as_plots(held), source=source, **own)
+    new._says = _over(Settings(columns=()), said)
     return new
 
 
 def save(
-    reports: Sequence[Report],
+    reports: Sequence[Any],
     *files: str | os.PathLike[str] | IO[bytes],
     format: Literal["rtf", "docx", "pdf", "html", "md"] | None = None,
     data: bool | str | os.PathLike[str] = False,
@@ -987,7 +1023,8 @@ def save(
     page numbers go on from table to table.
 
     Args:
-        reports: The reports, in the order of the file.
+        reports: The reports, in the order of the file. A result of another package
+            that knows how it is printed can stand among them.
         files: As in ``Report.save()``.
         format: As in ``Report.save()``.
         data: As in ``Report.save()``, with one file for each table: ``all-1.csv`` and
@@ -997,10 +1034,17 @@ def save(
     if (
         not isinstance(reports, Sequence)
         or not reports
-        or not all(isinstance(one, Report) for one in reports)
+        or not all(isinstance(one, Report) or _direct.tells(one) for one in reports)
     ):
         raise InputError("save() needs a list of reports: tr.save([a, b], 'all.pdf').")
-    _save(reports, files, format, data, numbered=True)
+    _save([_as_report(one) for one in reports], files, format, data, numbered=True)
+
+
+def _as_report(one: Any) -> Report:
+    if isinstance(one, Report):
+        return one
+    held, _ = _direct.unpacked(one, (*_direct.TABLE, *_direct.FIGURE))
+    return figure(one) if _figure.is_plot(held) else Report(one)
 
 
 def _save(
@@ -1089,15 +1133,18 @@ def _in_folder(path: Path) -> Path:
     return path
 
 
-def _first(said: Mapping[str, Any]) -> Settings:
-    """The settings that a result of another package brings."""
-    return Settings(
-        columns=(),
-        titles=tuple(said.get("titles", ())),
-        notes=tuple(said.get("footnotes", ())),
-        keep_together=said.get("keep_together") or (),
-        repeat_groups=said.get("repeat_groups"),
-    )
+def _over(says: Settings, said: Mapping[str, Any]) -> Settings:
+    """``says`` with the settings that a result of another package brings."""
+    new: dict[str, Any] = {}
+    if "titles" in said:
+        new["titles"] = tuple(said["titles"])
+    if "footnotes" in said:
+        new["notes"] = tuple(said["footnotes"])
+    if "keep_together" in said:
+        new["keep_together"] = said["keep_together"] or ()
+    if "repeat_groups" in said:
+        new["repeat_groups"] = said["repeat_groups"]
+    return replace(says, **new)
 
 
 _ENDINGS = (".rtf", ".docx", ".pdf", ".html", ".md")

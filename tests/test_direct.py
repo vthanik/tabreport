@@ -1,5 +1,7 @@
 """Results of other packages, given to Report() and figure() as they are."""
 
+import io
+
 import matplotlib.pyplot as plt
 import pandas as pd
 import pytest
@@ -82,6 +84,51 @@ def test_wrong_settings_name_the_result(said, message):
         tr.Report(Result((DATA, said)))
 
 
+def finished():
+    report = tr.Report(DATA, columns={"sex": "Sex", "n": "Number"})
+    return report.title("Inner").footnote("A note.").style(columns="n", bold=True)
+
+
+def test_a_result_that_gives_a_finished_report():
+    inner = finished()
+    for given in (inner, Result(inner), Result((inner, {}))):
+        report = tr.Report(given)
+        assert isinstance(report, tr.Report) and report is not inner
+        assert report._says == inner._says and report.frame.equals(inner.frame)
+    # The steps after it leave the first report as it was.
+    more = tr.Report(Result(inner)).title("Outer").footnote("Two.")
+    assert more._says.titles == ("Outer",) and more._says.notes == ("A note.", "Two.")
+    assert inner._says.titles == ("Inner",) and inner._says.notes == ("A note.",)
+    # A great_tables table inside, too.
+    assert words(tr.Report(tr.Report(GT(DATA)))) == words(tr.Report(GT(DATA)))
+
+
+def test_the_outer_words_win_over_those_of_the_report_inside():
+    said = {"titles": ["Said"], "repeat_groups": "(c)", "columns": {"sex": "S"}}
+    report = tr.Report(Result((finished(), said)))
+    assert report._says.titles == ("Said",) and report._says.repeat_groups == "(c)"
+    assert labels(report) == ["S"]
+    # What it does not say stays.
+    assert report._says.notes == ("A note.",)
+    own = tr.Report(Result((finished(), said)), columns={"p": "Percent"})
+    assert labels(own) == ["Percent"]
+    with pytest.raises(tr.TabularReportError, match="'x'"):
+        tr.Report(finished(), columns=["x"])
+    with pytest.raises(tr.TabularReportError, match="comes from great_tables"):
+        tr.Report(tr.Report(GT(DATA)), columns=["n"])
+
+
+def test_results_go_into_one_file(plot, made):
+    several = [Result(finished()), Result((DATA, {"titles": ["Two"]})), Result(plot)]
+    several += [finished()]
+    raw = io.BytesIO()
+    tr.save(several, raw, format="html")
+    page = raw.getvalue().decode()
+    assert page.count("Inner") >= 2 and "Two" in page and page.count("<img") == 1
+    with pytest.raises(tr.TabularReportError, match="needs a list of reports"):
+        tr.save([DATA], raw, format="html")
+
+
 def test_columns_are_not_for_a_great_tables_table():
     with pytest.raises(tr.TabularReportError, match="comes from great_tables"):
         tr.Report(Result((GT(DATA), {"columns": {"sex": "Sex"}})))
@@ -117,6 +164,23 @@ def test_a_result_with_a_figure(plot, made):
     own = tr.figure(Result((plot, said)), alt="Mine.").title("Figure 2")
     assert 'alt="Mine."' in made(own, "html").decode()
     assert own._says.titles == ("Figure 2",)
+
+
+def test_a_result_that_gives_a_finished_figure(plot, made):
+    inner = tr.figure(plot, width=3, alt="Inner.").title("Figure 1")
+    for given in (inner, Result(inner)):
+        report = tr.figure(given)
+        assert report is not inner and report._says.titles == ("Figure 1",)
+        assert report._figure.width == 3 and report._figure.alt == "Inner."
+        own = tr.figure(given, width=2, alt="Outer.", align="left")
+        assert (own._figure.width, own._figure.alt) == (2, "Outer.")
+        assert own._figure.align == "left" and inner._figure.align == "center"
+    said = {"titles": ["Said"], "alt": "Said."}
+    report = tr.figure(Result((inner, said)))
+    assert report._says.titles == ("Said",) and report._figure.alt == "Said."
+    assert b"<img" in made(tr.Report(Result(inner)), "html")
+    with pytest.raises(tr.TabularReportError, match=r"needs a plot.*tr.Report"):
+        tr.figure(Result(finished()))
 
 
 @pytest.mark.parametrize(
