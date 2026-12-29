@@ -15,6 +15,10 @@ from ._text import clean, markdown
 
 Mask = tuple[bool, ...]
 
+_SAS_ZERO = 1e-70
+"""pandas reads a 0 in a SAS transport file as about 5e-79. So a number nearer to 0
+than this is 0."""
+
 
 class Frame:
     """The columns of a data frame as lists, and the frame they came from."""
@@ -32,7 +36,8 @@ class Frame:
                 f"great_tables table, not {type(data).__name__!r}. For a plot, use "
                 "tr.figure()."
             ) from None
-        self.native: Any = data
+        frame = _zeros(frame)
+        self.native: Any = frame.to_native()
         labels = getattr(data, "attrs", {}).get("labels")
         self.labels: dict[str, str] = {
             name: label
@@ -215,12 +220,34 @@ def _check_names(data: Any) -> None:
         )
 
 
+def _zeros(frame: nw.DataFrame[Any]) -> nw.DataFrame[Any]:
+    """The data that conditions see, with the zeros of a SAS file as 0."""
+    small = [
+        name
+        for name in frame.columns
+        if frame[name].dtype.is_float()
+        and any(v and _plain(v) == 0 for v in frame[name].to_list())
+    ]
+    if not small:
+        return frame
+    return frame.with_columns(
+        nw.when(nw.col(name).abs() < _SAS_ZERO)
+        .then(0.0)
+        .otherwise(nw.col(name))
+        .alias(name)
+        for name in small
+    )
+
+
 def _plain(value: Any) -> Any:
-    """A missing value of any library as ``None``."""
+    """A missing value of any library as ``None``, and a zero of a SAS file as 0."""
     if value is None or type(value).__name__ in ("NAType", "NaTType"):
         return None
-    if isinstance(value, float) and math.isnan(value):
-        return None
+    if isinstance(value, float):
+        if math.isnan(value):
+            return None
+        if 0 < abs(value) < _SAS_ZERO:
+            return 0.0
     return value
 
 

@@ -1,6 +1,7 @@
 """RTF, Word and Markdown files are the same as those of the R package.
 
-The only differences allowed here are the name of the program that made the file,
+In the files of R, tools/half_up.py has rounded a half up, as SAS does. The only
+differences allowed here are the name of the program that made the file,
 "(continued)" on the second panel of a wide table in Word, and the names of panels
 in Markdown, which has no pages.
 """

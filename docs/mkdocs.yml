@@ -97,3 +97,4 @@ nav:
           - reference/page.md
           - reference/pipe.md
       - Helpers: [reference/journal.md, reference/markdown.md, reference/data.md]
+  - Changes: changelog.md

@@ -12,7 +12,7 @@ data = pd.DataFrame(
     columns=["param", "base", "p_low", "p_norm", "p_high", "d_low", "d_norm", "d_high"],
     data=[
         ("Alanine aminotransferase", "Low",    "0",       "0",         "0",         "0",         "0",         "0"),
-        ("Alanine aminotransferase", "Normal", "1 (1.2)", "73 (91.2)", "6 (7.5)",   "0",         "61 (89.7)", "7 (10.3)"),
+        ("Alanine aminotransferase", "Normal", "1 (1.2)", "73 (91.3)", "6 (7.5)",   "0",         "61 (89.7)", "7 (10.3)"),
         ("Alanine aminotransferase", "High",   "0",       "1 (25.0)",  "3 (75.0)",  "0",         "0",         "4 (100.0)"),
         ("Creatinine",               "Low",    "0",       "2 (100.0)", "0",         "1 (100.0)", "0",         "0"),
         ("Creatinine",               "Normal", "1 (1.2)", "72 (88.9)", "8 (9.9)",   "2 (3.0)",   "56 (84.8)", "8 (12.1)"),

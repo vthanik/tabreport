@@ -1,7 +1,8 @@
 # `tr.data`
 
 Four small tables from the public CDISC pilot study. Each function gives a pandas data
-frame, or a Polars one if pandas is not installed.
+frame, or a Polars one if pandas is not installed. In the percentages, means and quartiles
+a half goes up, as in SAS: 6 of 96 is `6 (6.3)`.
 
 | Function | One row is |
 |---|---|
