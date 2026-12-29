@@ -84,10 +84,33 @@ def test_a_link_in_a_word_table_for_quarto(quarto):
     assert 'HYPERLINK "https://example.org"' in report._repr_markdown_()
 
 
-def test_panels_are_one_table_on_a_screen():
-    report = demo().page(panels=2)
-    assert report._repr_html_().count("<table") == 1
+def test_panels_are_below_each_other_on_a_screen():
+    report = demo().page(panels=2, continuation="(more)")
+    view = report._repr_html_()
+    assert view.count("<table") == 2 and view.count("(more)") == 1
     assert by_sex()._repr_html_().count("<table") == 2
+
+
+def test_a_wide_table_in_panels_is_not_too_wide_for_a_screen(tmp_path):
+    data = pd.DataFrame({"a": ["x"], **{f"c{i}": ["100 (100.0)"] for i in range(12)}})
+    report = tr.Report(data).page(panels=3)
+    # A warning is an error in these tests.
+    assert report._repr_html_().count("<table") == 3
+    report.save(tmp_path / "t.html", tmp_path / "t.md", data=True)
+    with pytest.warns(tr.TabularReportWarning, match="wider than the page"):
+        report.page(panels=1)._repr_html_()
+
+
+def test_a_line_beside_a_column_takes_no_room_of_the_text():
+    def widths(report):
+        found = re.findall(r'<col style="width:([\d.]+)in"', report._repr_html_())
+        return [float(width) * 72 for width in found]
+
+    plain = tr.Report(pd.DataFrame({"a": ["x"], "b": ["217 (85.4)"], "c": ["y"]}))
+    thick = plain.style(columns="b", border_left="1pt double navy")
+    # A double line is three times as wide, and half of it stands in each column.
+    more = [b - a for a, b in zip(widths(plain), widths(thick), strict=True)]
+    assert more == pytest.approx([1.5, 1.5, 0], abs=0.1)
 
 
 def test_a_file_is_a_whole_page(tmp_path):

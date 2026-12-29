@@ -4,6 +4,13 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **Panels on the screen too.** With `.page(panels=2)`, notebooks and web pages show the two
+  parts below each other, as in the file. Before, they showed one table and said that it is too
+  wide for the page. A Markdown file is still one table, and no longer says so.
+- **`lines="grid"` draws no line above the notes.** That line stood alone at the bottom of the
+  page. `.page(lines={"footnote": "0.5pt"})` brings it back.
+- **A thick line beside a column breaks no number on the screen.** `217 (85.4)` could stand on
+  two lines beside a double line.
 - **The name of a group in every row, and empty lines where you want them.**
   `.groups("param", "visit", display="repeat")` prints the names in every row.
   `blank_line="param"` puts an empty line only between two tests, not between two visits. [All

@@ -605,8 +605,8 @@ class Report:
                 for tables with headings from ``.groups()``, and for the groups of a
                 ``great_tables`` table.
             panels: ``2`` splits a wide table into two sets of columns, each on its own
-                pages. Or the columns of each page: ``[["placebo"], ["drug_50",
-                "drug_100"]]``. Default: ``1``.
+                pages. On a screen they stand below each other. Or the columns of each
+                page: ``[["placebo"], ["drug_50", "drug_100"]]``. Default: ``1``.
             repeat_columns: The columns that every panel starts with. Default: the first
                 one.
             page_header: Lines at the top edge of the paper, with a ``"left"``,
@@ -904,20 +904,26 @@ class Report:
             values = _values.of_html(self._styled.table)
             return _values.as_frame(values, self._styled.library)
         says = replace(self._says, marked=(), panels=1, rows_per_page=None)
-        values = _values.of_tables(resolve(self._data, says, lined_up=False))
+        values = _values.of_tables(resolve(self._data, says, False, False))
         if not self._data.height:
             values = replace(values, rows=[])  # Else the words that say so.
         return _values.as_frame(values, nw.get_native_namespace(self._data.frame))
 
-    def _whole(self) -> tuple[Table, ...]:
-        """The table for a screen, which has no pages and so no panels."""
+    def _whole(self, panels: bool = True) -> tuple[Table, ...]:
+        """The table for a screen: no pages, and the panels below each other.
+
+        Without ``panels`` it is one table for Markdown, where a column has no width.
+        """
         says = self._says
         says = replace(says, notes=(*says.notes, *says.own_notes), own_notes=())
         if self._figure is not None:
             return _figure.lay_out(self._figure, says)
         if self._styled is not None:
             return lay_out(self._styled, says, screen=True)
-        return resolve(self._data, replace(says, panels=1, rows_per_page=None))
+        says = replace(says, rows_per_page=None)
+        if panels:
+            return resolve(self._data, says)
+        return resolve(self._data, replace(says, panels=1), fitted=False)
 
     def _paged(self, says: Settings) -> tuple[Table, ...]:
         if self._figure is not None:
@@ -1122,7 +1128,7 @@ def _save(
                 for one in reports
                 for t in one._with(
                     page=replace(one._says.page, font="Courier New")
-                )._whole()
+                )._whole(panels=False)
             ]
             made[kind] = _render(whole, kind)
         elif kind not in made:
