@@ -4,6 +4,11 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **Bookmarks in a PDF of several tables.** `tr.save([demo, vitals], "all.pdf")` lists each table
+  beside the pages, with its titles. A click opens the table and keeps the zoom.
+- **More free fonts for a PDF on Linux.** Cousine, Arimo and Tinos are found too, as the Liberation
+  fonts are. They have the widths of Courier New, Arial and Times New Roman. [Which font replaces
+  which](guide/files.md#on-linux).
 - **Values are centered in Arial and Times New Roman.** `75.2 (8.59)` above `120 [107, 138]` was lined
   up on its first number in every font, which looked crooked outside Courier New. This applies to the
   columns in `.big_n()` and to the tables of `tabular-summary`. `.style(align="auto")` does the same for

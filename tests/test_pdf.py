@@ -3,6 +3,7 @@
 import io
 import random
 import re
+import shutil
 import threading
 
 import pandas as pd
@@ -17,6 +18,7 @@ import tabular_report as tr
 from tabular_report._formats import pdf_fonts
 from tabular_report._formats.pdf import render
 from tabular_report._formats.pdf_layout import lay_out
+from tabular_report._measure import generic
 from tabular_report._model import Border, Cell, Look, Page, Piece, Row, Table
 from tabular_report._resolve import resolve
 
@@ -180,6 +182,37 @@ def test_same_file_each_time_also_from_threads(made):
     assert got == [want] * 8
 
 
+def test_a_pdf_of_several_tables_has_a_bookmark_for_each(made, tmp_path):
+    def marks(*reports):
+        tr.save(list(reports), tmp_path / "all.pdf")
+        with pdfplumber.open(tmp_path / "all.pdf") as pdf:
+            view = pdf.doc.catalog.get("PageMode")
+            refs = [page.page_obj.pageid for page in pdf.pages]
+            if "Outlines" not in pdf.doc.catalog:
+                return view.name, []
+            found = []
+            for _, title, (page, kind, left, top, zoom), *_ in pdf.doc.get_outlines():
+                assert (kind.name, left, not zoom) == ("XYZ", 0, True)
+                at = refs.index(page.objid)
+                assert top == pdf.pages[at].height
+                found.append((title, at + 1))
+            return view.name, found
+
+    long = long_report()
+    pages = len(pdf_words(made(long, "pdf")))
+    assert pages > 1
+    plain_one = tr.Report(pd.DataFrame({"x": [1]}))
+    assert marks(long, demo(), plain_one) == (
+        "UseOutlines",
+        [
+            ("Long table, Second line", 1),
+            (", ".join(demo()._says.titles), pages + 1),
+            (f"Page {pages + 2}", pages + 2),
+        ],
+    )
+    assert marks(long)[1] == []
+
+
 def test_without_the_font_the_error_says_what_to_install(monkeypatch, made, tmp_path):
     monkeypatch.setattr(pdf_fonts, "_FACES", {})
     monkeypatch.setattr(pdf_fonts, "_folders", lambda: iter([tmp_path]))
@@ -187,6 +220,28 @@ def test_without_the_font_the_error_says_what_to_install(monkeypatch, made, tmp_
         made(demo(), "pdf")
     made(demo(), "rtf")
     made(demo(), "docx")
+
+
+@pytest.mark.parametrize(
+    ("font", "free"),
+    [
+        ("Courier New", "LiberationMono"),
+        ("Courier New", "Cousine"),
+        ("Arial", "Arimo"),
+        ("Times New Roman", "Tinos"),
+    ],
+)
+def test_a_computer_with_only_a_free_font_makes_the_same_pdf(
+    monkeypatch, made, tmp_path, font, free
+):
+    kind = generic(font)[1]
+    want = made(demo().page(font=font), "pdf")
+    ends = ("Regular", "Bold", "Italic", "BoldItalic")
+    for file, end in zip(pdf_fonts._find(kind), ends, strict=True):
+        shutil.copy(file, tmp_path / f"{free}-{end}.ttf")
+    monkeypatch.setattr(pdf_fonts, "_FACES", {})
+    monkeypatch.setattr(pdf_fonts, "_folders", lambda: iter([tmp_path]))
+    assert made(demo().page(font=font), "pdf") == want
 
 
 def test_a_letter_the_font_lacks_is_named(made):

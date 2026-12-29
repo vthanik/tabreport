@@ -129,7 +129,8 @@ tr.save([demographics, adverse_events, vital_signs], "all.docx", "all.pdf")
 ```
 
 Each table starts on a new page and keeps its own paper, font, titles and notes. The page
-numbers go on from table to table.
+numbers go on from table to table. The PDF has a bookmark for each table, made from its titles, so a
+reader can click from table to table.
 
 With `data=True`, each table gets a CSV file with its place in the list: `all-1.csv`,
 `all-2.csv` and `all-3.csv`. A figure in the list has none.
@@ -140,10 +141,39 @@ that page gets a CSV file too: `page-1.csv` for the first part, `page-2.csv` for
 
 ## Fonts
 
-The widths of the columns come from a list inside the package, so Word and RTF files need no
-font when they are made. A PDF holds its fonts and takes them from your computer. Every Mac
-and Windows computer has them. On Linux, install a free set with the same widths:
+The default is Courier New, 10 points. To choose another font or size, use
+[`.page()`](../reference/page.md):
+
+```{.python .skip}
+report.page(font="Arial", font_size=9)
+```
+
+For files that go to a health authority, the [ICH specification for submission
+formats](https://admin.ich.org/sites/default/files/inline-files/Specification_for_Submission_Formats_for_eCTD_v1_2.pdf)
+prefers Times New Roman, Arial and Courier New. It accepts 9 to 10 points in tables and asks that the
+PDF holds its fonts. Every PDF from this package does.
+
+| File | Where the font comes from |
+|---|---|
+| Word, RTF | The file only names the font. The computer that opens the file needs it. |
+| PDF | The font of your computer is put into the file. The reader needs nothing. |
+
+Every Mac and Windows computer has the three fonts.
+
+### On Linux
+
+Linux often has none of them. Install a free set with the same widths, so that every line breaks at
+the same place:
 
 ```bash
 apt install fonts-liberation
 ```
+
+| Instead of | A free font with the same widths |
+|---|---|
+| Courier New | Liberation Mono or Cousine |
+| Arial | Liberation Sans or Arimo |
+| Times New Roman | Liberation Serif or Tinos |
+
+You change nothing in your code: `font="Courier New"` finds the free font. If there is none, the
+PDF stops with a message that says what to install. Word and RTF files are written without any font.

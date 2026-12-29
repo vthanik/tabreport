@@ -1,8 +1,8 @@
 """Find the fonts of this computer and make them ready for a PDF.
 
 Nothing comes with the package. Courier New, Arial and Times New Roman are on
-every Mac and Windows computer; the Liberation fonts have the same widths and can
-be installed on Linux.
+every Mac and Windows computer. The free Liberation fonts, and Cousine, Arimo and
+Tinos, have the same widths and can be installed on Linux.
 """
 
 from __future__ import annotations
@@ -34,6 +34,7 @@ _FILES = {
             "liberationmonoitalic",
             "liberationmonobolditalic",
         ),
+        ("cousineregular", "cousinebold", "cousineitalic", "cousinebolditalic"),
     ),
     "sans": (
         ("arial", "arialbold", "arialitalic", "arialbolditalic"),
@@ -44,6 +45,7 @@ _FILES = {
             "liberationsansitalic",
             "liberationsansbolditalic",
         ),
+        ("arimoregular", "arimobold", "arimoitalic", "arimobolditalic"),
     ),
     "serif": (
         (
@@ -59,6 +61,7 @@ _FILES = {
             "liberationserifitalic",
             "liberationserifbolditalic",
         ),
+        ("tinosregular", "tinosbold", "tinositalic", "tinosbolditalic"),
     ),
 }
 # Above and below the baseline, and between lines, as Word has it for 1 pt text.

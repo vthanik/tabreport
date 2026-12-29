@@ -56,11 +56,25 @@ def render(tables: Sequence[Table]) -> bytes:
     layouts = [lay_out(table) for table in tables]
     total = sum(len(layout.pages) for layout in layouts)
     number = 1
+    starts = [table for table in tables if not table.panel]
     for table, layout in zip(tables, layouts, strict=True):
+        if len(starts) > 1 and not table.panel:
+            _bookmark(table, canvas, number)
         _draw(table, layout, canvas, number, total)
         number += len(layout.pages)
     canvas.save()
     return out.getvalue()
+
+
+def _bookmark(table: Table, canvas: Canvas, number: int) -> None:
+    """Name this page in the list beside the pages, which opens with the file."""
+    lines = ["".join(p.text for p in line.text).strip() for line in table.titles]
+    name = ", ".join(filter(None, lines)) or table.name or f"Page {number}"
+    # The top of the page, and the zoom stays as the reader has it.
+    top = table.page.twips[1] / 20
+    canvas.bookmarkPage(f"page-{number}", "XYZ", left=0, top=top)
+    canvas.addOutlineEntry(" ".join(name.split()), f"page-{number}")
+    canvas.showOutline()
 
 
 def _check(tables: Sequence[Table]) -> None:

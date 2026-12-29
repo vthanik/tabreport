@@ -133,6 +133,11 @@ tr.Report(age, columns={"label": "", "placebo": "Placebo"}).style(
 Stars such as `**` hang behind the centered value. To line up the numbers in every font, write
 `align="decimal"`.
 
+Numbers are lined up with spaces. In Courier New all characters have the same width, so this is
+exact. In Arial and Times New Roman a digit is as wide as two spaces, but a minus sign or a `<` is
+not a whole number of spaces. Numbers in such a row can stand up to about half a millimeter beside the
+others.
+
 ## Widths
 
 A column is as wide as its longest text. If the table does not fit on the page, text columns
