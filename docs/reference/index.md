@@ -9,6 +9,7 @@ then `.save(...)`.
 | [`tr.figure()`](figure.md) | Start a report from a plot or a picture |
 | [`.save()`](save.md) | Write one table to PDF, Word, RTF, Markdown or HTML files |
 | [`tr.save()`](save_all.md) | Write several tables and figures to one file |
+| [`.frame`](../guide/files.md#the-printed-values-to-check-the-table) | The printed values as a data frame |
 
 | | |
 |---|---|

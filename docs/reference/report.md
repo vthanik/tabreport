@@ -73,6 +73,8 @@ your titles, and `.footnote()` adds a note. In titles and notes, [curly
 brackets](../guide/placeholders.md) are written twice.
 
 `tr.figure(result)` calls the same method. There it returns a matplotlib figure, or a list of
-them for one page each. Its settings are `titles`, `footnotes` and `alt`, the plot in words.
+them for one page each. Its settings are `titles`, `footnotes` and `alt`, the plot in words. If
+your result has an attribute `frame` with the numbers behind the plot, `.save(..., data=True)`
+writes them.
 
 The name of the method and the settings can still change until version 1.0.

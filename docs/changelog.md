@@ -4,6 +4,9 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **The printed values as data.** `report.frame` is a data frame with what is printed, and
+  `.save("t.rtf", data=True)` writes it to `t.csv`. [How to check a table with
+  it](guide/files.md#the-printed-values-to-check-the-table).
 - **Results of other packages.** `tr.Report()` and `tr.figure()` take any object that has a
   method `__tabular_report__()`. [For authors of other
   packages](reference/report.md#for-authors-of-other-packages).

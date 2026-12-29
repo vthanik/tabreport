@@ -34,6 +34,13 @@ class Figure:
     valign: VAlign
     dpi: float
     alt: str | None
+    source: Any = None
+    """The result of another package that the plot came from."""
+
+    @property
+    def frame(self) -> Any:
+        """The numbers behind the plot, if the result has them."""
+        return getattr(self.source, "frame", None)
 
 
 def as_plots(plot: Any) -> tuple[Any, ...]:

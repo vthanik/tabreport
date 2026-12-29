@@ -9,7 +9,9 @@ from dataclasses import replace
 from pathlib import Path
 from typing import IO, Any, Final, Literal, get_args
 
-from . import _direct, _figure
+import narwhals as nw
+
+from . import _direct, _figure, _values
 from ._bands import as_band
 from ._colors import as_hex
 from ._errors import InputError, TabularReportError, warn
@@ -807,6 +809,28 @@ class Report:
 
     # ---- files --------------------------------------------------------------
 
+    @property
+    def frame(self) -> Any:
+        """The values as they are printed, as a data frame of the library of your data.
+
+        It has one row for each row of the table, and holds only text: after the labels,
+        the hidden columns and the formats. Use it to check a table with a program.
+        """
+        if self._figure is not None:
+            if self._figure.frame is None:
+                raise InputError(
+                    "A figure has no printed values, so there is no data to give."
+                )
+            return self._figure.frame
+        if self._styled is not None:
+            values = _values.of_html(self._styled.table)
+            return _values.as_frame(values, self._styled.library)
+        says = replace(self._says, marked=(), panels=1, rows_per_page=None)
+        values = _values.of_tables(resolve(self._data, says, lined_up=False))
+        if not self._data.height:
+            values = replace(values, rows=[])  # Else the words that say so.
+        return _values.as_frame(values, nw.get_native_namespace(self._data.frame))
+
     def _whole(self) -> tuple[Table, ...]:
         """The table for a screen, which has no pages and so no panels."""
         says = self._says
@@ -863,6 +887,7 @@ class Report:
         self,
         *files: str | os.PathLike[str] | IO[bytes],
         format: Literal["rtf", "docx", "pdf", "html", "md"] | None = None,
+        data: bool | str | os.PathLike[str] = False,
     ) -> Report:
         """Write one or more files. The ending decides the format.
 
@@ -873,8 +898,12 @@ class Report:
             files: File names ending in ``.pdf``, ``.docx``, ``.rtf``, ``.md`` or
                 ``.html``. Or an open file in memory, together with ``format=``.
             format: Needed only for a file in memory, or for a name with another ending.
+            data: ``True`` also writes the printed values, to check the table with a
+                program: ``t.csv`` beside ``t.pdf``. Or another place and kind:
+                ``"qc/t.csv"``, ``"qc/t.parquet"`` or ``"qc/t.json"``. Default:
+                ``False``.
         """
-        save([self], *files, format=format)
+        _save([self], files, format, data, numbered=False)
         return self
 
 
@@ -923,9 +952,11 @@ def figure(
     alt = said.get("alt") if alt is None else alt
     _figure.one_of(align, get_args(Align), "align")
     _figure.one_of(valign, get_args(VAlign), "valign")
+    source = None if held is plot else plot
+    plots = _figure.as_plots(held)
     new = object.__new__(Report)
     new._styled = None
-    new._figure = Figure(_figure.as_plots(held), width, height, align, valign, dpi, alt)
+    new._figure = Figure(plots, width, height, align, valign, dpi, alt, source)
     new._says = _first(said)
     return new
 
@@ -934,6 +965,7 @@ def save(
     reports: Sequence[Report],
     *files: str | os.PathLike[str] | IO[bytes],
     format: Literal["rtf", "docx", "pdf", "html", "md"] | None = None,
+    data: bool | str | os.PathLike[str] = False,
 ) -> None:
     """Write several tables and figures to one file: ``tr.save([a, b], "all.docx")``.
 
@@ -944,6 +976,9 @@ def save(
         reports: The reports, in the order of the file.
         files: As in ``Report.save()``.
         format: As in ``Report.save()``.
+        data: As in ``Report.save()``, with one file for each table: ``all-1.csv`` and
+            ``all-2.csv`` beside ``all.docx``. The number is the place in the list. A
+            figure has no such file. Default: ``False``.
     """
     if (
         not isinstance(reports, Sequence)
@@ -951,12 +986,24 @@ def save(
         or not all(isinstance(one, Report) for one in reports)
     ):
         raise InputError("save() needs a list of reports: tr.save([a, b], 'all.pdf').")
+    _save(reports, files, format, data, numbered=True)
+
+
+def _save(
+    reports: Sequence[Report],
+    files: Sequence[str | os.PathLike[str] | IO[bytes]],
+    format: str | None,
+    data: bool | str | os.PathLike[str],
+    numbered: bool,
+) -> None:
     if not files:
         raise InputError("save() needs the name of a file, such as 'table.pdf'.")
     targets = [_target(f, format) for f in files]
     paths = [t.resolve() for t, _ in targets if isinstance(t, Path)]
     if len(set(paths)) < len(paths):
         raise InputError("save(): the same file is named twice.")
+    beside = _beside(data, [t for t, _ in targets if isinstance(t, Path)])
+    values = [(p, n, f) for p in beside for n, f in _frames(reports, numbered)]
     tables: list[Table] = []
     made: dict[str, bytes] = {}
     for _, kind in targets:
@@ -975,7 +1022,57 @@ def save(
         elif kind not in made:
             tables = tables or [t for one in reports for t in one._paged(one._says)]
             made[kind] = _render(tables, kind)
-    _write([(target, made[kind]) for target, kind in targets])
+    written = [
+        (
+            path.with_stem(f"{path.stem}-{number}") if number else path,
+            _values.written(frame, path.suffix[1:].lower()),
+        )
+        for path, number, frame in values
+    ]
+    _write([*((target, made[kind]) for target, kind in targets), *written])
+
+
+def _beside(data: Any, paths: Sequence[Path]) -> list[Path]:
+    """The files for the printed values."""
+    if data is False:
+        return []
+    if data is True:
+        if not paths:
+            raise InputError(
+                "save(): data=True puts the data beside a file, and only files in "
+                "memory are named. Give it a name: data='table.csv'."
+            )
+        # A name such as "t_14.1" with format= has no ending.
+        names = [p.stem if p.suffix.lower() in _ENDINGS else p.name for p in paths]
+        both = zip(paths, names, strict=True)
+        return list(dict.fromkeys(path.with_name(f"{name}.csv") for path, name in both))
+    if not isinstance(data, str | os.PathLike):
+        raise InputError("save(): data= is True, False or the name of a file.")
+    path = Path(data).expanduser()
+    if path.suffix[1:].lower() not in _values.KINDS:
+        raise InputError(
+            f"save(): data= does not know the ending {path.suffix!r}. Use .csv, "
+            ".parquet or .json."
+        )
+    return [_in_folder(path)]
+
+
+def _frames(reports: Sequence[Report], numbered: bool) -> list[tuple[int, Any]]:
+    """The printed values of each table, with its place in the list."""
+    if not numbered:
+        return [(0, reports[0].frame)]
+    tables = [
+        (i, one)
+        for i, one in enumerate(reports, 1)
+        if one._figure is None or one._figure.frame is not None
+    ]
+    return [(i, one.frame) for i, one in tables or [(1, reports[0])]]
+
+
+def _in_folder(path: Path) -> Path:
+    if not path.parent.is_dir():
+        raise InputError(f"The folder {str(path.parent)!r} does not exist.")
+    return path
 
 
 def _first(said: Mapping[str, Any]) -> Settings:
@@ -986,6 +1083,9 @@ def _first(said: Mapping[str, Any]) -> Settings:
         notes=tuple(said.get("footnotes", ())),
         keep_together=said.get("keep_together") or (),
     )
+
+
+_ENDINGS = (".rtf", ".docx", ".pdf", ".html", ".md")
 
 
 def _styled(step: str) -> InputError:
@@ -1088,16 +1188,14 @@ def _target(
     file: str | os.PathLike[str] | IO[bytes], format: str | None
 ) -> tuple[Path | IO[bytes], str]:
     if isinstance(file, str | os.PathLike):
-        path = Path(file).expanduser()
+        path = _in_folder(Path(file).expanduser())
         ending = "." + format if format else path.suffix.lower()
-        if not path.parent.is_dir():
-            raise InputError(f"The folder {str(path.parent)!r} does not exist.")
         target: Path | IO[bytes] = path
     else:
         if format is None:
             raise InputError("To write to memory, name the format: format='pdf'.")
         ending, target = "." + format, file
-    if ending not in (".rtf", ".docx", ".pdf", ".html", ".md"):
+    if ending not in _ENDINGS:
         raise InputError(
             f"save() does not know the ending {ending!r}. Use .rtf, .docx, .pdf, "
             ".html or .md."

@@ -54,7 +54,7 @@ class Frame:
         self.numeric: set[str] = set()
         for name in self.names:
             series = frame[name]
-            values = [_plain(v) for v in series.to_list()]
+            values = [plain(v) for v in series.to_list()]
             if series.dtype == nw.Float32:
                 # Else 0.1 prints with the digits that a double adds.
                 values = [None if v is None else float(f"{v:.7g}") for v in values]
@@ -180,7 +180,7 @@ class Frame:
                 raise InputError(
                     f"{where} gave {len(raw)} values for {self.height} rows."
                 )
-            values = [_plain(v) for v in raw]
+            values = [plain(v) for v in raw]
             if not all(v is None or _is_bool(v) for v in values):
                 raise InputError(f"{where} must give true or false for each row.")
             out[name] = tuple(bool(v) for v in values)
@@ -226,7 +226,7 @@ def _zeros(frame: nw.DataFrame[Any]) -> nw.DataFrame[Any]:
         name
         for name in frame.columns
         if frame[name].dtype.is_float()
-        and any(v and _plain(v) == 0 for v in frame[name].to_list())
+        and any(v and plain(v) == 0 for v in frame[name].to_list())
     ]
     if not small:
         return frame
@@ -239,7 +239,7 @@ def _zeros(frame: nw.DataFrame[Any]) -> nw.DataFrame[Any]:
     )
 
 
-def _plain(value: Any) -> Any:
+def plain(value: Any) -> Any:
     """A missing value of any library as ``None``, and a zero of a SAS file as 0."""
     if value is None or type(value).__name__ in ("NAType", "NaTType"):
         return None

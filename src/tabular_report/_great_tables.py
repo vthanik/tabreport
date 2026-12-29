@@ -10,6 +10,8 @@ from functools import lru_cache
 from itertools import pairwise
 from typing import Any
 
+import narwhals as nw
+
 from ._bands import bands
 from ._css import Line as Rule
 from ._css import Style, length
@@ -46,6 +48,8 @@ class Styled:
     """A table that already has its look."""
 
     table: HtmlTable
+    library: Any = "pandas"
+    """What made the data frame inside, such as pandas or Polars."""
 
     @property
     def page(self) -> Page:
@@ -73,7 +77,8 @@ def from_great_tables(table: Any) -> Styled:
             "To read a great_tables table, 'css-inline' is needed: "
             "pip install 'tabular-report[great-tables]'."
         ) from error
-    return from_html(html)
+    own = nw.from_native(table._tbl_data, eager_only=True)
+    return replace(from_html(html), library=nw.get_native_namespace(own))
 
 
 def from_html(html: str) -> Styled:

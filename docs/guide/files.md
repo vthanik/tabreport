@@ -17,6 +17,66 @@ report.save("t_14_1_1.pdf", "t_14_1_1.docx", "t_14_1_1.rtf")
 All files are made before the first one is written. If something goes wrong while they are
 made, your old files stay as they are.
 
+## The printed values, to check the table
+
+A second programmer often makes the same numbers again, and compares them with the table. For
+that, they need the printed values as data, and not as a page. `.frame` gives them:
+
+```python
+import tabular_report as tr
+
+demo = tr.data.demographics()
+
+report = (
+    tr.Report(
+        demo,
+        columns={"stat_label": "Statistic", "placebo": "Placebo", "drug_50": "Drug 50"},
+    )
+    .big_n({"placebo": 86, "drug_50": 96})
+    .groups("variable")
+)
+print(report.frame.head(4))
+```
+
+It has one row for each row of the table, and every value is text, as it stands on the page:
+after `format=`, `missing=` and the choice of columns. Good to know:
+
+- The names of the columns are the printed labels. A heading above a label stands before it:
+  `Active drug | 50 mg`. If two labels are the same, the second one ends with `(2)`.
+- A group heading is a row of its own, with its text in the first column. The line of a
+  section from `.split_by()` is one too.
+- Empty lines, titles, notes and the marks of notes are left out. So are the spaces that put
+  the decimal points below each other.
+- You get the kind of data frame that you gave: pandas or Polars. It works for a
+  `great_tables` table too.
+
+`data=True` writes the same values to a CSV file beside the table:
+
+```{.python .skip}
+report.save("out/t_14_1_1.rtf", "out/t_14_1_1.pdf", data=True)
+```
+
+This makes one more file, `out/t_14_1_1.csv`. The default is `data=False`: no more files. Name
+a file to put the values in another place, or to get another kind:
+
+```{.python .skip}
+report.save("out/t_14_1_1.rtf", data="qc/t_14_1_1.parquet")
+```
+
+| `data=` | What you get |
+|---|---|
+| `"qc/t.csv"` | text with commas, which every program can read |
+| `"qc/t.json"` | a list with one entry for each row |
+| `"qc/t.parquet"` | a file that keeps the kind of each column. With pandas, it needs `pyarrow` |
+
+!!! note "Values such as 1-2 and 001 in Excel"
+
+    In the CSV file every text stands in quotes, so 1-2 and 001 are in it as they were printed.
+    With a double click, Excel still turns 1-2 into a date and 001 into 1. In Excel, use
+    **Data > From Text/CSV**, and choose **Do not detect data types**.
+
+A figure has no printed values, so there `data=` is an error.
+
 ## From a web app
 
 Write to memory and name the format:
@@ -68,6 +128,9 @@ tr.save([demographics, adverse_events, vital_signs], "all.docx", "all.pdf")
 
 Each table starts on a new page and keeps its own paper, font, titles and notes. The page
 numbers go on from table to table.
+
+With `data=True`, each table gets a CSV file with its place in the list: `all-1.csv`,
+`all-2.csv` and `all-3.csv`. A figure in the list has none.
 
 ## Fonts
 

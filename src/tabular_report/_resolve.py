@@ -88,7 +88,8 @@ class _Rows:
     keep: list[bool]
 
 
-def resolve(data: Frame, says: Settings) -> tuple[Table, ...]:
+def resolve(data: Frame, says: Settings, lined_up: bool = True) -> tuple[Table, ...]:
+    """``lined_up``: numbers get the spaces that put them below each other."""
     page = says.page
     shown = says.shown
     check_spanners(says, shown)
@@ -101,7 +102,7 @@ def resolve(data: Frame, says: Settings) -> tuple[Table, ...]:
     starts = {part.start for cut in cuts for part in cut}
     found = _rows(data, says, columns, order, sections, starts, keep)
     for column in columns:
-        if column.decimal:
+        if column.decimal and lined_up:
             for part in sections:
                 here = slice(part.start, part.stop)
                 runs = found.run[here] if says.blank_line else [0] * len(order[here])

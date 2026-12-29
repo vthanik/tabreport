@@ -33,6 +33,8 @@ class Run:
     script: Script | None = None
     link: str | None = None
     image: Image | None = None
+    mark: bool = False
+    """The mark of a note, which is no part of the value."""
 
 
 @dataclass(slots=True)
@@ -263,6 +265,7 @@ class _Writer:
         self.at_start = True
         self.new_line = False
         """A line is due, but only if more text comes."""
+        self.in_mark = False
 
     def read(self, node: Node) -> list[Run]:
         self.walk(node, self.base, None, None)
@@ -339,7 +342,10 @@ class _Writer:
             self.text(space, inside, None, None)
         if tag == "li":
             self.bullet(node, inside)
+        around = self.in_mark
+        self.in_mark = around or "gt_footnote_marks" in node.classes
         self.walk(node, inside, script, link)
+        self.in_mark = around
         if block:
             self.edge()
         elif box:
@@ -383,7 +389,7 @@ class _Writer:
             own = style
             if style.small_caps and part != part.upper():
                 part, own = part.upper(), replace(style, size=style.size * 0.8)
-            self.out.append(Run(part, own, script, link))
+            self.out.append(Run(part, own, script, link, mark=self.in_mark))
 
     def edge(self) -> None:
         """The edge of a block: a new line, but only between two texts."""
