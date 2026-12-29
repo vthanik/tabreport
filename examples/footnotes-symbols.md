@@ -24,6 +24,6 @@
 
 Body mass index is given in kg/m^2^. Age is ≥ 50 years.
 
-a All arms together.
+^a^ All arms together.
 
-b SD = standard deviation.
+^b^ SD = standard deviation.

@@ -7,4 +7,4 @@
 | Mean (SD) | 73.8 (7.94) | 75.2 (8.59) | 74.1 (8.02) | 75.0 (8.40) |
 | Median | 75.5        | 76.0        | 75.0        | 76.5        |
 
-a Dose reduced after week 4.
+^a^ Dose reduced after week 4.

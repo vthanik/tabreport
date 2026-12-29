@@ -58,6 +58,9 @@
         <loc>https://vthanik.github.io/tabular-report/examples/exposure.html</loc>
       </url>
       <url>
+        <loc>https://vthanik.github.io/tabular-report/examples/figure-with-table.html</loc>
+      </url>
+      <url>
         <loc>https://vthanik.github.io/tabular-report/examples/figure.html</loc>
       </url>
       <url>
@@ -230,6 +233,9 @@
       </url>
       <url>
         <loc>https://vthanik.github.io/tabular-report/reference/markdown.html</loc>
+      </url>
+      <url>
+        <loc>https://vthanik.github.io/tabular-report/reference/one_page.html</loc>
       </url>
       <url>
         <loc>https://vthanik.github.io/tabular-report/reference/page.html</loc>

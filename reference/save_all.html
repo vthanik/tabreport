@@ -2484,6 +2484,8 @@
       
         
       
+        
+      
     
     
     
@@ -2597,6 +2599,33 @@
     
   
   Mean blood pressure
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/figure-with-table.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Figure with a table below it
 
     
   </span>
@@ -3720,6 +3749,8 @@
       
         
       
+        
+      
     
     
     
@@ -3815,6 +3846,33 @@
     
   
   figure
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./one_page.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  one_page
 
     
   </span>
@@ -5279,7 +5337,7 @@
 
 
 <h1 id="tabular_reportsave"><code>tabular_report.save</code><a class="headerlink" href="#tabular_reportsave" title="Permanent link">&para;</a></h1>
-<div class="call"><code>tabular_report.<strong>save</strong>(<span><b>reports</b>: <i>Report | SupportsReport | Sequence[Report | SupportsReport]</i>,</span><span>*<b>files</b>: <i>str | os.PathLike[str] | IO[bytes]</i>,</span><span><b>format</b>: <i>Literal["rtf", "docx", "pdf", "html", "md"] | None</i> = None,</span><span><b>data</b>: <i>bool | str | os.PathLike[str]</i> = False,</span>) → <i>None</i><a class="source" href="https://github.com/vthanik/tabular-report/blob/main/src/tabular_report/_report.py#L1305-L1342">[source]</a></code></div>
+<div class="call"><code>tabular_report.<strong>save</strong>(<span><b>reports</b>: <i>Report | SupportsReport | Sequence[Report | SupportsReport]</i>,</span><span>*<b>files</b>: <i>str | os.PathLike[str] | IO[bytes]</i>,</span><span><b>format</b>: <i>Literal["rtf", "docx", "pdf", "html", "md"] | None</i> = None,</span><span><b>data</b>: <i>bool | str | os.PathLike[str]</i> = False,</span>) → <i>None</i><a class="source" href="https://github.com/vthanik/tabular-report/blob/main/src/tabular_report/_report.py#L1488-L1525">[source]</a></code></div>
 
 <p>Save several reports to one file.</p>
 <p>Each report starts on a new page and keeps its own paper, font, titles and
@@ -5315,6 +5373,7 @@ unknown, or if a file cannot be written.</dd>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="save.html"><code>Report.save</code></a> saves a single report, at the end of its chain.</li>
+<li><a href="one_page.html"><code>one_page</code></a> prints several reports on the same page.</li>
 <li><a href="figure.html"><code>figure</code></a> creates a report from a plot.</li>
 <li><a href="../guide/files.html">Files</a> in the guide.</li>
 </ul>

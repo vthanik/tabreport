@@ -2482,6 +2482,8 @@
       
         
       
+        
+      
     
     
     
@@ -2595,6 +2597,33 @@
     
   
   Mean blood pressure
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./examples/figure-with-table.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Figure with a table below it
 
     
   </span>
@@ -3716,6 +3745,8 @@
       
         
       
+        
+      
     
     
     
@@ -3811,6 +3842,33 @@
     
   
   figure
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./reference/one_page.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  one_page
 
     
   </span>
@@ -5042,6 +5100,16 @@
 <p>What is new in the version that you install from GitHub. The newest change is at the top.</p>
 <h2 id="version-010-not-finished-yet">Version 0.1.0 (not finished yet)<a class="headerlink" href="#version-010-not-finished-yet" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>A figure and a table on one page.</strong> <code>tr.one_page([figure, table])</code> prints them below each other,
+  and <code>tr.one_page([[figure, table]])</code> beside each other. They share one title and one set of
+  footnotes. The figure gets smaller to leave room for the table. <a href="examples/figure-with-table.html">An
+  example</a> and <a href="guide/figures.html#a-figure-and-a-table-on-one-page">how it
+  works</a>.</li>
+<li><strong>The mark in front of a footnote is raised</strong>, as it is in the table. Before, it was printed as a
+  plain <code>a</code>, which looked like the first word of the note.</li>
+<li><strong>Footnotes directly below the table.</strong> <code>.page(footnote_place="table")</code> prints them below the last
+  row in PDF, Word and RTF files. <code>"page"</code>, the default, keeps them at the bottom of the page. <a href="guide/notes.html#notes-directly-below-a-short-table">An
+  example</a>.</li>
 <li><strong>A footnote can come first or last.</strong> <code>.footnote("Source: ADSL.", position="first")</code> prints it above
   all others, and <code>position="last"</code> below all others, also below those with a mark. <a href="reference/footnote.html#choose-the-order">An
   example</a>.</li>
