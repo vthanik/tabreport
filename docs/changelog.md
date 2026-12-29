@@ -4,6 +4,8 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **A subtitle in the journal layout.** `tr.journal` prints the first title line in bold and the lines
+  below it in normal type. Before, all lines were bold. [An example](guide/notes.md#a-subtitle).
 - **Bookmarks in a PDF of several tables.** `tr.save([demo, vitals], "all.pdf")` lists each table
   beside the pages, with its titles. A click opens the table and keeps the zoom.
 - **More free fonts for a PDF on Linux.** Cousine, Arimo and Tinos are found too, as the Liberation

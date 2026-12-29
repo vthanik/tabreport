@@ -75,6 +75,8 @@ def line_looks(says: Settings, part: Part, base: Look, count: int) -> list[Look]
     for style in says.styles:
         if style.part == part:
             for number in style.rows or range(1, count + 1):
+                if not count:  # no title yet, as in a style for all reports
+                    break
                 if number > count:
                     raise InputError(f"style(): the {part} has no line {number}.")
                 out[number - 1] = laid(out[number - 1], style.settings)

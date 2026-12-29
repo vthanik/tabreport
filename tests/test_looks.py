@@ -585,6 +585,26 @@ def test_a_journal_table_follows_the_rules_of_journals(made):
         assert made(journal(), kind)
 
 
+def test_the_second_title_line_of_a_journal_table_is_a_subtitle():
+    data = tr.data.demographics()
+
+    def bold(report):
+        return [line.look.bold for line in table_of(report).titles]
+
+    look = tr.Report(data).pipe(tr.journal)  # also before there is a title
+    assert bold(look) == []
+    assert bold(look.title("Table 1")) == [True]
+    assert bold(look.title("Table 1", "By treatment", "In 2025")) == [
+        True,
+        False,
+        False,
+    ]
+    again = look.title("Table 1", "By treatment").style(part="title", bold=True)
+    assert bold(again) == [True, True]
+    with pytest.raises(tr.TabularReportError, match="title has no line 3"):
+        table_of(tr.Report(data).title("A", "B").style(part="title", rows=3, bold=True))
+
+
 def test_a_step_after_the_journal_look_changes_it():
     report = journal().page(orientation="landscape")
     report = report.style(columns="placebo", align="decimal")

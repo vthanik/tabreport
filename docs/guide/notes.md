@@ -23,6 +23,17 @@ lines, counted from 1:
 report.style(part="title", rows=[2, 3], bold=False)
 ```
 
+### A subtitle
+
+The second line of `.title()` is the subtitle. In the journal layout the first line is bold and the lines
+below it are not:
+
+```python
+tr.Report(demo, columns=columns).title(
+    "Table 1. Who is in the study", "Characteristics of 254 patients, by treatment"
+).pipe(tr.journal)
+```
+
 ## The number of subjects
 
 `.big_n()` prints the number below the column label. `text=` changes how it is written, and
