@@ -69,7 +69,7 @@ nav:
               - guide/great-tables.md
               - guide/figures.md
           - Page layout:
-              - guide/pages.md
+              - Paper and page breaks: guide/pages.md
               - guide/house-style.md
           - Files and notebooks:
               - guide/files.md
