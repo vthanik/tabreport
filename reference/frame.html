@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?40f1f5e0">
+      <link rel="stylesheet" href="../style.css?6f5607f0">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -3715,7 +3715,7 @@
   <span class="md-ellipsis">
     
   
-  Start a report
+  Create a report
 
     
   </span>
@@ -3737,7 +3737,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Start a report
+  Create a report
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4498,6 +4498,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#raises" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Raises
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4558,6 +4569,8 @@
       
         
       
+        
+      
     
     
     
@@ -4582,7 +4595,7 @@
   <span class="md-ellipsis">
     
   
-  Use again and try out
+  Reuse, sample data and errors
 
     
   </span>
@@ -4604,7 +4617,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Use again and try out
+  Reuse, sample data and errors
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4707,6 +4720,33 @@
     
   
   data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./errors.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  errors
 
     
   </span>
@@ -4884,6 +4924,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Returns
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#raises" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Raises
       </span>
     </span>
   </a>
@@ -5077,19 +5128,29 @@
 
 
 <h1 id="tabular_reportreportframe"><code>tabular_report.Report.frame</code><a class="headerlink" href="#tabular_reportreportframe" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>frame</strong> → <i>Any</i><a class="source" href="https://github.com/vthanik/tabular-report/blob/main/src/tabular_report/_report.py#L905-L925">[source]</a></code></div>
+<div class="call"><code>Report.<strong>frame</strong> → <i>pd.DataFrame | pl.DataFrame</i><a class="source" href="https://github.com/vthanik/tabular-report/blob/main/src/tabular_report/_report.py#L1045-L1073">[source]</a></code></div>
 
-<p>The values as they are printed, as a data frame of the library of your data.</p>
-<p>It has one row for each row of the table, and holds only text: after the labels,
-the hidden columns and the formats. Use it to check a table with a program.</p>
+<p>Return the printed values as a data frame of strings.</p>
+<p>The data frame has one row for each printed row and one column for each printed
+column. Labels, formats and hidden columns are already applied, so that you can
+compare the printed table with an independent calculation.</p>
 <h2 id="returns">Returns<a class="headerlink" href="#returns" title="Permanent link">&para;</a></h2>
-<p>A data frame of texts, of the kind that you gave: pandas or Polars.</p>
+<p>A pandas or Polars data frame, from the same library as the data. For a
+figure, the data that its package stored with the plot.</p>
+<h2 id="raises">Raises<a class="headerlink" href="#raises" title="Permanent link">&para;</a></h2>
+<div class="parameters">
+<dl>
+<dt><a href="errors.html"><code>TabularReportError</code></a></dt>
+<dd>If the report holds a figure without data.</dd>
+</dl>
+</div>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="save.html"><code>.save(data=True)</code></a> writes the same values to a CSV file beside the table.</li>
+<li><a href="save.html"><code>Report.save</code></a> writes the same values to a file with <code>data=True</code>.</li>
 <li><a href="../guide/files.html#the-printed-values-to-check-the-table">Check the table</a> in the guide.</li>
 </ul>
 <h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
+<p><code>frame</code> is a property, so write it without parentheses:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">tabular_report</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tr</span>
 
 <span class="n">report</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span>
@@ -5098,6 +5159,11 @@ the hidden columns and the formats. Use it to check a table with a program.</p>
 <span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">frame</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
 </code></pre></div>
 <p class="says">   Statistic      Placebo<br>0          n           86<br>1  Mean (SD)  75.2 (8.59)<br>2     Median         76.0<br>3     Q1, Q3   69.3, 81.8<br></p>
+<p>Compare the printed values with those of another program:</p>
+<div class="highlight"><pre><span></span><code><span class="n">expected</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"86"</span><span class="p">,</span> <span class="s2">"75.2 (8.59)"</span><span class="p">,</span> <span class="s2">"76.0"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Placebo"</span><span class="p">]</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">to_list</span><span class="p">()</span> <span class="o">==</span> <span class="n">expected</span><span class="p">)</span>
+</code></pre></div>
+<p class="says">True<br></p>
 
 
 
@@ -5148,13 +5214,13 @@ the hidden columns and the formats. Use it to check a table with a program.</p>
         
         
           
-          <a href="./helpers/index.html" class="md-footer__link md-footer__link--next" aria-label="Next: Use again and try out">
+          <a href="./helpers/index.html" class="md-footer__link md-footer__link--next" aria-label="Next: Reuse, sample data and errors">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Use again and try out
+                Reuse, sample data and errors
               </div>
             </div>
             <div class="md-footer__button md-icon">

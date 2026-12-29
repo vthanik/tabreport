@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?40f1f5e0">
+      <link rel="stylesheet" href="../style.css?6f5607f0">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -3715,7 +3715,7 @@
   <span class="md-ellipsis">
     
   
-  Start a report
+  Create a report
 
     
   </span>
@@ -3737,7 +3737,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Start a report
+  Create a report
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4482,6 +4482,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#raises" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Raises
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4500,6 +4511,45 @@
       </span>
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Examples">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#save-two-tables-to-one-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Save two tables to one file
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#save-the-printed-values-of-each-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Save the printed values of each table
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#when-a-report-is-not-in-a-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When a report is not in a list
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -4569,6 +4619,8 @@
       
         
       
+        
+      
     
     
     
@@ -4593,7 +4645,7 @@
   <span class="md-ellipsis">
     
   
-  Use again and try out
+  Reuse, sample data and errors
 
     
   </span>
@@ -4615,7 +4667,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Use again and try out
+  Reuse, sample data and errors
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4718,6 +4770,33 @@
     
   
   data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./errors.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  errors
 
     
   </span>
@@ -4913,6 +4992,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#raises" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Raises
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4931,6 +5021,45 @@
       </span>
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Examples">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#save-two-tables-to-one-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Save two tables to one file
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#save-the-printed-values-of-each-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Save the printed values of each table
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#when-a-report-is-not-in-a-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When a report is not in a list
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -5098,46 +5227,62 @@
   
 
 
-<p>This puts several tables and figures into one file. To save one table, end its chain with
-<a href="save.html"><code>.save()</code></a>.</p>
 <h1 id="tabular_reportsave"><code>tabular_report.save</code><a class="headerlink" href="#tabular_reportsave" title="Permanent link">&para;</a></h1>
-<div class="call"><code>tabular_report.<strong>save</strong>(<span><b>reports</b>: <i>Sequence[Report | SupportsReport]</i>,</span><span>*<b>files</b>: <i>str | os.PathLike[str] | IO[bytes]</i>,</span><span><b>format</b>: <i>Literal["rtf", "docx", "pdf", "html", "md"] | None</i> = None,</span><span><b>data</b>: <i>bool | str | os.PathLike[str]</i> = False,</span>) → <i>None</i><a class="source" href="https://github.com/vthanik/tabular-report/blob/main/src/tabular_report/_report.py#L1092-L1118">[source]</a></code></div>
+<div class="call"><code>tabular_report.<strong>save</strong>(<span><b>reports</b>: <i>Sequence[Report | SupportsReport]</i>,</span><span>*<b>files</b>: <i>str | os.PathLike[str] | IO[bytes]</i>,</span><span><b>format</b>: <i>Literal["rtf", "docx", "pdf", "html", "md"] | None</i> = None,</span><span><b>data</b>: <i>bool | str | os.PathLike[str]</i> = False,</span>) → <i>None</i><a class="source" href="https://github.com/vthanik/tabular-report/blob/main/src/tabular_report/_report.py#L1267-L1298">[source]</a></code></div>
 
-<p>Write several tables and figures to one file: <code>tr.save([a, b], "all.docx")</code>.</p>
-<p>Each one starts a page, and keeps its own paper, font, titles and notes. The
-page numbers go on from table to table.</p>
+<p>Save several reports to one file.</p>
+<p>Each report starts on a new page and keeps its own paper, font, titles and
+footnotes. Page numbers run through the whole file.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <div class="parameters">
 <dl>
-<dt><code>reports</code> <span class="kind">list</span></dt>
-<dd>The reports, in the order of the file. A result of another package that knows how it is printed can stand among them.</dd>
-<dt><code>*files</code> <span class="kind">text, path or open file</span></dt>
-<dd>As in <code>Report.save()</code>.</dd>
-<dt><code>format</code> <span class="kind"><code>"rtf"</code>, <code>"docx"</code>, <code>"pdf"</code>, <code>"html"</code>, <code>"md"</code> or None</span></dt>
-<dd>As in <code>Report.save()</code>.</dd>
-<dt><code>data</code> <span class="kind">data frame or great_tables table</span> <span class="default">Default: <code>False</code></span></dt>
-<dd>As in <code>Report.save()</code>, with one file for each table: <code>all-1.csv</code> and <code>all-2.csv</code> beside <code>all.docx</code>. The number is the place in the list. A figure has no such file.</dd>
+<dt><code>reports</code> <span class="kind"><code>list</code></span></dt>
+<dd>The tables and figures, in the order of the file. Results of other
+packages are accepted if they define <code>__tabular_report__()</code>.</dd>
+<dt><code>*files</code> <span class="kind"><code>str</code>, <code>Path</code> or binary file object</span></dt>
+<dd>File names or binary file objects, as in <a href="save.html"><code>Report.save()</code></a>. Several names
+save the same reports in several formats.</dd>
+<dt><code>format</code> <span class="kind"><code>"rtf"</code>, <code>"docx"</code>, <code>"pdf"</code>, <code>"html"</code> or <code>"md"</code></span></dt>
+<dd>The file format, as in <a href="save.html"><code>Report.save()</code></a>.</dd>
+<dt><code>data</code> <span class="kind"><code>bool</code>, <code>str</code> or <code>Path</code></span> <span class="default">Default: <code>False</code></span></dt>
+<dd>Whether to save the printed values as well, as in <a href="save.html"><code>Report.save()</code></a>. Each
+table gets its own file, numbered by its position in the list: <code>all-1.csv</code>
+and <code>all-2.csv</code> for <code>all.docx</code>.</dd>
 </dl>
 </div>
 <h2 id="returns">Returns<a class="headerlink" href="#returns" title="Permanent link">&para;</a></h2>
-<p>Nothing. The file is in your folder.</p>
+<p><code>None</code></p>
+<h2 id="raises">Raises<a class="headerlink" href="#raises" title="Permanent link">&para;</a></h2>
+<div class="parameters">
+<dl>
+<dt><a href="errors.html"><code>TabularReportError</code></a></dt>
+<dd>If <code>reports</code> is not a list of reports, if the extension is
+unknown, or if a file cannot be written.</dd>
+</dl>
+</div>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="save.html"><code>Report.save</code></a> for one table.</li>
+<li><a href="save.html"><code>Report.save</code></a> saves a single report, at the end of its chain.</li>
+<li><a href="figure.html"><code>figure</code></a> creates a report from a plot.</li>
+<li><a href="../guide/files.html">Files</a> in the guide.</li>
 </ul>
 <h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
+<h3 id="save-two-tables-to-one-file">Save two tables to one file<a class="headerlink" href="#save-two-tables-to-one-file" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">tabular_report</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tr</span>
 
 <span class="n">demo</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">tr</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">demographics</span><span class="p">())</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Table 1"</span><span class="p">,</span> <span class="s2">"Demographics"</span><span class="p">)</span>
-<span class="n">vitals</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">tr</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">vital_signs</span><span class="p">())</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Table 2"</span><span class="p">,</span> <span class="s2">"Vital signs"</span><span class="p">)</span>
+<span class="n">vitals</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">tr</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">vital_signs</span><span class="p">())</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Table 2"</span><span class="p">,</span> <span class="s2">"Vital Signs"</span><span class="p">)</span>
 
 <span class="n">tr</span><span class="o">.</span><span class="n">save</span><span class="p">([</span><span class="n">demo</span><span class="p">,</span> <span class="n">vitals</span><span class="p">],</span> <span class="s2">"all.docx"</span><span class="p">,</span> <span class="s2">"all.pdf"</span><span class="p">)</span>
 </code></pre></div>
-<p>One CSV file with the printed values of each table, <code>all-1.csv</code> and <code>all-2.csv</code>:</p>
+<h3 id="save-the-printed-values-of-each-table">Save the printed values of each table<a class="headerlink" href="#save-the-printed-values-of-each-table" title="Permanent link">&para;</a></h3>
+<p>This also writes <code>all-1.csv</code> and <code>all-2.csv</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">save</span><span class="p">([</span><span class="n">demo</span><span class="p">,</span> <span class="n">vitals</span><span class="p">],</span> <span class="s2">"all.rtf"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
-<p>A <a href="figure.html">figure</a> can stand in the same list.</p>
-<p>A single table has <a href="save.html"><code>.save()</code></a>, which stands at the end of the chain.</p>
+<h3 id="when-a-report-is-not-in-a-list">When a report is not in a list<a class="headerlink" href="#when-a-report-is-not-in-a-list" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">demo</span><span class="p">,</span> <span class="s2">"all.pdf"</span><span class="p">)</span>
+</code></pre></div>
+<p class="says">InputError: save() needs a list of reports: tr.save([a, b], &#x27;all.pdf&#x27;).<br></p>
 
 
 

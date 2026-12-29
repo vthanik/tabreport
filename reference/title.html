@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?40f1f5e0">
+      <link rel="stylesheet" href="../style.css?6f5607f0">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -3715,7 +3715,7 @@
   <span class="md-ellipsis">
     
   
-  Start a report
+  Create a report
 
     
   </span>
@@ -3737,7 +3737,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Start a report
+  Create a report
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -3971,6 +3971,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#raises" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Raises
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3989,6 +4000,45 @@
       </span>
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Examples">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#set-several-title-lines" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Set several title lines
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#format-a-title" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Format a title
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#print-a-curly-bracket" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Print a curly bracket
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -4569,6 +4619,8 @@
       
         
       
+        
+      
     
     
     
@@ -4593,7 +4645,7 @@
   <span class="md-ellipsis">
     
   
-  Use again and try out
+  Reuse, sample data and errors
 
     
   </span>
@@ -4615,7 +4667,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Use again and try out
+  Reuse, sample data and errors
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4718,6 +4770,33 @@
     
   
   data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./errors.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  errors
 
     
   </span>
@@ -4913,6 +4992,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#raises" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Raises
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4931,6 +5021,45 @@
       </span>
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Examples">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#set-several-title-lines" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Set several title lines
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#format-a-title" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Format a title
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#print-a-curly-bracket" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Print a curly bracket
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -5101,36 +5230,56 @@
 
 
 <h1 id="tabular_reportreporttitle"><code>tabular_report.Report.title</code><a class="headerlink" href="#tabular_reportreporttitle" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>title</strong>(<span>*<b>lines</b>: <i>str</i>,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabular-report/blob/main/src/tabular_report/_report.py#L209-L217">[source]</a></code></div>
+<div class="call"><code>Report.<strong>title</strong>(<span>*<b>lines</b>: <i>str</i>,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabular-report/blob/main/src/tabular_report/_report.py#L226-L242">[source]</a></code></div>
 
-<p>The title lines above the table.</p>
-<p>They are printed again on every page. A second call replaces the first.</p>
+<p>Set the title lines above the table.</p>
+<p>The title is repeated on every page. A second call replaces the first, and a
+call without arguments removes the title.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <div class="parameters">
 <dl>
-<dt><code>*lines</code> <span class="kind">text</span></dt>
-<dd>Each text is one line. <code>{{</code> prints a curly bracket.</dd>
+<dt><code>*lines</code> <span class="kind"><code>str</code></span></dt>
+<dd>One string for each line. Write <code>{{</code> to print a curly bracket. Use
+<a href="markdown.html"><code>tr.markdown()</code></a> for bold, italic or superscript text.</dd>
 </dl>
 </div>
 <h2 id="returns">Returns<a class="headerlink" href="#returns" title="Permanent link">&para;</a></h2>
-<p>The report with this change. Write the next step behind it. The report that you had before stays as it was.</p>
+<p>A new report with this title.</p>
+<h2 id="raises">Raises<a class="headerlink" href="#raises" title="Permanent link">&para;</a></h2>
+<div class="parameters">
+<dl>
+<dt><a href="errors.html"><code>TabularReportError</code></a></dt>
+<dd>If a line is not a string.</dd>
+</dl>
+</div>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="footnote.html"><code>Report.footnote</code></a> for the lines below the table.</li>
-<li><a href="../guide/placeholders.html">Words in curly brackets</a>, such as the page number.</li>
-<li><a href="markdown.html"><code>markdown</code></a> for bold and raised letters.</li>
+<li><a href="footnote.html"><code>Report.footnote</code></a> adds text below the table.</li>
+<li><a href="markdown.html"><code>markdown</code></a> formats text as bold, italic or superscript.</li>
 </ul>
 <h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
-<p>Each text is one line. Curly brackets have a meaning in titles, so write <code>{{</code> to print one.</p>
+<h3 id="set-several-title-lines">Set several title lines<a class="headerlink" href="#set-several-title-lines" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">tabular_report</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tr</span>
 
 <span class="n">demo</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">demographics</span><span class="p">()</span>
+<span class="n">report</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"stat_label"</span><span class="p">,</span> <span class="s2">"placebo"</span><span class="p">])</span>
 
-<span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"stat_label"</span><span class="p">,</span> <span class="s2">"placebo"</span><span class="p">])</span><span class="o">.</span><span class="n">title</span><span class="p">(</span>
-    <span class="s2">"Table 14.1.1"</span><span class="p">,</span> <span class="s2">"Demographics"</span><span class="p">,</span> <span class="s2">"Safety Population"</span>
-<span class="p">)</span>
+<span class="n">report</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Table 14.1.1"</span><span class="p">,</span> <span class="s2">"Demographics"</span><span class="p">,</span> <span class="s2">"Safety Population"</span><span class="p">)</span>
 </code></pre></div>
 <div class="made"><div class="tabular-report" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:'Courier New',Courier,'Nimbus Mono PS','Liberation Mono',monospace;font-size:10pt"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:'Courier New',Courier,'Nimbus Mono PS','Liberation Mono',monospace;font-size:10pt"><caption style="caption-side:top;padding:0;color:inherit;text-align:inherit"><div style="min-height:1.2em;white-space:pre-wrap;font-weight:bold;text-align:center">Table 14.1.1</div><div style="min-height:1.2em;white-space:pre-wrap;font-weight:bold;text-align:center">Demographics</div><div style="min-height:1.2em;white-space:pre-wrap;font-weight:bold;text-align:center">Safety Population</div><div style="min-height:1.2em;white-space:pre-wrap;text-align:left"></div></caption><colgroup><col style="width:2.831in"><col style="width:1.081in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">stat_label</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">placebo</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">n</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">86</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">75.2 (8.59)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Median</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">76.0</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Q1, Q3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">69.3, 81.8</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Min, Max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">52, 89</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">F</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">53 (61.6)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">M</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">33 (38.4)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">WHITE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">78 (90.7)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">BLACK OR AFRICAN AMERICAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">8 (9.3)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">ASIAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">0 (0.0)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">AMERICAN INDIAN OR ALASKA NATIVE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">0 (0.0)</td></tr></tbody></table></div></div>
+<h3 id="format-a-title">Format a title<a class="headerlink" href="#format-a-title" title="Permanent link">&para;</a></h3>
+<p><a href="style.html"><code>.style()</code></a> changes the font of a title line, and <a href="markdown.html"><code>tr.markdown()</code></a> formats single
+words:</p>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Table 14.1.1"</span><span class="p">,</span> <span class="n">tr</span><span class="o">.</span><span class="n">markdown</span><span class="p">(</span><span class="s2">"Demographics (*safety population*)"</span><span class="p">))</span><span class="o">.</span><span class="n">style</span><span class="p">(</span>
+    <span class="n">part</span><span class="o">=</span><span class="s2">"title"</span><span class="p">,</span> <span class="n">rows</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">bold</span><span class="o">=</span><span class="kc">True</span>
+<span class="p">)</span>
+</code></pre></div>
+<div class="made"><div class="tabular-report" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:'Courier New',Courier,'Nimbus Mono PS','Liberation Mono',monospace;font-size:10pt"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:'Courier New',Courier,'Nimbus Mono PS','Liberation Mono',monospace;font-size:10pt"><caption style="caption-side:top;padding:0;color:inherit;text-align:inherit"><div style="min-height:1.2em;white-space:pre-wrap;font-weight:bold;text-align:center">Table 14.1.1</div><div style="min-height:1.2em;white-space:pre-wrap;font-weight:bold;text-align:center">Demographics (<span style="font-style:italic">safety population</span>)</div><div style="min-height:1.2em;white-space:pre-wrap;text-align:left"></div></caption><colgroup><col style="width:2.831in"><col style="width:1.081in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">stat_label</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">placebo</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">n</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">86</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">75.2 (8.59)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Median</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">76.0</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Q1, Q3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">69.3, 81.8</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Min, Max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">52, 89</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">F</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">53 (61.6)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">M</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">33 (38.4)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">WHITE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">78 (90.7)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">BLACK OR AFRICAN AMERICAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">8 (9.3)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">ASIAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">0 (0.0)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">AMERICAN INDIAN OR ALASKA NATIVE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">0 (0.0)</td></tr></tbody></table></div></div>
+<h3 id="print-a-curly-bracket">Print a curly bracket<a class="headerlink" href="#print-a-curly-bracket" title="Permanent link">&para;</a></h3>
+<p>Curly brackets mark <a href="../guide/placeholders.html">placeholders</a>, so write them twice:</p>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Set {{A, B}}"</span><span class="p">)</span>
+</code></pre></div>
+<div class="made"><div class="tabular-report" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:'Courier New',Courier,'Nimbus Mono PS','Liberation Mono',monospace;font-size:10pt"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:'Courier New',Courier,'Nimbus Mono PS','Liberation Mono',monospace;font-size:10pt"><caption style="caption-side:top;padding:0;color:inherit;text-align:inherit"><div style="min-height:1.2em;white-space:pre-wrap;font-weight:bold;text-align:center">Set {A, B}</div><div style="min-height:1.2em;white-space:pre-wrap;text-align:left"></div></caption><colgroup><col style="width:2.831in"><col style="width:1.081in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">stat_label</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">placebo</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">n</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">86</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">75.2 (8.59)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Median</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">76.0</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Q1, Q3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">69.3, 81.8</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Min, Max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">52, 89</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">F</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">53 (61.6)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">M</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">33 (38.4)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">WHITE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">78 (90.7)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">BLACK OR AFRICAN AMERICAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">8 (9.3)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">ASIAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">0 (0.0)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">AMERICAN INDIAN OR ALASKA NATIVE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">0 (0.0)</td></tr></tbody></table></div></div>
 
 
 

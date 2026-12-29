@@ -1,0 +1,90 @@
+[
+ {
+  "variable": "Age (years)",
+  "stat_label": "n",
+  "placebo": "86",
+  "drug_50": "96",
+  "drug_100": "72",
+  "Total": "254"
+ },
+ {
+  "variable": "Age (years)",
+  "stat_label": "Mean (SD)",
+  "placebo": "75.2 (8.59)",
+  "drug_50": "76.0 (8.11)",
+  "drug_100": "73.8 (7.94)",
+  "Total": "75.1 (8.25)"
+ },
+ {
+  "variable": "Age (years)",
+  "stat_label": "Median",
+  "placebo": "76.0",
+  "drug_50": "78.0",
+  "drug_100": "75.5",
+  "Total": "77.0"
+ },
+ {
+  "variable": "Age (years)",
+  "stat_label": "Q1, Q3",
+  "placebo": "69.3, 81.8",
+  "drug_50": "71.0, 82.0",
+  "drug_100": "70.5, 79.0",
+  "Total": "70.0, 81.0"
+ },
+ {
+  "variable": "Age (years)",
+  "stat_label": "Min, Max",
+  "placebo": "52, 89",
+  "drug_50": "51, 88",
+  "drug_100": "56, 88",
+  "Total": "51, 89"
+ },
+ {
+  "variable": "Sex, n (%)",
+  "stat_label": "F",
+  "placebo": "53 (61.6)",
+  "drug_50": "55 (57.3)",
+  "drug_100": "35 (48.6)",
+  "Total": "143 (56.3)"
+ },
+ {
+  "variable": "Sex, n (%)",
+  "stat_label": "M",
+  "placebo": "33 (38.4)",
+  "drug_50": "41 (42.7)",
+  "drug_100": "37 (51.4)",
+  "Total": "111 (43.7)"
+ },
+ {
+  "variable": "Race, n (%)",
+  "stat_label": "WHITE",
+  "placebo": "78 (90.7)",
+  "drug_50": "90 (93.8)",
+  "drug_100": "62 (86.1)",
+  "Total": "230 (90.6)"
+ },
+ {
+  "variable": "Race, n (%)",
+  "stat_label": "BLACK OR AFRICAN AMERICAN",
+  "placebo": "8 (9.3)",
+  "drug_50": "6 (6.3)",
+  "drug_100": "9 (12.5)",
+  "Total": "23 (9.1)"
+ },
+ {
+  "variable": "Race, n (%)",
+  "stat_label": "ASIAN",
+  "placebo": "0 (0.0)",
+  "drug_50": "0 (0.0)",
+  "drug_100": "0 (0.0)",
+  "Total": "0 (0.0)"
+ },
+ {
+  "variable": "Race, n (%)",
+  "stat_label": "AMERICAN INDIAN OR ALASKA NATIVE",
+  "placebo": "0 (0.0)",
+  "drug_50": "0 (0.0)",
+  "drug_100": "1 (1.4)",
+  "Total": "1 (0.4)"
+ }
+]

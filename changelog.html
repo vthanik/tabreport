@@ -17,7 +17,7 @@
       
       
       
-        <link rel="prev" href="./reference/data.html">
+        <link rel="prev" href="./reference/errors.html">
       
       
       
@@ -61,7 +61,7 @@
       
     
     
-      <link rel="stylesheet" href="./style.css?40f1f5e0">
+      <link rel="stylesheet" href="./style.css?6f5607f0">
     
     <script>__md_scope=new URL(".",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -3711,7 +3711,7 @@
   <span class="md-ellipsis">
     
   
-  Start a report
+  Create a report
 
     
   </span>
@@ -3733,7 +3733,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Start a report
+  Create a report
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4472,6 +4472,8 @@
       
         
       
+        
+      
     
     
     
@@ -4496,7 +4498,7 @@
   <span class="md-ellipsis">
     
   
-  Use again and try out
+  Reuse, sample data and errors
 
     
   </span>
@@ -4518,7 +4520,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Use again and try out
+  Reuse, sample data and errors
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4621,6 +4623,33 @@
     
   
   data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./reference/errors.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  errors
 
     
   </span>
@@ -4984,6 +5013,10 @@
 <p>What is new in the version that you install from GitHub. The newest change is at the top.</p>
 <h2 id="version-010-not-finished-yet">Version 0.1.0 (not finished yet)<a class="headerlink" href="#version-010-not-finished-yet" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>A rewritten API reference.</strong> Each parameter lists its type (<code>str</code>, <code>list[str]</code>, <code>dict</code>), its
+  choices and its default. Each page says what is returned and when an error is raised, and has an
+  example for the important parameters. <a href="reference/errors.html">Errors and warnings</a> have a page too.
+  No code has to change.</li>
 <li><strong>A terminal shows the table.</strong> <code>report</code> in <code>python</code> or <code>ipython</code>, and <code>print(report)</code> in a script,
   give the title, the table and the notes as text. Before, you saw only the number of rows and
   columns. <a href="guide/notebooks.html#in-a-terminal">An example</a>.</li>
@@ -5075,7 +5108,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="./reference/data.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: data">
+          <a href="./reference/errors.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: errors">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
@@ -5085,7 +5118,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                data
+                errors
               </div>
             </div>
           </a>
