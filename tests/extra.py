@@ -32,7 +32,9 @@ def base(first=None):
 
 
 def grid():
-    return base().spanners(ACTIVE).groups("variable").page(lines="grid")
+    # The grid of the R package also has a line above the notes.
+    report = base().spanners(ACTIVE).groups("variable").page(lines="grid")
+    return report.page(lines={"footnote": "0.5pt solid"})
 
 
 def stripe():

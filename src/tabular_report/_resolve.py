@@ -97,8 +97,13 @@ class _Rows:
     """The columns that print each group once: the group of every row."""
 
 
-def resolve(data: Frame, says: Settings, lined_up: bool = True) -> tuple[Table, ...]:
-    """``lined_up``: numbers get the spaces that put them below each other."""
+def resolve(
+    data: Frame, says: Settings, lined_up: bool = True, fitted: bool = True
+) -> tuple[Table, ...]:
+    """``lined_up``: numbers get the spaces that put them below each other.
+
+    ``fitted``: the columns are made as wide as the page allows.
+    """
     page = says.page
     shown = says.shown
     check_spanners(says, shown)
@@ -129,7 +134,11 @@ def resolve(data: Frame, says: Settings, lined_up: bool = True) -> tuple[Table, 
     lines = table_lines(says)
     panels = _panels(says, shown)
     heads = [headings(says, [shown[i] for i in picked], marks) for picked in panels]
-    widths = _widths(columns, says, marks, panels, heads)
+    widths = (
+        _widths(columns, says, marks, panels, heads)
+        if fitted
+        else [(MIN_WIDTH,) * len(picked) for picked in panels]
+    )
     titles = [line(t, "The title") for t in says.titles]
     if titles:
         titles[-1] = marks.add(titles[-1], "title")

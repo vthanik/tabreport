@@ -84,7 +84,7 @@ def _table(
         f"{'width:100%;table-layout:fixed;' if figure else _OWN_WIDTH}"
         f"background:#FFFFFF;color:#000000;line-height:1.2;{font}"
     )
-    columns = "".join(f'<col style="width:{width:.3f}in">' for width in table.widths)
+    columns = "".join(f'<col style="width:{width:.3f}in">' for width in _widths(table))
     lines = [
         Line(row.cells[0].text, row.cells[0].look) if isinstance(row, Row) else row
         for row in above(table, continued=True)
@@ -121,6 +121,26 @@ def _table(
     )
     # For PDF, Quarto takes no border for a black one.
     return re.sub(r"(?<=[;\"])border:0;", "", out) if converted else out
+
+
+def _widths(table: Table) -> list[float]:
+    """The columns with room for the lines beside them, which a browser takes from the
+    text: half of a line stands in the column on each side of it."""
+    lines = [0.0] * (len(table.widths) + 1)
+    for row in (*table.header, *table.body):
+        at = 0
+        for cell in row.cells:
+            for edge, border in (
+                (at, cell.look.border_left),
+                (at + cell.columns, cell.look.border_right),
+            ):
+                if border:
+                    lines[edge] = max(lines[edge], _thick(border))
+            at += cell.columns
+    return [
+        width + (left + right) / 2 / 72
+        for width, left, right in zip(table.widths, lines, lines[1:], strict=False)
+    ]
 
 
 def _parts(table: Table, pages: Sequence[Part]) -> str:
@@ -260,12 +280,17 @@ def _font(font: str) -> str:
     return ",".join((*quoted, _GENERIC[kind]))
 
 
-def _border(border: Border) -> str:
-    # CSS counts both lines and the gap, and has no line of dashes and dots.
+def _thick(border: Border) -> float:
+    # CSS counts both lines and the gap of a double one.
     width = border.width * 3 if border.style == "double" else border.width
-    style = "dashed" if border.style == "dashdot" else border.style
     # Browsers do not draw a line that is thinner than one pixel.
-    return f"{max(width, 0.75):g}pt {style} {border.color}"
+    return max(width, 0.75)
+
+
+def _border(border: Border) -> str:
+    # CSS has no line of dashes and dots.
+    style = "dashed" if border.style == "dashdot" else border.style
+    return f"{_thick(border):g}pt {style} {border.color}"
 
 
 def _look(look: Look) -> dict[str, str]:

@@ -72,6 +72,14 @@ def test_frame():
     assert lines_at(table, "bottom") == [*["...."] * 4, "xxxx"]
 
 
+def test_a_grid_has_no_line_away_from_the_table():
+    # The notes stand at the margin of the page, and the table in its middle.
+    report = small().footnote("A note.").page(lines="grid")
+    assert table_of(report).notes[0].look.border_top is None
+    asked = report.page(lines={"footnote": "1pt"})
+    assert table_of(asked).notes[0].look.border_top.width == 1
+
+
 def test_a_style_wins_over_the_line_of_the_table():
     report = small().page(lines="grid")
     report = report.style(columns="n", border_left=None)

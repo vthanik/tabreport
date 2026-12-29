@@ -169,7 +169,8 @@ all pages. Without it, that is the first column.
 )
 ```
 
-A column that you forget is an error, so nothing gets lost.
+A column that you forget is an error, so nothing gets lost. Notebooks and web pages show the
+panels below each other. A Markdown file has no pages, so there it is one table.
 
 ## Lines and stripes
 
