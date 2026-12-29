@@ -117,6 +117,8 @@ class Settings:
     repeat_groups: bool | str | None = None
     """The headings of a group again on the next page, or the words after them. None:
     if the table has rows for its groups."""
+    view: int | Literal["all"] | None = None
+    """The rows of a page on the screen. None: pages only for a long table."""
     panels: int | tuple[tuple[str, ...], ...] = 1
     """How many sets of columns, or the columns of each."""
     repeat_columns: tuple[str, ...] | None = None

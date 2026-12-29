@@ -21,7 +21,7 @@ dev = [
   "pytest", "pytest-xdist", "pytest-cov", "ruff", "mypy", "hypothesis",
   "pandas", "polars", "pyarrow", "pdfplumber", "python-docx",
   "great-tables>=1.3", "css-inline", "resvg-py", "pillow", "pypdfium2",
-  "matplotlib", "plotnine",
+  "matplotlib", "plotnine", "ipykernel", "nbclient", "nbformat",
 ]
 docs = [
     "zensical>=0.1.8",

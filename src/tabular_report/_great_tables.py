@@ -422,6 +422,7 @@ class _Sheet:
                     widths=tuple(width / 72 for width in widths),
                     header=head,
                     body=(*body, *foot),
+                    foot=len(foot),
                     panel=number,
                 )
             )

@@ -21,6 +21,7 @@ then `.save(...)`.
 | [`.footnote()`](footnote.md) | Lines and marked notes below the table |
 | [`.split_by()`](split_by.md) | One section, on its own page, for each value |
 | [`.page()`](page.md) | The page layout, the page breaks and the lines |
+| [`.view()`](view.md) | How many rows a notebook shows at a time |
 | [`.pipe()`](pipe.md) | Put your own function into the chain |
 
 | | |

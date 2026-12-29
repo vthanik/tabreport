@@ -81,6 +81,8 @@ def table(report: tr.Report) -> str:
     # Without a class, the site puts a table in a box of its own, with a scrollbar.
     html = html.replace("<table ", '<table class="is-made" ')
     html = f'<div class="made">{html}</div>'
+    if "trp-bar" in html:  # It has buttons of its own.
+        return html
     return part(html, "rows") if html.count("<tr") > LONG else html
 
 
@@ -416,7 +418,8 @@ def signature(name: str) -> str:
         kind = str(one.annotation)
         for pattern, plain in _WORDS:
             kind = re.sub(pattern, plain, kind)
-        kind = _KINDS.get(key, kind)
+        if name != "view":  # Its rows are a number.
+            kind = _KINDS.get(key, kind)
         if " or " not in kind:
             kind = re.sub(r", (?=[^,]*$)", " or ", kind)
         about = " ".join(says.pop(key).split())

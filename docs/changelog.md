@@ -4,6 +4,10 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **A long table does not fill the notebook.** Jupyter and marimo show a table with more than 100
+  rows 50 at a time, with buttons to turn the pages. `.view(rows=30)` changes the number, and
+  `.view(rows="all")` shows the whole table. Files do not change. [How it
+  works](guide/notebooks.md#a-long-table).
 - **The heading of a group stands again on the next page.** If a page of a PDF ends inside a
   group, the next page starts with the heading and "(continued)". `.page(repeat_groups=False)`
   stops this, and `repeat_groups="(cont.)"` changes the words. [How it

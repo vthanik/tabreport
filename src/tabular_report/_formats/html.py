@@ -15,6 +15,7 @@ from html import escape
 from .._measure import FAMILIES, generic
 from .._model import Border, Cell, Image, Line, Look, Piece, Row, Table, Text
 from . import above, inset
+from .html_pages import Pages, Part, around
 
 _GENERIC = {"sans": "sans-serif", "serif": "serif", "mono": "monospace"}
 _SIDES = ("top", "right", "bottom", "left")
@@ -44,7 +45,25 @@ def fragment(tables: Sequence[Table], converted: bool = False) -> str:
     return "\n".join(_table(table, converted, i > 0) for i, table in enumerate(tables))
 
 
-def _table(table: Table, converted: bool, below: bool) -> str:
+def by_page(tables: Sequence[Table], pages: Pages) -> str:
+    """The tables with buttons to turn the pages. Only for a screen."""
+    many = len(tables) > 1
+    inner = "\n".join(
+        _table(table, False, i > 0, parts, many)
+        for i, (table, parts) in enumerate(zip(tables, pages.tables, strict=True))
+    )
+    body = tables[0].body[: len(tables[0].body) - tables[0].foot]
+    line = body[-1].cells[0].look.border_bottom
+    return around(pages, inner, _border(line) if line else "")
+
+
+def _table(
+    table: Table,
+    converted: bool,
+    below: bool,
+    pages: Sequence[Part] = (),
+    many: bool = False,
+) -> str:
     page = table.page
     figure = any(row.kind == "figure" for row in table.body)
     font = _css({"font-family": _font(page.font), "font-size": f"{page.font_size:g}pt"})
@@ -87,19 +106,43 @@ def _table(table: Table, converted: bool, below: bool) -> str:
     inner = "".join(
         _figure(row.cells[0]) if figure else _row(row, table, "td") for row in body
     )
+    inner = _parts(table, pages) if pages else f"<tbody>{inner}</tbody>"
     notes = _notes(table)
     parts = [caption, "" if figure else f"<colgroup>{columns}</colgroup>"]
     parts += [f'<thead style="border:0;">{head}</thead>'] if head else []
-    parts.append(f"<tbody>{inner}</tbody>")
+    parts.append(inner)
     parts += [f"<tfoot>{notes}</tfoot>"] if notes else []
     # Quarto would put its own look on a table that it reads.
     alone = "" if converted else ' data-quarto-disable-processing="true"'
+    names = " ".join(("tabular-report", *(part.name for part in pages if many)))
     out = (
-        f'<div class="tabular-report" style="{box}"><table{alone} style="{look}">'
+        f'<div class="{names}" style="{box}"><table{alone} style="{look}">'
         f"{''.join(parts)}</table></div>"
     )
     # For PDF, Quarto takes no border for a black one.
     return re.sub(r"(?<=[;\"])border:0;", "", out) if converted else out
+
+
+def _parts(table: Table, pages: Sequence[Part]) -> str:
+    """The body, with the rows of each page in a part of their own.
+
+    A page starts with the headings that are still open, and without an empty line.
+    """
+    out = []
+    for part in pages:
+        rows = table.body[part.start : part.stop]
+        gaps = 0
+        while part.start and rows[gaps].kind == "blank":
+            gaps += 1
+        inner = [_row(row, table, "td", mark="again") for row in rows[gaps].under]
+        inner += [_row(row, table, "td", mark="gap") for row in rows[:gaps]]
+        inner += [_row(row, table, "td") for row in rows[gaps:]]
+        cut = "" if part is pages[-1] else " trp-cut"
+        out.append(f'<tbody class="{part.name}{cut}">{"".join(inner)}</tbody>')
+    if table.foot:
+        foot = "".join(_row(row, table, "td") for row in table.body[-table.foot :])
+        out.append(f'<tbody class="trp-on">{foot}</tbody>')
+    return "".join(out)
 
 
 def _figure(cell: Cell) -> str:
@@ -147,11 +190,15 @@ def _line(line: Line) -> str:
     return f'<div style="{_css(look)}">{_text(line.text, line.look)}</div>'
 
 
-def _row(row: Row, table: Table, tag: str, short: bool = False) -> str:
+def _row(row: Row, table: Table, tag: str, short: bool = False, mark: str = "") -> str:
+    """One row. ``mark``: "again" is a heading that only a page has, and "gap" an
+    empty line that a page does not start with."""
     cells = "".join(
         _cell(cell, row, table, tag, short) for cell in row.cells if cell.rows > 0
     )
-    return f'<tr style="background:none">{cells}</tr>'
+    name = f'class="trp-{mark}" ' if mark else ""
+    look = "background:none;display:none" if mark == "again" else "background:none"
+    return f'<tr {name}style="{look}">{cells}</tr>'
 
 
 def _cell(cell: Cell, row: Row, table: Table, tag: str, short: bool) -> str:

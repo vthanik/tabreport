@@ -21,7 +21,7 @@ from ._great_tables import Styled, from_great_tables, lay_out
 from ._lines import as_border, as_lines
 from ._measure import FAMILIES, family
 from ._model import Align, Table, VAlign
-from ._quarto import quarto_target
+from ._quarto import can_click, in_quarto, quarto_target
 from ._resolve import notes_page, resolve
 from ._settings import (
     COLUMN_ONLY,
@@ -829,6 +829,27 @@ class Report:
         new = self._with(split=Split(column, label, counts, note))
         return new._checked("split_by()")
 
+    def view(self, *, rows: int | Literal["all"]) -> Report:
+        """How many rows a notebook shows at a time. It changes no file.
+
+        Without this step, a table of up to 100 rows is shown whole. A longer one is
+        shown 50 rows at a time, with buttons to turn the pages. A Quarto document
+        always has the whole table, unless you ask for pages here: a web page then has
+        the buttons.
+
+        Args:
+            rows: The rows on one page, such as ``30``. ``"all"`` always shows the whole
+                table.
+        """
+        if self._figure is not None:
+            raise InputError("view() is for a table, and this is a figure.")
+        if rows != "all" and not _is_count(rows):
+            raise InputError(
+                f"view(): rows= is a number from 1 up, such as 30, or 'all', "
+                f"not {rows!r}."
+            )
+        return self._with(view=rows)
+
     def pipe(
         self, function: Callable[..., Report], *args: Any, **kwargs: Any
     ) -> Report:
@@ -892,7 +913,8 @@ class Report:
 
     def _repr_html_(self) -> str | None:
         """What Jupyter and Quarto show when a cell ends with the report."""
-        from ._formats.html import fragment
+        from ._formats.html import by_page, fragment
+        from ._formats.html_pages import pages
 
         target = quarto_target()
         if self._figure is not None:
@@ -904,7 +926,14 @@ class Report:
                 "Quarto keeps only words and lines of this table in a PDF made with "
                 "LaTeX. Use 'format: typst' for the PDF, or 'format: docx'."
             )
-        return fragment(self._whole(), converted=target not in ("", "html"))
+        tables, size = self._whole(), self._says.view
+        # A document holds the whole table, so pages are only for who asks for them.
+        document = in_quarto() and not (size and can_click())
+        if self._figure is None and size != "all" and not document:
+            found = pages(tables, size)
+            if found:
+                return by_page(tables, found)
+        return fragment(tables, converted=target not in ("", "html"))
 
     def _repr_markdown_(self) -> str | None:
         """A real Word table, if Quarto makes a Word file. A figure for all files."""
