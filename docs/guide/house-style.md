@@ -27,7 +27,9 @@ columns = {"stat_label": "Statistic", "placebo": "Placebo", "drug_50": "Drug 50"
 )
 ```
 
-Put it first. A later step can then still change something for one table.
+!!! tip "Put it first"
+
+    A later step can then still change something for one table.
 
 ## The look of a journal article
 
@@ -45,7 +47,9 @@ Roman, horizontal lines only, no colours.
 )
 ```
 
-Journals differ in small things, so read the rules of yours.
+!!! note "Read the rules of your journal"
+
+    Journals differ in small things, so read the rules of yours.
 
 ## Settings for your function
 

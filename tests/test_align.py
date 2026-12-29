@@ -8,6 +8,7 @@ import pytest
 import same
 
 import tabular_report as tr
+from tabular_report._align import NBSP, align
 from tabular_report._resolve import resolve
 
 CASES = json.loads(
@@ -130,3 +131,21 @@ def test_a_missing_key_is_a_kind_of_its_own():
     report = tr.Report(data, columns=["label", "x"])
     report = report.style(columns="x", align="decimal", align_by="line")
     assert cells(report)[0] == "_86 (0)______"
+
+
+@pytest.mark.parametrize(
+    "texts",
+    [
+        ["Week 8", "Week 12", "Baseline"],
+        ["Week 8 (n=4)", "Week 12 (n=10)"],
+        ["Q1", "Q3 2024"],
+    ],
+)
+def test_the_number_in_a_name_gets_no_gap(texts):
+    out = align(texts, [0] * len(texts), len)
+    assert [t.rstrip(NBSP) for t in out] == texts
+
+
+def test_a_number_after_a_sign_still_lines_up():
+    assert align(["p = 0.02", "$5.0", "NE"], [0, 0, 0], len)[1].startswith("$")
+    assert align(["n = 5", "n = 12"], [0, 0], len)[0] == f"n = {NBSP}5"

@@ -2,6 +2,10 @@
 
 {{signature}}
 
+## See also
+
+- [`.pipe()`](pipe.md) puts this look, or your own, into the chain.
+
 ## Examples
 
 ```python

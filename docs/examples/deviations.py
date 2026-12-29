@@ -31,7 +31,7 @@ report = (
             "Total": "Total",
         },
     )
-    .title("Table 14.1.5", "Major Protocol Deviations", "Safety Population")
+    .title("Table 14.1.3", "Major Protocol Deviations", "Safety Population")
     .footnote("A subject can be counted in more than one row.")
     .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254})
     .groups("type")

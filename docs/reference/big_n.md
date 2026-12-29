@@ -2,6 +2,11 @@
 
 {{signature}}
 
+## See also
+
+- [`.spanners()`](spanners.md) for a heading over several columns.
+- [Headings](../guide/headings.md) in the guide.
+
 ## Examples
 
 ```python

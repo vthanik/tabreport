@@ -2,6 +2,11 @@
 
 {{signature}}
 
+## See also
+
+- [`tr.journal`](journal.md) is a finished look.
+- [Styling](../guide/styling.md) in the guide.
+
 ## Examples
 
 Rows, columns and formats:

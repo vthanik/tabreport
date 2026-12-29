@@ -36,7 +36,7 @@ report = (
             "drug_100": "Drug 100",
         },
     )
-    .title("Table 14.3.9", "Marked Laboratory Abnormalities", "Safety Population")
+    .title("Table 14.3.4.4", "Marked Laboratory Abnormalities", "Safety Population")
     .footnote(
         "Each cell shows subjects above the limit / subjects with a result after baseline.",
         "ULN = upper limit of normal.",

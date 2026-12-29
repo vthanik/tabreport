@@ -2,6 +2,12 @@
 
 {{signature}}
 
+## See also
+
+- [Your first report](../guide/start.md), step by step.
+- [`.save()`](save.md) writes the report to files.
+- [Tables from `great_tables`](../guide/great-tables.md).
+
 ## Examples
 
 A list of names prints the columns as they are called in the data:

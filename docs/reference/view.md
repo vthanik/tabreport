@@ -2,6 +2,11 @@
 
 {{signature}}
 
+## See also
+
+- [`.page()`](page.md) for the pages of a file.
+- [Notebooks](../guide/notebooks.md) in the guide.
+
 ## Examples
 
 A long table, 5 rows at a time:

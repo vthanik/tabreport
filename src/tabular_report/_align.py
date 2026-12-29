@@ -116,7 +116,8 @@ def _split(text: str) -> _Split:
     if text in MARKERS or re.search(r"[0-9][eE][+-]?[0-9]", text):
         return _Split([], (text,), [])
     found = list(_NUMBER.finditer(text))
-    if not found:
+    # The 8 of "Week 8" is part of a name.
+    if not found or re.search(rf"[^\W\d_][ {NBSP}]?$", text[: found[0].start()]):
         return _Split([], (text,), [])
     between, at = [], 0
     for one in found:

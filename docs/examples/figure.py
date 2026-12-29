@@ -25,7 +25,7 @@ axes.legend(frameon=False)
 report = (
     tr.figure(plot)
     .title(
-        "Figure 14.3.1", "Mean Diastolic Blood Pressure by Visit", "Safety Population"
+        "Figure 14.3.5.1", "Mean Diastolic Blood Pressure by Visit", "Safety Population"
     )
     .footnote("The means are those of the vital signs table.")
     .page(page_header={"right": "Page {page} of {npages}"})

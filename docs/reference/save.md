@@ -4,6 +4,12 @@ This saves one table. To put several tables into one file, use [`tr.save()`](sav
 
 {{signature}}
 
+## See also
+
+- [`tr.save()`](save_all.md) puts several tables into one file.
+- [`.frame`](frame.md) gives the printed values.
+- [Files](../guide/files.md) in the guide.
+
 ## Examples
 
 ```python

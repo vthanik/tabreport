@@ -24,8 +24,10 @@ demo = tr.data.demographics()
 This is the view for a screen. To see the pages of the paper, save a PDF.
 A table that is wider than the screen can be moved sideways. It shows no scrollbar.
 
-If you want the file and not the view, end the cell with `.save("demo.pdf");`. The
-semicolon at the end hides the view.
+!!! tip "The file and not the view"
+
+    If you want the file and not the view, end the cell with `.save("demo.pdf");`. The
+    semicolon at the end hides the view.
 
 ## A long table
 
@@ -117,5 +119,7 @@ A [figure](figures.md) arrives as a picture in all of them, with its titles and 
 A document always holds the whole table, also a long one. If you want buttons on a web page, write
 `.view(rows=30)`. Word and PDF files then still have all rows.
 
-For a PDF with the full look of a table, save it with `.save("demo.pdf")` and send that file
-beside the document.
+!!! tip "A PDF from Quarto"
+
+    For a PDF with the full look of a table, save it with `.save("demo.pdf")` and send that file
+    beside the document.

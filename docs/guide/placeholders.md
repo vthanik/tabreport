@@ -15,8 +15,10 @@ word, and the package prints the value. Each word works only in its own place.
 | `{n}` | The number of subjects in the column | `86` | `.big_n()` |
 | `{sex}`, or any other column of your data | The value of that column | `F` | `.split_by()` |
 
-In a notebook there is no Python file, so `{program}` and `{program_path}` print
-`<interactive>`.
+!!! note "In a notebook"
+
+    In a notebook there is no Python file, so `{program}` and `{program_path}` print
+    `<interactive>`.
 
 ## Page numbers, program and date
 
@@ -49,9 +51,11 @@ for that number. If you say nothing, the text is `N={n}`.
 report.big_n({"placebo": 86, "drug_50": 96}, text="(N={n})")
 ```
 
-`N` and `n` are not the same in a clinical table. `N`, in the column header, is the number of
-subjects in the group. `n`, in a row, is how many of them that row counts. In the table
-above, the row name `n` comes from the data. Only `{n}` in brackets is filled in.
+!!! tip "N or n"
+
+    `N` and `n` are not the same in a clinical table. `N`, in the column header, is the number of
+    subjects in the group. `n`, in a row, is how many of them that row counts. In the table
+    above, the row name `n` comes from the data. Only `{n}` in brackets is filled in.
 
 ## A value from your data
 

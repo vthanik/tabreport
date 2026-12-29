@@ -2,6 +2,11 @@
 
 {{signature}}
 
+## See also
+
+- [`.split_by()`](split_by.md) starts a new page for each value.
+- [All ways to show groups](../guide/groups.md) in the guide.
+
 ## Examples
 
 A heading above each group:

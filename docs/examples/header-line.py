@@ -42,7 +42,7 @@ report = (
         },
     )
     .pipe(one_line)
-    .title("Table 14.1.1", "Summary of Demographic Characteristics")
+    .title("Table 14.1.12", "Summary of Demographic Characteristics")
     .footnote(
         "Note: Percentages are based on the number of subjects in each arm.",
         "Note: SD = standard deviation.",

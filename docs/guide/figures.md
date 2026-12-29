@@ -49,7 +49,9 @@ To choose the size yourself, say the width, the height or both, in inches:
 )
 ```
 
-A plot that is larger than the page is an error, and the error says how much room there is.
+!!! note "A plot that is too large"
+
+    A plot that is larger than the page is an error, and the error says how much room there is.
 
 ## One page for each plot
 

@@ -19,7 +19,7 @@ report = (
             "Total": "Total",
         },
     )
-    .title("Table 14.1.1", "Demographics", "Safety Population")
+    .title("Table 14.1.9", "Demographics", "Safety Population")
     .style(columns=["placebo", "drug_50", "drug_100", "Total"], align="decimal")
     .spanners({"Treatment": ["placebo", {"Active drug": ["drug_50", "drug_100"]}]})
     .groups("variable")

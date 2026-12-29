@@ -2,6 +2,11 @@
 
 {{signature}}
 
+## See also
+
+- [`.title()`](title.md) for the lines above the table.
+- [Titles and notes](../guide/notes.md) in the guide.
+
 ## Examples
 
 Text alone is a line below the table. With a place, the note gets a mark:

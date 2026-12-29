@@ -15,6 +15,11 @@ tr.markdown(text)
 Use it for titles, notes and labels. For a whole column, write
 `.style(columns="comment", format=tr.markdown)`.
 
+## See also
+
+- [`.title()`](title.md) and [`.footnote()`](footnote.md) take such a text.
+- [`.style(format=tr.markdown)`](style.md) for the cells of a column.
+
 ## Examples
 
 Text from your data is printed as it is, so `p*` stays `p*`. Use `tr.markdown()` where you

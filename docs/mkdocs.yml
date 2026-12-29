@@ -11,35 +11,33 @@ strict: true
 
 theme:
   name: material
-  font: { text: IBM Plex Sans, code: IBM Plex Mono }
+  variant: modern
+  font: { text: Figtree }
   icon: { repo: fontawesome/brands/github }
   logo: favicon.svg
   favicon: favicon.svg
   features:
+    - navigation.tracking
+    - navigation.sections
+    - navigation.instant
     - navigation.tabs
     - navigation.tabs.sticky
-    - navigation.sections
-    - navigation.indexes
     - navigation.footer
-    - toc.follow
+    - navigation.indexes
+    - navigation.path
+    - content.tabs.link
     - content.code.copy
-    - search.suggest
-    - search.highlight
   palette:
-    - media: "(prefers-color-scheme)"
-      primary: custom
-      accent: custom
-      toggle: { icon: material/brightness-auto, name: Switch to light mode }
     - media: "(prefers-color-scheme: light)"
       scheme: default
       primary: custom
       accent: custom
-      toggle: { icon: material/weather-sunny, name: Switch to dark mode }
+      toggle: { icon: material/brightness-7, name: Switch to dark mode }
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
       primary: custom
       accent: custom
-      toggle: { icon: material/weather-night, name: Use the setting of the computer }
+      toggle: { icon: material/brightness-4, name: Switch to light mode }
 
 extra_css: [style.css]
 plugins: [search]
@@ -56,46 +54,27 @@ markdown_extensions:
   - pymdownx.tabbed: { alternate_style: true }
 
 nav:
-  - Home: index.md
-  - Guide:
-      - guide/start.md
-      - guide/parts.md
-      - The table:
-          - guide/columns.md
-          - guide/groups.md
-          - guide/headings.md
-          - guide/notes.md
-          - guide/placeholders.md
-          - guide/styling.md
-          - guide/great-tables.md
-          - guide/figures.md
-      - Page layout:
-          - guide/pages.md
-          - guide/house-style.md
-      - Where it goes:
-          - guide/files.md
-          - guide/notebooks.md
-      - When it does not work:
+  - User guide:
+      - User guide:
+          - index.md
+          - guide/start.md
+          - guide/parts.md
+          - The table:
+              - guide/columns.md
+              - guide/groups.md
+              - guide/headings.md
+              - guide/notes.md
+              - guide/placeholders.md
+              - guide/styling.md
+              - guide/great-tables.md
+              - guide/figures.md
+          - Page layout:
+              - guide/pages.md
+              - guide/house-style.md
+          - Files and notebooks:
+              - guide/files.md
+              - guide/notebooks.md
+      - Help:
           - guide/errors.md
           - guide/limits.md
   # lists
-  - Reference:
-      - reference/index.md
-      - The report:
-          - reference/report.md
-          - reference/figure.md
-          - ".save() one table or figure": reference/save.md
-          - "tr.save() several in one file": reference/save_all.md
-      - Steps:
-          - reference/title.md
-          - reference/big_n.md
-          - reference/groups.md
-          - reference/spanners.md
-          - reference/style.md
-          - reference/footnote.md
-          - reference/split_by.md
-          - reference/page.md
-          - reference/view.md
-          - reference/pipe.md
-      - Helpers: [reference/journal.md, reference/markdown.md, reference/data.md]
-  - Changes: changelog.md

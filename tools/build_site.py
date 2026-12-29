@@ -42,19 +42,60 @@ LONG = 40
 """A table with more rows is shown in part, with a button for the rest."""
 
 EXAMPLES = {
-    "Subjects": "demographics disposition populations enrolment medical-history "
-    "medications deviations exposure",
-    "Adverse events": "ae-overview ae-soc-pt ae-severity ae-events "
-    "ae-exposure-adjusted ae-subgroup deaths",
-    "Laboratory, vital signs and ECG": "lab-shift lab-grade lab-marked vital-signs "
-    "change-from-baseline ecg coloured-cells",
-    "Efficacy and pharmacokinetics": "response time-to-event estimates pk-parameters",
-    "Listings": "listing listing-pages column-pages",
-    "Page and layout": "spanning-headers spanning-headers-2 footnotes-symbols "
-    "fonts-borders header-line page-header page-by wide-table no-data",
-    "Figures": "figure several-outputs",
-    "A table from great_tables": "timetable",
+    "Clinical trial": {
+        "14.1 Study population": "enrolment disposition deviations populations "
+        "demographics medical-history medications exposure",
+        "14.2 Efficacy": "response time-to-event estimates",
+        "14.3.1 Adverse events and deaths": "ae-overview ae-soc-pt ae-severity "
+        "ae-events ae-exposure-adjusted ae-subgroup deaths",
+        "14.3.4 Laboratory": "change-from-baseline lab-shift lab-grade lab-marked",
+        "14.3.5 Vital signs and ECG": "vital-signs ecg figure",
+        "14.4 Pharmacokinetics": "pk-parameters",
+        "16.2 Listings": "column-pages listing listing-pages coloured-cells",
+    },
+    "More": {
+        "Page and layout": "spanning-headers spanning-headers-2 footnotes-symbols "
+        "fonts-borders header-line page-header page-by wide-table no-data "
+        "several-outputs",
+        "From great_tables": "timetable",
+    },
 }
+"""The order of an analysis plan, with the section numbers of ICH E3. In each section
+the tables come first, then the figures."""
+REFERENCE = {
+    "starting": (
+        "Start a report",
+        "Give your table or your picture to the package. You get a report, and "
+        "everything else is a step behind it.",
+        "report figure",
+    ),
+    "texts": (
+        "Titles, headings and notes",
+        "The words above and below the table, and above its columns.",
+        "title big_n spanners footnote",
+    ),
+    "rows": (
+        "Rows and cells",
+        "Which rows belong together, and how cells look.",
+        "groups style",
+    ),
+    "pages": (
+        "Pages",
+        "Paper, margins and lines, and where a new page starts.",
+        "page split_by view",
+    ),
+    "saving": (
+        "Save and check",
+        "Write the files, and take the printed values to check them.",
+        "save save_all frame",
+    ),
+    "helpers": (
+        "Use again and try out",
+        "One look for all your tables, and small tables to practise with.",
+        "pipe journal markdown data",
+    ),
+}
+"""The groups of the API reference, in the order in which a report is written."""
 KINDS = {"pdf": "PDF", "docx": "Word", "rtf": "RTF", "md": "Markdown"}
 
 
@@ -162,24 +203,6 @@ def _used(page: Image.Image) -> tuple[int, int, int, int]:
     )
 
 
-def card(pdf: bytes, file: Path) -> None:
-    """The top of the table, always in the same shape."""
-    page = pypdfium2.PdfDocument(pdf)[0].render(scale=2.2).to_pil().convert("RGB")
-    page = page.crop(_used(page))
-    # Without notes that stand far below the table.
-    low = empty = 0
-    while low < page.height and empty < 90:
-        line = page.crop((0, low, page.width, low + 1)).convert("L").getextrema()
-        empty = empty + 1 if line[0] > 250 else 0
-        low += 1
-    page = page.crop((0, 0, page.width, low))
-    page = page.crop(_used(page))
-    width = max(page.width, 760)
-    shape = Image.new("RGB", (width, width // 2), "white")
-    shape.paste(page, ((width - page.width) // 2, 0))
-    shape.resize((720, 360), Image.Resampling.LANCZOS).save(file, optimize=True)
-
-
 # ---- README -----------------------------------------------------------------
 
 
@@ -223,8 +246,8 @@ def _side_by_side(pages: list[Image.Image]) -> Image.Image:
 # ---- examples ---------------------------------------------------------------
 
 
-def example(name: str) -> tuple[str, str, str, Made]:
-    """Run one file, and write its page. Gives title, first words, warnings, HTML."""
+def example(name: str) -> tuple[str, list[list[str]], str, Made]:
+    """Run one file, and write its page. Gives title, outputs, warnings, HTML."""
     source = DOCS / "examples" / f"{name}.py"
     code = source.read_text("utf-8")
     title, _, words = (ast.get_docstring(ast.parse(code)) or "").partition("\n\n")
@@ -247,7 +270,6 @@ def example(name: str) -> tuple[str, str, str, Made]:
         with one, mock.patch.object(tr, "save", keep_all):
             runpy.run_path(str(source), run_name=name)
     told = [str(w.message) for w in seen if w.category is tr.TabularReportWarning]
-    card((into / f"{name}.pdf").read_bytes(), into / f"{name}-card.png")
     shutil.copy(source, into)
     # The page of the site has the name of the Markdown file, so that one waits.
     (into / f"{name}.md").rename(into / f"{name}.md.txt")
@@ -269,7 +291,11 @@ def example(name: str) -> tuple[str, str, str, Made]:
         lines = "\n".join(f"- {_plain(text)}" for text in dict.fromkeys(told))
         parts.append(f"## What the package warns about\n\n{lines}")
     (into / f"{name}.md").write_text("\n\n".join(parts), "utf-8")
-    return title, _first(words), "; ".join(told), made
+    last = saved[-1]
+    rows = [
+        _row(name, title, one) for one in (last if isinstance(last, list) else [last])
+    ]
+    return title, rows, "; ".join(told), made
 
 
 def _plain(text: str) -> str:
@@ -277,34 +303,84 @@ def _plain(text: str) -> str:
     return re.sub(r"([\\`*_{}\[\]<>#~^$|])", r"\\\1", text)
 
 
-def _first(words: str) -> str:
-    """The first sentence."""
-    text = " ".join(words.split("\n\n")[0].split())
-    return re.split(r"(?<=[.?]) (?=[A-Z`])", text)[0]
+def _row(name: str, title: str, report: tr.Report) -> list[str]:
+    """A line of the list of outputs: number, title, population."""
+    number, *more = [*report._says.titles, ""]
+    if not re.match(r"(Table|Figure|Listing) \d", number):
+        return ["", f"[{title}]({name}.md)", ""]
+    says = [str(line).strip("*") for line in more if line]
+    return [f"[{number}]({name}.md)", says[0], says[1] if len(says) > 1 else ""]
 
 
-def gallery(groups: dict[str, str], made: dict[str, tuple]) -> str:
+def outputs(shown: dict[str, tuple]) -> str:
+    """All examples, as the list of outputs in an analysis plan."""
     out = []
-    for group, names in groups.items():
-        out.append(f'## {group}\n\n<div class="cards">')
+    for part, groups in EXAMPLES.items():
+        out.append(f"## {part}")
+        for group, names in groups.items():
+            rows = [row for name in names.split() for row in shown[name][1]]
+            out.append(f'### {group}\n\n<div class="outputs" markdown>\n')
+            out.append("| Number | Title | Population |\n|---|---|---|")
+            out[-1] += "".join(f"\n| {' | '.join(row)} |" for row in rows)
+            out.append("</div>")
+    return "\n\n".join(out)
+
+
+def menu() -> str:
+    """The examples, and the reference with a page that opens each group."""
+    out = ["  - Examples:\n"]
+    for part, groups in EXAMPLES.items():
+        out.append(f"      - {part}:\n")
+        if len(out) == 2:
+            out.append("          - examples/index.md\n")
+        for group, names in groups.items():
+            files = ", ".join(f"examples/{name}.md" for name in names.split())
+            out.append(f'          - "{group}": [{files}]\n')
+    out.append("  - API reference:\n      - API reference:\n")
+    out.append("          - reference/index.md\n")
+    for file, (group, _, names) in REFERENCE.items():
+        out.append(f"          - {group}:\n              - reference/{file}/index.md\n")
         for name in names.split():
-            title, first, *_ = made[name]
-            first = re.sub(r"`(.*?)`", r"<code>\1</code>", first)
-            out.append(
-                f'<a class="card" href="{name}.html">'
-                f'<img src="{name}-card.png" alt="" loading="lazy">'
-                f"<b>{title}</b><span>{first}</span></a>"
-            )
-        out.append("</div>\n")
-    return "\n".join(out)
-
-
-def menu(groups: dict[str, str]) -> str:
-    out = ["  - Examples:\n      - examples/index.md\n"]
-    for group, names in groups.items():
-        files = ", ".join(f"examples/{name}.md" for name in names.split())
-        out.append(f'      - "{group}": [{files}]\n')
+            out.append(f'              - "{_called(name)}": reference/{name}.md\n')
+    out.append("      - Releases:\n          - changelog.md\n")
     return "".join(out)
+
+
+# ---- the pages that open the reference ----------------------------------------
+
+
+def _called(name: str) -> str:
+    """``.page()`` for a step, ``tr.figure()`` for a function."""
+    if name in ("data", "journal"):
+        return f"tr.{name}"
+    if isinstance(getattr(tr.Report, name, None), property):
+        return f".{name}"
+    return f".{name}()" if hasattr(tr.Report, name) else f"tr.{_public(name)}()"
+
+
+def reference() -> dict[str, str]:
+    """A box for each group on the first page, and a page for each group."""
+    boxes, pages = [], {}
+    for file, (group, about, names) in REFERENCE.items():
+        links = [(f"[`{_called(n)}`]({{}}{n}.md)", _first(n)) for n in names.split()]
+        boxes.append(f"- [{group}]({file}/index.md)\n")
+        boxes += [f"    - {link.format('')}\n" for link, _ in links]
+        rows = "".join(f"| {link.format('../')} | {says} |\n" for link, says in links)
+        pages[f"{file}/index"] = f"# {group}\n\n{about}\n\n" + (
+            '<div class="functions" markdown>\n\n| Name | What it does |\n|---|---|\n'
+            f"{rows}\n</div>\n"
+        )
+    pages["index"] = f'<div class="boxes" markdown>\n\n{"".join(boxes)}\n</div>'
+    return pages
+
+
+def _first(name: str) -> str:
+    """The first sentence of what a function says about itself."""
+    if name == "data":
+        return "Small tables from a public study, to try things with."
+    what = getattr(tr.Report, name, None) or getattr(tr, _public(name))
+    says = " ".join((inspect.getdoc(what) or "").split("\n\n")[0].split())
+    return re.split(r"(?<=\.) |: ``", says.replace("::", "."))[0].replace("``", "`")
 
 
 # ---- pages with code --------------------------------------------------------
@@ -403,18 +479,18 @@ _WORDS = (
 
 
 def signature(name: str) -> str:
-    """How a function is called, what it says about itself, and its settings."""
+    """How a function is called, what it says about itself, its parameters, and what
+    comes back."""
     step = hasattr(tr.Report, name)
     what = getattr(tr.Report, name) if step else getattr(tr, _public(name))
     text, _, args = (inspect.getdoc(what) or "").partition("\nArgs:\n")
     says = dict(re.findall(r"^    (\w+): (.*(?:\n        .*)*)", args, re.M))
-    names, rows = [], []
-    for key, one in inspect.signature(what).parameters.items():
+    call = {} if isinstance(what, property) else inspect.signature(what).parameters
+    given, rows = [], []
+    for key, one in call.items():
         if key == "self" or not args:
             continue
         star = {one.VAR_POSITIONAL: "*", one.VAR_KEYWORD: "**"}.get(one.kind, "")
-        given = one.kind is one.KEYWORD_ONLY or one.default is not one.empty
-        names.append(f"{star}{key}{'=' if given and not star else ''}")
         kind = str(one.annotation)
         for pattern, plain in _WORDS:
             kind = re.sub(pattern, plain, kind)
@@ -428,26 +504,43 @@ def signature(name: str) -> str:
             default = default.removesuffix(".")
         elif one.default not in (one.empty, None) and str(one.default) != _UNSET:
             default = f"`{json.dumps(one.default)}`".replace("`false`", "`False`")
+        plain = re.fullmatch(r"`+([^`]+)`+", default)
+        if star or (one.default is one.empty and one.kind is not one.KEYWORD_ONLY):
+            given.append(f"{star}{key}")
+        else:
+            given.append(f"{key}={plain[1] if plain else '...'}")
         if default:
             default = f' <span class="default">Default: {default}</span>'
         rows.append(
             f'`{star}{key}` <span class="kind">{kind}</span>{default}\n:   {about}\n'
         )
     if says:
-        sys.exit(f"{name}: these settings do not exist: {list(says)}")
-    start = "." if step else "tr."
-    line = f"{start}{name if step else _public(name)}({', '.join(names or ['report'])})"
-    line = textwrap.fill(line, 80, subsequent_indent="    ")
+        sys.exit(f"{name}: these parameters do not exist: {list(says)}")
+    line = _called(name).removesuffix("()")
+    if not isinstance(what, property):
+        given = given or ["report"]
+        short = f"{line}({', '.join(given)})"
+        # One below the other, as soon as they do not fit on a line.
+        below = "".join(f"    {one},\n" for one in given)
+        line = short if len(short) < 72 else f"{line}(\n{below})"
     text = text.replace("::\n", ":\n")
     out = f"```python\n{line}\n```\n\n{text}\n"
     if rows:
-        settings = "\n".join(rows)
-        out += (
-            f'\n## Settings\n\n<div class="settings" markdown>\n\n{settings}\n</div>\n'
-        )
-    return out
+        out += '\n## Parameters\n\n<div class="parameters" markdown>\n\n'
+        out += "\n".join(rows) + "\n</div>\n"
+    return f"{out}\n## Returns\n\n{_BACK.get(name, _BACK['step'])}\n"
 
 
+_BACK = {
+    "step": "The report with this change. Write the next step behind it. The report "
+    "that you had before stays as it was.",
+    "report": "A report. In a notebook it shows itself. Write steps behind it to "
+    "change it, and [`.save()`](save.md) to make a file.",
+    "figure": "A report, as [`tr.Report()`](report.md) gives it.",
+    "save": "Nothing. The files are in your folder.",
+    "save_all": "Nothing. The file is in your folder.",
+    "frame": "A data frame of texts, of the kind that you gave: pandas or Polars.",
+}
 _UNSET = "<not given>"
 _KINDS = {
     "data": "data frame or great_tables table",
@@ -468,7 +561,7 @@ def main() -> None:
     skip = shutil.ignore_patterns("*.py", "LICENSE", "mkdocs.yml")
     shutil.copytree(DOCS, OUT, ignore=skip)
     (OUT / "examples").mkdir(exist_ok=True)
-    names = _names(EXAMPLES)
+    names = _names()
     files = {path.stem for path in (DOCS / "examples").glob("*.py")}
     if files != set(names):
         sys.exit(f"Not in a group of examples: {files ^ set(names)}")
@@ -484,10 +577,15 @@ def main() -> None:
         if one[2]:
             print(f"{name}: {one[2][:200]}")
     file = OUT / "examples/index.md"
-    cards = gallery(EXAMPLES, shown)
-    file.write_text(file.read_text("utf-8").replace("{{gallery}}", cards), "utf-8")
-    lists = menu(EXAMPLES)
-    config = (DOCS / "mkdocs.yml").read_text("utf-8").replace("  # lists\n", lists)
+    text = file.read_text("utf-8").replace("{{outputs}}", outputs(shown))
+    file.write_text(text, "utf-8")
+    for name, text in reference().items():
+        file = OUT / f"reference/{name}.md"
+        file.parent.mkdir(exist_ok=True)
+        if name == "index":
+            text = file.read_text("utf-8").replace("{{boxes}}", text)
+        file.write_text(text, "utf-8")
+    config = (DOCS / "mkdocs.yml").read_text("utf-8").replace("  # lists\n", menu())
     (SITE / "mkdocs.yml").write_text(config, "utf-8")
     built = subprocess.run(
         [Path(sys.executable).parent / "zensical", "build", "-f", SITE / "mkdocs.yml"],
@@ -517,8 +615,10 @@ def fill(made: Made) -> None:
         sys.exit(f"Not on any page: {list(left)}")
 
 
-def _names(groups: dict[str, str]) -> list[str]:
-    return " ".join(groups.values()).split()
+def _names() -> list[str]:
+    return [
+        n for groups in EXAMPLES.values() for g in groups.values() for n in g.split()
+    ]
 
 
 if __name__ == "__main__":

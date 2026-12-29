@@ -1,6 +1,5 @@
 ---
 title: Tables on paper, from Python
-hide: [navigation, toc]
 ---
 
 <div class="hero" markdown>

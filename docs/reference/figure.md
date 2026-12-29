@@ -2,6 +2,11 @@
 
 {{signature}}
 
+## See also
+
+- [`tr.save()`](save_all.md) puts figures and tables into one file.
+- [Figures](../guide/figures.md) in the guide.
+
 ## Examples
 
 ```python

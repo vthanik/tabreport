@@ -1,31 +1,29 @@
-# Reference
+# API reference
 
-Every table has the same shape: `tr.Report(data, columns={...})`, then the steps you need,
-then `.save(...)`.
+Everything that the package can do, in the order in which you write a report. Each name opens
+a page with its parameters and with examples that you can copy.
 
-| | |
+{{boxes}}
+
+## The signs in the code
+
+You do not need to know Python well. These are the only signs that you meet in the examples.
+
+| You see | It means |
 |---|---|
-| [`tr.Report()`](report.md) | Start a report from a data frame or a `great_tables` table |
-| [`tr.figure()`](figure.md) | Start a report from a plot or a picture |
-| [`.save()`](save.md) | Write one table to PDF, Word, RTF, Markdown or HTML files |
-| [`tr.save()`](save_all.md) | Write several tables and figures to one file |
-| [`.frame`](../guide/files.md#the-printed-values-to-check-the-table) | The printed values as a data frame |
+| `"Placebo"` | A text. It always stands in quotation marks |
+| `["age", "sex"]` | A list. The order counts |
+| `{"age": "Age, years"}` | A dictionary. On the left the name in your data, on the right what you want for it |
+| `(font_size=9)` | A parameter with its value. A parameter that you leave out keeps its default |
+| `.title("Table 1")` | A step. The dot joins it to the report before it |
+| `True`, `False` | Yes and no, without quotation marks |
+| `None` | Nothing, or not given |
+| `# a note` | A note for people. Python does not read it |
 
-| | |
-|---|---|
-| [`.title()`](title.md) | Title lines above the table |
-| [`.big_n()`](big_n.md) | The number of subjects below a column label |
-| [`.groups()`](groups.md) | Groups of rows: headings, or names in columns |
-| [`.spanners()`](spanners.md) | Headings over several columns |
-| [`.style()`](style.md) | How cells look |
-| [`.footnote()`](footnote.md) | Lines and marked notes below the table |
-| [`.split_by()`](split_by.md) | One section, on its own page, for each value |
-| [`.page()`](page.md) | The page layout, the page breaks and the lines |
-| [`.view()`](view.md) | How many rows a notebook shows at a time |
-| [`.pipe()`](pipe.md) | Put your own function into the chain |
+## How a page is built
 
-| | |
-|---|---|
-| [`tr.journal`](journal.md) | A ready-made look for journal articles |
-| [`tr.markdown()`](markdown.md) | Bold, italic, raised and lowered text |
-| [`tr.data`](data.md) | Small tables to try things with |
+1. **The call**: all parameters with their defaults. You write only those that you want to change.
+2. **Parameters**: what each one does, and which kind of value it takes.
+3. **Returns**: what you get back.
+4. **See also**: pages that go together with this one.
+5. **Examples**: code to copy, and right below it what the code makes.

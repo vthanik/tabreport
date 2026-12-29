@@ -14,8 +14,10 @@ report.save("t_14_1_1.pdf", "t_14_1_1.docx", "t_14_1_1.rtf")
 | `.md` | The words of the table, without colours and fonts | GitHub, notes |
 | `.html` | One long table without pages | Web pages, e-mail |
 
-All files are made before the first one is written. If something goes wrong while they are
-made, your old files stay as they are.
+!!! tip "Your old files are safe"
+
+    All files are made before the first one is written. If something goes wrong while they are
+    made, your old files stay as they are.
 
 ## The printed values, to check the table
 

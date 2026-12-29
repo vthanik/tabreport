@@ -32,7 +32,7 @@ report = (
             "drug_100_ge65": "≥ 65 years\nN=61",
         },
     )
-    .title("Table 14.3.5", "Adverse Events by Age Group", "Safety Population")
+    .title("Table 14.3.1.6", "Adverse Events by Age Group", "Safety Population")
     .style(
         columns=[
             "placebo_lt65",

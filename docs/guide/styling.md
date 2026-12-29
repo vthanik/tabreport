@@ -69,7 +69,9 @@ empty cell grey:
     )
     ```
 
-To colour one column by the values of **another**, use `rows=` together with `columns=`.
+!!! tip "One column by the values of another"
+
+    To colour one column by the values of **another**, use `rows=` together with `columns=`.
 
 ## Other parts of the table
 
@@ -117,7 +119,11 @@ for line in lines:
 sample
 ```
 
-A point is 1/72 of an inch, about a third of a millimetre. `border=` draws all four sides of
+!!! note "What a point is"
+
+    A point is 1/72 of an inch, about a third of a millimetre.
+
+`border=` draws all four sides of
 a cell, and `border_top=`, `border_bottom=`, `border_left=` and `border_right=` one side:
 
 ```python

@@ -14,7 +14,12 @@ def brackets(text: str) -> str:
     R writes "(100  )" where another cell has "(62.5)". Here it is "(100)  ": the gap
     before the bracket looked like a mistake in tables of n (%).
     """
-    return re.sub(r"((?:\\u160\?|\u00a0)+)(%?[)\]])", r"\2\1", text)
+    return re.sub(r"((?:\\u160\?|\u00a0)+)(%?[)\]])", r"\2\1", unnumbered(text))
+
+
+def unnumbered(text: str) -> str:
+    """Without the number of the output, which follows the list of outputs here."""
+    return re.sub(r"\b(Table|Listing|Figure) \d+(\.\d+)+", r"\1 0", text)
 
 
 def rtf(text: str) -> list[str]:

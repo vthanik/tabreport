@@ -27,7 +27,7 @@ report = (
             "p2": "N=84",
         },
     )
-    .title("Table 14.1.2", "Age by Study")
+    .title("Table 14.1.10", "Age by Study")
     .style(columns=["a1", "p1", "a2", "p2"], align="decimal")
     .spanners(
         {

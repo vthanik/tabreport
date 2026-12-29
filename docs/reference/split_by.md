@@ -2,6 +2,11 @@
 
 {{signature}}
 
+## See also
+
+- [`.groups()`](groups.md) keeps the groups on the same page.
+- [`.page()`](page.md) for the paper and the page breaks.
+
 ## Examples
 
 ```python

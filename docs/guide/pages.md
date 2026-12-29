@@ -95,8 +95,10 @@ starts with the class, without its numbers:
 | `repeat_groups="(cont.)"` | your own words |
 | `repeat_groups=False` | no heading at the top of the next page |
 
-In Word and RTF files, this needs `rows_per_page=`, because Word breaks the other pages itself.
-There, `repeat_groups=False` takes away only the words: the heading stays.
+!!! note "In Word and RTF"
+
+    In Word and RTF files, this needs `rows_per_page=`, because Word breaks the other pages itself.
+    There, `repeat_groups=False` takes away only the words: the heading stays.
 
 ## Where a page may end
 

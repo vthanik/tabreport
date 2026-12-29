@@ -2,6 +2,11 @@
 
 {{signature}}
 
+## See also
+
+- [`tr.journal`](journal.md) is a look that you can put into `.pipe()`.
+- [One look for all tables](../guide/house-style.md) in the guide.
+
 ## Examples
 
 Write the look of your team once, and use it for every table. Put it first, so that a

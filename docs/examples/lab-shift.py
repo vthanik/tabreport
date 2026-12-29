@@ -34,7 +34,7 @@ report = (
         },
     )
     .title(
-        "Table 14.3.4",
+        "Table 14.3.4.2",
         "Laboratory Shift from Baseline to Worst Value after Baseline",
         "Safety Population",
     )

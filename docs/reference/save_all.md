@@ -5,6 +5,10 @@ This puts several tables and figures into one file. To save one table, end its c
 
 {{signature}}
 
+## See also
+
+- [`.save()`](save.md) for one table.
+
 ## Examples
 
 ```python

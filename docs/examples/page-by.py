@@ -41,7 +41,7 @@ report = (
             "Total": "Total",
         },
     )
-    .title("Table 14.3.7", "Systolic Blood Pressure by Sex", "Safety Population")
+    .title("Table 14.3.5.3", "Systolic Blood Pressure by Sex", "Safety Population")
     .groups("visit")
     .big_n({}, text="(N={n})")
     .split_by(
