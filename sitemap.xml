@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
       <url>
+        <loc>https://vthanik.github.io/tabular-report/changelog.html</loc>
+      </url>
+      <url>
         <loc>https://vthanik.github.io/tabular-report/examples/ae-events.html</loc>
       </url>
       <url>
@@ -227,5 +230,8 @@
       </url>
       <url>
         <loc>https://vthanik.github.io/tabular-report/reference/title.html</loc>
+      </url>
+      <url>
+        <loc>https://vthanik.github.io/tabular-report/reference/view.html</loc>
       </url>
 </urlset>

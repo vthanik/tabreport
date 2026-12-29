@@ -338,6 +338,22 @@
   
 
       
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../changelog.html" class="md-tabs__link">
+        
+  
+  Changes
+
+      </a>
+    </li>
+  
+
+      
     </ul>
   </div>
 </nav>
@@ -1045,7 +1061,7 @@
   <span class="md-ellipsis">
     
   
-  Jupyter and Quarto
+  Jupyter, marimo and Quarto
 
     
   </span>
@@ -3326,6 +3342,8 @@
       
         
       
+        
+      
     
     
     
@@ -3596,6 +3614,33 @@
   
   
     <li class="md-nav__item">
+      <a href="./view.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  .view()
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="./pipe.html" class="md-nav__link">
         
   
@@ -3785,6 +3830,32 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Changes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -3870,7 +3941,7 @@
 <h1 id="trsave"><code>tr.save()</code><a class="headerlink" href="#trsave" title="Permanent link">&para;</a></h1>
 <p>This puts several tables and figures into one file. To save one table, end its chain with
 <a href="save.html"><code>.save()</code></a>.</p>
-<div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">reports</span><span class="p">,</span> <span class="o">*</span><span class="n">files</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">reports</span><span class="p">,</span> <span class="o">*</span><span class="n">files</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="p">)</span>
 </code></pre></div>
 <p>Write several tables and figures to one file: <code>tr.save([a, b], "all.docx")</code>.</p>
 <p>Each one starts a page, and keeps its own paper, font, titles and notes. The
@@ -3879,11 +3950,13 @@ page numbers go on from table to table.</p>
 <div class="settings">
 <dl>
 <dt><code>reports</code> <span class="kind">list</span></dt>
-<dd>The reports, in the order of the file.</dd>
+<dd>The reports, in the order of the file. A result of another package that knows how it is printed can stand among them.</dd>
 <dt><code>*files</code> <span class="kind">text, path or open file</span></dt>
 <dd>As in <code>Report.save()</code>.</dd>
 <dt><code>format</code> <span class="kind"><code>"rtf"</code>, <code>"docx"</code>, <code>"pdf"</code>, <code>"html"</code>, <code>"md"</code> or None</span></dt>
 <dd>As in <code>Report.save()</code>.</dd>
+<dt><code>data</code> <span class="kind">data frame or great_tables table</span> <span class="default">Default: <code>False</code></span></dt>
+<dd>As in <code>Report.save()</code>, with one file for each table: <code>all-1.csv</code> and <code>all-2.csv</code> beside <code>all.docx</code>. The number is the place in the list. A figure has no such file.</dd>
 </dl>
 </div>
 <h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
@@ -3893,6 +3966,9 @@ page numbers go on from table to table.</p>
 <span class="n">vitals</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">tr</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">vital_signs</span><span class="p">())</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Table 2"</span><span class="p">,</span> <span class="s2">"Vital signs"</span><span class="p">)</span>
 
 <span class="n">tr</span><span class="o">.</span><span class="n">save</span><span class="p">([</span><span class="n">demo</span><span class="p">,</span> <span class="n">vitals</span><span class="p">],</span> <span class="s2">"all.docx"</span><span class="p">,</span> <span class="s2">"all.pdf"</span><span class="p">)</span>
+</code></pre></div>
+<p>One CSV file with the printed values of each table, <code>all-1.csv</code> and <code>all-2.csv</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">save</span><span class="p">([</span><span class="n">demo</span><span class="p">,</span> <span class="n">vitals</span><span class="p">],</span> <span class="s2">"all.rtf"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
 <p>A <a href="figure.html">figure</a> can stand in the same list.</p>
 <p>A single table has <a href="save.html"><code>.save()</code></a>, which stands at the end of the chain.</p>

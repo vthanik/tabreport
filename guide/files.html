@@ -338,6 +338,22 @@
   
 
       
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../changelog.html" class="md-tabs__link">
+        
+  
+  Changes
+
+      </a>
+    </li>
+  
+
+      
     </ul>
   </div>
 </nav>
@@ -1086,6 +1102,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-printed-values-to-check-the-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The printed values, to check the table
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#from-a-web-app" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1141,7 +1168,7 @@
   <span class="md-ellipsis">
     
   
-  Jupyter and Quarto
+  Jupyter, marimo and Quarto
 
     
   </span>
@@ -3346,6 +3373,8 @@
       
         
       
+        
+      
     
     
     
@@ -3613,6 +3642,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../reference/view.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  .view()
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../reference/pipe.html" class="md-nav__link">
         
   
@@ -3799,6 +3855,32 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Changes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -3838,6 +3920,17 @@
       On this page
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-printed-values-to-check-the-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The printed values, to check the table
+      </span>
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#from-a-web-app" class="md-nav__link">
@@ -3934,6 +4027,72 @@
 </table>
 <p>All files are made before the first one is written. If something goes wrong while they are
 made, your old files stay as they are.</p>
+<h2 id="the-printed-values-to-check-the-table">The printed values, to check the table<a class="headerlink" href="#the-printed-values-to-check-the-table" title="Permanent link">&para;</a></h2>
+<p>A second programmer often makes the same numbers again, and compares them with the table. For
+that, they need the printed values as data, and not as a page. <code>.frame</code> gives them:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">tabular_report</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tr</span>
+
+<span class="n">demo</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">demographics</span><span class="p">()</span>
+
+<span class="n">report</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span>
+        <span class="n">demo</span><span class="p">,</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"stat_label"</span><span class="p">:</span> <span class="s2">"Statistic"</span><span class="p">,</span> <span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"Drug 50"</span><span class="p">},</span>
+    <span class="p">)</span>
+    <span class="o">.</span><span class="n">big_n</span><span class="p">({</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="mi">86</span><span class="p">,</span> <span class="s2">"drug_50"</span><span class="p">:</span> <span class="mi">96</span><span class="p">})</span>
+    <span class="o">.</span><span class="n">groups</span><span class="p">(</span><span class="s2">"variable"</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">frame</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+</code></pre></div>
+<p class="says">     Statistic Placebo N=86 Drug 50 N=96<br>0  Age (years)                          <br>1            n           86           96<br>2    Mean (SD)  75.2 (8.59)  76.0 (8.11)<br>3       Median         76.0         78.0<br></p>
+<p>It has one row for each row of the table, and every value is text, as it stands on the page:
+after <code>format=</code>, <code>missing=</code> and the choice of columns. Good to know:</p>
+<ul>
+<li>The names of the columns are the printed labels. A heading above a label stands before it:
+  <code>Active drug | 50 mg</code>. If two labels are the same, the second one ends with <code>(2)</code>.</li>
+<li>A group heading is a row of its own, with its text in the first column. The line of a
+  section from <code>.split_by()</code> is one too.</li>
+<li>Empty lines, titles, notes and the marks of notes are left out. So are the spaces that put
+  the decimal points below each other.</li>
+<li>You get the kind of data frame that you gave: pandas or Polars. It works for a
+  <code>great_tables</code> table too.</li>
+</ul>
+<p><code>data=True</code> writes the same values to a CSV file beside the table:</p>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"out/t_14_1_1.rtf"</span><span class="p">,</span> <span class="s2">"out/t_14_1_1.pdf"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+<p>This makes one more file, <code>out/t_14_1_1.csv</code>. The default is <code>data=False</code>: no more files. Name
+a file to put the values in another place, or to get another kind:</p>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"out/t_14_1_1.rtf"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="s2">"qc/t_14_1_1.parquet"</span><span class="p">)</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th><code>data=</code></th>
+<th>What you get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"qc/t.csv"</code></td>
+<td>text with commas, which every program can read</td>
+</tr>
+<tr>
+<td><code>"qc/t.json"</code></td>
+<td>a list with one entry for each row</td>
+</tr>
+<tr>
+<td><code>"qc/t.parquet"</code></td>
+<td>a file that keeps the kind of each column. With pandas, it needs <code>pyarrow</code></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Values such as 1-2 and 001 in Excel</p>
+<p>In the CSV file every text stands in quotes, so 1-2 and 001 are in it as they were printed.
+With a double click, Excel still turns 1-2 into a date and 001 into 1. In Excel, use
+<strong>Data &gt; From Text/CSV</strong>, and choose <strong>Do not detect data types</strong>.</p>
+</div>
+<p>A figure has no printed values, so there <code>data=</code> is an error.</p>
 <h2 id="from-a-web-app">From a web app<a class="headerlink" href="#from-a-web-app" title="Permanent link">&para;</a></h2>
 <p>Write to memory and name the format:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
@@ -3975,6 +4134,8 @@ made, your old files stay as they are.</p>
 </code></pre></div>
 <p>Each table starts on a new page and keeps its own paper, font, titles and notes. The page
 numbers go on from table to table.</p>
+<p>With <code>data=True</code>, each table gets a CSV file with its place in the list: <code>all-1.csv</code>,
+<code>all-2.csv</code> and <code>all-3.csv</code>. A figure in the list has none.</p>
 <h2 id="fonts">Fonts<a class="headerlink" href="#fonts" title="Permanent link">&para;</a></h2>
 <p>The widths of the columns come from a list inside the package, so Word and RTF files need no
 font when they are made. A PDF holds its fonts and takes them from your computer. Every Mac
@@ -4029,13 +4190,13 @@ and Windows computer has them. On Linux, install a free set with the same widths
         
         
           
-          <a href="./notebooks.html" class="md-footer__link md-footer__link--next" aria-label="Next: Jupyter and Quarto">
+          <a href="./notebooks.html" class="md-footer__link md-footer__link--next" aria-label="Next: Jupyter, marimo and Quarto">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Jupyter and Quarto
+                Jupyter, marimo and Quarto
               </div>
             </div>
             <div class="md-footer__button md-icon">
