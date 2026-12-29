@@ -11,6 +11,9 @@ What is new in the version that you install from GitHub. The newest change is at
   works](guide/figures.md#a-figure-and-a-table-on-one-page).
 - **The mark in front of a footnote is raised**, as it is in the table. Before, it was printed as a
   plain `a`, which looked like the first word of the note.
+- **Footnotes directly below the table.** `.page(footnote_place="table")` prints them below the last
+  row in PDF, Word and RTF files. `"page"`, the default, keeps them at the bottom of the page. [An
+  example](guide/notes.md#notes-directly-below-a-short-table).
 - **A footnote can come first or last.** `.footnote("Source: ADSL.", position="first")` prints it above
   all others, and `position="last"` below all others, also below those with a mark. [An
   example](reference/footnote.md#choose-the-order).

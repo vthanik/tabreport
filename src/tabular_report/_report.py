@@ -23,7 +23,7 @@ from ._lines import as_border, as_lines
 from ._measure import FAMILIES, family
 from ._model import Align, Page, Table, VAlign
 from ._quarto import can_click, in_quarto, quarto_target
-from ._resolve import notes_page, resolve
+from ._resolve import notes_below, notes_page, resolve
 from ._settings import (
     AROUND,
     COLUMN_ONLY,
@@ -699,6 +699,7 @@ class Report:
         row_height: float | None = None,
         decimal_mark: Literal[".", ","] | None = None,
         footnote_marks: Literal["letters", "numbers", "symbols"] | None = None,
+        footnote_place: Literal["page", "table"] | None = None,
         empty_text: str | None = None,
     ) -> Report:
         """Set the paper, page breaks, page header and footer, and table lines.
@@ -782,6 +783,14 @@ class Report:
                 as ``1,234`` could be read in two ways. Default: detected from the data.
             footnote_marks: Footnote marks: ``"letters"`` (a, b, c), ``"numbers"`` (1,
                 2, 3) or ``"symbols"`` (*, †, ‡). Default: ``"letters"``.
+            footnote_place: Where the footnotes stand in PDF, Word and RTF files.
+
+                - ``"page"``: at the bottom of every page.
+                - ``"table"``: directly below the last row, as wide as the table. A
+                  table that goes on over several pages has them once, at its end. With
+                  ``rows_per_page``, every page has them.
+
+                Default: ``"page"``.
             empty_text: Text to print when the data frame has no rows. Default:
                 ``"No data available to report"``.
 
@@ -892,6 +901,9 @@ class Report:
         if footnote_marks is not None:
             kinds = ("letters", "numbers", "symbols")
             breaks["footnote_marks"] = _one_of(footnote_marks, kinds, "footnote_marks")
+        if footnote_place is not None:
+            both = ("page", "table")
+            breaks["footnote_place"] = _one_of(footnote_place, both, "footnote_place")
         if empty_text is not None:
             breaks["empty_text"] = _lines((empty_text,), "page()")[0]
         new = self._with(page=page, **breaks)
@@ -1187,9 +1199,10 @@ class Report:
             tables = lay_out(self._styled, says)
         else:
             tables = resolve(self._data, says)
-        if says.own_notes:
-            tables = (*tables, notes_page(says, tables[-1]))
-        return tables
+        more = (notes_page(says, tables[-1]),) if says.own_notes else ()
+        if says.footnote_place == "table":
+            tables = tuple(map(notes_below, tables))
+        return (*tables, *more)
 
     def _repr_html_(self) -> str | None:
         """What Jupyter and Quarto show when a cell ends with the report."""
@@ -1230,7 +1243,8 @@ class Report:
         page = replace(self._says.page, orientation="portrait")
         if self._parts:
             return self._parts_for_quarto(page, target)
-        tables = self._paged(replace(self._says, page=page))
+        # There the notes stand below the table anyway.
+        tables = self._paged(replace(self._says, page=page, footnote_place="page"))
         if self._figure is not None:
             return figures(tables)
         return f"```{{=openxml}}\n{fragment(tables)}\n```"

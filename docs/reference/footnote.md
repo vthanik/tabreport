@@ -3,7 +3,8 @@
 ## See also
 
 - [`Report.title`](title.md) sets the text above the table.
-- [`Report.page`](page.md) sets the kind of marks with `footnote_marks`.
+- [`Report.page`](page.md) sets the kind of marks with `footnote_marks`, and prints the notes directly below
+  the table with `footnote_place`.
 - [Titles and notes](../guide/notes.md) in the guide.
 
 ## Examples

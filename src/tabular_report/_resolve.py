@@ -43,6 +43,7 @@ from ._model import (
     Page,
     Piece,
     Row,
+    Strip,
     Table,
     Text,
 )
@@ -240,6 +241,34 @@ def notes_page(says: Settings, table: Table) -> Table:
         panel=0,
         strips=(),
     )
+
+
+def notes_below(table: Table) -> Table:
+    """The notes as the last rows of the table, and not at the bottom of the page."""
+    if not table.notes:
+        return table
+    count = len(table.widths)
+    foot = [Row((Cell((), PLAIN, count),), "blank")] * table.gaps.notes_above
+    foot += [Row((Cell(note.text, note.look, count),)) for note in table.notes]
+    # Notes are never alone on a page.
+    foot = [*(replace(row, keep=True) for row in foot[:-1]), foot[-1]]
+    if table.strips:
+        notes = replace(
+            table,
+            titles=(),
+            notes=(),
+            page_header=(),
+            page_footer=(),
+            strips=(),
+            body=tuple(foot),
+        )
+        return replace(table, notes=(), strips=(*table.strips, Strip((notes,))))
+    last = table.body[-1]
+    if last.kind == "figure":  # It is as high as the page, to stand in the middle.
+        image = last.cells[0].text[0].image
+        last = replace(last, height=image.height if image else None)
+    body = (*table.body[:-1], replace(last, keep=True), *foot)
+    return replace(table, body=body, notes=(), foot=table.foot + len(foot))
 
 
 def _lines(

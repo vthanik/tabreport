@@ -69,7 +69,14 @@ def settings(parts: Parts) -> Settings:
         return tuple(s for s in says.styles if s.part in AROUND and s.rows is None)
 
     page = {one.name: first(attrgetter(f"page.{one.name}")) for one in fields(Page)}
-    more = ("page_header", "page_footer", "lines", "spacing", "footnote_marks")
+    more = (
+        "page_header",
+        "page_footer",
+        "lines",
+        "spacing",
+        "footnote_marks",
+        "footnote_place",
+    )
     said = {name: first(attrgetter(name)) for name in more}
     return replace(_USUAL, page=Page(**page), styles=first(around), **said)
 
@@ -111,6 +118,8 @@ def lay_out(
         for row in rows:
             _widen(row, says, known, wide / 72)
         gaps = (len(rows) - 1) * row_height(says.page.font_size)
+        # Word wants a paragraph of 1 pt between and after tables.
+        gaps += 2 + sum(len(row) > 1 for row in rows)
         _size(rows, math.inf if endless else high - gaps, says)
     strips = []
     for number, row in enumerate(rows):

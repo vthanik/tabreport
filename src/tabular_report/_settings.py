@@ -142,6 +142,8 @@ class Settings:
     row_height: float | None = None
     decimal_mark: str | None = None
     footnote_marks: Literal["letters", "numbers", "symbols"] = "letters"
+    footnote_place: Literal["page", "table"] = "page"
+    """Below what the notes stand. On a screen there is only the table."""
     empty_text: str = "No data available to report"
     numbers: Literal["decimal", "center"] = "decimal"
     """How columns of numbers stand if the user says nothing."""

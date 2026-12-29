@@ -61,6 +61,23 @@ The marks are letters. `.page(footnote_marks="numbers")` or `"symbols"` changes 
 report.page(footnote_marks="symbols")
 ```
 
+## Notes directly below a short table
+
+In PDF, Word and RTF files the notes stand at the bottom of the page. Below a short table that
+leaves a large gap. With `footnote_place="table"`, they stand directly below the last row:
+
+```{.python .pages}
+report.page(footnote_place="table")
+```
+
+- The notes are as wide as the table, so a long note below a narrow table needs several lines.
+  `.page(full_width=True)` makes the table as wide as the page.
+- A table that goes on over several pages has the notes once, below its last row. With
+  `rows_per_page=`, every page has them.
+- A figure moves up to its title, and the notes stand directly below it.
+
+On a screen, in HTML and in Markdown, the notes always stand directly below the table.
+
 ## Long notes on a page of their own
 
 Notes are printed on every page, so ten long lines leave little room for the table. With

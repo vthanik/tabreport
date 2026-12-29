@@ -105,6 +105,14 @@ report.footnote("Active treatment.", columns=["drug_50", "drug_100"]).page(
 )
 ```
 
+### Print the footnotes directly below the table
+
+```{.python .pages}
+report.footnote("Active treatment.", columns=["drug_50", "drug_100"]).page(
+    footnote_place="table"
+)
+```
+
 ### Use a decimal comma
 
 ```python
