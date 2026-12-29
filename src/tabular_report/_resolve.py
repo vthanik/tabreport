@@ -430,7 +430,7 @@ def _column(
 
 
 def _with_n(label: str, n: Any, text: str) -> str:
-    if n is None:
+    if n is None or not text:
         return label
     out = f"{label}\n{text.replace('{n}', _count(n))}"
     return Markdown(out) if isinstance(label, Markdown) else out

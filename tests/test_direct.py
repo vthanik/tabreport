@@ -125,7 +125,7 @@ def test_results_go_into_one_file(plot, made):
     tr.save(several, raw, format="html")
     page = raw.getvalue().decode()
     assert page.count("Inner") >= 2 and "Two" in page and page.count("<img") == 1
-    with pytest.raises(tr.TabularReportError, match="needs a list of reports"):
+    with pytest.raises(tr.TabularReportError, match="a list of reports"):
         tr.save([DATA], raw, format="html")
 
 
@@ -193,3 +193,47 @@ def test_a_result_that_gives_a_finished_figure(plot, made):
 def test_wrong_settings_of_a_figure(plot, said, message):
     with pytest.raises(tr.TabularReportError, match=message):
         tr.figure(Result((plot, said)))
+
+
+def page_words(report):
+    return [
+        ([t.text[0].text for t in one.titles], [n.text[0].text for n in one.notes])
+        for one in report._whole()
+    ]
+
+
+def test_a_figure_in_a_list_keeps_its_notes(plot, made):
+    said = {"titles": ["Figure 1"], "footnotes": ["A note."], "alt": "It goes up."}
+    result = Result((plot, said))
+    alone, listed = tr.figure(result), tr.figure([result])
+    assert listed._says == alone._says and listed._says.notes == ("A note.",)
+    assert listed._figure == alone._figure
+    assert 'alt="It goes up."' in made(listed, "html").decode()
+
+
+def test_each_figure_of_a_list_has_its_own_notes(plot, made):
+    first = Result((plot, {"footnotes": ["One."], "alt": "First."}))
+    second = Result(([plot, plot], {"titles": ["Two"], "footnotes": ["A.", "B."]}))
+    report = tr.figure([first, second, plot])
+    assert page_words(report) == [
+        ([], ["One."]),
+        *[(["Two"], ["A.", "B."])] * 2,
+        ([], []),
+    ]
+    page = made(report, "html").decode()
+    assert 'alt="First."' in page and 'alt="Two"' in page
+    # What the user says is on every page. A title replaces those of the figures.
+    report = report.title("All").footnote("For all.")
+    assert page_words(report) == [
+        (["All"], ["One.", "For all."]),
+        *[(["All"], ["A.", "B.", "For all."])] * 2,
+        (["All"], ["For all."]),
+    ]
+    for kind in ("rtf", "docx", "pdf"):
+        assert made(report, kind)
+    assert 'alt="Mine."' in made(tr.figure([first, plot], alt="Mine."), "html").decode()
+
+
+def test_a_table_in_a_list_of_figures_is_an_error(plot):
+    with pytest.raises(tr.TabularReportError, match="needs a matplotlib figure"):
+        tr.figure([plot, Result(DATA)])

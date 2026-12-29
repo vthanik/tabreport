@@ -27,8 +27,16 @@ This also writes `all-1.csv` and `all-2.csv`:
 tr.save([demo, vitals], "all.rtf", data=True)
 ```
 
-### When a report is not in a list
+### Save one report
+
+A single report needs no list. This is the same as `demo.save("demo.pdf")`:
+
+```python
+tr.save(demo, "demo.pdf")
+```
+
+### When the object is not a report
 
 ```{.python .error}
-tr.save(demo, "all.pdf")
+tr.save(tr.data.demographics(), "all.pdf")
 ```

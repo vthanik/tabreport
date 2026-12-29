@@ -204,8 +204,8 @@ def test_big_n():
     ]
     with pytest.raises(ValueError, match="is not shown"):
         report.big_n({"variable": 1})
-    with pytest.raises(ValueError, match=r"must hold \{n\}"):
-        report.big_n({"placebo": 1}, text="N")
+    with pytest.raises(ValueError, match=r"Write \{n\}"):
+        report.big_n({"placebo": 1}, text="N={N}")
 
 
 def test_groups():
@@ -546,3 +546,26 @@ def test_a_colour_in_each_way_of_writing(color):
 )
 def test_a_letter_outside_the_width_table_gets_a_near_width(text, width):
     assert em(text, "Arial") == width
+
+
+def test_the_line_of_the_numbers_can_be_a_text_without_a_number():
+    report = tr.Report(
+        tr.data.demographics(), columns={"stat_label": "", "placebo": "Placebo"}
+    )
+
+    def label(**more):
+        return report.big_n({"placebo": 86}, **more)._whole()[0].header[-1].cells[1]
+
+    assert label(text="n (%)").plain == "Placebo\nn (%)"
+    assert label(text="").plain == "Placebo"
+    assert label().plain == "Placebo\nN=86"
+
+
+def test_save_takes_one_report_without_a_list(tmp_path):
+    report = tr.Report(tr.data.demographics(), columns=["stat_label", "placebo"]).title(
+        "Alone"
+    )
+    tr.save(report, tmp_path / "a.html", tmp_path / "a.pdf", data=True)
+    assert "Alone" in (tmp_path / "a.html").read_text("utf-8")
+    names = sorted(path.name for path in tmp_path.iterdir())
+    assert names == ["a.csv", "a.html", "a.pdf"]

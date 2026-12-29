@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import os
+import re
 import tempfile
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
-from typing import IO, TYPE_CHECKING, Any, Literal, get_args
+from typing import IO, TYPE_CHECKING, Any, Literal, cast, get_args
 
 import narwhals as nw
 
@@ -341,7 +342,8 @@ class Report:
         Args:
             counts: The number for each column: ``{"placebo": 86, "drug_50": 96}``. A
                 string is printed unchanged.
-            text: The text to print, with ``{n}`` in place of the number. Default:
+            text: The text to print, with ``{n}`` in place of the number. A text without
+                ``{n}``, such as ``"n (%)"``, is printed without the number. Default:
                 ``"N={n}"``.
 
         Returns:
@@ -349,7 +351,7 @@ class Report:
 
         Raises:
             TabularReportError: If a column does not exist or is not printed, or if
-                ``text`` does not contain ``{n}``.
+                ``text`` holds another word in curly brackets.
         """
         self._need_frame("big_n()")
         shown = [name for name, _ in self._says.columns]
@@ -357,11 +359,14 @@ class Report:
             self._data.check(name, "big_n()")
             if name not in shown:
                 raise InputError(f"big_n(): column {name!r} is not shown.")
-        if text is not None and "{n}" not in text:
-            raise InputError("big_n(): text= must hold {n}, as in 'N={n}'.")
+        if text is not None and re.search(r"(?<!\{)\{(?!n\})\w*\}", text):
+            raise InputError(
+                f"big_n(): text={text!r} has another word than n in its brackets. "
+                "Write {n}, as in 'N={n}'."
+            )
         return self._with(
             big_n={**self._says.big_n, **counts},
-            big_n_text=text or self._says.big_n_text,
+            big_n_text=self._says.big_n_text if text is None else text,
         )
 
     def groups(
@@ -1183,7 +1188,9 @@ def figure(
     | os.PathLike[str]
     | bytes
     | SupportsReport
-    | Sequence[Figure | Axes | ggplot | str | os.PathLike[str] | bytes],
+    | Sequence[
+        Figure | Axes | ggplot | str | os.PathLike[str] | bytes | SupportsReport
+    ],
     *,
     width: float | None = None,
     height: float | None = None,
@@ -1215,6 +1222,8 @@ def figure(
             - The path of a PNG or JPEG file, or its content as ``bytes``.
             - A list of these. Each one is placed on its own page, under the same
               titles.
+            - A figure of a package that defines ``__tabular_report__()``. It keeps its
+              own footnotes, in a list too.
         width: Width in inches. If only one of ``width`` and ``height`` is given, the
             other one keeps the proportions. Default: the largest size that fits on the
             page.
@@ -1234,6 +1243,8 @@ def figure(
         TabularReportError: If ``plot`` is not one of these kinds, if a file cannot be
             read, or if a size is not positive.
     """
+    if isinstance(plot, list | tuple) and len(plot) == 1 and _direct.tells(plot[0]):
+        plot = plot[0]
     held, said = _direct.unpacked(plot, _direct.FIGURE)
     alt = said.get("alt") if alt is None else alt
     own: dict[str, Any] = {"width": width, "height": height, "alt": alt}
@@ -1259,13 +1270,18 @@ def figure(
     source = None if held is plot else plot
     new = object.__new__(Report)
     new._styled = None
+    if isinstance(held, list | tuple) and any(map(_direct.tells, held)):
+        pairs = [_direct.unpacked(one, _direct.FIGURE) for one in held]
+        many = [(one, each) for some, each in pairs for one in _figure.as_plots(some)]
+        held = [one for one, _ in many]
+        own["said"] = tuple(each for _, each in many)
     new._figure = _figure.Figure(_figure.as_plots(held), source=source, **own)
     new._says = _over(Settings(columns=()), said)
     return new
 
 
 def save(
-    reports: Sequence[Report | SupportsReport],
+    reports: Report | SupportsReport | Sequence[Report | SupportsReport],
     *files: str | os.PathLike[str] | IO[bytes],
     format: Literal["rtf", "docx", "pdf", "html", "md"] | None = None,
     data: bool | str | os.PathLike[str] = False,
@@ -1277,7 +1293,8 @@ def save(
 
     Args:
         reports: The tables and figures, in the order of the file. Results of other
-            packages are accepted if they define ``__tabular_report__()``.
+            packages are accepted if they define ``__tabular_report__()``. A single
+            report needs no list.
         files: File names or binary file objects, as in ``Report.save()``. Several names
             save the same reports in several formats.
         format: The file format, as in ``Report.save()``.
@@ -1289,13 +1306,18 @@ def save(
         TabularReportError: If ``reports`` is not a list of reports, if the extension is
             unknown, or if a file cannot be written.
     """
+    alone = isinstance(reports, Report) or _direct.tells(reports)
+    reports = cast(Any, [reports] if alone else reports)
     if (
         not isinstance(reports, Sequence)
         or not reports
         or not all(isinstance(one, Report) or _direct.tells(one) for one in reports)
     ):
-        raise InputError("save() needs a list of reports: tr.save([a, b], 'all.pdf').")
-    _save([_as_report(one) for one in reports], files, format, data, numbered=True)
+        raise InputError(
+            "save() needs a report or a list of reports: tr.save([a, b], 'all.pdf')."
+        )
+    every = [_as_report(one) for one in reports]
+    _save(every, files, format, data, numbered=not alone)
 
 
 def _as_report(one: Any) -> Report:

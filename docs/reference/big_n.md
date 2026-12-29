@@ -28,6 +28,12 @@ report.big_n({"placebo": 86, "drug_50": 96})
 report.big_n({"placebo": 86, "drug_50": 96}, text="(N = {n})")
 ```
 
+A text without `{n}` is printed as it is. This is for a table that says what its cells hold:
+
+```python
+report.big_n({"placebo": 86, "drug_50": 96}, text="n (%)")
+```
+
 ### When a column is not printed
 
 ```{.python .error}

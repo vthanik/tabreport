@@ -7,7 +7,7 @@ import math
 import os
 import re
 import sys
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
@@ -36,6 +36,8 @@ class Figure:
     alt: str | None = None
     source: Any = None
     """The result of another package that the plot came from."""
+    said: tuple[Mapping[str, Any], ...] = ()
+    """What each plot of a list says about itself: titles, footnotes and alt."""
 
     @property
     def frame(self) -> Any:
@@ -99,10 +101,6 @@ def _is_plotnine(plot: Any) -> bool:
 
 def lay_out(figure: Figure, says: Settings) -> tuple[Table, ...]:
     """One finished table for each plot, with the plot as its only cell."""
-    titles = [line(text, "The title") for text in says.titles]
-    notes = [line(text, "The footnote") for text in says.notes]
-    around = frame(says, titles, notes)
-    wide, high = _room(around)
     look = Look(
         align=figure.align,
         valign=figure.valign,
@@ -111,11 +109,17 @@ def lay_out(figure: Figure, says: Settings) -> tuple[Table, ...]:
         pad_left=0,
         pad_right=0,
     )
-    alt = figure.alt
-    if alt is None:
-        alt = " ".join("".join(p.text for p in text) for text in titles)
     out = []
     for number, plot in enumerate(figure.plots, 1):
+        said = figure.said[number - 1] if figure.said else {}
+        own = says.titles or said.get("titles", ())
+        titles = [line(text, "The title") for text in own]
+        own = (*said.get("footnotes", ()), *says.notes)
+        around = frame(says, titles, [line(text, "The footnote") for text in own])
+        wide, high = _room(around)
+        alt = said.get("alt") if figure.alt is None else figure.alt
+        if alt is None:
+            alt = " ".join("".join(p.text for p in text) for text in titles)
         width, height = _size(figure, _shape(plot), wide / 72, high / 72)
         try:
             data = _drawn(plot, width, height, figure.dpi)

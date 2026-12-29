@@ -8,6 +8,13 @@ What is new in the version that you install from GitHub. The newest change is at
   next one were in the same column, because each group was lined up alone. Now all groups share
   one place. A group whose first numbers have other decimals, such as another laboratory test, still
   lines up by itself. [How it works](guide/columns.md#line-up-the-decimal-points).
+- **`tr.save(report, "a.pdf")` works for one report too.** Before, it needed a list.
+- **Figures in a list keep their notes.** `tr.figure([figure])` lost the footnotes that a figure of
+  `tabular-summary` brings, and printed them only without the list. In a list of several figures,
+  each page now has the notes of its own figure. [An
+  example](reference/figure.md#place-several-plots-under-one-title).
+- **The line below a column label can be a text without a number.** `.big_n(..., text="n (%)")`
+  was an error. A wrong word in curly brackets, such as `{N}`, still is one.
 - **A row can have its own side in a column that lines up its numbers.** With `align="center"` or
   `align="left"` for one row, that row now stands where you put it. Before, it got the spaces of the
   numbers and stood beside the middle.

@@ -325,7 +325,7 @@ def test_the_parts_of_a_word_file_are_named_once():
     ]
 
 
-@pytest.mark.parametrize("bad", [[], "x", [1], tr.Report(groups(1))])
+@pytest.mark.parametrize("bad", [[], "x", [1], groups(1)])
 def test_save_needs_a_list_of_reports(bad):
     with pytest.raises(tr.TabularReportError, match="list of reports"):
         tr.save(bad, "x.pdf")
