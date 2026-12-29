@@ -1,7 +1,8 @@
 """The tables of the 36 example articles of the R package are the same in Python.
 
-Three differences are allowed: "(continued)" on the second panel in Word, no names of
-panels in Markdown, which has no pages, and no gap before a closing bracket.
+Four differences are allowed: "(continued)" on the second panel in Word, no names of
+panels in Markdown, which has no pages, no gap before a closing bracket, and a gap
+between the lines below two headings.
 """
 
 import re
@@ -21,14 +22,14 @@ pytestmark = pytest.mark.filterwarnings("ignore:.*wider than:UserWarning")
 
 
 @each
-def test_rtf_is_the_same_as_r(folder, made):
+def test_rtf_is_the_same_as_r(folder, made, lines_as_in_r):
     ours = made(ALL[folder](), "rtf").decode("ascii")
     theirs = same.brackets((folder / "table.rtf").read_text("ascii"))
     assert same.rtf(ours) == same.rtf(theirs)
 
 
 @each
-def test_word_is_the_same_as_r(folder, made):
+def test_word_is_the_same_as_r(folder, made, lines_as_in_r):
     parts = docx_parts(made(ALL[folder](), "docx"))
     edges = ("word/document", "word/header", "word/footer")
     ours = {part[5:]: text for part, text in parts.items() if part.startswith(edges)}

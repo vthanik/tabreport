@@ -4,6 +4,9 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **A gap between two headings in Word and RTF.** The line below a heading over several columns
+  ran into the line of the next heading. It now ends where the columns of the heading end, as in
+  PDF and HTML.
 - **Say which rows line up together.** `.style(columns="placebo", align_by="kind")` takes a
   column of your data. Rows with the same word in it line up, so that a row with a mean and a row
   with a range do not push each other apart. [How it
