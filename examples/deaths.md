@@ -1,5 +1,5 @@
 
-# Table 14.3.6
+# Table 14.3.1.7
 # Summary of Deaths
 # Safety Population
 

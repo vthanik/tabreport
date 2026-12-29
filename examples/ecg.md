@@ -1,5 +1,5 @@
 
-# Table 14.3.11
+# Table 14.3.5.2
 # QTcF Interval by Category
 # Safety Population
 

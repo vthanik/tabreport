@@ -1,5 +1,5 @@
 
-# Table 14.1.2
+# Table 14.1.10
 # Age by Study
 
 | Statistic | Study 1<br/>*Active*<br/>N=72 | Study 1<br/>*Placebo*<br/>N=86 | Study 2<br/>*Active^a^*<br/>N=70 | Study 2<br/>*Placebo*<br/>N=84 |

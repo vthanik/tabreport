@@ -25,7 +25,7 @@ report = (
         },
     )
     .title(
-        "Table 14.3.2",
+        "Table 14.3.1.2",
         "Adverse Events by System Organ Class and Preferred Term",
         "Safety Population",
     )

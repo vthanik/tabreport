@@ -193,7 +193,13 @@
         <loc>https://vthanik.github.io/tabular-report/reference/footnote.html</loc>
       </url>
       <url>
+        <loc>https://vthanik.github.io/tabular-report/reference/frame.html</loc>
+      </url>
+      <url>
         <loc>https://vthanik.github.io/tabular-report/reference/groups.html</loc>
+      </url>
+      <url>
+        <loc>https://vthanik.github.io/tabular-report/reference/helpers/index.html</loc>
       </url>
       <url>
         <loc>https://vthanik.github.io/tabular-report/reference/index.html</loc>
@@ -208,10 +214,16 @@
         <loc>https://vthanik.github.io/tabular-report/reference/page.html</loc>
       </url>
       <url>
+        <loc>https://vthanik.github.io/tabular-report/reference/pages/index.html</loc>
+      </url>
+      <url>
         <loc>https://vthanik.github.io/tabular-report/reference/pipe.html</loc>
       </url>
       <url>
         <loc>https://vthanik.github.io/tabular-report/reference/report.html</loc>
+      </url>
+      <url>
+        <loc>https://vthanik.github.io/tabular-report/reference/rows/index.html</loc>
       </url>
       <url>
         <loc>https://vthanik.github.io/tabular-report/reference/save.html</loc>
@@ -220,13 +232,22 @@
         <loc>https://vthanik.github.io/tabular-report/reference/save_all.html</loc>
       </url>
       <url>
+        <loc>https://vthanik.github.io/tabular-report/reference/saving/index.html</loc>
+      </url>
+      <url>
         <loc>https://vthanik.github.io/tabular-report/reference/spanners.html</loc>
       </url>
       <url>
         <loc>https://vthanik.github.io/tabular-report/reference/split_by.html</loc>
       </url>
       <url>
+        <loc>https://vthanik.github.io/tabular-report/reference/starting/index.html</loc>
+      </url>
+      <url>
         <loc>https://vthanik.github.io/tabular-report/reference/style.html</loc>
+      </url>
+      <url>
+        <loc>https://vthanik.github.io/tabular-report/reference/texts/index.html</loc>
       </url>
       <url>
         <loc>https://vthanik.github.io/tabular-report/reference/title.html</loc>

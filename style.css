@@ -1,136 +1,132 @@
-/* Ink, one green, and the colour of the page. Tables stand on the page itself. */
-:root, [data-md-color-scheme="default"] {
-  --paper: #ffffff; --ink: #1c2321; --soft: #5a6662; --hair: #dfe5e2;
-  --green: #17693f; --wash: #eef5f1; --code: #f5f7f6;
-}
-[data-md-color-scheme="slate"] {
-  --paper: #171b1a; --ink: #e6ebe9; --soft: #9ba8a3; --hair: #2e3634;
-  --green: #6fcf9b; --wash: #1f2a25; --code: #1f2523;
-}
+/* The look is the one of the Polars user guide (docs.pola.rs): the modern variant of
+   Zensical, its font and its close lists. Only the colour is ours. See LOOK-LICENSE.txt. */
+:root, [data-md-color-scheme="default"] { --main: #17693f; --wash: #e9f4ee; }
+[data-md-color-scheme="slate"] { --main: #6fcf9b; --wash: #1f3329; }
 [data-md-color-scheme] {
-  --md-default-bg-color: var(--paper);
-  --md-default-fg-color: var(--ink);
-  --md-default-fg-color--light: var(--soft);
-  --md-typeset-color: var(--ink);
-  --md-typeset-a-color: var(--green);
-  --md-primary-fg-color: var(--paper);
-  --md-primary-fg-color--dark: var(--paper);
-  --md-primary-bg-color: var(--ink);
-  --md-primary-bg-color--light: var(--soft);
-  --md-accent-fg-color: var(--green);
+  --md-primary-fg-color: var(--main);
+  --md-accent-fg-color: var(--main);
   --md-accent-fg-color--transparent: var(--wash);
-  --md-code-bg-color: var(--code);
-  --md-code-fg-color: var(--ink);
-  --md-code-hl-color: var(--green);
+  --md-typeset-a-color: var(--main);
+  --md-code-hl-color: var(--main);
   --md-code-hl-color--light: var(--wash);
-  --md-footer-bg-color: var(--paper);
-  --md-footer-bg-color--dark: var(--paper);
-  --md-footer-fg-color: var(--ink);
-  --md-footer-fg-color--light: var(--soft);
-  --md-footer-fg-color--lighter: var(--soft);
+  --paper: var(--md-default-bg-color); --ink: var(--md-default-fg-color);
+  --hair: var(--md-default-fg-color--lightest);
 }
-/* The same size on every screen. */
-html { font-size: 118.75% !important; }
-.md-grid { max-width: 64rem; }
-.md-header { box-shadow: 0 1px 0 var(--hair) !important; }
+:root {
+  --md-text-font: "Proxima Nova", "Figtree", sans-serif;
+  --md-code-font: "Source Code Pro";
+}
+.md-typeset :is(ol, ul) li { margin-bottom: 0; }
+.md-typeset :is(ol, ul) li > p { margin-block: .3em; }
+.md-typeset__table code { text-wrap: nowrap; }
+
 /* The name of the site is enough: no picture next to it. */
 .md-logo { display: none !important; }
 .md-header__title { margin-left: .6rem !important; }
-/* The name of the site stays in the top bar while the page is scrolled. */
-.md-header__topic:first-child { opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
-.md-header__topic + .md-header__topic { display: none; }
-.md-tabs { box-shadow: 0 1px 0 var(--hair); }
-.md-tabs__link { font-weight: 500; }
-.md-tabs__item--active .md-tabs__link { color: var(--green); }
-.md-search__form { background: var(--code) !important; border-radius: .3rem; }
-.md-search__input::placeholder, .md-search__icon { color: var(--soft) !important; }
-@media (min-width: 76.25em) { .md-sidebar .md-nav__link { padding-block: .16rem; margin-block: 0; } }
-.md-footer { border-top: 1px solid var(--hair); }
 
-.md-typeset { font-size: .8rem; line-height: 1.65; }
-.md-typeset h1 { color: var(--ink); font-weight: 600; font-size: 1.75rem; letter-spacing: -.015em; margin-bottom: 1rem; }
-.md-typeset h1 code { background: none; padding: 0; font-size: .95em; }
-.md-typeset h2 { font-weight: 600; font-size: 1.2rem; letter-spacing: -.01em; margin-top: 2rem; }
-.md-typeset h3 { font-weight: 600; font-size: .95rem; }
-.md-typeset p, .md-typeset li, .md-typeset dd { max-width: 38rem; }
-.md-typeset pre > code { font-size: .67rem; line-height: 1.6; border-radius: .3rem; }
+.md-typeset h1 code { color: inherit; background: none; padding: 0; font-size: .95em; }
+
+/* Words and what they mean, close together */
+.md-typeset dl { margin-block: .8em; }
+.md-typeset dt { font-weight: 700; }
+.md-typeset dd { margin: .1em 0 .7em 1.2rem; }
+.md-typeset dd > p { margin-block: .2em; }
+
 /* A long line of code shows its scrollbar only under the mouse. */
 .md-typeset pre > code:not(:hover) { scrollbar-color: transparent transparent; }
-.md-typeset table:not([class]):not([data-quarto-disable-processing]) { border: 0; font-size: .74rem; }
-.md-typeset table:not([class]):not([data-quarto-disable-processing]) th { font-weight: 600; min-width: 0; padding-left: 0; }
+/* A table of words: no box, and code that never breaks inside a word */
+.md-typeset table:not([class]):not([data-quarto-disable-processing]) { border: 0; }
+.md-typeset table:not([class]):not([data-quarto-disable-processing]) th { font-weight: 700; min-width: 0; padding-left: 0; }
 .md-typeset table:not([class]):not([data-quarto-disable-processing]) td { padding-left: 0; }
-.md-typeset table:not([class]) td:last-child a code { white-space: nowrap; }
-/* Code in a table starts below its heading and never breaks inside a word. */
 .md-typeset table:not([class]):not([data-quarto-disable-processing]) code { background: none; padding: 0; overflow-wrap: normal; word-break: normal; }
-.md-typeset table:not([class]):not([data-quarto-disable-processing]) td:first-child code { white-space: nowrap; }
 .md-typeset table:not([class]):not([data-quarto-disable-processing]) tr:hover { background: none; }
 
 /* What the package makes stands on the page itself. Colours in it have a light and a
    dark value, see _night() in tools/build_site.py. */
 [data-md-color-scheme="default"] { color-scheme: light; }
 [data-md-color-scheme="slate"] { color-scheme: dark; }
-.made { margin: 1.4rem 0 1.8rem; overflow-x: auto; scrollbar-width: none; }
+.made { margin: 1.2rem 0 1.5rem; overflow-x: auto; scrollbar-width: none; }
 .made .tabular-report { overflow: visible !important; padding: 0 !important; }
 .md-typeset .made table { display: table; max-width: none; border: 0; background: none; }
 .md-typeset .made table tr:hover { background: none !important; box-shadow: none; }
 .md-typeset .made :is(th, td) { min-width: 0; }
+/* The typewriter font is thin, and thin black looks grey */
+.md-typeset .made td { -webkit-text-stroke: .2px currentColor; }
 .md-typeset .made a { color: inherit; text-decoration: underline; }
-.sheet, .card img { mix-blend-mode: multiply; }
-[data-md-color-scheme="slate"] :is(.sheet, .card img) { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; }
-.md-typeset .sheet { display: block; max-width: 100%; margin: 1.4rem auto 2.4rem; }
-.md-typeset .says { border-left: 3px solid var(--green); padding: .1rem 0 .1rem .9rem; font: .72rem/1.6 var(--md-code-font-family); color: var(--soft); max-width: none; }
-
-/* The picture of the parts of a table */
+.sheet { mix-blend-mode: multiply; }
+[data-md-color-scheme="slate"] .sheet { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; }
+.md-typeset .sheet { display: block; max-width: 100%; margin: 1.2rem auto 1.6rem; }
 .md-typeset .made .parts { display: block; width: 100%; min-width: 34rem; max-width: 38rem; margin: 0 auto; }
+/* All pages of a file, small beside each other */
+.pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem; margin: 1.2rem 0 1.5rem; }
+.md-typeset .pages img { display: block; width: 100%; height: auto; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
+[data-md-color-scheme="slate"] .pages img { filter: invert(1) hue-rotate(180deg); }
+.pages a:focus-visible { outline: 2px solid var(--main); outline-offset: 3px; }
+.md-typeset .under { max-width: 36rem; margin: -.8rem auto 1.6rem; font-size: .68rem; line-height: 1.5; }
+.md-typeset .says { padding: .7rem .8rem; margin: 1em 0; border-radius: .4rem; background: var(--md-code-bg-color); font: .65rem/1.5 var(--md-code-font-family); max-width: none; white-space: pre-wrap; overflow: visible; }
+
+/* How SAS and R names map: four columns that share the width */
+.md-typeset .names table:not([class]):not([data-quarto-disable-processing]) { display: table; table-layout: fixed; width: 100%; }
+.md-typeset .names table:not([class]) th:nth-child(1) { width: 27%; }
+.md-typeset .names table:not([class]) th:nth-child(2) { width: 31%; }
+.md-typeset .names table:not([class]) th:nth-child(3) { width: 21%; }
+.md-typeset .names table:not([class]) :is(td, td code) { overflow-wrap: anywhere; text-wrap: wrap; vertical-align: top; }
 
 /* The top of something long, with a button for the rest */
 .md-typeset .long > p:has(> input) { margin: 0; height: 0; }
 .long input { position: absolute; opacity: 0; }
 .long > :is(.made, .highlight) { max-height: 27rem; overflow: hidden; margin-bottom: 0; mask-image: linear-gradient(#000 78%, transparent); }
-.md-typeset .long label { color: var(--green); cursor: pointer; font-weight: 500; }
-.long:has(input:focus-visible) label { outline: 2px solid var(--green); outline-offset: 3px; }
+.md-typeset .long label { color: var(--main); cursor: pointer; font-weight: 600; }
+.long:has(input:focus-visible) label { outline: 2px solid var(--main); outline-offset: 3px; }
 .long:has(input:checked) > :is(.made, .highlight) { max-height: none; mask-image: none; }
 .long:has(input:checked) label { display: none; }
 
-.md-typeset .admonition.admonition { border: 0; border-left: 3px solid var(--green); border-radius: 0; box-shadow: none; background: var(--wash); font-size: inherit; padding: .6rem .9rem; max-width: 38rem; }
-html .md-typeset .admonition .admonition-title { background: none; padding: 0; margin: 0; }
-.md-typeset .admonition-title::before { display: none; }
-.md-typeset .admonition p:not(.admonition-title) { margin: .2rem 0 0; }
-
 /* Files to take away */
-.md-typeset .files a { margin-right: 1.1rem; font-weight: 500; }
-.md-typeset .files { max-width: none; }
+.md-typeset .files a { margin-right: 1.1rem; }
 
-/* A list of settings */
-.md-typeset .settings { max-width: 38rem; border-top: 1px solid var(--hair); }
-.md-typeset .settings dl { margin: 0; }
-.md-typeset .settings dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .8rem; padding-top: .8rem; }
-.md-typeset .settings dt > code { font-weight: 600; background: none; padding: 0; font-size: .82rem; color: var(--green); }
-.md-typeset .settings dt span code { background: none; padding: 0; font-size: .95em; }
-.md-typeset .settings dt span { color: var(--ink); font-size: .74rem; }
-.md-typeset .settings dt .default { margin-left: auto; }
-.md-typeset .settings dd { margin: .2rem 0 0; padding-bottom: .8rem; border-bottom: 1px solid var(--hair); }
+/* The parameters of a function, as in an API reference */
+.md-typeset .parameters { font-size: .75rem; }
+.md-typeset .parameters dl { margin: 0; }
+.md-typeset .parameters dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .7rem; font-weight: 400; }
+.md-typeset .parameters dt > code { font-weight: 700; background: none; padding: 0; font-size: .95em; color: var(--main); }
+.md-typeset .parameters dt span code { background: none; padding: 0; font-size: .95em; }
+.md-typeset .parameters dt .kind { font-style: italic; }
+.md-typeset .parameters dd { margin-bottom: 1em; }
 
-/* Galleries */
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 2rem 1.8rem; margin: 1.2rem 0 2.5rem; }
-.md-typeset .card { color: inherit; display: block; text-decoration: none; }
-.md-typeset .card img { display: block; width: 100%; aspect-ratio: 2; object-fit: cover; object-position: top; mask-image: linear-gradient(#000 72%, transparent); }
-.md-typeset .card b { display: block; margin-top: .5rem; font-weight: 600; }
-.md-typeset .card:is(:hover, :focus-visible) b { color: var(--green); text-decoration: underline; }
-.md-typeset .card span { display: block; color: var(--soft); font-size: .7rem; line-height: 1.5; }
+/* The list of outputs, as in an analysis plan */
+.md-typeset .outputs table:not([class]) { display: table; table-layout: fixed; width: 100%; margin-top: .4em; }
+.md-typeset .outputs table:not([class]) :is(th, td) { padding: .45em .8em .45em 0; vertical-align: top; }
+.md-typeset .outputs table:not([class]) th:nth-child(1) { width: 7.5rem; }
+.md-typeset .outputs table:not([class]) th:nth-child(3) { width: 11rem; }
 
 /* First page */
-.hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3rem; align-items: center; padding: .2rem 0 .6rem; }
-.md-typeset .hero h1 { font-size: 2.1rem; line-height: 1.12; letter-spacing: -.03em; margin: 0 0 1rem; }
-.hero .headerlink { display: none; }
-.md-typeset .hero p { font-size: .88rem; color: var(--soft); max-width: 27rem; }
-.md-typeset .hero .go p { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.4rem; }
-.md-typeset .hero .md-button { color: var(--ink); border: 1px solid var(--soft); background: none; font-size: .78rem; border-radius: .3rem; padding: .5em 1.2em; }
-.md-typeset .hero .md-button--primary { color: var(--paper); background: var(--green); border-color: var(--green); }
-.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.13fr); gap: 1.4rem; align-items: start; }
-.pair .made { margin-top: .6rem; }
-.md-typeset .tabbed-labels > label { font-size: .78rem; font-weight: 500; }
-@media (max-width: 60em) {
-  .hero, .pair { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-  .md-typeset .hero h1 { font-size: 1.9rem; }
-}
+.md-typeset .hero h1 { font-weight: 700; margin-bottom: .6em; }
+.md-typeset .hero .go p { display: flex; flex-wrap: wrap; gap: .7rem; }
+.md-typeset .hero .md-button { font-size: .75rem; border-radius: .4rem; padding: .45em 1.1em; border-width: 1px; }
+.md-typeset .hero .md-button:not(.md-button--primary) { color: var(--ink); }
+/* A phone: the whole table a little smaller */
+@media (max-width: 45em) { .made .tabular-report { zoom: .74; } }
+
+/* The API reference: boxes on the first page, two columns on the page of a group */
+.md-typeset .boxes > ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin: 1.2rem 0; padding: 0; list-style: none; }
+.md-typeset .boxes > ul > li { margin: 0; padding: .8rem 1rem; border: 1px solid var(--hair); border-radius: .3rem; box-shadow: 0 1px 4px rgb(0 0 0 / .1); }
+.md-typeset .boxes > ul > li > a { font-weight: 700; }
+.md-typeset .boxes li ul { margin: .3em 0 0 1rem; padding: 0; list-style: none; }
+.md-typeset .boxes li li { margin: .25em 0; }
+.md-typeset .boxes code { background: none; padding: 0; color: inherit; }
+.md-typeset .functions .md-typeset__table { display: block; }
+.md-typeset .functions table:not([class]) { display: table; width: 100%; }
+.md-typeset .functions table:not([class]) :is(th, td) { padding: .5em .8em !important; border: 0; }
+.md-typeset .functions table:not([class]) th:first-child { width: 32%; }
+.md-typeset .functions table:not([class]) tbody tr:nth-child(odd) { background: var(--md-code-bg-color) !important; }
+.md-typeset .functions table:not([class]) tbody tr:nth-child(even) { background: var(--wash) !important; }
+.md-typeset .functions code { font-weight: 700; color: inherit; }
+
+/* The page of a function: a band for its parameters and for what comes back */
+.md-typeset :is(h2#parameters, h2#returns, h2#see-also) { margin: 1.6em 0 .6em; padding: .25em .6em; background: var(--md-code-bg-color); font-size: .8rem; font-weight: 700; }
+.md-typeset :is(h2#parameters, h2#returns, h2#see-also) ~ :is(p, ul, .parameters) { margin-left: 1rem; }
+.md-typeset h2#examples { border-bottom: 1px solid var(--hair); padding-bottom: .25em; font-size: 1rem; font-weight: 700; }
+.md-typeset h2#examples ~ :is(p, ul, .parameters) { margin-left: 0; }
+
+/* The path above the title starts below the tab, whose name stands there already. */
+.md-path__item:first-child:not(:last-child), .md-path__item:nth-child(2)::before { display: none; }

@@ -1,5 +1,5 @@
 
-# Table 14.3.7
+# Table 14.3.5.3
 # Systolic Blood Pressure by Sex
 # Safety Population
 

@@ -37,7 +37,7 @@ report = (
             "why": "Reason for\nend of treatment",
         },
     )
-    .title("Listing 16.2.4", "Subjects and Treatment", "Safety Population")
+    .title("Listing 16.2.4.1", "Subjects and Treatment", "Safety Population")
     .style(columns="weight", format=".1f")
     .page(
         repeat_columns=["subject", "arm"],

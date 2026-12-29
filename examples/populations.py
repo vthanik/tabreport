@@ -35,7 +35,7 @@ report = (
             "Total": "Total",
         },
     )
-    .title("Table 14.1.3", "Analysis Populations", "All Randomised Subjects")
+    .title("Table 14.1.4", "Analysis Populations", "All Randomised Subjects")
     .footnote("Percentages are based on the number of randomised subjects.")
     .style(columns="row", indent_by="level")
     .style(columns=["placebo", "drug_50", "drug_100", "Total"], align="decimal")

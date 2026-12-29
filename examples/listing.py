@@ -33,7 +33,7 @@ report = (
             "related": "Related",
         },
     )
-    .title("Listing 16.2.7", "Adverse Events", "Safety Population")
+    .title("Listing 16.2.7.1", "Adverse Events", "Safety Population")
     .footnote("Sorted by subject and start date.")
     .style(columns="end", missing="Ongoing")
     .groups("subject", "arm", display="column")

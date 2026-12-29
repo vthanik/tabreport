@@ -20,13 +20,13 @@ axes.spines[["top", "right"]].set_visible(False)
 
 demographics = (
     tr.Report(tr.data.demographics(), columns={"stat_label": "Statistic", **arms})
-    .title("Table 1", "Demographics")
+    .title("Table 14.1.14", "Demographics")
     .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
     .groups("variable")
     .pipe(house_style)
     .page(orientation="portrait")
 )
-ages = tr.figure(plot).title("Figure 1", "Mean Age by Arm").pipe(house_style)
+ages = tr.figure(plot).title("Figure 14.1.1", "Mean Age by Arm").pipe(house_style)
 
 report = [demographics, ages]
 

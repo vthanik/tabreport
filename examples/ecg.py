@@ -30,7 +30,7 @@ report = (
             "drug_100": "Drug 100",
         },
     )
-    .title("Table 14.3.11", "QTcF Interval by Category", "Safety Population")
+    .title("Table 14.3.5.2", "QTcF Interval by Category", "Safety Population")
     .footnote("QTcF = QT interval corrected with the Fridericia formula.")
     .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
     .groups("block")

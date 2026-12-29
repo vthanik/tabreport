@@ -21,7 +21,7 @@ report = (
         },
     )
     .title(
-        "Table 14.1.1",
+        "Table 14.1.11",
         "Demographic and Baseline Characteristics",
         tr.markdown("*Safety Population*"),
     )

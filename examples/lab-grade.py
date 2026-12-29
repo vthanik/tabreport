@@ -37,7 +37,7 @@ report = (
             "drug_100": "Drug 100",
         },
     )
-    .title("Table 14.3.8", "Laboratory Results by Worst Grade", "Safety Population")
+    .title("Table 14.3.4.3", "Laboratory Results by Worst Grade", "Safety Population")
     .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
     .groups("test")
     .style(rows={"grade": "Any grade ≥ 1"}, bold=True)

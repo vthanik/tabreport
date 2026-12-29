@@ -23,7 +23,7 @@ report = (
             "Total": "Total",
         },
     )
-    .title("Table 14.3.5", "Adverse Events Leading to Death", "Safety Population")
+    .title("Table 14.3.1.10", "Adverse Events Leading to Death", "Safety Population")
     .style(columns=["placebo", "drug_50", "drug_100"], width=0.9)
     .style(columns="stat_label", width=1.4)
     .page(empty_text="No subject had an event.")

@@ -1,5 +1,5 @@
 
-# Table 14.3.10
+# Table 14.3.4.1
 # Alanine Aminotransferase (U/L): Value and Change from Baseline
 # Safety Population
 

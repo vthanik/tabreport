@@ -1,5 +1,5 @@
 
-# Table 14.3.8
+# Table 14.3.4.3
 # Laboratory Results by Worst Grade
 # Safety Population
 

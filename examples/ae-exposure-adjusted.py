@@ -35,7 +35,7 @@ report = (
         },
     )
     .title(
-        "Table 14.3.4", "Exposure-Adjusted Rates of Adverse Events", "Safety Population"
+        "Table 14.3.1.5", "Exposure-Adjusted Rates of Adverse Events", "Safety Population"
     )
     .footnote(
         "PY = patient-years of exposure.",

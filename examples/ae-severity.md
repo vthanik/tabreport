@@ -1,5 +1,5 @@
 
-# Table 14.3.2
+# Table 14.3.1.3
 # Adverse Events by System Organ Class, Preferred Term and Worst Severity
 # Safety Population
 
