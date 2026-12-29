@@ -1,7 +1,7 @@
 
 # Table 14.2.3
 # Treatment Difference by Model
-# ITT Population
+# Full Analysis Set
 
 | Model | Estimate | 95% CI<br/>Lower | 95% CI<br/>Upper | p-value |
 | :--- | :---: | :---: | :---: | :---: |

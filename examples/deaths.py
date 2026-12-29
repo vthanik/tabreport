@@ -30,7 +30,7 @@ report = (
             "Total": "Total",
         },
     )
-    .title("Table 14.3.1.7", "Summary of Deaths", "Safety Population")
+    .title("Table 14.3.2.1", "Summary of Deaths", "Safety Population")
     .style(columns="row", indent_by="level")
     .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254})
     .style(columns=["placebo", "drug_50", "drug_100", "Total"], width=0.9)

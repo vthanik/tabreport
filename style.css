@@ -14,17 +14,24 @@
 }
 :root {
   --md-text-font: "Proxima Nova", "Figtree", sans-serif;
-  --md-code-font: "Source Code Pro";
+  --md-code-font: "JetBrains Mono";
 }
 .md-typeset :is(ol, ul) li { margin-bottom: 0; }
 .md-typeset :is(ol, ul) li > p { margin-block: .3em; }
 .md-typeset__table code { text-wrap: nowrap; }
+/* In a program each sign must look as you type it: no ">=" that is drawn as one sign. */
+.md-typeset :is(code, pre, kbd, .says) { font-variant-ligatures: none; }
+.md-typeset :is(p, li, td, th, dd, dt) code { font-size: .92em; }
+/* 88 signs, the longest line, fit beside each other. */
+.md-typeset pre > code { font-size: .82em; }
+/* Tables and parameters are as large as the text around them. */
+.md-typeset table:not([class]):not([data-quarto-disable-processing]) { font-size: inherit; }
 
 /* The name of the site is enough: no picture next to it. */
 .md-logo { display: none !important; }
 .md-header__title { margin-left: .6rem !important; }
 
-.md-typeset h1 code { color: inherit; background: none; padding: 0; font-size: .95em; }
+.md-typeset h1 code { color: inherit; background: none; padding: 0; font-size: .75em; font-weight: 700; overflow-wrap: anywhere; }
 
 /* Words and what they mean, close together */
 .md-typeset dl { margin-block: .8em; }
@@ -63,7 +70,7 @@
 [data-md-color-scheme="slate"] .pages img { filter: invert(1) hue-rotate(180deg); }
 .pages a:focus-visible { outline: 2px solid var(--main); outline-offset: 3px; }
 .md-typeset .under { max-width: 36rem; margin: -.8rem auto 1.6rem; font-size: .68rem; line-height: 1.5; }
-.md-typeset .says { padding: .7rem .8rem; margin: 1em 0; border-radius: .4rem; background: var(--md-code-bg-color); font: .65rem/1.5 var(--md-code-font-family); max-width: none; white-space: pre-wrap; overflow: visible; }
+.md-typeset .says { padding: .7rem .8rem; margin: 1em 0; border-radius: .4rem; background: var(--md-code-bg-color); font: .68rem/1.5 var(--md-code-font-family); max-width: none; white-space: pre-wrap; overflow: visible; }
 
 /* How SAS and R names map: four columns that share the width */
 .md-typeset .names table:not([class]):not([data-quarto-disable-processing]) { display: table; table-layout: fixed; width: 100%; }
@@ -82,10 +89,9 @@
 .long:has(input:checked) label { display: none; }
 
 /* Files to take away */
-.md-typeset .files a { margin-right: 1.1rem; }
+.md-typeset .files a { margin-left: 1.1rem; }
 
 /* The parameters of a function, as in an API reference */
-.md-typeset .parameters { font-size: .75rem; }
 .md-typeset .parameters dl { margin: 0; }
 .md-typeset .parameters dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .7rem; font-weight: 400; }
 .md-typeset .parameters dt > code { font-weight: 700; background: none; padding: 0; font-size: .95em; color: var(--main); }
@@ -93,10 +99,10 @@
 .md-typeset .parameters dt .kind { font-style: italic; }
 .md-typeset .parameters dd { margin-bottom: 1em; }
 
-/* The list of outputs, as in an analysis plan */
+/* The list of outputs */
 .md-typeset .outputs table:not([class]) { display: table; table-layout: fixed; width: 100%; margin-top: .4em; }
 .md-typeset .outputs table:not([class]) :is(th, td) { padding: .45em .8em .45em 0; vertical-align: top; }
-.md-typeset .outputs table:not([class]) th:nth-child(1) { width: 7.5rem; }
+.md-typeset .outputs table:not([class]) th:nth-child(2) { width: 5rem; }
 .md-typeset .outputs table:not([class]) th:nth-child(3) { width: 11rem; }
 
 /* First page */
@@ -106,6 +112,9 @@
 .md-typeset .hero .md-button:not(.md-button--primary) { color: var(--ink); }
 /* A phone: the whole table a little smaller */
 @media (max-width: 45em) { .made .tabular-report { zoom: .74; } }
+
+/* The arrow of a group keeps its size beside a long name. */
+.md-nav__icon { flex-shrink: 0; }
 
 /* The API reference: boxes on the first page, two columns on the page of a group */
 .md-typeset .boxes > ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin: 1.2rem 0; padding: 0; list-style: none; }

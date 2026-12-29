@@ -1,7 +1,7 @@
 
 # Table 14.2.2
 # Time to First Event
-# ITT Population
+# Full Analysis Set
 
 | Parameter<br/>&nbsp;&nbsp;Statistic | Placebo<br/>(N=86) | Drug 100<br/>(N=72) |
 | :--- | :---: | :---: |
