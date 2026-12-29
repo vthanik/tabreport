@@ -577,3 +577,15 @@ def test_two_parts_that_ask_for_lines_share_them():
     report = small().title("T").footnote("N")
     gaps = table_of(report.page(spacing={"title": (0, 1), "body": (3, 2)})).gaps
     assert (gaps.title_above, gaps.title_below, gaps.notes_above) == (0, 3, 2)
+
+
+def test_a_group_that_is_not_shown_does_not_print_the_names_again():
+    rows = {
+        "test": ["ALT", "ALT", "AST"],
+        "visit": ["Week 2", "Week 4", "Week 2"],
+        "part": [1, 2, 3],
+    }
+    names = {"test": "Test", "visit": "Visit"}
+    report = tr.Report(pd.DataFrame(rows), columns=names)
+    report = report.groups("part", "test", display="column", blank_line="part")
+    assert report._repr_html_().count("ALT") == 1

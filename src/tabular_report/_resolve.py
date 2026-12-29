@@ -455,6 +455,7 @@ def _rows(
     rows ``pages`` start a page, so their group is printed again.
     """
     height = len(order)
+    shown = {column.name for column in columns}
     first = {part.start for part in sections}
     parted = pages - first
     raws = [_texts(data, says, name) for name in says.groups]
@@ -467,10 +468,14 @@ def _rows(
     apart = max((says.groups.index(name) for name in parts), default=-1)
     gap, gaps = [0] * height, -1
     for i in range(height):
-        changed = i in first
+        changed = said = i in first
         for level, own in enumerate(texts):
-            changed = changed or own[i] != own[i - 1]
-            new[level][i] = changed or i in pages
+            other = own[i] != own[i - 1]
+            changed = changed or other
+            # A listing prints a name again only below another name that stands there.
+            seen = says.display != "column" or says.groups[level] in shown
+            said = said or (other and seen)
+            new[level][i] = said or i in pages
             goes_on[level][i] = i in parted and not changed
             gaps += changed and level == apart
         at += changed
