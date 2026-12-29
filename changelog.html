@@ -3902,6 +3902,12 @@
 <p>What is new in the version that you install from GitHub. The newest change is at the top.</p>
 <h2 id="version-010-not-finished-yet">Version 0.1.0 (not finished yet)<a class="headerlink" href="#version-010-not-finished-yet" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>The name of a group in every row, and empty lines where you want them.</strong>
+  <code>.groups("param", "visit", display="repeat")</code> prints the names in every row.
+  <code>blank_line="param"</code> puts an empty line only between two tests, not between two visits. <a href="guide/groups.html">All
+  ways to show groups</a>.</li>
+<li><strong>A new page of a listing starts with the names.</strong> With <code>display="column"</code>, a page that began
+  inside a group did not say which one. In PDF and notebooks it now does.</li>
 <li><strong>A gap between two headings in Word and RTF.</strong> The line below a heading over several columns
   ran into the line of the next heading. It now ends where the columns of the heading end, as in
   PDF and HTML.</li>
