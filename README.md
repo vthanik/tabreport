@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="https://vthanik.github.io/tabular-report/favicon.svg" alt="" width="96">
+
 # tabular-report
 
 _Tables and figures on real pages, from Python_
