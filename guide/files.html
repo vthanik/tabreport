@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?6f5607f0">
+      <link rel="stylesheet" href="../style.css?ea565573">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -1207,6 +1207,23 @@
       </span>
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Fonts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#on-linux" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        On Linux
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -5048,6 +5065,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Fonts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#on-linux" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        On Linux
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -5355,18 +5389,70 @@ With a double click, Excel still turns 1-2 into a date and 001 into 1. In Excel,
 <div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">save</span><span class="p">([</span><span class="n">demographics</span><span class="p">,</span> <span class="n">adverse_events</span><span class="p">,</span> <span class="n">vital_signs</span><span class="p">],</span> <span class="s2">"all.docx"</span><span class="p">,</span> <span class="s2">"all.pdf"</span><span class="p">)</span>
 </code></pre></div>
 <p>Each table starts on a new page and keeps its own paper, font, titles and notes. The page
-numbers go on from table to table.</p>
+numbers go on from table to table. The PDF has a bookmark for each table, made from its titles, so a
+reader can click from table to table.</p>
 <p>With <code>data=True</code>, each table gets a CSV file with its place in the list: <code>all-1.csv</code>,
 <code>all-2.csv</code> and <code>all-3.csv</code>. A figure in the list has none.</p>
 <p>To put several of them on the <strong>same</strong> page, use
 <a href="figures.html#a-figure-and-a-table-on-one-page"><code>tr.one_page()</code></a>. With <code>data=True</code>, each table of
 that page gets a CSV file too: <code>page-1.csv</code> for the first part, <code>page-2.csv</code> for the second.</p>
 <h2 id="fonts">Fonts<a class="headerlink" href="#fonts" title="Permanent link">&para;</a></h2>
-<p>The widths of the columns come from a list inside the package, so Word and RTF files need no
-font when they are made. A PDF holds its fonts and takes them from your computer. Every Mac
-and Windows computer has them. On Linux, install a free set with the same widths:</p>
+<p>The default is Courier New, 10 points. To choose another font or size, use
+<a href="../reference/page.html"><code>.page()</code></a>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">font</span><span class="o">=</span><span class="s2">"Arial"</span><span class="p">,</span> <span class="n">font_size</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+</code></pre></div>
+<p>For files that go to a health authority, the <a href="https://admin.ich.org/sites/default/files/inline-files/Specification_for_Submission_Formats_for_eCTD_v1_2.pdf">ICH specification for submission
+formats</a>
+prefers Times New Roman, Arial and Courier New. It accepts 9 to 10 points in tables and asks that the
+PDF holds its fonts. Every PDF from this package does.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Where the font comes from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Word, RTF</td>
+<td>The file only names the font. The computer that opens the file needs it.</td>
+</tr>
+<tr>
+<td>PDF</td>
+<td>The font of your computer is put into the file. The reader needs nothing.</td>
+</tr>
+</tbody>
+</table>
+<p>Every Mac and Windows computer has the three fonts.</p>
+<h3 id="on-linux">On Linux<a class="headerlink" href="#on-linux" title="Permanent link">&para;</a></h3>
+<p>Linux often has none of them. Install a free set with the same widths, so that every line breaks at
+the same place:</p>
 <div class="highlight"><pre><span></span><code>apt<span class="w"> </span>install<span class="w"> </span>fonts-liberation
 </code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Instead of</th>
+<th>A free font with the same widths</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Courier New</td>
+<td>Liberation Mono or Cousine</td>
+</tr>
+<tr>
+<td>Arial</td>
+<td>Liberation Sans or Arimo</td>
+</tr>
+<tr>
+<td>Times New Roman</td>
+<td>Liberation Serif or Tinos</td>
+</tr>
+</tbody>
+</table>
+<p>You change nothing in your code: <code>font="Courier New"</code> finds the free font. If there is none, the
+PDF stops with a message that says what to install. Word and RTF files are written without any font.</p>
 
 
 

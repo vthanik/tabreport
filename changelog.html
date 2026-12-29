@@ -61,7 +61,7 @@
       
     
     
-      <link rel="stylesheet" href="./style.css?6f5607f0">
+      <link rel="stylesheet" href="./style.css?ea565573">
     
     <script>__md_scope=new URL(".",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -5100,6 +5100,11 @@
 <p>What is new in the version that you install from GitHub. The newest change is at the top.</p>
 <h2 id="version-010-not-finished-yet">Version 0.1.0 (not finished yet)<a class="headerlink" href="#version-010-not-finished-yet" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>Bookmarks in a PDF of several tables.</strong> <code>tr.save([demo, vitals], "all.pdf")</code> lists each table
+  beside the pages, with its titles. A click opens the table and keeps the zoom.</li>
+<li><strong>More free fonts for a PDF on Linux.</strong> Cousine, Arimo and Tinos are found too, as the Liberation
+  fonts are. They have the widths of Courier New, Arial and Times New Roman. <a href="guide/files.html#on-linux">Which font replaces
+  which</a>.</li>
 <li><strong>Values are centered in Arial and Times New Roman.</strong> <code>75.2 (8.59)</code> above <code>120 [107, 138]</code> was lined
   up on its first number in every font, which looked crooked outside Courier New. This applies to the
   columns in <code>.big_n()</code> and to the tables of <code>tabular-summary</code>. <code>.style(align="auto")</code> does the same for
