@@ -2840,6 +2840,8 @@
       
         
       
+        
+      
     
     
     
@@ -3007,6 +3009,33 @@
     
   
   Listing of laboratory values with the normal range
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/listing-ecg.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Listing of ECG results
 
     
   </span>
@@ -5222,8 +5251,10 @@ lined up without asking. Other columns of text need <code>align="decimal"</code>
 <span class="p">)</span>
 </code></pre></div>
 <div class="made"><div class="tabular-report" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:'Courier New',Courier,'Nimbus Mono PS','Liberation Mono',monospace;font-size:10pt"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:'Courier New',Courier,'Nimbus Mono PS','Liberation Mono',monospace;font-size:10pt"><colgroup><col style="width:0.747in"><col style="width:1.164in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Test</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Mean (SD)</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Sodium</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">139.2 (2.9) </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Albumin</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">  4.1 (0.35)</td></tr></tbody></table></div></div>
-<p>All rows of a column line up together, or all rows of a group if you use
-<a href="../reference/groups.html"><code>.groups()</code></a>. That is not right if the rows hold different things: the
+<p>All rows of a column line up together. If you use <a href="../reference/groups.html"><code>.groups()</code></a>, the
+brackets of <code>2 (2.8)</code> and <code>12 (14.0)</code> stand in one place in all groups. Only a group whose first
+numbers have other decimals, such as <code>4.25 (0.425)</code> below <code>140 (3.2)</code>, lines up by itself.</p>
+<p>Lining up is not right if the rows hold different things: the
 <code>-</code> of <code>52 - 89</code> has nothing to do with the bracket of <code>75.2 (8.59)</code>. Add a column that says what
 each row holds, and name it in <code>align_by=</code>. Rows with the same word line up, and the others do
 not disturb them. The column itself is not printed:</p>
@@ -5248,7 +5279,22 @@ not disturb them. The column itself is not printed:</p>
 <p><code>align_by=</code> is for whole columns.</p>
 <h2 id="widths">Widths<a class="headerlink" href="#widths" title="Permanent link">&para;</a></h2>
 <p>A column is as wide as its longest text. If the table does not fit on the page, text columns
-are wrapped. You can also set a width yourself, in inches or in percent of the page:</p>
+are wrapped. Numbers, and a date with its time, are wrapped last.</p>
+<p>A long label breaks into two lines if the page has room, else into three or four. If you break it
+yourself with <code>\n</code>, each of your lines stays whole:</p>
+<div class="highlight"><pre><span></span><code><span class="n">visits</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"id"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"01-701"</span><span class="p">],</span> <span class="s2">"day"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2026-04-07"</span><span class="p">],</span> <span class="s2">"well"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2026-04-19"</span><span class="p">]})</span>
+
+<span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span>
+    <span class="n">visits</span><span class="p">,</span>
+    <span class="n">columns</span><span class="o">=</span><span class="p">{</span>
+        <span class="s2">"id"</span><span class="p">:</span> <span class="s2">"Subject"</span><span class="p">,</span>
+        <span class="s2">"day"</span><span class="p">:</span> <span class="s2">"Day of the</span><span class="se">\n</span><span class="s2">first visit"</span><span class="p">,</span>
+        <span class="s2">"well"</span><span class="p">:</span> <span class="s2">"First day on which the subject felt well"</span><span class="p">,</span>
+    <span class="p">},</span>
+<span class="p">)</span>
+</code></pre></div>
+<div class="made"><div class="tabular-report" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:'Courier New',Courier,'Nimbus Mono PS','Liberation Mono',monospace;font-size:10pt"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:'Courier New',Courier,'Nimbus Mono PS','Liberation Mono',monospace;font-size:10pt"><colgroup><col style="width:0.747in"><col style="width:1.081in"><col style="width:1.914in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Subject</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Day of the<br>first visit</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">First day on which the subject felt well</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">01-701</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2026-04-07</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2026-04-19</td></tr></tbody></table></div></div>
+<p>You can also set a width yourself, in inches or in percent of the page:</p>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">style</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"shop"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mf">2.5</span><span class="p">)</span><span class="o">.</span><span class="n">style</span><span class="p">(</span>
     <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"visitors"</span><span class="p">,</span> <span class="s2">"change"</span><span class="p">],</span> <span class="n">width</span><span class="o">=</span><span class="s2">"15%"</span>
 <span class="p">)</span>

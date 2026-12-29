@@ -13,7 +13,7 @@
 | &nbsp; | &nbsp; | &nbsp; | &nbsp; |
 | **Average daily dose (mg)** | &nbsp; | &nbsp; | &nbsp; |
 | &nbsp;&nbsp;n |  86           | 96           |  72           |
-| &nbsp;&nbsp;Mean (SD) |   0.0 (0.00)  | 54.0 (0.00)  |  72.9 (9.68)  |
+| &nbsp;&nbsp;Mean (SD) |   0.0 ( 0.00) | 54.0 ( 0.00) |  72.9 ( 9.68) |
 | &nbsp;&nbsp;Median |   0.0         | 54.0         |  75.9         |
 | &nbsp; | &nbsp; | &nbsp; | &nbsp; |
 | **Time on treatment, n (%)** | &nbsp; | &nbsp; | &nbsp; |

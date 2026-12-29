@@ -2734,6 +2734,8 @@
       
         
       
+        
+      
     
     
     
@@ -2901,6 +2903,33 @@
     
   
   Listing of laboratory values with the normal range
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/listing-ecg.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Listing of ECG results
 
     
   </span>
@@ -4538,10 +4567,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#when-a-report-is-not-in-a-list" class="md-nav__link">
+  <a href="#save-one-report" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        When a report is not in a list
+        Save one report
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#when-the-object-is-not-a-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When the object is not a report
       </span>
     </span>
   </a>
@@ -5048,10 +5088,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#when-a-report-is-not-in-a-list" class="md-nav__link">
+  <a href="#save-one-report" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        When a report is not in a list
+        Save one report
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#when-the-object-is-not-a-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When the object is not a report
       </span>
     </span>
   </a>
@@ -5228,7 +5279,7 @@
 
 
 <h1 id="tabular_reportsave"><code>tabular_report.save</code><a class="headerlink" href="#tabular_reportsave" title="Permanent link">&para;</a></h1>
-<div class="call"><code>tabular_report.<strong>save</strong>(<span><b>reports</b>: <i>Sequence[Report | SupportsReport]</i>,</span><span>*<b>files</b>: <i>str | os.PathLike[str] | IO[bytes]</i>,</span><span><b>format</b>: <i>Literal["rtf", "docx", "pdf", "html", "md"] | None</i> = None,</span><span><b>data</b>: <i>bool | str | os.PathLike[str]</i> = False,</span>) → <i>None</i><a class="source" href="https://github.com/vthanik/tabular-report/blob/main/src/tabular_report/_report.py#L1267-L1298">[source]</a></code></div>
+<div class="call"><code>tabular_report.<strong>save</strong>(<span><b>reports</b>: <i>Report | SupportsReport | Sequence[Report | SupportsReport]</i>,</span><span>*<b>files</b>: <i>str | os.PathLike[str] | IO[bytes]</i>,</span><span><b>format</b>: <i>Literal["rtf", "docx", "pdf", "html", "md"] | None</i> = None,</span><span><b>data</b>: <i>bool | str | os.PathLike[str]</i> = False,</span>) → <i>None</i><a class="source" href="https://github.com/vthanik/tabular-report/blob/main/src/tabular_report/_report.py#L1305-L1342">[source]</a></code></div>
 
 <p>Save several reports to one file.</p>
 <p>Each report starts on a new page and keeps its own paper, font, titles and
@@ -5236,9 +5287,10 @@ footnotes. Page numbers run through the whole file.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <div class="parameters">
 <dl>
-<dt><code>reports</code> <span class="kind"><code>list</code></span></dt>
+<dt><code>reports</code> <span class="kind"><code>Report</code>, object with <code>__tabular_report__()</code> or <code>list</code></span></dt>
 <dd>The tables and figures, in the order of the file. Results of other
-packages are accepted if they define <code>__tabular_report__()</code>.</dd>
+packages are accepted if they define <code>__tabular_report__()</code>. A single
+report needs no list.</dd>
 <dt><code>*files</code> <span class="kind"><code>str</code>, <code>Path</code> or binary file object</span></dt>
 <dd>File names or binary file objects, as in <a href="save.html"><code>Report.save()</code></a>. Several names
 save the same reports in several formats.</dd>
@@ -5279,10 +5331,14 @@ unknown, or if a file cannot be written.</dd>
 <p>This also writes <code>all-1.csv</code> and <code>all-2.csv</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">save</span><span class="p">([</span><span class="n">demo</span><span class="p">,</span> <span class="n">vitals</span><span class="p">],</span> <span class="s2">"all.rtf"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
-<h3 id="when-a-report-is-not-in-a-list">When a report is not in a list<a class="headerlink" href="#when-a-report-is-not-in-a-list" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">demo</span><span class="p">,</span> <span class="s2">"all.pdf"</span><span class="p">)</span>
+<h3 id="save-one-report">Save one report<a class="headerlink" href="#save-one-report" title="Permanent link">&para;</a></h3>
+<p>A single report needs no list. This is the same as <code>demo.save("demo.pdf")</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">demo</span><span class="p">,</span> <span class="s2">"demo.pdf"</span><span class="p">)</span>
 </code></pre></div>
-<p class="says">InputError: save() needs a list of reports: tr.save([a, b], &#x27;all.pdf&#x27;).<br></p>
+<h3 id="when-the-object-is-not-a-report">When the object is not a report<a class="headerlink" href="#when-the-object-is-not-a-report" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">tr</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">demographics</span><span class="p">(),</span> <span class="s2">"all.pdf"</span><span class="p">)</span>
+</code></pre></div>
+<p class="says">InputError: save() needs a report or a list of reports: tr.save([a, b], &#x27;all.pdf&#x27;).<br></p>
 
 
 

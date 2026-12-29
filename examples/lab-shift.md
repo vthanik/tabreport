@@ -7,8 +7,8 @@
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Alanine aminotransferase** | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; |
 | &nbsp;&nbsp;Low | 0       |  0         | 0         | 0         |  0        | 0         |
-| &nbsp;&nbsp;Normal | 1 (1.2) | 73 (91.3)  | 6 ( 7.5)  | 0         | 61 (89.7) | 7 ( 10.3) |
-| &nbsp;&nbsp;High | 0       |  1 (25.0)  | 3 (75.0)  | 0         |  0        | 4 (100.0) |
+| &nbsp;&nbsp;Normal | 1 (1.2) | 73 ( 91.3) | 6 (  7.5) | 0         | 61 (89.7) | 7 ( 10.3) |
+| &nbsp;&nbsp;High | 0       |  1 ( 25.0) | 3 ( 75.0) | 0         |  0        | 4 (100.0) |
 | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; |
 | **Creatinine** | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; |
 | &nbsp;&nbsp;Low | 0       |  2 (100.0) | 0         | 1 (100.0) |  0        | 0         |

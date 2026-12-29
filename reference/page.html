@@ -2734,6 +2734,8 @@
       
         
       
+        
+      
     
     
     
@@ -2901,6 +2903,33 @@
     
   
   Listing of laboratory values with the normal range
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/listing-ecg.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Listing of ECG results
 
     
   </span>
@@ -5382,7 +5411,7 @@
 
 
 <h1 id="tabular_reportreportpage"><code>tabular_report.Report.page</code><a class="headerlink" href="#tabular_reportreportpage" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>page</strong>(<span>*,</span><span><b>size</b>: <i>Literal["letter", "a4"] | None</i> = None,</span><span><b>orientation</b>: <i>Literal["landscape", "portrait"] | None</i> = None,</span><span><b>margins</b>: <i>float | Sequence[float] | None</i> = None,</span><span><b>font</b>: <i>str | None</i> = None,</span><span><b>font_size</b>: <i>float | None</i> = None,</span><span><b>rows_per_page</b>: <i>int | None</i> = None,</span><span><b>keep_together</b>: <i>str | Sequence[str] | bool | None</i> = None,</span><span><b>keep_rows</b>: <i>Mapping[str, int] | Sequence[int] | Literal["all"] | None</i> = None,</span><span><b>continuation</b>: <i>str | None</i> = None,</span><span><b>repeat_groups</b>: <i>bool | str | None</i> = None,</span><span><b>panels</b>: <i>int | Sequence[Sequence[str]] | None</i> = None,</span><span><b>repeat_columns</b>: <i>str | Sequence[str] | None</i> = None,</span><span><b>page_header</b>: <i>Mapping[str, str | Sequence[str] | None] | None</i> = None,</span><span><b>page_footer</b>: <i>Mapping[str, str | Sequence[str] | None] | None</i> = None,</span><span><b>lines</b>: <i>str | Mapping[str, str | None] | None</i> = None,</span><span><b>spacing</b>: <i>Mapping[str, int | Sequence[int]] | None</i> = None,</span><span><b>stripe</b>: <i>str | Sequence[str | None] | None</i> = None,</span><span><b>full_width</b>: <i>bool | None</i> = None,</span><span><b>place</b>: <i>Literal["left", "center", "right"] | None</i> = None,</span><span><b>row_height</b>: <i>float | None</i> = None,</span><span><b>decimal_mark</b>: <i>Literal[".", ","] | None</i> = None,</span><span><b>footnote_marks</b>: <i>Literal["letters", "numbers", "symbols"] | None</i> = None,</span><span><b>empty_text</b>: <i>str | None</i> = None,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabular-report/blob/main/src/tabular_report/_report.py#L636-L854">[source]</a></code></div>
+<div class="call"><code>Report.<strong>page</strong>(<span>*,</span><span><b>size</b>: <i>Literal["letter", "a4"] | None</i> = None,</span><span><b>orientation</b>: <i>Literal["landscape", "portrait"] | None</i> = None,</span><span><b>margins</b>: <i>float | Sequence[float] | None</i> = None,</span><span><b>font</b>: <i>str | None</i> = None,</span><span><b>font_size</b>: <i>float | None</i> = None,</span><span><b>rows_per_page</b>: <i>int | None</i> = None,</span><span><b>keep_together</b>: <i>str | Sequence[str] | bool | None</i> = None,</span><span><b>keep_rows</b>: <i>Mapping[str, int] | Sequence[int] | Literal["all"] | None</i> = None,</span><span><b>continuation</b>: <i>str | None</i> = None,</span><span><b>repeat_groups</b>: <i>bool | str | None</i> = None,</span><span><b>panels</b>: <i>int | Sequence[Sequence[str]] | None</i> = None,</span><span><b>repeat_columns</b>: <i>str | Sequence[str] | None</i> = None,</span><span><b>page_header</b>: <i>Mapping[str, str | Sequence[str] | None] | None</i> = None,</span><span><b>page_footer</b>: <i>Mapping[str, str | Sequence[str] | None] | None</i> = None,</span><span><b>lines</b>: <i>str | Mapping[str, str | None] | None</i> = None,</span><span><b>spacing</b>: <i>Mapping[str, int | Sequence[int]] | None</i> = None,</span><span><b>stripe</b>: <i>str | Sequence[str | None] | None</i> = None,</span><span><b>full_width</b>: <i>bool | None</i> = None,</span><span><b>place</b>: <i>Literal["left", "center", "right"] | None</i> = None,</span><span><b>row_height</b>: <i>float | None</i> = None,</span><span><b>decimal_mark</b>: <i>Literal[".", ","] | None</i> = None,</span><span><b>footnote_marks</b>: <i>Literal["letters", "numbers", "symbols"] | None</i> = None,</span><span><b>empty_text</b>: <i>str | None</i> = None,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabular-report/blob/main/src/tabular_report/_report.py#L660-L879">[source]</a></code></div>
 
 <p>Set the paper, page breaks, page header and footer, and table lines.</p>
 <p>Every parameter defaults to <code>None</code>, which leaves the current setting
@@ -5461,10 +5490,12 @@ The placeholders are <code>{page}</code>, <code>{npages}</code>, <code>{program}
   <a href="style.html"><code>style()</code></a>.</li>
 </ul>
 </dd>
-<dt><code>spacing</code> <span class="kind"><code>dict</code></span> <span class="default">Default: <code>1</code> for title and section, <code>0</code> for body and footnote</span></dt>
-<dd>Empty lines above and below the <code>title</code>, <code>body</code>, <code>section</code>
-and <code>footnote</code>. One number sets both; two numbers set above and below:
-<code>{"title": (1, 2)}</code>.</dd>
+<dt><code>spacing</code> <span class="kind"><code>dict</code></span> <span class="default">Default: <code>1</code> for title and section, <code>0</code> for the others</span></dt>
+<dd>Empty lines above and below the <code>title</code>, <code>header</code> (the column
+labels), <code>body</code>, <code>section</code> and <code>footnote</code>. One number sets both;
+two numbers set above and below: <code>{"title": (1, 2)}</code>.
+<code>{"header": (0, 1)}</code> leaves an empty line below the column labels, on
+every page.</dd>
 <dt><code>stripe</code> <span class="kind"><code>str</code> or <code>list[str]</code></span> <span class="default">Default: <code>"none"</code></span></dt>
 <dd>Background color of every second row, or a list of two colors that
 alternate. <code>"none"</code> removes the stripes.</dd>
@@ -5538,11 +5569,15 @@ when the file is saved:</p>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Demographics"</span><span class="p">)</span><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">place</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">spacing</span><span class="o">=</span><span class="p">{</span><span class="s2">"title"</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">)})</span>
 </code></pre></div>
 <img class="sheet" src="page-5-1.png" alt="Page 1 of 1" width="876">
+<p>Many shells of tables have an empty line below the column labels. It is on every page:</p>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Demographics"</span><span class="p">)</span><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">spacing</span><span class="o">=</span><span class="p">{</span><span class="s2">"header"</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)})</span>
+</code></pre></div>
+<img class="sheet" src="page-6-1.png" alt="Page 1 of 1" width="595">
 <h3 id="start-a-new-page-after-a-number-of-rows">Start a new page after a number of rows<a class="headerlink" href="#start-a-new-page-after-a-number-of-rows" title="Permanent link">&para;</a></h3>
 <p><code>keep_together=True</code> moves a group to the next page instead of splitting it:</p>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">groups</span><span class="p">(</span><span class="s2">"variable"</span><span class="p">)</span><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">rows_per_page</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">keep_together</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
-<img class="sheet" src="page-6-1.png" alt="Page 1 of 1" width="610">
+<img class="sheet" src="page-7-1.png" alt="Page 1 of 1" width="610">
 <p><code>keep_rows</code> allows a split if enough rows of the group stay on both pages. <code>repeat_groups</code> sets the
 text behind the repeated heading:</p>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">groups</span><span class="p">(</span><span class="s2">"variable"</span><span class="p">)</span><span class="o">.</span><span class="n">page</span><span class="p">(</span>
@@ -5552,16 +5587,16 @@ text behind the repeated heading:</p>
     <span class="n">repeat_groups</span><span class="o">=</span><span class="s2">"(cont.)"</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
-<img class="sheet" src="page-7-1.png" alt="Page 1 of 2" width="610"><img class="sheet" src="page-7-2.png" alt="Page 2 of 2" width="610">
+<img class="sheet" src="page-8-1.png" alt="Page 1 of 2" width="610"><img class="sheet" src="page-8-2.png" alt="Page 2 of 2" width="610">
 <h3 id="split-a-wide-table">Split a wide table<a class="headerlink" href="#split-a-wide-table" title="Permanent link">&para;</a></h3>
 <p>Each panel starts with the first column, or with those in <code>repeat_columns</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Demographics"</span><span class="p">)</span><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">panels</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">continuation</span><span class="o">=</span><span class="s2">"(continued)"</span><span class="p">)</span>
 </code></pre></div>
-<img class="sheet" src="page-8-1.png" alt="Page 1 of 2" width="490"><img class="sheet" src="page-8-2.png" alt="Page 2 of 2" width="387">
+<img class="sheet" src="page-9-1.png" alt="Page 1 of 2" width="490"><img class="sheet" src="page-9-2.png" alt="Page 2 of 2" width="387">
 <p>A list names the columns of each panel:</p>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">panels</span><span class="o">=</span><span class="p">[[</span><span class="s2">"placebo"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"drug_50"</span><span class="p">,</span> <span class="s2">"drug_100"</span><span class="p">]],</span> <span class="n">repeat_columns</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">)</span>
 </code></pre></div>
-<img class="sheet" src="page-9-1.png" alt="Page 1 of 2" width="387"><img class="sheet" src="page-9-2.png" alt="Page 2 of 2" width="490">
+<img class="sheet" src="page-10-1.png" alt="Page 1 of 2" width="387"><img class="sheet" src="page-10-2.png" alt="Page 2 of 2" width="490">
 <h3 id="choose-the-footnote-marks">Choose the footnote marks<a class="headerlink" href="#choose-the-footnote-marks" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">footnote</span><span class="p">(</span><span class="s2">"Active treatment."</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"drug_50"</span><span class="p">,</span> <span class="s2">"drug_100"</span><span class="p">])</span><span class="o">.</span><span class="n">page</span><span class="p">(</span>
     <span class="n">footnote_marks</span><span class="o">=</span><span class="s2">"symbols"</span>

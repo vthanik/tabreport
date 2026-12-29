@@ -2734,6 +2734,8 @@
       
         
       
+        
+      
     
     
     
@@ -2901,6 +2903,33 @@
     
   
   Listing of laboratory values with the normal range
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/listing-ecg.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Listing of ECG results
 
     
   </span>
@@ -4119,6 +4148,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#choose-the-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Choose the order
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#print-long-footnotes-on-their-own-page" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5081,6 +5121,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#choose-the-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Choose the order
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#print-long-footnotes-on-their-own-page" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5274,7 +5325,7 @@
 
 
 <h1 id="tabular_reportreportfootnote"><code>tabular_report.Report.footnote</code><a class="headerlink" href="#tabular_reportreportfootnote" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>footnote</strong>(<span>*<b>lines</b>: <i>str</i>,</span><span><b>rows</b>: <i>Mapping[str, Any] | pl.Expr | Callable[[Any], Any] | int | Sequence[int] | None</i> = None,</span><span><b>columns</b>: <i>str | Sequence[str] | None</i> = None,</span><span><b>spanner</b>: <i>str | Sequence[str] | None</i> = None,</span><span><b>part</b>: <i>Literal["header", "group", "section", "title"] | None</i> = None,</span><span><b>own_page</b>: <i>bool</i> = False,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabular-report/blob/main/src/tabular_report/_report.py#L244-L304">[source]</a></code></div>
+<div class="call"><code>Report.<strong>footnote</strong>(<span>*<b>lines</b>: <i>str</i>,</span><span><b>rows</b>: <i>Mapping[str, Any] | pl.Expr | Callable[[Any], Any] | int | Sequence[int] | None</i> = None,</span><span><b>columns</b>: <i>str | Sequence[str] | None</i> = None,</span><span><b>spanner</b>: <i>str | Sequence[str] | None</i> = None,</span><span><b>part</b>: <i>Literal["header", "group", "section", "title"] | None</i> = None,</span><span><b>own_page</b>: <i>bool</i> = False,</span><span><b>position</b>: <i>Literal["first", "last"] | None</i> = None,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabular-report/blob/main/src/tabular_report/_report.py#L245-L324">[source]</a></code></div>
 
 <p>Add footnotes below the table.</p>
 <p>Without a target, the text is printed as a plain line. With a target (<code>rows</code>,
@@ -5302,6 +5353,12 @@ meet.</dd>
 <dt><code>own_page</code> <span class="kind"><code>bool</code></span> <span class="default">Default: <code>False</code></span></dt>
 <dd>Print the footnotes on a separate page after the table. Only for
 footnotes without a target.</dd>
+<dt><code>position</code> <span class="kind"><code>"first"</code> or <code>"last"</code></span></dt>
+<dd><code>"first"</code> prints the footnotes above all others, usual for the
+source of the data. <code>"last"</code> prints them below all others, also below
+those with a mark. By default, a footnote without a target follows the
+earlier ones, and footnotes with a mark come after it. Only for
+footnotes without a target.</dd>
 </dl>
 </div>
 <h2 id="returns">Returns<a class="headerlink" href="#returns" title="Permanent link">&para;</a></h2>
@@ -5311,7 +5368,7 @@ footnotes without a target.</dd>
 <dl>
 <dt><a href="errors.html"><code>TabularReportError</code></a></dt>
 <dd>If a target does not exist, if <code>spanner</code> and <code>part</code>
-are combined, or if <code>own_page</code> is used with a target.</dd>
+are combined, or if <code>own_page</code> or <code>position</code> is used with a target.</dd>
 </dl>
 </div>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -5355,10 +5412,22 @@ are combined, or if <code>own_page</code> is used with a target.</dd>
 <span class="p">)</span>
 </code></pre></div>
 <div class="made"><div class="tabular-report" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:'Courier New',Courier,'Nimbus Mono PS','Liberation Mono',monospace;font-size:10pt"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:'Courier New',Courier,'Nimbus Mono PS','Liberation Mono',monospace;font-size:10pt"><colgroup><col style="width:1.081in"><col style="width:1.081in"><col style="width:1.081in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th colspan="2" scope="colgroup" style="padding:3pt 5.4pt 0pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4)"><div style="border-bottom:0.75pt solid light-dark(#ADB5BD,#5A6570);padding-bottom:3pt">Treatment<sup style="font-size:65%;line-height:0">a</sup></div></th></tr><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Statistic</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Total</th></tr></thead><tbody><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:bold;white-space:pre-wrap">Age (years)<sup style="font-size:65%;line-height:0">b</sup></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 17.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">n</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">86</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">254</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 17.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">75.2 (8.59)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">75.1 (8.25)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 17.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Median</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">76.0</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">77.0</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 17.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Q1, Q3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">69.3, 81.8</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">70.0, 81.0</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 17.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Min, Max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">52, 89</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">51, 89</td></tr><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;height:1.2em"></td></tr><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:bold;white-space:pre-wrap">Sex, n (%)<sup style="font-size:65%;line-height:0">b</sup></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 17.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">F</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">53 (61.6)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">143 (56.3)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 17.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">M</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">33 (38.4)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">111 (43.7)</td></tr></tbody><tfoot><tr style="background:none"><td colspan="3" style="padding:3px 0 0;border:0;text-align:left"><div style="min-height:1.2em;white-space:pre-wrap;text-align:left">a Subjects as treated.</div><div style="min-height:1.2em;white-space:pre-wrap;text-align:left">b At the first visit.</div></td></tr></tfoot></table></div></div>
+<h3 id="choose-the-order">Choose the order<a class="headerlink" href="#choose-the-order" title="Permanent link">&para;</a></h3>
+<p>By default, plain footnotes come first, in the order of the calls, and then those with a mark. <code>position</code>
+moves a line above or below all others. Many reports start with the source and end with the
+abbreviations:</p>
+<div class="highlight"><pre><span></span><code><span class="p">(</span>
+    <span class="n">report</span><span class="o">.</span><span class="n">footnote</span><span class="p">(</span><span class="s2">"Abbreviations: SD, standard deviation."</span><span class="p">,</span> <span class="n">position</span><span class="o">=</span><span class="s2">"last"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">footnote</span><span class="p">(</span><span class="s2">"Percentages are based on all subjects of the group."</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">footnote</span><span class="p">(</span><span class="s2">"All treatment groups together."</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"Total"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">footnote</span><span class="p">(</span><span class="s2">"Source: the public CDISC pilot study."</span><span class="p">,</span> <span class="n">position</span><span class="o">=</span><span class="s2">"first"</span><span class="p">)</span>
+<span class="p">)</span>
+</code></pre></div>
+<div class="made"><div class="tabular-report" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:'Courier New',Courier,'Nimbus Mono PS','Liberation Mono',monospace;font-size:10pt"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:'Courier New',Courier,'Nimbus Mono PS','Liberation Mono',monospace;font-size:10pt"><colgroup><col style="width:0.914in"><col style="width:1.081in"><col style="width:1.081in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Statistic</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Total<sup style="font-size:65%;line-height:0">a</sup></th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">n</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">86</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">254</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">75.2 (8.59)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">75.1 (8.25)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Median</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">76.0</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">77.0</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Q1, Q3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">69.3, 81.8</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">70.0, 81.0</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Min, Max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">52, 89</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">51, 89</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">F</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">53 (61.6)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">143 (56.3)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">M</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">33 (38.4)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">111 (43.7)</td></tr></tbody><tfoot><tr style="background:none"><td colspan="3" style="padding:3px 0 0;border:0;text-align:left"><div style="min-height:1.2em;white-space:pre-wrap;text-align:left">Source: the public CDISC pilot study.</div><div style="min-height:1.2em;white-space:pre-wrap;text-align:left">Percentages are based on all subjects of the group.</div><div style="min-height:1.2em;white-space:pre-wrap;text-align:left">a All treatment groups together.</div><div style="min-height:1.2em;white-space:pre-wrap;text-align:left">Abbreviations: SD, standard deviation.</div></td></tr></tfoot></table></div></div>
 <h3 id="print-long-footnotes-on-their-own-page">Print long footnotes on their own page<a class="headerlink" href="#print-long-footnotes-on-their-own-page" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">footnote</span><span class="p">(</span><span class="s2">"A long explanation of the methods."</span><span class="p">,</span> <span class="n">own_page</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
-<img class="sheet" src="footnote-4-1.png" alt="Page 1 of 2" width="307"><img class="sheet" src="footnote-4-2.png" alt="Page 2 of 2" width="861">
+<img class="sheet" src="footnote-5-1.png" alt="Page 1 of 2" width="307"><img class="sheet" src="footnote-5-2.png" alt="Page 2 of 2" width="861">
 <h3 id="when-the-target-does-not-exist">When the target does not exist<a class="headerlink" href="#when-the-target-does-not-exist" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">footnote</span><span class="p">(</span><span class="s2">"All groups together."</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"total"</span><span class="p">)</span>
 </code></pre></div>

@@ -2732,6 +2732,8 @@
       
         
       
+        
+      
     
     
     
@@ -2899,6 +2901,33 @@
     
   
   Listing of laboratory values with the normal range
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./examples/listing-ecg.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Listing of ECG results
 
     
   </span>
@@ -5013,6 +5042,32 @@
 <p>What is new in the version that you install from GitHub. The newest change is at the top.</p>
 <h2 id="version-010-not-finished-yet">Version 0.1.0 (not finished yet)<a class="headerlink" href="#version-010-not-finished-yet" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>A footnote can come first or last.</strong> <code>.footnote("Source: ADSL.", position="first")</code> prints it above
+  all others, and <code>position="last"</code> below all others, also below those with a mark. <a href="reference/footnote.html#choose-the-order">An
+  example</a>.</li>
+<li><strong>The brackets of a column stand in one place.</strong> <code>2 ( 2.8)</code> in one group and <code>2 (2.8)</code> in the
+  next one were in the same column, because each group was lined up alone. Now all groups share
+  one place. A group whose first numbers have other decimals, such as another laboratory test, still
+  lines up by itself. <a href="guide/columns.html#line-up-the-decimal-points">How it works</a>.</li>
+<li><strong>Column labels use the room of the page.</strong> A long label above a narrow column broke into its
+  single words. Now it has two lines if there is room, and no more than four if other text can
+  wrap instead. A label that you break yourself keeps your lines. <a href="guide/columns.html#widths">How widths
+  work</a>.</li>
+<li><strong>A time stays beside its date.</strong> In a table that is a little too wide, <code>2026-04-07 13:05</code> was
+  printed on two lines, because every text column gave up some of its width. Now other text is
+  wrapped first.</li>
+<li><strong>An empty line below the column labels.</strong> <code>.page(spacing={"header": (0, 1)})</code> adds it, on every
+  page.</li>
+<li><strong><code>tr.save(report, "a.pdf")</code> works for one report too.</strong> Before, it needed a list.</li>
+<li><strong>Figures in a list keep their notes.</strong> <code>tr.figure([figure])</code> lost the footnotes that a figure of
+  <code>tabular-summary</code> brings, and printed them only without the list. In a list of several figures,
+  each page now has the notes of its own figure. <a href="reference/figure.html#place-several-plots-under-one-title">An
+  example</a>.</li>
+<li><strong>The line below a column label can be a text without a number.</strong> <code>.big_n(..., text="n (%)")</code>
+  was an error. A wrong word in curly brackets, such as <code>{N}</code>, still is one.</li>
+<li><strong>A row can have its own side in a column that lines up its numbers.</strong> With <code>align="center"</code> or
+  <code>align="left"</code> for one row, that row now stands where you put it. Before, it got the spaces of the
+  numbers and stood beside the middle.</li>
 <li><strong>A rewritten API reference.</strong> Each parameter lists its type (<code>str</code>, <code>list[str]</code>, <code>dict</code>), its
   choices and its default. Each page says what is returned and when an error is raised, and has an
   example for the important parameters. <a href="reference/errors.html">Errors and warnings</a> have a page too.
