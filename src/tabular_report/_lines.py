@@ -34,7 +34,8 @@ DEFAULT: Mapping[str, Border] = {
 }
 SETS: Mapping[str, Mapping[str, Border]] = {
     "default": DEFAULT,
-    "grid": dict.fromkeys(NAMES, _INK),
+    # The notes stand at the margin, so a line above them would touch no other line.
+    "grid": {name: _INK for name in NAMES if name != "footnote"},
     "frame": dict.fromkeys(("top", "bottom", "left", "right"), _INK),
     "none": {},
 }
