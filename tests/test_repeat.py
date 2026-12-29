@@ -1,5 +1,6 @@
 """The headings of a group again on the next page, with "(continued)"."""
 
+import re
 from itertools import pairwise
 
 import pandas as pd
@@ -346,3 +347,38 @@ def test_random_nesting(depths, lines, margin, together):
         seen += [w for t in texts[len(repeated) :] for w in t.split()]
     want = [w for text in data["x"] for w in text.split()]
     assert seen == want
+
+
+# ---- a listing: each name once, and again on the next page
+
+
+def listing(**words):
+    report = tr.Report(nested(classes=2, terms=4, grades=5))
+    return small(report.groups("soc", "term", display="column", **words))
+
+
+def test_a_page_of_a_listing_starts_with_the_names_of_its_groups(tmp_path):
+    listing().save(tmp_path / "t.pdf")
+    pages = bodies((tmp_path / "t.pdf").read_bytes())
+    assert len(pages) > 2
+    count = 0
+    for page in pages:
+        group = f"Class {count // 20} Term {count // 20}.{count // 5 % 4}"
+        assert page[0] == f"{group} Grade {count % 5} n{count}"
+        assert sum(line.startswith("Class") for line in page) <= 2
+        count += len(page)
+    assert count == 40
+
+
+def test_the_names_stay_away_if_you_say_so(tmp_path):
+    listing().page(repeat_groups=False).save(tmp_path / "t.pdf")
+    pages = bodies((tmp_path / "t.pdf").read_bytes())
+    assert sum(line.startswith("Class") for page in pages for line in page) == 2
+
+
+def test_the_names_on_the_pages_of_a_notebook():
+    html = listing().view(rows=7)._repr_html_()
+    again = re.findall(r'<tr class="trp-again".*?</tr>', html)
+    firsts = [" ".join(re.sub("<[^>]*>", " ", row).split()) for row in again]
+    assert firsts[0] == "Class 0 Term 0.1 Grade 2 n7"
+    assert html.count('class="trp-gap"') == len(again) == 5

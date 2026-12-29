@@ -8,6 +8,8 @@ What is new in the version that you install from GitHub. The newest change is at
   `.groups("param", "visit", display="repeat")` prints the names in every row.
   `blank_line="param"` puts an empty line only between two tests, not between two visits. [All
   ways to show groups](guide/groups.md).
+- **A new page of a listing starts with the names.** With `display="column"`, a page that began
+  inside a group did not say which one. In PDF and notebooks it now does.
 - **A gap between two headings in Word and RTF.** The line below a heading over several columns
   ran into the line of the next heading. It now ends where the columns of the heading end, as in
   PDF and HTML.

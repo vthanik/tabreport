@@ -100,6 +100,8 @@ class Band:
     keep: bool = False
     under: tuple[Band, ...] = ()
     """What is printed again above this row if it starts a page."""
+    first: Band | None = None
+    """What stands there instead of this row if it starts a page."""
     heads: bool = False
     """The next row is part of what this row names, so they stand together."""
     inset: bool = False
@@ -268,7 +270,12 @@ def _nested(table: Table, edges: Sequence[float], least: float) -> list[Band]:
         deeper = after is not None and len(after.under) > len(row.under)
         heads = deeper and not band.blank
         under = tuple(known[id(one)] for one in row.under)
-        out.append(replace(band, keep=band.keep or heads, heads=heads, under=under))
+        first = _band(row.first, edges, table, least) if row.first else None
+        out.append(
+            replace(
+                band, keep=band.keep or heads, heads=heads, under=under, first=first
+            )
+        )
     return out
 
 
@@ -327,13 +334,15 @@ def _pages(rows: Sequence[Band], room: float) -> list[tuple[Band, ...]]:
         pages.append(tuple(current))
         current, left, again = [], room, 0
 
-    def begin(row: Band) -> None:
-        """Print the headings again that are still open above ``row``."""
+    def begin(row: Band) -> Band:
+        """Print the headings again that are still open above ``row``, or give the row
+        the names of its groups."""
         nonlocal left, again
         if not current and _height(row.under) + _smallest(row) <= room:
             current.extend(row.under)
             again = len(row.under)
             left -= _height(row.under)
+        return row.first if not current and row.first and pages else row
 
     def put(row: Band) -> None:
         nonlocal left
@@ -353,7 +362,7 @@ def _pages(rows: Sequence[Band], room: float) -> list[tuple[Band, ...]]:
         if _height(block) > left + 1e-6 and current:
             turn()
         for k, row in enumerate(block):
-            begin(row)
+            row = begin(row)
             # The last row of a block longer than a page does not stand alone, and no
             # heading does.
             stop = k + 1
@@ -363,7 +372,7 @@ def _pages(rows: Sequence[Band], room: float) -> list[tuple[Band, ...]]:
             needed = _height(block[k:stop])
             if needed > left + 1e-6 and len(current) > again:
                 turn()
-                begin(row)
+                row = begin(row)
             while row.height > left + 1e-6:
                 part, row = _split(row, left)
                 put(part)

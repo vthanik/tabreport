@@ -44,8 +44,9 @@ names = {"param": "Parameter", "visit": "Visit", "stat_label": "Statistic"}
 tr.Report(vitals, columns={**names, **arms}).groups("param", "visit", display="column")
 ```
 
-If a page ends inside a group, the next page prints the names again. Here is a listing of
-subjects:
+If a page ends inside a group, the next page of a PDF or a notebook starts with the names again.
+Word turns the pages itself, so in Word and RTF take `display="repeat"` for a long table. Here is a
+listing of subjects:
 
 ```python
 import pandas as pd

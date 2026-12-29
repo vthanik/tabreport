@@ -135,6 +135,9 @@ def _parts(table: Table, pages: Sequence[Part]) -> str:
         while part.start and rows[gaps].kind == "blank":
             gaps += 1
         inner = [_row(row, table, "td", mark="again") for row in rows[gaps].under]
+        if part.start and (first := rows[gaps].first):
+            inner.append(_row(first, table, "td", mark="again"))
+            gaps += 1
         inner += [_row(row, table, "td", mark="gap") for row in rows[:gaps]]
         inner += [_row(row, table, "td") for row in rows[gaps:]]
         cut = "" if part is pages[-1] else " trp-cut"
@@ -191,8 +194,8 @@ def _line(line: Line) -> str:
 
 
 def _row(row: Row, table: Table, tag: str, short: bool = False, mark: str = "") -> str:
-    """One row. ``mark``: "again" is a heading that only a page has, and "gap" an
-    empty line that a page does not start with."""
+    """One row. ``mark``: "again" is a row that only a page has, and "gap" one that a
+    page does not start with."""
     cells = "".join(
         _cell(cell, row, table, tag, short) for cell in row.cells if cell.rows > 0
     )

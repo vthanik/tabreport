@@ -128,6 +128,8 @@ class Row:
     this height exactly."""
     under: tuple[Row, ...] = field(default=(), repr=False, compare=False)
     """The headings to print again if this row starts a page."""
+    first: Row | None = field(default=None, repr=False, compare=False)
+    """The same row with the names of its groups, if it needs them to start a page."""
 
 
 @dataclass(frozen=True, slots=True)

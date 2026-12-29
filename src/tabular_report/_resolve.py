@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence, Set
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from ._align import NBSP, align
@@ -93,6 +93,8 @@ class _Rows:
     """For each level, whether the group of the row started on an earlier page."""
     above: list[tuple[int, ...]]
     """The rows that this row is indented under."""
+    names: dict[str, list[str]] = field(default_factory=dict)
+    """The columns that print each group once: the group of every row."""
 
 
 def resolve(data: Frame, says: Settings, lined_up: bool = True) -> tuple[Table, ...]:
@@ -475,13 +477,15 @@ def _rows(
         run[i], gap[i] = max(at, 0), max(gaps, 0)
     if says.display != "row":
         by_name = {column.name: column for column in columns}
+        names = {}
         for level, name in enumerate(says.groups):
             if name in by_name and says.display == "column":
                 column = by_name[name]
+                names[name] = column.texts
                 pairs = zip(column.texts, new[level], strict=True)
                 column.texts = [text if start else "" for text, start in pairs]
         above = _above(columns[0], run, first)
-        return _Rows([], [], gap, [False] * height, keep, [], above)
+        return _Rows([], [], gap, [False] * height, keep, [], above, names)
     host = columns[0]
     size = Counter(run)
     flat = [False] * height
@@ -778,6 +782,18 @@ def _body(
                 cells[k] = _spaces_bare(cells[k])
         return tuple(cells)
 
+    def as_first(i: int, row: Row) -> Row | None:
+        """The row with the names of its groups, for the top of a page."""
+        if says.repeat_groups is False:
+            return None
+        cells = [*row.cells]
+        for k, c in enumerate(columns):
+            own = found.names.get(c.name)
+            if own and own[i] != c.texts[i]:
+                cells[k] = replace(cells[k], text=pieces(own[i], f"column {c.name!r}"))
+        changed = tuple(cells) != row.cells
+        return replace(row, cells=tuple(cells)) if changed else None
+
     def rows_above(i: int) -> tuple[Row, ...]:
         if more is None or columns[0] is not host:
             return ()
@@ -825,7 +841,8 @@ def _body(
         if i == part.start:
             out += over
         row = Row(cells_of(i), "body", found.keep[i], says.row_height)
-        out.append(replace(row, under=(*under(i, len(found.texts)), *over)))
+        above = (*under(i, len(found.texts)), *over)
+        out.append(replace(row, under=above, first=as_first(i, row)))
     out[-1] = replace(out[-1], keep=False)
     return tuple(out)
 
