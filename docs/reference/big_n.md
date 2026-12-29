@@ -2,26 +2,34 @@
 
 ## See also
 
-- [`Report.spanners`](spanners.md) for a heading over several columns.
+- [`Report.spanners`](spanners.md) adds headings above several columns.
+- [`Report.split_by`](split_by.md) has its own `big_n` for each section.
 - [Headings](../guide/headings.md) in the guide.
 
 ## Examples
+
+### Add the numbers of subjects
 
 ```python
 import tabular_report as tr
 
 demo = tr.data.demographics()
 arms = {"placebo": "Placebo", "drug_50": "Drug 50"}
+report = tr.Report(demo.head(5), columns={"stat_label": "Statistic", **arms})
 
-tr.Report(demo, columns={"stat_label": "Statistic", **arms}).big_n(
-    {"placebo": 86, "drug_50": 96}
-)
+report.big_n({"placebo": 86, "drug_50": 96})
 ```
 
-`text=` changes how the number is printed. `{n}` [stands for it](../guide/placeholders.md):
+### Change the text
+
+`{n}` is replaced by the number:
 
 ```python
-tr.Report(demo, columns={"stat_label": "Statistic", **arms}).big_n(
-    {"placebo": 86, "drug_50": 96}, text="(N = {n})"
-)
+report.big_n({"placebo": 86, "drug_50": 96}, text="(N = {n})")
+```
+
+### When a column is not printed
+
+```{.python .error}
+report.big_n({"drug_100": 72})
 ```

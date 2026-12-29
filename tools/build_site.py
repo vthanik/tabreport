@@ -70,38 +70,38 @@ EXAMPLES = {
 own. In each section the tables come first, then the figures."""
 REFERENCE = {
     "starting": (
-        "Start a report",
-        "Give your table or your picture to the package. You get a report, and "
-        "everything else is a step behind it.",
+        "Create a report",
+        "Turn a data frame, a `great_tables` table or a plot into a report.",
         "report figure",
     ),
     "texts": (
         "Titles, headings and notes",
-        "The words above and below the table, and above its columns.",
+        "Add text above and below the table, and above its columns.",
         "title big_n spanners footnote",
     ),
     "rows": (
         "Rows and cells",
-        "Which rows belong together, and how cells look.",
+        "Group the rows, and set the appearance of cells.",
         "groups style",
     ),
     "pages": (
         "Pages",
-        "Paper, margins and lines, and where a new page starts.",
+        "Set the paper, the page breaks, and how much a screen displays.",
         "page split_by view",
     ),
     "saving": (
         "Save and check",
-        "Write the files, and take the printed values to check them.",
+        "Write files, and get the printed values for checking.",
         "save save_all frame",
     ),
     "helpers": (
-        "Use again and try out",
-        "One look for all your tables, and small tables to practise with.",
-        "pipe journal markdown data",
+        "Reuse, sample data and errors",
+        "Share one style between tables, load example data, and handle errors.",
+        "pipe journal markdown data errors",
     ),
 }
 """The groups of the API reference, in the order in which a report is written."""
+SAMPLES = ["demographics", "adverse_events", "vital_signs", "blood_pressure_by_sex"]
 KINDS = {"pdf": "PDF", "docx": "Word", "rtf": "RTF", "md": "Markdown"}
 
 
@@ -382,7 +382,9 @@ def reference() -> dict[str, str]:
 def _first(name: str) -> str:
     """The first sentence of what a function says about itself."""
     if name == "data":
-        return "Small tables from a public study, to try things with."
+        return "Example data frames from a public study."
+    if name == "errors":
+        return "The error and the warning of this package."
     what = getattr(tr.Report, name, None) or getattr(tr, _public(name))
     says = " ".join((inspect.getdoc(what) or "").split("\n\n")[0].split())
     return re.split(r"(?<=\.) |: ``", says.replace("::", "."))[0].replace("``", "`")
@@ -441,6 +443,11 @@ def page(path: Path) -> Made:
         text = _BLOCK.sub(run, text)
     if "{{signature}}" in text:
         text = text.replace("{{signature}}", signature(path.stem))
+    if "{{data}}" in text:
+        text = text.replace("{{data}}", members(SAMPLES, tr.data, "tr.data"))
+    if "{{errors}}" in text:
+        errors = ["TabularReportError", "TabularReportWarning"]
+        text = text.replace("{{errors}}", members(errors, tr, "tabular_report"))
     for name in re.findall(r"^\{\{(.+\.svg)\}\}$", text, re.M):
         # In the page itself, so that it has the colours of the page.
         picture = (DOCS / path.parent / name).read_text("utf-8")
@@ -466,21 +473,51 @@ def _run(code: str, said: dict[str, object], where: str) -> tuple[object, str]:
 
 # ---- reference --------------------------------------------------------------
 
-_WORDS = (
-    (r"Literal\[(.*?)\]", lambda m: re.sub(r"'(.*?)'", r'`"\1"`', m[1])),
-    (r"Mapping\[(?:[^\[\]]|\[[^\[\]]*\])*\]", "dictionary"),
-    (r"tuple\[int, int\]", "two whole numbers"),
-    (r"Sequence\[.*?\]\]?", "list"),
-    (r"Callable\[.*\]", "function"),
-    (r"os\.PathLike\[str\]", "path"),
-    (r"IO\[bytes\]", "open file"),
-    (r"\bstr\b", "text"),
-    (r"\bfloat\b", "number"),
-    (r"\bint\b", "whole number"),
-    (r"\bbool\b", "True, False"),
-    (r"\bAny\b", "any value"),
-    (r" \| ", ", "),
+_KINDS = (
+    ("IntoDataFrame", "`DataFrame`"),
+    ("Mapping", "`dict`"),
+    ("Sequence", "`list`"),
+    ("Callable", "function"),
+    (r"os\.PathLike", "`Path`"),
+    (r"IO\[bytes\]", "binary file object"),
+    ("SupportsReport", "object with `__tabular_report__()`"),
+    ("Any", "any value"),
 )
+"""A type of the code, and the word for it in the list of the parameters.
+
+The call above the list has the exact types, as a type checker reads them. The list
+says what you write: ``dict`` and not ``Mapping``. These are the names that Python
+itself uses, so they are the same in an error message and in other documentation.
+"""
+
+
+def kind(said: str, needed: bool) -> str:
+    """``str or list[str]``, from the type of a parameter."""
+    if not needed:  # The default says it already.
+        said = said.replace(" | None", "")
+    words = []
+    for one in _split(said):
+        if one.startswith("Literal["):
+            words += [f'`"{word}"`' for word in re.findall(r"'([^']*)'", one)]
+            continue
+        words.append(next((w for pattern, w in _KINDS if re.match(pattern, one)), ""))
+        words[-1] = words[-1] or f"`{one}`"
+        if found := re.fullmatch(r"Sequence\[(str|int|float)\]", one):
+            words[-1] = f"`list[{found[1]}]`"
+    *some, last = dict.fromkeys(words)
+    return f"{', '.join(some)} or {last}" if some else last
+
+
+def _split(said: str) -> list[str]:
+    """``A | B[C | D]`` as ``A`` and ``B[C | D]``."""
+    out, deep = [""], 0
+    for one in said:
+        deep += (one == "[") - (one == "]")
+        if one == "|" and not deep:
+            out.append("")
+        else:
+            out[-1] += one
+    return [one.strip() for one in out]
 
 
 def call(path: str, what: Any, code: str = "") -> str:
@@ -536,63 +573,115 @@ def _source(what: Any) -> str:
 
 
 def signature(name: str) -> str:
-    """How a function is called, what it says about itself, its parameters, and what
-    comes back."""
+    """The page of a function: the call, its text, parameters, result and errors."""
     step = hasattr(tr.Report, name)
     what = getattr(tr.Report, name) if step else getattr(tr, _public(name))
-    text, _, args = (inspect.getdoc(what) or "").partition("\nArgs:\n")
-    says = dict(re.findall(r"^    (\w+): (.*(?:\n        .*)*)", args, re.M))
-    words = {} if isinstance(what, property) else inspect.signature(what).parameters
-    rows = []
-    for key, one in words.items():
-        if key == "self" or not args:
-            continue
-        star = {one.VAR_POSITIONAL: "*", one.VAR_KEYWORD: "**"}.get(one.kind, "")
-        kind = str(one.annotation)
-        for pattern, plain in _WORDS:
-            kind = re.sub(pattern, plain, kind)
-        if name != "view":  # Its rows are a number.
-            kind = _KINDS.get(key, kind)
-        if " or " not in kind:
-            kind = re.sub(r", (?=[^,]*$)", " or ", kind)
-        about = " ".join(says.pop(key).split())
-        about, _, default = about.partition(" Default: ")
-        if default:
-            default = default.removesuffix(".")
-        elif one.default not in (one.empty, None):
-            default = f"`{json.dumps(one.default)}`".replace("`false`", "`False`")
-        if default:
-            default = f' <span class="default">Default: {default}</span>'
-        rows.append(
-            f'`{star}{key}` <span class="kind">{kind}</span>{default}\n:   {about}\n'
-        )
-    if says:
-        sys.exit(f"{name}: these parameters do not exist: {list(says)}")
     path = _called(name)
     line = call(path if "." in path else f"tabular_report.{path}", what, _source(what))
-    text = text.replace("::\n", ":\n")
-    out = f"# `tabular_report.{_called(name)}`\n\n{line}\n\n{text}\n"
-    if rows:
-        out += '\n## Parameters\n\n<div class="parameters" markdown>\n\n'
-        out += "\n".join(rows) + "\n</div>\n"
-    return f"{out}\n## Returns\n\n{_BACK.get(name, _BACK['step'])}\n"
+    return f"# `tabular_report.{path}`\n\n{line}\n\n{explained(what, name)}"
 
 
-_BACK = {
-    "step": "The report with this change. Write the next step behind it. The report "
-    "that you had before stays as it was.",
-    "report": "A report. In a notebook it shows itself. Write steps behind it to "
-    "change it, and [`.save()`](save.md) to make a file.",
-    "figure": "A report, as [`tr.Report()`](report.md) gives it.",
-    "save": "Nothing. The files are in your folder.",
-    "save_all": "Nothing. The file is in your folder.",
-    "frame": "A data frame of texts, of the kind that you gave: pandas or Polars.",
-}
-_KINDS = {
-    "data": "data frame or great_tables table",
-    "rows": "dictionary, condition or function",
-    "cells": "condition or function",
-}
+def explained(what: Any, name: str, head: str = "##") -> str:
+    """What the docstring says, as Markdown."""
+    said = sections(inspect.getdoc(what) or "")
+    out = [_linked(said["text"], name)]
+    if says := entries(said.get("Args", "")):
+        words = inspect.signature(what).parameters
+        rows = []
+        for key, one in words.items():
+            if key == "self":
+                continue
+            star = {one.VAR_POSITIONAL: "*", one.VAR_KEYWORD: "**"}.get(one.kind, "")
+            about = _linked(says.pop(key), name)
+            about, default = [*re.split(r"\bDefault:\s", about, maxsplit=1), ""][:2]
+            if default:
+                default = " ".join(default.split()).removesuffix(".")
+            elif one.default not in (one.empty, None):
+                default = f"`{_value(one.default)}`"
+            if default:
+                default = f' <span class="default">Default: {default}</span>'
+            needed = one.default is one.empty
+            rows.append(
+                f'`{star}{key}` <span class="kind">{kind(one.annotation, needed)}'
+                f"</span>{default}\n:   {_block(about)}\n"
+            )
+        if says:
+            sys.exit(f"{name}: these parameters do not exist: {list(says)}")
+        inside = "\n".join(rows)
+        out.append(f"{head} Parameters")
+        out.append(f'<div class="parameters" markdown>\n\n{inside}\n</div>')
+    out.append(f"{head} Returns\n\n{_linked(said.get('Returns', '`None`'), name)}")
+    if raises := entries(said.get("Raises", "")):
+        lines = [
+            f"[`{error}`](errors.md)\n:   {_block(_linked(why, name))}\n"
+            for error, why in raises.items()
+        ]
+        out.append(f"{head} Raises")
+        out.append(
+            '<div class="parameters" markdown>\n\n' + "\n".join(lines) + "\n</div>"
+        )
+    return "\n\n".join(out) + "\n"
+
+
+def sections(doc: str) -> dict[str, str]:
+    """The text of a docstring, and each of its parts such as ``Args``."""
+    parts = re.split(r"^(Args|Returns|Raises):\n", doc, flags=re.M)
+    out = {"text": parts[0].strip()}
+    for name, words in zip(parts[1::2], parts[2::2], strict=True):
+        out[name] = textwrap.dedent(words).strip()
+    return out
+
+
+def entries(words: str) -> dict[str, str]:
+    """``name: text``, where the text can have more lines and a list."""
+    found = re.findall(r"^\*{0,2}(\w+): (.*(?:\n(?:    .*|(?=\n)))*)", words, re.M)
+    return {
+        name: "\n".join(line.removeprefix("    ") for line in about.split("\n")).strip()
+        for name, about in found
+    }
+
+
+def _block(words: str) -> str:
+    """Text that belongs to a word of a list, with all its lines moved in."""
+    return textwrap.indent(words.strip(), "    ").lstrip()
+
+
+def _linked(words: str, name: str) -> str:
+    """Markdown, where the name of a function leads to its page."""
+    words = words.replace("::\n", ":\n").replace("``", "`")
+    pages = {n for _, _, names in REFERENCE.values() for n in names.split()}
+
+    def link(found: re.Match[str]) -> str:
+        before, one = found[1] or "", found[2]
+        page = "save_all" if before == "tr." and one == "save" else one.lower()
+        if page not in pages or page == name:
+            return found[0]
+        return f"[{found[0]}]({page}.md)"
+
+    code = r"`(tr\.|Report\.)?(\w+)\(\)`"
+    return re.sub(code, link, words)
+
+
+def _value(value: Any) -> str:
+    return json.dumps(value) if isinstance(value, str) else repr(value)
+
+
+def members(names: list[str], home: Any, path: str) -> str:
+    """Several small functions or classes on one page."""
+    out = []
+    for name in names:
+        what = getattr(home, name)
+        said, code = sections(inspect.getdoc(what) or ""), _source(what)
+        out.append(f"## `{name}`")
+        if inspect.isclass(what):
+            base = what.__mro__[1].__name__
+            out.append(_call(f"{path}.{name}", [f"<i>{base}</i>"], "", code))
+        else:
+            out.append(call(f"{path}.{name}", what, code))
+        out.append(_linked(said["text"], name))
+        if "Returns" in said:
+            out.append(f"**Returns:** {_linked(said['Returns'], name)}")
+    return "\n\n".join(out)
 
 
 def _public(name: str) -> str:

@@ -2,24 +2,38 @@
 
 ## See also
 
-- [`Report.big_n`](big_n.md) for the number of subjects.
+- [`Report.big_n`](big_n.md) prints the number of subjects below a column label.
 - [Headings](../guide/headings.md) in the guide.
 
 ## Examples
+
+### Add one heading
 
 ```python
 import tabular_report as tr
 
 demo = tr.data.demographics()
-columns = ["stat_label", "placebo", "drug_50", "drug_100"]
+report = tr.Report(
+    demo.head(5), columns=["stat_label", "placebo", "drug_50", "drug_100"]
+)
 
-tr.Report(demo, columns=columns).spanners({"Active drug": ["drug_50", "drug_100"]})
+report.spanners({"Active drug": ["drug_50", "drug_100"]})
 ```
 
-Two levels:
+### Add several headings
 
 ```python
-tr.Report(demo, columns=columns).spanners(
-    {"Treatment": ["placebo", {"Active drug": ["drug_50", "drug_100"]}]}
-)
+report.spanners({"Control": ["placebo"], "Active drug": ["drug_50", "drug_100"]})
+```
+
+### Nest headings in two levels
+
+```python
+report.spanners({"Treatment": ["placebo", {"Active drug": ["drug_50", "drug_100"]}]})
+```
+
+### When a column has two headings
+
+```{.python .error}
+report.spanners({"Low dose": ["drug_50"], "Active drug": ["drug_50", "drug_100"]})
 ```

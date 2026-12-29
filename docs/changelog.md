@@ -4,6 +4,10 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **A rewritten API reference.** Each parameter lists its type (`str`, `list[str]`, `dict`), its
+  choices and its default. Each page says what is returned and when an error is raised, and has an
+  example for the important parameters. [Errors and warnings](reference/errors.md) have a page too.
+  No code has to change.
 - **A terminal shows the table.** `report` in `python` or `ipython`, and `print(report)` in a script,
   give the title, the table and the notes as text. Before, you saw only the number of rows and
   columns. [An example](guide/notebooks.md#in-a-terminal).

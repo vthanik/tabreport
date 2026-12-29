@@ -10,15 +10,24 @@ _HERE = str(Path(__file__).parent)
 
 
 class TabularReportError(Exception):
-    """Every error of this package."""
+    """Base class of all errors raised by this package.
+
+    The message names the parameter that is wrong and says what to write instead. An
+    error caused by an argument is also a ``ValueError``.
+    """
 
 
 class InputError(TabularReportError, ValueError):
-    """Something passed to the package is wrong."""
+    """An argument is not valid."""
 
 
 class TabularReportWarning(UserWarning):
-    """Every warning of this package."""
+    """Category of all warnings issued by this package.
+
+    A warning does not stop the program. It reports a result that may differ from what
+    you asked for, such as a condition that matches no row, or a table that is wider
+    than the page.
+    """
 
 
 def warn(message: str) -> None:

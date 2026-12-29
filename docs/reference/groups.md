@@ -2,13 +2,14 @@
 
 ## See also
 
-- [`Report.split_by`](split_by.md) starts a new page for each value.
-- [All ways to show groups](../guide/groups.md) in the guide.
-- [Add a blank line](../guide/groups.md#add-a-blank-line) in the guide, for each kind of table.
+- [`Report.split_by`](split_by.md) starts a new page for each value of a column.
+- [`Report.page`](page.md) keeps groups on one page with `keep_together`.
+- [All ways to show groups](../guide/groups.md) and [Add a blank line](../guide/groups.md#add-a-blank-line)
+  in the guide.
 
 ## Examples
 
-A heading above each group:
+### Print a heading above each group
 
 ```python
 import tabular_report as tr
@@ -19,32 +20,52 @@ columns = {"stat_label": "Statistic", "placebo": "Placebo", "drug_50": "Drug 50"
 tr.Report(demo, columns=columns).groups("variable")
 ```
 
-The group in its own column, printed once:
+### Nest two groups
+
+The first column is the outer group:
 
 ```python
-tr.Report(demo, columns={"variable": "Parameter", **columns}).groups(
-    "variable", display="column"
-)
+vitals = tr.data.vital_signs()
+vitals = vitals[vitals["stat_label"].isin(["n", "Mean (SD)"])].head(6)
+
+tr.Report(vitals, columns=columns).groups("param", "visit")
 ```
 
-The group in every row:
+### Print the group in its own column
+
+`display="column"` prints each name once, as in a listing:
 
 ```python
-tr.Report(demo, columns={"variable": "Parameter", **columns}).groups(
-    "variable", display="repeat"
-)
+listing = tr.Report(demo, columns={"variable": "Parameter", **columns})
+
+listing.groups("variable", display="column")
 ```
 
-An empty line between the groups of a listing:
+`display="repeat"` prints it on every row:
 
 ```python
-tr.Report(demo, columns={"variable": "Parameter", **columns}).groups(
-    "variable", display="column", blank_line=True
-)
+listing.groups("variable", display="repeat")
 ```
 
-An empty line before each class, in a table that has the classes in its own rows. `soc` is not in
-`columns=`, so it does not print:
+### Control the empty lines
+
+Add an empty line between the groups of a listing:
+
+```python
+listing.groups("variable", display="column", blank_line=True)
+```
+
+With two grouping columns, name the one that adds the line. Here only a new parameter does:
+
+```python
+vitals = tr.data.vital_signs()
+vitals = vitals[vitals["stat_label"].isin(["n", "Mean (SD)"])].head(12)
+
+tr.Report(vitals, columns=columns).groups("param", "visit", blank_line="param")
+```
+
+If the table prints its groups in its own rows, group by a column that is not printed. `soc` is not
+listed in `columns`, so it only sets the empty lines:
 
 ```python
 (
@@ -55,4 +76,10 @@ An empty line before each class, in a table that has the classes in its own rows
     .groups("soc", display="column", blank_line=True)
     .style(columns="term", indent_by="indent_level")
 )
+```
+
+### When a column does not exist
+
+```{.python .error}
+tr.Report(demo, columns=columns).groups("Variable")
 ```

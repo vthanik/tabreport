@@ -35,6 +35,7 @@ from ._settings import (
 from ._text import line
 
 if TYPE_CHECKING:
+    import pandas as pd
     import polars as pl
     from great_tables import GT
     from matplotlib.axes import Axes
@@ -69,9 +70,15 @@ _AROUND = ("title", "footnote", "page_header", "page_footer")
 
 
 class Report:
-    """Lay out a data frame or a ``great_tables`` table on pages.
+    """Create a report from a data frame or a ``great_tables`` table.
 
-    Every step returns a new report, so steps can be chained::
+    A report holds the data and the layout. Each method returns a new report, so calls
+    can be chained::
+
+        import pandas as pd
+        import tabular_report as tr
+
+        sales = pd.DataFrame({"product": ["Tea", "Coffee"], "units": [120, 85]})
 
         (
             tr.Report(sales, columns={"product": "Product", "units": "Units"})
@@ -79,17 +86,27 @@ class Report:
             .save("sales.pdf", "sales.docx")
         )
 
-    A ``great_tables`` table keeps its look. ``.title()``, ``.footnote("text")``,
-    ``.page()``, ``.pipe()`` and ``.save()`` work on it. Labels, cell styles and
-    groups are changed in ``great_tables``.
+    The data frame needs one row for each row of the printed table. The package does not
+    calculate or summarize: it prints the values it receives.
+
+    A ``great_tables`` table keeps its own labels, styles and groups. Only the methods
+    for the page around it apply: ``title()``, ``footnote()``, ``page()``, ``view()``,
+    ``pipe()`` and ``save()``.
 
     Args:
-        data: A pandas, Polars or other data frame, with one row for each row of the
-            table. Or a finished ``great_tables`` table.
-        columns: Which columns to print, in which order, and their labels: ``{"name
-            in the data": "Label"}``. With a list of names, or without it, the label is
-            the one that a pandas data frame has in ``df.attrs["labels"]``, or else the
-            name. Without it, every column is printed.
+        data: The table to print: a pandas, Polars or other data frame that Narwhals
+            supports, or a ``great_tables.GT`` object.
+        columns: The columns to print, from left to right. If omitted, all columns are
+            printed.
+
+            - A dictionary maps each column name to its label:
+              ``{"age": "Age (years)"}``.
+            - A list keeps the labels stored in ``df.attrs["labels"]`` of a pandas data
+              frame. A column without a stored label is printed under its own name.
+
+    Raises:
+        TabularReportError: If a column does not exist, if ``columns`` is empty or names
+            a column twice, or if ``columns`` is used with a ``great_tables`` table.
     """
 
     __slots__ = ("_figure", "_frame", "_says", "_styled")
@@ -207,12 +224,20 @@ class Report:
     # ---- steps --------------------------------------------------------------
 
     def title(self, *lines: str) -> Report:
-        """The title lines above the table.
+        """Set the title lines above the table.
 
-        They are printed again on every page. A second call replaces the first.
+        The title is repeated on every page. A second call replaces the first, and a
+        call without arguments removes the title.
 
         Args:
-            lines: Each text is one line. ``{{`` prints a curly bracket.
+            lines: One string for each line. Write ``{{`` to print a curly bracket. Use
+                ``tr.markdown()`` for bold, italic or superscript text.
+
+        Returns:
+            A new report with this title.
+
+        Raises:
+            TabularReportError: If a line is not a string.
         """
         return self._with(titles=_lines(lines, "title()"))
 
@@ -230,22 +255,34 @@ class Report:
         part: Literal["header", "group", "section", "title"] | None = None,
         own_page: bool = False,
     ) -> Report:
-        """Lines under the table. Every call adds lines.
+        """Add footnotes below the table.
 
-        Without a place, the text is a plain line. With a place, the note gets a mark,
-        and the mark is printed there too. The same text in two places has one mark.
+        Without a target, the text is printed as a plain line. With a target (``rows``,
+        ``columns``, ``spanner`` or ``part``), the footnote gets a mark, and the same
+        mark is printed at the target. Footnotes with the same text share one mark.
+
+        Each call adds footnotes to those already there.
 
         Args:
-            lines: The text. Each one is a note of its own.
-            rows: Marks the first cell of these rows, such as ``{"stat": "Mean"}``. With
-                ``columns=``, it marks the cells where both meet.
-            columns: Marks the header of these columns. One name or a list.
-            spanner: Marks a heading over columns, by its text.
-            part: Marks another place: the group headings, the section line or the
-                title.
-            own_page: Prints these lines on a page of their own after the table, so that
-                many long notes do not take the room of its rows. For lines without a
-                place.
+            lines: One string for each footnote.
+            rows: Mark the first printed cell of the matching rows: a dictionary such as
+                ``{"stat": "Mean"}``, a Polars expression, or a function that receives
+                the data frame. With ``columns``, mark the cells where rows and columns
+                meet.
+            columns: Mark the labels of these columns.
+            spanner: Mark the spanning headings with this text.
+            part: Mark another part of the table: ``"group"`` for the group headings,
+                ``"section"`` for the line above each section, ``"title"``, or
+                ``"header"`` for all column labels.
+            own_page: Print the footnotes on a separate page after the table. Only for
+                footnotes without a target.
+
+        Returns:
+            A new report with the added footnotes.
+
+        Raises:
+            TabularReportError: If a target does not exist, if ``spanner`` and ``part``
+                are combined, or if ``own_page`` is used with a target.
         """
         texts = _lines(lines, "footnote()")
         plain = all(x is None for x in (rows, columns, spanner, part))
@@ -294,14 +331,25 @@ class Report:
             return where, columns, _numbers(rows, where), labels
         return where, columns, self._data.rows(rows), labels
 
-    def big_n(self, counts: Mapping[str, Any], text: str | None = None) -> Report:
-        """The number of subjects under a column label, such as ``N=86``.
+    def big_n(
+        self, counts: Mapping[str, float | str], text: str | None = None
+    ) -> Report:
+        """Print the number of subjects below the column labels, such as ``N=86``.
 
-        A second call changes only what it names.
+        A second call updates the columns it names and keeps the others.
 
         Args:
-            counts: The number for each column: ``{"placebo": 86, "drug_50": 96}``.
-            text: What is printed, with ``{n}`` for the number. Default: ``"N={n}"``.
+            counts: The number for each column: ``{"placebo": 86, "drug_50": 96}``. A
+                string is printed unchanged.
+            text: The text to print, with ``{n}`` in place of the number. Default:
+                ``"N={n}"``.
+
+        Returns:
+            A new report with the numbers in its header.
+
+        Raises:
+            TabularReportError: If a column does not exist or is not printed, or if
+                ``text`` does not contain ``{n}``.
         """
         self._need_frame("big_n()")
         shown = [name for name, _ in self._says.columns]
@@ -322,19 +370,32 @@ class Report:
         display: Literal["row", "column", "repeat"] = "row",
         blank_line: bool | str | Sequence[str] | None = None,
     ) -> Report:
-        """Say which rows belong together, and how the name of their group prints.
+        """Group rows by the values of one or more columns.
 
-        The rows must already be in order. A second call replaces the first.
+        Rows are not sorted: sort the data first, so that the rows of a group follow one
+        another. A second call replaces the first.
 
         Args:
-            columns: The columns that hold the groups. With several, the first is the
-                outer group.
-            display: ``"row"`` prints a heading above each group. ``"column"`` keeps the
-                columns and prints each value once, as in a listing. ``"repeat"`` keeps
-                the columns and prints the value in every row.
-            blank_line: An empty line between two groups. If you do not say, there is
-                one between groups with headings, and none in a listing. The name of one
-                of the columns puts it only between the groups of that column.
+            columns: The grouping columns, from the outer group to the inner group. They
+                do not have to be listed in ``Report(columns=)``.
+            display: How the name of a group is printed.
+
+                - ``"row"``: as a heading above the rows of the group. The column itself
+                  is not printed.
+                - ``"column"``: in its own column, on the first row of the group only.
+                  This is the usual form of a listing.
+                - ``"repeat"``: in its own column, on every row.
+            blank_line: Whether to leave an empty line between groups. The name of a
+                grouping column, or a list of names, adds the line only where that
+                column changes. Default: ``True`` for ``display="row"``, otherwise
+                ``False``.
+
+        Returns:
+            A new report with grouped rows.
+
+        Raises:
+            TabularReportError: If a column does not exist or is named twice, if it is
+                also used in ``split_by()``, or if no other column is left to print.
         """
         self._need_frame("groups()")
         if not columns:
@@ -405,58 +466,76 @@ class Report:
         format: str | Callable[[Any], Any] | None = None,
         missing: str | None = None,
     ) -> Report:
-        """How cells look. If two styles name the same thing, the later one wins.
+        """Change the appearance of cells and other parts of the table.
 
-        First say which cells, then how they look. Without a place, the style is for
-        every cell of the body. What you leave out stays as it is.
+        Select the cells with ``rows``, ``columns``, ``cells``, ``spanner`` or ``part``.
+        All other parameters set their appearance. Without a selection, the style
+        applies to every cell of the table body.
+
+        Properties that are not given stay as they are. If two styles set the same
+        property of a cell, the later one wins.
 
         Args:
-            rows: Which rows: ``{"column": value}``, a condition such as ``pl.col("n") >
-                10``, or a function that gets the data frame. With ``part="title"`` or
-                ``part="footnote"``, the number of a line, or a list of numbers.
-            columns: Which columns. One name or a list. Also works with
-                ``part="header"``.
-            cells: Cells picked by their own values, in many columns at once:
-                ``cs.numeric() < 0``, or ``lambda df: df[["a", "b"]] < 0``. It is used
-                without the other places.
-            spanner: One or more headings over columns, by their text.
-            part: Another part of the table. ``"table"`` takes only borders, for the
-                outer edges.
-            bold: Bold text.
-            italic: Italic text.
-            underline: Underlined text.
-            color: The colour of the text: a CSS name such as ``"navy"``, or
+            rows: Select rows by a dictionary, a Polars expression or a function.
+
+                - ``{"visit": "Week 8"}`` selects the rows with this value. A list
+                  selects several values. With several columns, all of them must match.
+                - ``pl.col("n") > 10`` selects rows of a Polars data frame.
+                - ``lambda df: df["n"] > 10`` receives the data frame and returns one
+                  ``True`` or ``False`` for each row.
+                - With ``part="title"`` or ``part="footnote"``, the number of a line,
+                  starting at 1, or a list of numbers.
+            columns: Select columns by name. Also works with ``part="header"``.
+            cells: Select single cells by their own values, across several columns:
+                ``cs.numeric() < 0`` for Polars, or ``lambda df: df[["a", "b"]] < 0``.
+                Cannot be combined with another selection.
+            spanner: Select spanning headings by their text.
+            part: Select another part of the table. ``"table"`` accepts only borders and
+                draws them around the whole table. Default: ``"body"``.
+            bold: Print the text in bold.
+            italic: Print the text in italics.
+            underline: Underline the text.
+            color: Text color: a CSS name such as ``"navy"``, or a hex code such as
                 ``"#1f4e79"``.
-            background: The colour behind the text.
-            font: Courier New, Arial or Times New Roman.
-            font_size: In points.
-            align: ``"decimal"`` puts the decimal points below each other. Columns of
-                numbers and columns named in ``.big_n()`` have it already.
-            valign: Where the text stands in a cell that is higher than the text.
-            border: A line on all four sides, such as ``"1pt solid navy"``: how thick,
-                what kind and which colour, in any order. The kinds are ``solid``,
-                ``dashed``, ``dotted``, ``double`` and ``dashdot``. What you leave out
-                is ``0.5pt``, ``solid`` and nearly black, so ``"1pt"`` is a solid,
-                nearly black line. ``"none"`` takes the line away.
-            border_top: The upper side only, written like ``border``, and it wins over
-                ``border``.
-            border_bottom: The lower side only.
-            border_left: The left side only.
-            border_right: The right side only.
-            padding: The space between the text and the sides of the cell, in points:
-                one number for all four sides, or ``{"top": 3, "left": 6}``. Default:
-                5.4 left and right, and 3 above and below column labels.
-            width: The width of whole columns, in inches, or such as ``"40%"`` of the
-                page.
-            wrap: ``False`` keeps the text of whole columns on one line. Other columns
-                wrap first if the table is too wide.
-            indent_by: A column of the data with the level of each row: 0, 1, 2.
-            align_by: A column of the data that says which rows line up together, for
-                numbers of ``align="decimal"``. Rows with the same value do, such as all
-                rows with a mean. Default: all rows of a group.
-            format: A number format such as ``",.2f"``, or a function that gets one
-                value. For whole columns.
-            missing: The text for a missing value. For whole columns.
+            background: Background color of the cell, written like ``color``.
+            font: Font family: ``"Courier New"``, ``"Arial"`` or ``"Times New Roman"``.
+            font_size: Font size in points.
+            align: Horizontal alignment. ``"decimal"`` aligns numbers at the decimal
+                point; it is already the default for columns of numbers and for the
+                columns named in ``big_n()``.
+            valign: Vertical alignment, for a cell that is taller than its text.
+            border: Border on all four sides, given as width, line style and color in
+                any order: ``"1pt solid navy"``. The line styles are ``solid``,
+                ``dashed``, ``dotted``, ``double`` and ``dashdot``. Omitted parts
+                are ``0.5pt``, ``solid`` and nearly black. ``"none"`` removes the
+                border.
+            border_top: Top border only. Overrides ``border``.
+            border_bottom: Bottom border only. Overrides ``border``.
+            border_left: Left border only. Overrides ``border``.
+            border_right: Right border only. Overrides ``border``.
+            padding: Space between the text and the edge of the cell, in points: one
+                number for all sides, or a dictionary such as ``{"top": 3, "left": 6}``.
+                Default: 5.4 on the left and right, and 3 above and below column labels.
+            width: Column width in inches, or a share of the text width such as
+                ``"40%"``. Default: fitted to the content.
+            wrap: Whether text may wrap onto several lines. ``False`` keeps the column
+                on one line and wraps the other columns first. Default: ``True``.
+            indent_by: Name of a column in the data that holds the indent level of each
+                row: 0, 1, 2 and so on.
+            align_by: Name of a column in the data that says which rows are aligned
+                together when ``align="decimal"``. Rows with the same value are aligned
+                with each other, such as all rows that show a mean. Default: all rows of
+                a group.
+            format: Number format for whole columns: a Python format string such as
+                ``",.2f"``, or a function that receives one value and returns the text.
+            missing: Text for missing values, in whole columns. Default: an empty cell.
+
+        Returns:
+            A new report with the added style.
+
+        Raises:
+            TabularReportError: If a column does not exist, if a property does not apply
+                to the selected part, or if nothing is set.
         """
         if self._figure is None or part not in _AROUND:
             self._need_frame(f"style({'' if part is None else f'part={part!r}'})")
@@ -581,75 +660,96 @@ class Report:
         footnote_marks: Literal["letters", "numbers", "symbols"] | None = None,
         empty_text: str | None = None,
     ) -> Report:
-        """The page layout, the page breaks, and the lines of the table.
+        """Set the paper, page breaks, page header and footer, and table lines.
 
-        A second call changes only what it names. What you leave out stays as it is.
+        Every parameter defaults to ``None``, which leaves the current setting
+        unchanged. The defaults listed below are those of a new report.
 
         Args:
-            size: The paper. Default: ``"letter"``.
-            orientation: Which way the paper is turned. Default: ``"landscape"``.
-            margins: In inches: one number for all sides, or a list with top, right,
-                bottom and left. Default: ``1``.
-            font: ``"Courier New"``, ``"Arial"`` or ``"Times New Roman"``. Default:
-                ``"Courier New"``.
-            font_size: In points. Default: ``10``.
-            rows_per_page: Starts a new page after so many rows of the data, counted
-                again in each section of ``.split_by()``. The headings of a group are
-                printed again. Default: as many rows as fit.
-            keep_together: ``True`` keeps each group of rows on one page: a page ends
-                only between two groups. The groups are those of ``.groups()``, or of
-                the ``great_tables`` table. A column, or several, keeps rows with the
-                same value in it together. A group that is longer than a page is still
-                split. Default: no groups.
-            keep_rows: Lets a page end inside a group of ``keep_together=``.
-                ``{"before": 3, "after": 2}`` does it if at least 3 rows of the group
-                stay before the break and at least 2 come after it. ``[3, 2]`` is short
-                for the same. Default: ``"all"``.
-            continuation: Text such as ``"(continued)"`` for the pages on which a table
-                goes on. Word breaks the pages of Word and RTF files itself, so there it
-                is printed only with ``rows_per_page=`` and ``panels=``. Default: no
+            size: Paper size. Default: ``"letter"``.
+            orientation: Page orientation. Default: ``"landscape"``.
+            margins: Page margins in inches: one number for all sides, or a list in the
+                order top, right, bottom, left. Default: ``1``.
+            font: Font family: ``"Courier New"``, ``"Arial"`` or ``"Times New Roman"``.
+                Default: ``"Courier New"``.
+            font_size: Font size in points. Default: ``10``.
+            rows_per_page: Maximum number of data rows on a page. The count starts again
+                in each section of ``split_by()``, and group headings are repeated on
+                the new page. Default: as many rows as fit.
+            keep_together: Rows that a page break must not separate.
+
+                - ``True``: the rows of each group from ``groups()``, or of each row
+                  group in a ``great_tables`` table.
+                - A column name or a list of names: neighboring rows with the same
+                  value.
+
+                A block longer than a page is still split. Default: ``False``.
+            keep_rows: When a page may end inside a block of ``keep_together``. With
+                ``{"before": 3, "after": 2}``, or ``[3, 2]`` for short, a block may be
+                split if at least 3 rows stay before the break and 2 follow it.
+                ``"all"`` never splits a block that fits on a page. Default: ``"all"``.
+            continuation: Text for the pages on which a table continues, such as
+                ``"(continued)"``. In Word and RTF files it needs ``rows_per_page`` or
+                ``panels``, because Word sets the other page breaks itself. Default: no
                 text.
-            repeat_groups: Where a page ends inside a group, the next page starts with
-                the heading of the group and ``(continued)``. A text such as
-                ``"(cont.)"`` changes the words, and ``False`` leaves it out. ``True``
-                does it also for groups that are only made by an indent. It is for PDF
-                files: in Word and RTF files, it needs ``rows_per_page=``. Default: on
-                for tables with headings from ``.groups()``, and for the groups of a
-                ``great_tables`` table.
-            panels: ``2`` splits a wide table into two sets of columns, each on its own
-                pages. On a screen they stand below each other. Or the columns of each
-                page: ``[["placebo"], ["drug_50", "drug_100"]]``. Default: ``1``.
-            repeat_columns: The columns that every panel starts with. Default: the first
-                one.
-            page_header: Lines at the top edge of the paper, with a ``"left"``,
-                ``"center"`` and ``"right"`` side: ``{"right": "Page {page} of
-                {npages}"}``. A list has several lines. Also known are ``{program}``,
-                ``{program_path}`` and ``{datetime}`` (in UTC). ``{}`` takes the lines
-                away. Default: empty.
-            page_footer: The same at the bottom edge of the paper. Default: empty.
-            lines: ``"default"``, ``"grid"``, ``"frame"`` or ``"none"``. Or a dictionary
-                that changes some lines: ``{"top": "none", "header": "1pt navy"}``.
-                The names are ``top``, ``header``, ``bottom``, ``spanner``, ``rows``,
-                ``footnote``, ``left``, ``right`` and ``columns``. A line is written
-                like ``border=`` in ``.style()``: ``"1pt"`` alone is solid and nearly
-                black. Default: ``"default"``.
-            spacing: The number of empty lines above and below the ``title``, ``body``,
-                ``section`` and ``footnote``: ``{"title": (1, 2)}``. Default: ``1`` for
-                title and section, ``0`` for the others.
-            stripe: A colour for every second row, or two colours. ``"none"`` takes them
-                away. Default: no colour.
-            full_width: ``True`` makes the table as wide as the page. Default:
+            repeat_groups: Whether to repeat the group heading, followed by
+                ``(continued)``, when a page starts inside a group. A string replaces
+                that word: ``"(cont.)"``. In Word and RTF files it needs
+                ``rows_per_page``. Default: ``True`` for groups with headings, including
+                those of ``great_tables``.
+            panels: Split a wide table into sets of columns, each on its own pages: the
+                number of sets, or a list with the columns of each set, such as
+                ``[["placebo"], ["drug_50", "drug_100"]]``. On a screen the sets are
+                shown below one another. Default: ``1``.
+            repeat_columns: Columns to repeat at the start of every panel. Default: the
+                first column.
+            page_header: Lines at the top edge of the paper, as a dictionary with the
+                keys ``"left"``, ``"center"`` and ``"right"``:
+                ``{"right": "Page {page} of {npages}"}``. A list prints several lines.
+                The placeholders are ``{page}``, ``{npages}``, ``{program}``,
+                ``{program_path}`` and ``{datetime}`` (UTC). ``{}`` removes the header.
+                Default: none.
+            page_footer: Lines at the bottom edge of the paper, written like
+                ``page_header``. Default: none.
+            lines: The horizontal and vertical lines of the table.
+
+                - ``"default"``: above and below the header, and below the table.
+                - ``"grid"``: around every cell.
+                - ``"frame"``: around the table.
+                - ``"none"``: no lines.
+                - A dictionary changes single lines and keeps the others:
+                  ``{"top": "none", "header": "1pt navy"}``. The keys are ``top``,
+                  ``header``, ``bottom``, ``spanner``, ``rows``, ``footnote``, ``left``,
+                  ``right`` and ``columns``. The values are written like ``border`` in
+                  ``style()``.
+
+                Default: ``"default"``.
+            spacing: Empty lines above and below the ``title``, ``body``, ``section``
+                and ``footnote``. One number sets both; two numbers set above and below:
+                ``{"title": (1, 2)}``. Default: ``1`` for title and section, ``0`` for
+                body and footnote.
+            stripe: Background color of every second row, or a list of two colors that
+                alternate. ``"none"`` removes the stripes. Default: ``"none"``.
+            full_width: Whether to stretch the table to the full text width. Default:
                 ``False``.
-            place: Where a table stands that is not as wide as the page. Default:
-                ``"center"``.
-            row_height: The least height of the rows, in points. Default: the height of
-                the text.
-            decimal_mark: Needed only if the numbers do not make it clear. Default: read
-                from the numbers.
-            footnote_marks: What marks a note: ``a, b, c``, or ``1, 2, 3``, or ``*, †,
-                ‡``. Default: ``"letters"``.
-            empty_text: What is printed when there are no rows. Default: ``"No data
-                available to report"``.
+            place: Horizontal position of a table that is narrower than the page.
+                Default: ``"center"``.
+            row_height: Minimum height of the rows in points. Default: the height of the
+                text.
+            decimal_mark: The decimal mark used in the data. Set it only if a value such
+                as ``1,234`` could be read in two ways. Default: detected from the data.
+            footnote_marks: Footnote marks: ``"letters"`` (a, b, c), ``"numbers"`` (1,
+                2, 3) or ``"symbols"`` (*, †, ‡). Default: ``"letters"``.
+            empty_text: Text to print when the data frame has no rows. Default:
+                ``"No data available to report"``.
+
+        Returns:
+            A new report with these settings.
+
+        Raises:
+            TabularReportError: If a value is not allowed, if the margins leave no room
+                for the table, or if a setting for tables is used on a ``great_tables``
+                table.
         """
         for name, value in (
             ("rows_per_page", rows_per_page),
@@ -776,16 +876,29 @@ class Report:
         many = (names,) if isinstance(names, str) else tuple(names)
         return tuple(self._data.check(n, f"page(): {setting}=") for n in many)
 
-    def spanners(self, spanners: Mapping[str, Any] | None) -> Report:
-        """Headings over several columns.
+    def spanners(
+        self,
+        spanners: Mapping[
+            str, str | Sequence[str | Mapping[str, Any]] | Mapping[str, Any]
+        ]
+        | None,
+    ) -> Report:
+        """Add headings that span several columns.
 
         A second call replaces the first.
 
         Args:
-            spanners: ``{"Active drug": ["drug_50", "drug_100"]}``. A dictionary inside
-                a dictionary gives two levels, and a list can mix both: ``{"Treatment":
-                ["placebo", {"Active drug": ["drug_50", "drug_100"]}]}``. ``None`` takes
-                the headings away.
+            spanners: A dictionary that maps each heading to its columns:
+                ``{"Active drug": ["drug_50", "drug_100"]}``. For two levels, put a
+                dictionary inside the list: ``{"Treatment": ["placebo", {"Active drug":
+                ["drug_50", "drug_100"]}]}``. ``None`` removes all spanning headings.
+
+        Returns:
+            A new report with the headings.
+
+        Raises:
+            TabularReportError: If a column does not exist, is not printed, or is placed
+                under two headings.
         """
         self._need_frame("spanners()")
         if spanners is not None and not isinstance(spanners, Mapping):
@@ -817,21 +930,33 @@ class Report:
         column: str | None,
         *,
         label: str | None = None,
-        big_n: Mapping[Any, Mapping[str, Any]] | None = None,
+        big_n: Mapping[Any, Mapping[str, float | str]] | None = None,
         note: str | None = None,
     ) -> Report:
-        """One section for each value of a column. Every section starts a page.
+        """Split the table into sections, one for each value of a column.
 
-        A second call replaces the first.
+        Each section starts on a new page, below a line that names it. Sections appear
+        in the order of the data. A second call replaces the first.
 
         Args:
-            column: The column with the values. ``None`` takes the sections away.
-            label: The line above each section, such as ``"Sex: {sex}"``. It can name
-                any column that has one value in each section.
-            big_n: The number of subjects in each section: ``{"F": {"placebo": 53}, "M":
-                {"placebo": 33}}``. It wins over ``.big_n()``.
-            note: A line under each section, above the footnotes. It can name columns as
-                ``label=`` can: ``"{comment}"``.
+            column: The column that defines the sections. It is not printed as a column.
+                ``None`` removes the sections.
+            label: The line above each section, with column names in curly brackets:
+                ``"Sex: {sex}"``. A column can be used if it has a single value in each
+                section. Default: the label of the column, a colon and its value.
+            big_n: The numbers of subjects in each section:
+                ``{"F": {"placebo": 53}, "M": {"placebo": 33}}``. They override those of
+                ``big_n()``. Default: the numbers of ``big_n()`` in every section.
+            note: A line below each section, above the footnotes. It accepts column
+                names in curly brackets, as ``label`` does. Default: no line.
+
+        Returns:
+            A new report with sections.
+
+        Raises:
+            TabularReportError: If a column does not exist, if ``big_n`` names a value
+                that is not in the data, or if a placeholder has several values in one
+                section.
         """
         self._need_frame("split_by()")
         if column is None:
@@ -863,17 +988,22 @@ class Report:
         return new._checked("split_by()")
 
     def view(self, *, rows: int | Literal["all"]) -> Report:
-        """How many rows a notebook shows at a time. It changes no file.
+        """Set how many rows are displayed at a time in a notebook or terminal.
 
-        Without this step, a table of up to 100 rows is shown whole. A longer one is
-        shown 50 rows at a time, with buttons to turn the pages. A Quarto document
-        always has the whole table, unless you ask for pages here: a web page then has
-        the buttons. A terminal shows the first 25 rows of a table with more than 60,
-        or as many as you say here.
+        This setting does not affect saved files. Without it, a notebook displays up to
+        100 rows at once and a longer table in pages of 50 rows, with buttons to turn
+        them. A terminal prints the first 25 rows of a table that has more than 60. A
+        Quarto document contains the whole table unless this method is used.
 
         Args:
-            rows: The rows on one page, such as ``30``. ``"all"`` always shows the whole
-                table.
+            rows: The number of rows in each page. ``"all"`` displays the whole table.
+
+        Returns:
+            A new report with this display setting.
+
+        Raises:
+            TabularReportError: If ``rows`` is neither a positive whole number nor
+                ``"all"``, or if the report holds a figure.
         """
         if self._figure is not None:
             raise InputError("view() is for a table, and this is a figure.")
@@ -887,12 +1017,22 @@ class Report:
     def pipe(
         self, function: Callable[..., Report], *args: Any, **kwargs: Any
     ) -> Report:
-        """Put your own function into the chain: ``.pipe(house_style)``.
+        """Apply a function to the report.
+
+        ``report.pipe(function, 9)`` is the same as ``function(report, 9)``, but can be
+        written inside a chain. Use it to share one house style between tables.
 
         Args:
-            function: It gets the report and must return a report.
-            args: More values for the function.
-            kwargs: More values for the function, by name.
+            function: A function that receives the report as its first argument and
+                returns a report.
+            args: Positional arguments passed on to ``function``.
+            kwargs: Keyword arguments passed on to ``function``.
+
+        Returns:
+            The report that ``function`` returns.
+
+        Raises:
+            TabularReportError: If ``function`` does not return a report.
         """
         out = function(self, *args, **kwargs)
         if not isinstance(out, Report):
@@ -903,11 +1043,19 @@ class Report:
     # ---- files --------------------------------------------------------------
 
     @property
-    def frame(self) -> Any:
-        """The values as they are printed, as a data frame of the library of your data.
+    def frame(self) -> pd.DataFrame | pl.DataFrame:
+        """Return the printed values as a data frame of strings.
 
-        It has one row for each row of the table, and holds only text: after the labels,
-        the hidden columns and the formats. Use it to check a table with a program.
+        The data frame has one row for each printed row and one column for each printed
+        column. Labels, formats and hidden columns are already applied, so that you can
+        compare the printed table with an independent calculation.
+
+        Returns:
+            A pandas or Polars data frame, from the same library as the data. For a
+            figure, the data that its package stored with the plot.
+
+        Raises:
+            TabularReportError: If the report holds a figure without data.
         """
         if self._figure is not None:
             if self._figure.frame is None:
@@ -996,19 +1144,32 @@ class Report:
         format: Literal["rtf", "docx", "pdf", "html", "md"] | None = None,
         data: bool | str | os.PathLike[str] = False,
     ) -> Report:
-        """Write one or more files. The ending decides the format.
+        """Write the report to one or more files.
 
-        Everything is made before the first file is written, so an error leaves no
-        half-finished files.
+        The file extension sets the format. All files are created before the first one
+        is written, so an error never leaves incomplete files behind.
 
         Args:
-            files: File names ending in ``.pdf``, ``.docx``, ``.rtf``, ``.md`` or
-                ``.html``. Or an open file in memory, together with ``format=``.
-            format: Needed only for a file in memory, or for a name with another ending.
-            data: ``True`` also writes the printed values, to check the table with a
-                program: ``t.csv`` beside ``t.pdf``. Or another place and kind:
-                ``"qc/t.csv"``, ``"qc/t.parquet"`` or ``"qc/t.json"``. Default:
-                ``False``.
+            files: File names that end in ``.pdf``, ``.docx``, ``.rtf``, ``.md`` or
+                ``.html``, or binary file objects such as ``io.BytesIO()``. Existing
+                files are overwritten. The folder must exist.
+            format: The file format. Required for a file object, and for a name with
+                another extension. If omitted, the extension decides.
+            data: Whether to save the printed values as well, for checking the table.
+
+                - ``False``: do not save them.
+                - ``True``: save a CSV file next to each file, with the same name:
+                  ``t.csv`` for ``t.pdf``.
+                - A file name ending in ``.csv``, ``.parquet`` or ``.json``: save them
+                  there.
+
+        Returns:
+            The same report, so that the chain can continue.
+
+        Raises:
+            TabularReportError: If the extension is unknown, if the folder does not
+                exist, or if a file cannot be written, for example because it is open in
+                Word.
         """
         _save([self], files, format, data, numbered=False)
         return self
@@ -1022,7 +1183,7 @@ def figure(
     | os.PathLike[str]
     | bytes
     | SupportsReport
-    | Sequence[Any],
+    | Sequence[Figure | Axes | ggplot | str | os.PathLike[str] | bytes],
     *,
     width: float | None = None,
     height: float | None = None,
@@ -1031,33 +1192,47 @@ def figure(
     dpi: float = 300,
     alt: str | None = None,
 ) -> Report:
-    """Put a plot or a picture on a page, with titles, notes and page lines around it.
+    """Create a report from a plot or an image.
 
-    What comes back is a report, so the steps are the same as for a table::
+    The figure is placed on a page with titles, footnotes, and a page header and footer,
+    like a table::
 
         tr.figure(plot).title("Figure 1").footnote("A note.").save("figure.pdf")
 
-    ``.title()``, ``.footnote("text")``, ``.page()``, ``.pipe()``, ``.save()`` and
-    ``.style()`` with ``part=`` work on it. The other steps are for tables.
+    ``title()``, ``footnote()`` without a target, ``page()``, ``pipe()`` and ``save()``
+    work on a figure. ``style()`` works with ``part="title"``, ``"footnote"``,
+    ``"page_header"`` and ``"page_footer"``.
 
-    A plot is drawn when the file is made, at the size that it has on the page, so its
-    letters keep their size.
+    A plot is drawn when the file is saved, at its final size on the page, so that the
+    font sizes of the plot are kept.
 
     Args:
-        plot: A matplotlib figure or its axes, as pandas and seaborn make them too. A
-            plotnine plot. The name of a PNG or JPEG file, or its bytes. Or a list of
-            these, for one page each with the same titles.
-        width: In inches. Default: as large as fits on the page. The height follows, so
-            the plot keeps its shape.
-        height: In inches. With both, the plot gets a new shape. Default: follows from
-            the width.
-        align: Where the plot stands between the margins. Default: ``"center"``.
-        valign: Where it stands between the titles and the notes. Default:
-            ``"middle"``.
-        dpi: How many dots an inch has. A picture from a file stays as it is. Default:
-            ``300``.
-        alt: What the plot shows, in words, for people who cannot see it. Default: the
-            titles.
+        plot: What to place on the page.
+
+            - A matplotlib figure or axes, which includes the plots of pandas and
+              seaborn.
+            - A plotnine plot.
+            - The path of a PNG or JPEG file, or its content as ``bytes``.
+            - A list of these. Each one is placed on its own page, under the same
+              titles.
+        width: Width in inches. If only one of ``width`` and ``height`` is given, the
+            other one keeps the proportions. Default: the largest size that fits on the
+            page.
+        height: Height in inches. If both are given, a plot is redrawn with these
+            proportions. Default: follows from ``width``.
+        align: Horizontal position between the margins.
+        valign: Vertical position between the titles and the footnotes.
+        dpi: Resolution of a plot in dots per inch. An image file keeps its own
+            resolution.
+        alt: Alternative text that describes the figure, for readers who cannot see it.
+            Default: the titles.
+
+    Returns:
+        A report that holds the figure.
+
+    Raises:
+        TabularReportError: If ``plot`` is not one of these kinds, if a file cannot be
+            read, or if a size is not positive.
     """
     held, said = _direct.unpacked(plot, _direct.FIGURE)
     alt = said.get("alt") if alt is None else alt
@@ -1095,19 +1270,24 @@ def save(
     format: Literal["rtf", "docx", "pdf", "html", "md"] | None = None,
     data: bool | str | os.PathLike[str] = False,
 ) -> None:
-    """Write several tables and figures to one file: ``tr.save([a, b], "all.docx")``.
+    """Save several reports to one file.
 
-    Each one starts a page, and keeps its own paper, font, titles and notes. The
-    page numbers go on from table to table.
+    Each report starts on a new page and keeps its own paper, font, titles and
+    footnotes. Page numbers run through the whole file.
 
     Args:
-        reports: The reports, in the order of the file. A result of another package
-            that knows how it is printed can stand among them.
-        files: As in ``Report.save()``.
-        format: As in ``Report.save()``.
-        data: As in ``Report.save()``, with one file for each table: ``all-1.csv`` and
-            ``all-2.csv`` beside ``all.docx``. The number is the place in the list. A
-            figure has no such file. Default: ``False``.
+        reports: The tables and figures, in the order of the file. Results of other
+            packages are accepted if they define ``__tabular_report__()``.
+        files: File names or binary file objects, as in ``Report.save()``. Several names
+            save the same reports in several formats.
+        format: The file format, as in ``Report.save()``.
+        data: Whether to save the printed values as well, as in ``Report.save()``. Each
+            table gets its own file, numbered by its position in the list: ``all-1.csv``
+            and ``all-2.csv`` for ``all.docx``.
+
+    Raises:
+        TabularReportError: If ``reports`` is not a list of reports, if the extension is
+            unknown, or if a file cannot be written.
     """
     if (
         not isinstance(reports, Sequence)

@@ -2,13 +2,15 @@
 
 ## See also
 
-- [Your first report](../guide/start.md), step by step.
 - [`Report.save`](save.md) writes the report to files.
-- [Tables from `great_tables`](../guide/great-tables.md).
+- [`figure`](figure.md) creates a report from a plot.
+- [Your first report](../guide/start.md) in the guide.
 
 ## Examples
 
-A list of names prints the columns as they are called in the data:
+### Choose the columns
+
+A list prints the columns in this order, under their own names:
 
 ```python
 import polars as pl
@@ -19,14 +21,42 @@ scores = pl.DataFrame({"team": ["Red", "Blue"], "won": [7, 4], "lost": [2, 5]})
 tr.Report(scores, columns=["team", "won"])
 ```
 
-In a terminal, or with `print()`, the report is text. The last line lists the columns that are not
-shown, so a forgotten one is easy to see:
+A dictionary also sets the labels:
+
+```python
+tr.Report(scores, columns={"team": "Team", "won": "Games won", "lost": "Games lost"})
+```
+
+Without `columns`, every column is printed:
+
+```python
+tr.Report(scores)
+```
+
+### Use the labels of a pandas data frame
+
+Labels stored in `df.attrs["labels"]`, for example from a SAS file, are used if you give no others:
+
+```python
+import pandas as pd
+
+ages = pd.DataFrame({"SEX": ["Female", "Male"], "AGE": [74.6, 75.9]})
+ages.attrs["labels"] = {"SEX": "Sex", "AGE": "Mean age (years)"}
+
+tr.Report(ages)
+```
+
+### Print a report in a terminal
+
+`print()` gives the table as text. The last line lists the columns that are not printed:
 
 ```python
 print(tr.Report(scores, columns={"team": "Team", "won": "Won"}))
 ```
 
-A `great_tables` table keeps its own look:
+### Use a `great_tables` table
+
+The table keeps its own style:
 
 ```python
 from great_tables import GT
@@ -34,21 +64,27 @@ from great_tables import GT
 tr.Report(GT(scores, rowname_col="team").tab_header("Two teams"))
 ```
 
+### When a column does not exist
+
+The message suggests the closest name:
+
+```{.python .error}
+tr.Report(scores, columns=["team", "wins"])
+```
+
 ## For authors of other packages
 
-This part is for people who write a package that makes tables or plots. Users do not need it.
-
-Give your result a method with the name `__tabular_report__`. Then a user can write
-`tr.Report(result)`, and nothing has to be taken out of the result by hand. The method returns
-a data frame, a `great_tables` table, or a finished report that you made with `tr.Report()`. It
-can also return a tuple: the table, and a dictionary with what your result knows about itself.
+This section is for authors of packages that produce tables or plots. A result of your package can be
+passed to `tr.Report()` directly if its class defines the method `__tabular_report__()`. The method
+returns a data frame, a `great_tables` table or a finished report. It can also return a tuple of the
+table and a dictionary of settings:
 
 ```python
 import pandas as pd
 
 
 class SexTable:
-    """A result as another package can make it."""
+    """A result as another package can define it."""
 
     def __tabular_report__(self):
         counts = pd.DataFrame({"sex": ["Female", "Male"], "placebo": ["53", "33"]})
@@ -63,27 +99,24 @@ class SexTable:
 tr.Report(SexTable())
 ```
 
-Every setting can be left out:
+All settings are optional:
 
-| Setting | What it holds | It is the same as |
+| Setting | Type | Same as |
 |---|---|---|
-| `titles` | a list of texts | `.title("...")` |
-| `footnotes` | a list of texts | `.footnote("...")` |
-| `keep_together` | `True` or `False` | `.page(keep_together=True)` |
-| `repeat_groups` | `True`, `False` or a text such as `"(cont.)"` | `.page(repeat_groups=...)` |
-| `columns` | a dictionary of names and labels, for a data frame | `tr.Report(columns=...)` |
+| `titles` | `list[str]` | `.title("...")` |
+| `footnotes` | `list[str]` | `.footnote("...")` |
+| `keep_together` | `bool` | `.page(keep_together=True)` |
+| `repeat_groups` | `bool` or `str` | `.page(repeat_groups="(cont.)")` |
+| `columns` | `dict`, for a data frame | `tr.Report(columns=...)` |
 
-If you return a finished report, the settings beside it win over what the report says, and
-`tr.Report(result, columns=...)` wins over both. `tr.save([result, report], "all.pdf")` takes
-your result too.
+The settings are applied first, so the user can still change them: `.title()` replaces your titles, and
+`.footnote()` adds a footnote. If you return a finished report, the settings override those of the
+report. In titles and footnotes, write [curly brackets](../guide/placeholders.md) twice.
 
-The settings come first, so the steps of the user change them as usual: `.title()` replaces
-your titles, and `.footnote()` adds a note. In titles and notes, [curly
-brackets](../guide/placeholders.md) are written twice.
+`tr.figure(result)` calls the same method, which then returns a matplotlib figure or a list of them. Its
+settings are `titles`, `footnotes` and `alt`. If the result has an attribute `frame` with the data behind
+the plot, `.save(..., data=True)` writes it.
 
-`tr.figure(result)` calls the same method. There it returns a matplotlib figure, or a list of
-them for one page each. Its settings are `titles`, `footnotes` and `alt`, the plot in words. If
-your result has an attribute `frame` with the numbers behind the plot, `.save(..., data=True)`
-writes them.
+!!! note "Not final"
 
-The name of the method and the settings can still change until version 1.0.
+    The name of the method and its settings may change before version 1.0.

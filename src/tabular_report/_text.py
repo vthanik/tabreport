@@ -31,7 +31,24 @@ class Markdown(str):
 
 
 def markdown(text: str) -> Markdown:
-    """Read a text as Markdown, such as ``tr.markdown("**bold** and x^2^")``."""
+    """Mark a string so that its Markdown syntax is printed as formatting.
+
+    All other text is printed exactly as written, so that a value such as ``p*`` in the
+    data is never changed. Use the result as a title, footnote, label or cell value.
+
+    Args:
+        text: Text with Markdown syntax.
+
+            - ``**text**``: bold
+            - ``*text*``: italic
+            - ``x^2^``: superscript
+            - ``H~2~O``: subscript
+            - ``~~text~~``: strikethrough
+            - ``[text](https://example.com)``: link
+
+    Returns:
+        The marked string. It behaves like an ordinary ``str``.
+    """
     return Markdown(text)
 
 

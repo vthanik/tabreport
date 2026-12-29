@@ -1,29 +1,37 @@
 # API reference
 
-Everything that the package can do, in the order in which you write a report. Each name opens
-a page with its parameters and with examples that you can copy.
+Every function and method of the package, in the order in which you write a report. Each page has
+the full signature, the parameters, and examples to copy.
 
 {{boxes}}
 
-## The signs in the code
+## Types of values
 
-You do not need to know Python well. These are the only signs that you meet in the examples.
+The parameter lists use the names that Python itself uses.
 
-| You see | It means |
-|---|---|
-| `"Placebo"` | A text. It always stands in quotation marks |
-| `["age", "sex"]` | A list. The order counts |
-| `{"age": "Age, years"}` | A dictionary. On the left the name in your data, on the right what you want for it |
-| `(font_size=9)` | A parameter with its value. A parameter that you leave out keeps its default |
-| `.title("Table 1")` | A step. The dot joins it to the report before it |
-| `True`, `False` | Yes and no, without quotation marks |
-| `None` | Not given. The setting stays as it is |
-| `# a note` | A note for people. Python does not read it |
+| Type | What you write | Example |
+|---|---|---|
+| `str` | Text, always in quotation marks | `"Placebo"` |
+| `int`, `float` | A whole number, or a number with decimals | `9`, `0.5` |
+| `bool` | Yes or no, without quotation marks | `True`, `False` |
+| `list` | Several values in order | `["age", "sex"]` |
+| `dict` | Pairs of a key and a value | `{"age": "Age (years)"}` |
+| `None` | No value. As a default, it means that the current setting is kept | `None` |
+| `DataFrame` | A table from pandas or Polars | `pd.read_csv("adsl.csv")` |
+| `Path` | A file name as an object of `pathlib` | `Path("out") / "table.pdf"` |
+| function | The name of a function, without parentheses, or a `lambda` | `lambda df: df["n"] > 10` |
 
-## How a page is built
+`list[str]` is a list of strings. Where the signature says `Mapping` or `Sequence`, write a `dict` or a
+`list`. In a signature, every parameter after `*` must be given by name: `.page(font_size=9)`.
 
-1. **The call**: all parameters with their defaults. You write only those that you want to change.
-2. **Parameters**: what each one does, and which kind of value it takes.
-3. **Returns**: what you get back.
-4. **See also**: pages that go together with this one.
-5. **Examples**: code to copy, and right below it what the code makes.
+## Methods return a new report
+
+Each method of [`Report`](report.md) returns a new report and leaves the original unchanged. Chain
+the calls, or assign the result:
+
+```python
+import tabular_report as tr
+
+report = tr.Report(tr.data.demographics(), columns=["stat_label", "placebo"])
+report = report.title("Demographics")
+```

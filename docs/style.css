@@ -140,8 +140,8 @@
 .md-typeset .call .source { float: right; }
 
 /* The page of a function: a band for its parameters and for what comes back */
-.md-typeset :is(h2#parameters, h2#returns, h2#see-also) { margin: 1.6em 0 .6em; padding: .25em .6em; background: var(--md-code-bg-color); font-size: .8rem; font-weight: 700; }
-.md-typeset :is(h2#parameters, h2#returns, h2#see-also) ~ :is(p, ul, .parameters) { margin-left: 1rem; }
+.md-typeset :is(h2#parameters, h2#returns, h2#raises, h2#see-also) { margin: 1.6em 0 .6em; padding: .25em .6em; background: var(--md-code-bg-color); font-size: .8rem; font-weight: 700; }
+.md-typeset :is(h2#parameters, h2#returns, h2#raises, h2#see-also) ~ :is(p, ul, .parameters) { margin-left: 1rem; }
 .md-typeset h2#examples { border-bottom: 1px solid var(--hair); padding-bottom: .25em; font-size: 1rem; font-weight: 700; }
 .md-typeset h2#examples ~ :is(p, ul, .parameters) { margin-left: 0; }
 

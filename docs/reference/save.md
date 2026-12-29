@@ -1,14 +1,14 @@
-This saves one table. To put several tables into one file, use [`tr.save()`](save_all.md).
-
 {{signature}}
 
 ## See also
 
-- [`save`](save_all.md) puts several tables into one file.
-- [`Report.frame`](frame.md) gives the printed values.
+- [`save`](save_all.md) writes several reports to one file.
+- [`Report.frame`](frame.md) returns the printed values as a data frame.
 - [Files](../guide/files.md) in the guide.
 
 ## Examples
+
+### Save one table in several formats
 
 ```python
 from pathlib import Path
@@ -16,17 +16,27 @@ from pathlib import Path
 import tabular_report as tr
 
 report = tr.Report(tr.data.demographics()).title("Demographics")
-report.save("demo.docx", Path("demo.pdf"))
+report.save("demo.docx", "demo.rtf", Path("demo.pdf"))
 ```
 
-The printed values as a CSV file beside it, `demo.csv`, to [check the
-table](../guide/files.md#the-printed-values-to-check-the-table):
+### Save the printed values for checking
+
+This also writes `demo.csv`:
 
 ```python
 report.save("demo.rtf", data=True)
 ```
 
-A web app can send the file without writing it to the disk:
+A file name sets another place or format:
+
+```python
+report.save("demo.rtf", data="demo-values.json")
+```
+
+### Write to memory
+
+A web application can send the file without writing it to disk. A file object has no extension, so
+`format` is required:
 
 ```python
 import io
@@ -34,4 +44,10 @@ import io
 buffer = io.BytesIO()
 report.save(buffer, format="pdf")
 print(buffer.getvalue()[:8])
+```
+
+### When the extension is unknown
+
+```{.python .error}
+report.save("demo.xlsx")
 ```

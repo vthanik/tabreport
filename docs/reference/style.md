@@ -2,13 +2,13 @@
 
 ## See also
 
-- [`journal`](journal.md) is a finished look.
+- [`Report.page`](page.md) sets the font, lines and stripes of the whole table.
+- [`journal`](journal.md) applies a complete style for journal articles.
 - [Styling](../guide/styling.md) in the guide.
-- [Add a blank line](../guide/groups.md#add-a-blank-line) between groups of rows.
 
 ## Examples
 
-Rows, columns and formats:
+### Style a row
 
 ```python
 import polars as pl
@@ -23,44 +23,106 @@ scores = pl.DataFrame(
         "2024": [None, 8.5, -9.0, -0.5],
     }
 )
+report = tr.Report(scores)
 
-(
-    tr.Report(scores)
-    .style(columns=["2022", "2023", "2024"], format=".1f", missing="n/a")
-    .style(rows={"country": "All"}, bold=True, border_top="0.5pt solid black")
+report.style(rows={"country": "All"}, bold=True, border_top="0.5pt solid black")
+```
+
+A list selects several values, and a condition selects rows by calculation:
+
+```python
+report.style(rows={"country": ["Austria", "Chile"]}, italic=True).style(
+    rows=pl.col("2022") < 0, color="firebrick"
 )
 ```
 
-Cells by their own values, in all number columns with one step:
+With pandas, write the condition as a function: `rows=lambda df: df["2022"] < 0`.
+
+### Format numbers and missing values
+
+`format` takes a Python format string or a function. Both apply to whole columns:
 
 ```python
-(
-    tr.Report(scores)
-    .style(cells=cs.numeric() < 0, color="red")
-    .style(cells=cs.numeric().is_null(), background="lightgray")
+report.style(columns=["2022", "2023", "2024"], format=".1f", missing="n/a")
+```
+
+```python
+report.style(columns="country", format=str.upper)
+```
+
+### Style cells by their own values
+
+`cells` tests every value in the selected columns:
+
+```python
+report.style(cells=cs.numeric() < 0, color="red").style(
+    cells=cs.numeric().is_null(), background="lightgray"
 )
 ```
 
-With pandas, give `cells=` a function: `cells=lambda df: df[["2022", "2023"]] < 0`.
+With pandas: `cells=lambda df: df[["2022", "2023"]] < 0`.
 
-More space above and below the text, in points:
+### Style the column labels and the title
 
 ```python
-tr.Report(scores).style(padding={"top": 3, "bottom": 3})
+report.title("Scores").style(part="header", background="navy", color="white").style(
+    part="title", align="left", font="Arial", font_size=12
+)
 ```
 
-The column headers:
+### Draw borders
+
+`"1pt"` is a solid, nearly black line. Add a line style and a color for another one:
 
 ```python
-tr.Report(scores).style(part="header", background="navy", color="white")
-```
-
-A box around each cell of a row. `"1pt"` alone is a solid, nearly black line, and
-`"1pt dashed navy"` also says the kind and the colour. The
-[guide](../guide/styling.md#borders) shows them all:
-
-```python
-tr.Report(scores).style(rows={"country": "All"}, border="1pt").style(
+report.style(rows={"country": "All"}, border="1pt").style(
     rows={"country": "Belgium"}, border_bottom="1pt dashed navy"
 )
+```
+
+The [guide](../guide/styling.md#borders) shows every line style.
+
+### Set alignment, width and spacing
+
+```python
+report.style(columns="country", width=2, align="right").style(
+    padding={"top": 3, "bottom": 3}
+)
+```
+
+### Indent rows
+
+`indent_by` names a column of the data that holds the level of each row:
+
+```python
+events = tr.data.adverse_events().head(5)
+
+tr.Report(events, columns={"term": "Class and term", "placebo": "Placebo"}).style(
+    columns="term", indent_by="indent_level"
+)
+```
+
+### Align different kinds of numbers separately
+
+Without `align_by`, the numbers of a column share one decimal point. Here means and ranges are
+aligned on their own:
+
+```python
+stats = pl.DataFrame(
+    {
+        "stat": ["Mean (SD)", "Range", "Mean (SD)", "Range"],
+        "kind": ["mean", "range", "mean", "range"],
+        "placebo": ["75.2 (8.59)", "52, 89", "124.6 (9.1)", "98, 151"],
+    }
+)
+
+tr.Report(stats, columns=["stat", "placebo"]).style(
+    columns="placebo", align="decimal", align_by="kind"
+)
+```
+
+### When a property does not fit the part
+
+```{.python .error}
+report.style(part="title", width=3)
 ```

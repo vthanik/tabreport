@@ -2,32 +2,42 @@
 
 ## See also
 
-- [`Report.split_by`](split_by.md) starts a new page for each value.
-- [Pages](../guide/pages.md) in the guide shows what each parameter does to the page.
+- [`Report.split_by`](split_by.md) starts a new page for each value of a column.
+- [`Report.style`](style.md) changes single cells, columns and rows.
+- [Page layout](../guide/pages.md) in the guide shows the pages that these settings make.
 
 ## Examples
 
-Paper, font and page header:
+### Set the paper and the font
 
-```python
+```{.python .pages}
 import tabular_report as tr
 
 demo = tr.data.demographics()
 report = tr.Report(demo, columns=["stat_label", "placebo", "drug_50", "drug_100"])
 
+report.page(size="a4", orientation="portrait", margins=0.75, font="Arial", font_size=9)
+```
+
+### Add a page header and footer
+
+A list prints several lines. [Placeholders](../guide/placeholders.md) such as `{page}` are filled in
+when the file is saved:
+
+```{.python .pages}
 report.page(
-    size="a4",
-    orientation="portrait",
-    font="Arial",
-    font_size=9,
-    page_header={"left": "Draft", "right": "Page {page} of {npages}"},
+    page_header={"left": ["Study ABC-123", "Draft"], "right": "Page {page} of {npages}"},
+    page_footer={"left": "Confidential"},
 )
 ```
 
-`{page}` and the other [words in curly brackets](../guide/placeholders.md) are explained in
-the guide.
+### Draw lines and stripes
 
-Lines and stripes:
+```python
+report.page(lines="grid")
+```
+
+A dictionary changes single lines and keeps the others:
 
 ```python
 report.page(
@@ -35,28 +45,80 @@ report.page(
 )
 ```
 
-A table as wide as the page:
+### Set the width, height and position of the table
 
 ```python
-report.page(full_width=True, lines="grid")
+report.page(full_width=True, row_height=20)
 ```
 
-A wide table in two parts, each with the first column:
+`place` moves a narrow table, and `spacing` sets the empty lines around each part:
 
-```python
+```{.python .pages}
+report.title("Demographics").page(place="left", spacing={"title": (0, 2)})
+```
+
+### Start a new page after a number of rows
+
+`keep_together=True` moves a group to the next page instead of splitting it:
+
+```{.python .pages}
+report.groups("variable").page(rows_per_page=12, keep_together=True)
+```
+
+`keep_rows` allows a split if enough rows of the group stay on both pages. `repeat_groups` sets the
+text behind the repeated heading:
+
+```{.python .pages}
+report.groups("variable").page(
+    rows_per_page=8,
+    keep_together=True,
+    keep_rows={"before": 2, "after": 2},
+    repeat_groups="(cont.)",
+)
+```
+
+### Split a wide table
+
+Each panel starts with the first column, or with those in `repeat_columns`:
+
+```{.python .pages}
 report.title("Demographics").page(panels=2, continuation="(continued)")
 ```
 
-A page that ends only between two groups, with at most 20 rows:
+A list names the columns of each panel:
 
 ```python
-report.groups("variable").page(rows_per_page=20, keep_together=True)
+report.page(panels=[["placebo"], ["drug_50", "drug_100"]], repeat_columns="stat_label")
 ```
 
-Other words after the heading of a group that goes on over the next page:
+### Choose the footnote marks
 
 ```python
-report.groups("variable").page(repeat_groups="(cont.)")
+report.footnote("Active treatment.", columns=["drug_50", "drug_100"]).page(
+    footnote_marks="symbols"
+)
 ```
 
-The [guide](../guide/pages.md) shows the pages that these settings make.
+### Use a decimal comma
+
+```python
+import pandas as pd
+
+german = pd.DataFrame({"Land": ["Wien", "Graz"], "Wert": ["1,234", "12,5"]})
+
+tr.Report(german).page(decimal_mark=",")
+```
+
+### Print a table without rows
+
+```python
+tr.Report(demo.head(0), columns=["stat_label", "placebo"]).page(
+    empty_text="No subjects met the criteria."
+)
+```
+
+### When a value is not allowed
+
+```{.python .error}
+report.page(size="A4")
+```

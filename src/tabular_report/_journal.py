@@ -8,13 +8,20 @@ _LINE = "0.5pt solid black"
 
 
 def journal(report: Report) -> Report:
-    """The look of a table in a journal article: ``.pipe(tr.journal)``.
+    """Apply the usual style of tables in journal articles.
 
-    Portrait, Times New Roman in 10 pt, titles on the left, black horizontal lines
-    and no others, no page header or footer. Numbers are centred by the cell and
-    not lined up with spaces. A step after it can change each of these.
+    The page is in portrait orientation, without a page header or footer, in Times New
+    Roman 10 pt. Titles are aligned left, the table has black horizontal lines only, and
+    numbers are centered. Later methods in the chain can change each of these settings.
 
-    Journals differ in small things, so read the rules of yours.
+    Journals differ in detail, so check the instructions of the journal you submit to.
+
+    Args:
+        report: The report to style. Usually supplied by ``Report.pipe()``:
+            ``report.pipe(tr.journal)``.
+
+    Returns:
+        A new report with the style applied.
     """
     lines = dict.fromkeys(("top", "header", "bottom", "spanner"), _LINE)
     return (

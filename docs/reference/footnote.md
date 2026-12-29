@@ -2,26 +2,64 @@
 
 ## See also
 
-- [`Report.title`](title.md) for the lines above the table.
+- [`Report.title`](title.md) sets the text above the table.
+- [`Report.page`](page.md) sets the kind of marks with `footnote_marks`.
 - [Titles and notes](../guide/notes.md) in the guide.
 
 ## Examples
 
-Text alone is a line below the table. With a place, the note gets a mark:
+### Add a plain line
 
 ```python
 import tabular_report as tr
 
-demo = tr.data.demographics()
-columns = {"stat_label": "Statistic", "placebo": "Placebo", "Total": "Total"}
+demo = tr.data.demographics().head(7)
+report = tr.Report(
+    demo, columns={"stat_label": "Statistic", "placebo": "Placebo", "Total": "Total"}
+)
 
-(
-    tr.Report(demo, columns=columns)
-    .footnote("Source: the public CDISC pilot study.")
-    .footnote("All arms together.", columns="Total")
-    .footnote("SD = standard deviation.", rows={"stat_label": "Mean (SD)"})
+report.footnote("Source: the public CDISC pilot study.")
+```
+
+### Mark a column or a row
+
+The marks are assigned in the order in which they appear in the table:
+
+```python
+report.footnote("All treatment groups together.", columns="Total").footnote(
+    "SD, standard deviation.", rows={"stat_label": "Mean (SD)"}
 )
 ```
 
-`own_page=True` prints long notes on a page after the table. The
-[guide](../guide/notes.md#long-notes-on-a-page-of-their-own) shows such a page.
+With both `rows` and `columns`, the mark is printed in the cell where they meet:
+
+```python
+report.footnote(
+    "Subjects with a recorded age.", rows={"stat_label": "n"}, columns="placebo"
+)
+```
+
+### Mark a heading
+
+`spanner` marks a [spanning heading](spanners.md), and `part` marks other parts of the table:
+
+```python
+(
+    report.groups("variable")
+    .spanners({"Treatment": ["placebo", "Total"]})
+    .footnote("Subjects as treated.", spanner="Treatment")
+    .footnote("At the first visit.", part="group")
+)
+```
+
+### Print long footnotes on their own page
+
+```{.python .pages}
+report.footnote("A long explanation of the methods.", own_page=True)
+```
+
+### When the target does not exist
+
+```{.python .error}
+report.footnote("All groups together.", columns="total")
+```

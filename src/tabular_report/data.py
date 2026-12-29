@@ -1,4 +1,4 @@
-"""Small example tables, made from the public CDISC pilot study."""
+"""Small example tables from the public CDISC pilot study."""
 
 from __future__ import annotations
 
@@ -6,11 +6,15 @@ import csv
 import io
 from importlib.resources import files
 from importlib.util import find_spec
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import narwhals as nw
 
 from ._errors import InputError
+
+if TYPE_CHECKING:
+    import pandas as pd
+    import polars as pl
 
 __all__ = [
     "adverse_events",
@@ -32,21 +36,50 @@ def _read(name: str, whole: tuple[str, ...] = ()) -> Any:
     raise InputError("The example tables need pandas or Polars. Install one of them.")
 
 
-def demographics() -> Any:
-    """Age, sex and race by treatment arm. One row for each row of the table."""
+def demographics() -> pd.DataFrame | pl.DataFrame:
+    """Return age, sex and race by treatment group.
+
+    Each row is one row of the printed table: a statistic such as the mean age, or a
+    category such as female.
+
+    Returns:
+        A data frame with the columns ``variable``, ``stat_label``, ``placebo``,
+        ``drug_50``, ``drug_100`` and ``Total``. It is a pandas data frame if pandas is
+        installed, otherwise a Polars one.
+    """
     return _read("demographics")
 
 
-def adverse_events() -> Any:
-    """Adverse events by system organ class and preferred term."""
+def adverse_events() -> pd.DataFrame | pl.DataFrame:
+    """Return adverse events by system organ class and preferred term.
+
+    Each row is a system organ class or one of its preferred terms, with the number and
+    percentage of subjects in each treatment group.
+
+    Returns:
+        A data frame. ``term`` holds the text, ``soc`` the class it belongs to, and
+        ``indent_level`` is 0 for a class and 1 for a term.
+    """
     return _read("adverse_events", ("indent_level", "n_total", "soc_n"))
 
 
-def vital_signs() -> Any:
-    """Blood pressure and pulse by visit and treatment arm."""
+def vital_signs() -> pd.DataFrame | pl.DataFrame:
+    """Return blood pressure and pulse by visit and treatment group.
+
+    Each row is one statistic of one vital sign at one visit.
+
+    Returns:
+        A data frame with ``param`` and ``visit`` as grouping columns.
+    """
     return _read("vital_signs")
 
 
-def blood_pressure_by_sex() -> Any:
-    """Blood pressure by sex, visit and treatment arm."""
+def blood_pressure_by_sex() -> pd.DataFrame | pl.DataFrame:
+    """Return blood pressure by sex, visit and treatment group.
+
+    Each row is one statistic of one parameter at one visit, for one sex.
+
+    Returns:
+        A data frame. ``sex_n`` holds the number of subjects of each sex.
+    """
     return _read("blood_pressure_by_sex", ("sex_n",))
