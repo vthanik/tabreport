@@ -17,10 +17,14 @@ _KINDS: dict[str, tuple[Callable[[Any], bool], str]] = {
     "titles": _TEXTS,
     "footnotes": _TEXTS,
     "keep_together": (lambda value: isinstance(value, bool), "True or False"),
+    "repeat_groups": (
+        lambda value: isinstance(value, bool | str),
+        "True, False or text",
+    ),
     "columns": (lambda value: isinstance(value, Mapping), "a dictionary"),
     "alt": (lambda value: isinstance(value, str), "text"),
 }
-TABLE = ("titles", "footnotes", "keep_together", "columns")
+TABLE = ("titles", "footnotes", "keep_together", "repeat_groups", "columns")
 FIGURE = ("titles", "footnotes", "alt")
 """What a result can say about itself."""
 

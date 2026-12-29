@@ -98,6 +98,10 @@ class Band:
     height: float
     blank: bool = False
     keep: bool = False
+    under: tuple[Band, ...] = ()
+    """What is printed again above this row if it starts a page."""
+    heads: bool = False
+    """The next row is part of what this row names, so they stand together."""
     inset: bool = False
     """The rule below each box is as wide as the room for its text."""
 
@@ -146,7 +150,7 @@ def lay_out(table: Table) -> Layout:
         return tuple(_spans([_band(row, edges, table, least) for row in done]))
 
     first, later = head(table.panel > 0), head(True)
-    body = _spans([_band(row, edges, table, least) for row in table.body])
+    body = _spans(_nested(table, edges, least))
     top, right, bottom, left = (m / 20 for m in page.margin_twips)
     width, height = (t / 20 for t in page.twips)
     # A table that is too wide starts at the margin, so nothing is lost on the left.
@@ -249,7 +253,23 @@ def _band(row: Row, edges: Sequence[float], table: Table, least: float) -> Band:
         )
     least = least if row.height is None else row.height
     height = max(least, *(box.height for box in boxes if box.rows == 1), 0.0)
-    return Band(tuple(boxes), height, row.kind == "blank", row.keep, inset(row))
+    return Band(tuple(boxes), height, row.kind == "blank", row.keep, inset=inset(row))
+
+
+def _nested(table: Table, edges: Sequence[float], least: float) -> list[Band]:
+    """The rows of the body, each with the headings that a new page repeats."""
+    known: dict[int, Band] = {}
+    out = []
+    for row, after in zip(table.body, (*table.body[1:], None), strict=True):
+        for one in row.under:
+            if id(one) not in known:
+                known[id(one)] = _band(one, edges, table, least)
+        band = _band(row, edges, table, least)
+        deeper = after is not None and len(after.under) > len(row.under)
+        heads = deeper and not band.blank
+        under = tuple(known[id(one)] for one in row.under)
+        out.append(replace(band, keep=band.keep or heads, heads=heads, under=under))
+    return out
 
 
 def _spans(bands: list[Band]) -> list[Band]:
@@ -283,7 +303,11 @@ def _inside(band: Band, over: Box, first: bool, last: bool) -> Band:
 
 
 def _pages(rows: Sequence[Band], room: float) -> list[tuple[Band, ...]]:
-    """Rows by page. A row that ``keep`` marks stands with the next row."""
+    """Rows by page. A row that ``keep`` marks stands with the next row.
+
+    A page that starts inside a group has the headings of the group first. They are
+    left out if they leave no room for a row.
+    """
     needed = max(_smallest(row) for row in rows)
     if needed > room + 1e-6:
         raise InputError(
@@ -294,13 +318,22 @@ def _pages(rows: Sequence[Band], room: float) -> list[tuple[Band, ...]]:
     pages: list[tuple[Band, ...]] = []
     current: list[Band] = []
     left = room
+    again = 0
 
     def turn() -> None:
-        nonlocal current, left
+        nonlocal current, left, again
         while current and current[-1].blank:
             current.pop()
         pages.append(tuple(current))
-        current, left = [], room
+        current, left, again = [], room, 0
+
+    def begin(row: Band) -> None:
+        """Print the headings again that are still open above ``row``."""
+        nonlocal left, again
+        if not current and _height(row.under) + _smallest(row) <= room:
+            current.extend(row.under)
+            again = len(row.under)
+            left -= _height(row.under)
 
     def put(row: Band) -> None:
         nonlocal left
@@ -317,19 +350,25 @@ def _pages(rows: Sequence[Band], room: float) -> list[tuple[Band, ...]]:
             end += 1
         block = rows[i:end]
         i = end
-        height = sum(row.height for row in block)
-        if height > left + 1e-6 and current:
+        if _height(block) > left + 1e-6 and current:
             turn()
-        for after, row in zip((*block[1:], None), block, strict=True):
-            # The last row of a block longer than a page does not stand alone.
-            ends = len(block) > 2 and after is block[-1]
-            needed = row.height + (after.height if ends and after else 0)
-            if needed > left + 1e-6 and current:
+        for k, row in enumerate(block):
+            begin(row)
+            # The last row of a block longer than a page does not stand alone, and no
+            # heading does.
+            stop = k + 1
+            while block[stop - 1].heads:
+                stop += 1
+            stop += len(block) > 2 and k == len(block) - 2 and not row.heads
+            needed = _height(block[k:stop])
+            if needed > left + 1e-6 and len(current) > again:
                 turn()
+                begin(row)
             while row.height > left + 1e-6:
                 part, row = _split(row, left)
                 put(part)
                 turn()
+                begin(row)
             put(row)
     if current or not pages:
         turn()

@@ -114,6 +114,9 @@ class Settings:
     """Rows of a block before and after a page break in it. None: no break in it."""
     rows_per_page: int | None = None
     continuation: str = ""
+    repeat_groups: bool | str | None = None
+    """The headings of a group again on the next page, or the words after them. None:
+    if the table has rows for its groups."""
     panels: int | tuple[tuple[str, ...], ...] = 1
     """How many sets of columns, or the columns of each."""
     repeat_columns: tuple[str, ...] | None = None

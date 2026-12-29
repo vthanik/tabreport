@@ -32,6 +32,7 @@ from ._model import (
     Table,
     Text,
 )
+from ._nesting import blanks, continued, parents, words
 from ._picture import drawn
 from ._resolve import together
 from ._settings import Settings
@@ -404,6 +405,7 @@ class _Sheet:
             body = [row for tag, row in made if tag == "tbody"]
             if says.keep_together:
                 body = self.grouped(body)
+            body = self.nested(body)
             foot = [row for tag, row in made if tag == "tfoot"]
             for note in says.notes:
                 own = Look(align="left", pad_top=2.0, pad_left=0.0, pad_right=0.0)
@@ -434,6 +436,25 @@ class _Sheet:
             kept = together(stop - start, self.says.keep_rows)
             for i, keep in enumerate(kept, start):
                 out[i] = replace(out[i], keep=keep or out[i].keep)
+        return out
+
+    def nested(self, body: Sequence[Row]) -> list[Row]:
+        """The rows, with the headings that are printed again on the next page."""
+        source = [row for row in self.html.rows if row.part == "tbody"]
+        group: list[int | None] = []
+        for i, row in enumerate(source):
+            named = "gt_group_heading_row" in row.classes and row.cells[0].runs
+            new = i if named else None
+            group.append(new if _begins(row) or not i else group[-1])
+        more = words(self.says, any(one is not None for one in group))
+        if more is None:
+            return list(body)
+        above = parents(list(map(_depth, source)), list(map(_begins, source)))
+        out = []
+        for i, one in enumerate(body):
+            open_ = [k for k in (group[i], *above[i]) if k is not None and k != i]
+            under = tuple(continued(body[k], more) for k in open_)
+            out.append(replace(one, under=under))
         return out
 
     def rows(
@@ -472,6 +493,19 @@ def _begins(row: HtmlRow) -> bool:
     """Is it the first row of a group, or of the summary of all rows?"""
     named = {"gt_group_heading_row", "gt_row_group_first"} & set(row.classes)
     return bool(named) or row.grand
+
+
+def _depth(row: HtmlRow) -> float | None:
+    """How far to the right the first column starts, in CSS pixels."""
+    summary = {"gt_group_heading_row", "gt_summary_row"} & set(row.classes)
+    cell = next((c for c in row.cells if c.column == 0 and c.columns == 1), None)
+    if summary or row.grand or cell is None:
+        return None
+    text = "".join(run.text for run in cell.runs)
+    if not text.strip():
+        return None
+    # A space is about a third as wide as the letters are high.
+    return cell.pads[3] + cell.style.indent + blanks(text) * cell.style.size / 3
 
 
 def _kind(row: HtmlRow) -> Kind:

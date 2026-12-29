@@ -511,6 +511,7 @@ class Report:
         keep_together: str | Sequence[str] | bool | None = _NOT_SAID,
         keep_rows: Mapping[str, int] | Sequence[int] | Literal["all"] = _NOT_SAID,
         continuation: str | None = _NOT_SAID,
+        repeat_groups: bool | str = _NOT_SAID,
         panels: int | Sequence[Sequence[str]] | None = _NOT_SAID,
         repeat_columns: str | Sequence[str] | None = _NOT_SAID,
         page_header: Mapping[str, str | Sequence[str] | None] | None = _NOT_SAID,
@@ -553,6 +554,13 @@ class Report:
                 goes on. Word breaks the pages of Word and RTF files itself, so there it
                 is printed only with ``rows_per_page=`` and ``panels=``. Default: no
                 text.
+            repeat_groups: Where a page ends inside a group, the next page starts with
+                the heading of the group and ``(continued)``. A text such as
+                ``"(cont.)"`` changes the words, and ``False`` leaves it out. ``True``
+                does it also for groups that are only made by an indent. It is for PDF
+                files: in Word and RTF files, it needs ``rows_per_page=``. Default: on
+                for tables with headings from ``.groups()``, and for the groups of a
+                ``great_tables`` table.
             panels: ``2`` splits a wide table into two sets of columns, each on its own
                 pages. Or the columns of each page: ``[["placebo"], ["drug_50",
                 "drug_100"]]``. Default: ``1``.
@@ -651,6 +659,12 @@ class Report:
             breaks["row_height"] = row_height
         if continuation is not _NOT_SAID:
             breaks["continuation"] = _lines((continuation or "",), "page()")[0]
+        if repeat_groups is not _NOT_SAID:
+            if not isinstance(repeat_groups, bool | str):
+                raise InputError(
+                    "page(): repeat_groups= is True, False or text such as '(cont.)'."
+                )
+            breaks["repeat_groups"] = repeat_groups
         if panels is not _NOT_SAID:
             breaks["panels"] = 1 if panels is None else self._panels(panels)
         if repeat_columns is not _NOT_SAID:
@@ -1082,6 +1096,7 @@ def _first(said: Mapping[str, Any]) -> Settings:
         titles=tuple(said.get("titles", ())),
         notes=tuple(said.get("footnotes", ())),
         keep_together=said.get("keep_together") or (),
+        repeat_groups=said.get("repeat_groups"),
     )
 
 

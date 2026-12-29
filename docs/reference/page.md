@@ -50,4 +50,10 @@ A page that ends only between two groups, with at most 20 rows:
 report.groups("variable").page(rows_per_page=20, keep_together=True)
 ```
 
+Other words after the heading of a group that goes on over the next page:
+
+```python
+report.groups("variable").page(repeat_groups="(cont.)")
+```
+
 The [guide](../guide/pages.md) shows the pages that these settings make.

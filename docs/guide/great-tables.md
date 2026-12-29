@@ -22,7 +22,8 @@ A larger one, with sideways text and a coloured title: [a train
 timetable](../examples/timetable.md).
 
 In a long table, `.page(keep_together=True)` keeps each group on one page. Without it, a page
-can end inside a group.
+can end inside a group. In a PDF, the next page then starts with the heading of the group and
+"(continued)". `.page(repeat_groups=False)` stops this.
 
 ## What is kept, and what is not
 

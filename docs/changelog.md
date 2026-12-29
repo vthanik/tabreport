@@ -4,6 +4,10 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **The heading of a group stands again on the next page.** If a page of a PDF ends inside a
+  group, the next page starts with the heading and "(continued)". `.page(repeat_groups=False)`
+  stops this, and `repeat_groups="(cont.)"` changes the words. [How it
+  works](guide/pages.md#the-heading-of-a-group-on-the-next-page).
 - **The printed values as data.** `report.frame` is a data frame with what is printed, and
   `.save("t.rtf", data=True)` writes it to `t.csv`. [How to check a table with
   it](guide/files.md#the-printed-values-to-check-the-table).

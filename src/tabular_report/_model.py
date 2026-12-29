@@ -126,6 +126,8 @@ class Row:
     height: float | None = None
     """Least height in points. None is one line of the font of the page. A figure has
     this height exactly."""
+    under: tuple[Row, ...] = field(default=(), repr=False, compare=False)
+    """The headings to print again if this row starts a page."""
 
 
 @dataclass(frozen=True, slots=True)

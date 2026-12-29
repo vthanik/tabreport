@@ -66,6 +66,7 @@ Every setting can be left out:
 | `titles` | a list of texts | `.title("...")` |
 | `footnotes` | a list of texts | `.footnote("...")` |
 | `keep_together` | `True` or `False` | `.page(keep_together=True)` |
+| `repeat_groups` | `True`, `False` or a text such as `"(cont.)"` | `.page(repeat_groups=...)` |
 | `columns` | a dictionary of names and labels, for a data frame | `tr.Report(columns=...)` |
 
 The settings come first, so the steps of the user change them as usual: `.title()` replaces
