@@ -89,6 +89,17 @@ def finished():
     return report.title("Inner").footnote("A note.").style(columns="n", bold=True)
 
 
+def test_a_page_for_each_value_of_a_column_that_the_result_does_not_have():
+    """The table is made, so the way is one table for each value, in one file."""
+    made = tr.Report(Result((DATA, {}))).title("Table 1")
+    assert len(made.split_by("sex")._whole()) == 2
+    with pytest.raises(tr.ReportError, match=r"value of 'PARAM'.*tr\.save\(\[") as e:
+        made.split_by("PARAM")
+    assert "The columns are" not in str(e.value)
+    with pytest.raises(tr.ReportError, match="The columns are"):
+        tr.Report(DATA).split_by("PARAM")
+
+
 def test_a_result_that_gives_a_finished_report():
     inner = finished()
     for given in (inner, Result(inner), Result((inner, {}))):

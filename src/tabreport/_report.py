@@ -112,7 +112,7 @@ class Report:
             a column twice, or if ``columns`` is used with a ``great_tables`` table.
     """
 
-    __slots__ = ("_figure", "_frame", "_parts", "_says", "_styled")
+    __slots__ = ("_figure", "_frame", "_made", "_parts", "_says", "_styled")
 
     def __init__(
         self,
@@ -121,6 +121,7 @@ class Report:
     ) -> None:
         self._figure: _figure.Figure | None = None
         self._parts: _one_page.Parts = ()
+        self._made = _direct.tells(data)
         data, said = _direct.unpacked(data, _direct.TABLE)
         columns = said.get("columns") if columns is None else columns
         if isinstance(data, Report):
@@ -144,7 +145,9 @@ class Report:
         columns: Mapping[str, str] | Sequence[str] | None,
     ) -> None:
         """Become a copy of a finished report. What is said here wins."""
+        made = self._made or other._made
         self._copy(other)
+        self._made = made
         self._says = _over(other._says, said)
         if columns is not None:
             self._need_frame("Report(columns=)")
@@ -154,6 +157,7 @@ class Report:
         """Take what the other holds."""
         self._styled, self._figure = other._styled, other._figure
         self._parts = other._parts
+        self._made = other._made
         if hasattr(other, "_frame"):
             self._frame = other._frame
 
@@ -1079,6 +1083,12 @@ class Report:
         self._need_frame("split_by()")
         if column is None:
             return self._with(split=None)
+        if self._made and column not in self._data.names:
+            raise InputError(
+                f"split_by(): this table is already made and has no column {column!r}. "
+                f"Make one table for each value of {column!r}, and save them in one "
+                'file: tr.save([first, second], "all.pdf"). Each starts on a new page.'
+            )
         self._data.check(column, "split_by()")
         if label is None:
             name = dict(self._says.columns).get(column, column)
@@ -1486,6 +1496,7 @@ def figure(
         return new
     source = None if held is plot else plot
     new = object.__new__(Report)
+    new._made = False
     new._styled, new._parts = None, ()
     if isinstance(held, list | tuple) and any(map(_direct.tells, held)):
         pairs = [_direct.unpacked(one, _direct.FIGURE) for one in held]
@@ -1550,6 +1561,7 @@ def one_page(
         )
     every = tuple(tuple(map(_part, row)) for row in rows)
     new = object.__new__(Report)
+    new._made = False
     new._styled, new._figure, new._parts = None, None, every
     new._says = _one_page.settings(every)
     return new

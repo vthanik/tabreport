@@ -122,7 +122,8 @@ for name, report in reports.items():
     report.save(f"out/{name}.rtf", f"out/{name}.pdf")
 ```
 
-[`tr.save()`](../reference/save_all.md) puts tables and [figures](figures.md) into **one** file:
+[`tr.save()`](../reference/save_all.md) puts tables and [figures](figures.md) into **one** file, for example
+one page for each laboratory test:
 
 ```{.python .skip}
 tr.save([demographics, adverse_events, vital_signs], "all.docx", "all.pdf")

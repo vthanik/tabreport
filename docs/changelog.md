@@ -4,6 +4,8 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **A clear error of `.split_by()` for a table of `tabsummary`.** Such a table no longer has the columns of
+  your data. The error now says what to do: make one table for each value, and save them in one file.
 - **The package has a shorter name: `tabreport`.** It was `tabular-report`, with the import `tabular_report`. Now
   both are the same word. Change the line to `import tabreport as tr`. The errors have shorter names too:
   `tr.ReportError` and `tr.ReportWarning`. A report that you kept with `pickle` must be made again. Remove the old
