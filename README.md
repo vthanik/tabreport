@@ -1,38 +1,48 @@
-<div align="center">
+<h1 align="center">
+  <a href="https://vthanik.github.io/tabreport/">
+    <img src="https://vthanik.github.io/tabreport/favicon.svg" alt="" width="96">
+  </a>
+  <br>
+  tabreport
+</h1>
 
-<img src="https://vthanik.github.io/tabreport/favicon.svg" alt="" width="96">
+<p align="center">
+  <b>Documentation</b>:
+  <a href="https://vthanik.github.io/tabreport/guide/start.html">Get started</a>
+  -
+  <a href="https://vthanik.github.io/tabreport/guide/parts.html">User guide</a>
+  -
+  <a href="https://vthanik.github.io/tabreport/examples/">Examples</a>
+  -
+  <a href="https://vthanik.github.io/tabreport/reference/">API reference</a>
+  |
+  <a href="https://vthanik.github.io/tabreport/changelog.html">Changelog</a>
+</p>
 
-# tabreport
+## tabreport: tables and figures on real pages
 
-_Tables and figures on real pages, from Python_
+tabreport turns a data frame into pages for a clinical study report or a journal article. You write one
+chain of steps and save it as PDF, Word and RTF. Key features are:
 
-**[Website](https://vthanik.github.io/tabreport/)** ·
-**[Guide](https://vthanik.github.io/tabreport/guide/start.html)** ·
-**[Examples](https://vthanik.github.io/tabreport/examples/)** ·
-**[Reference](https://vthanik.github.io/tabreport/reference/)**
+- **Real pages**: titles, column headers and notes on every page, and groups of rows that stay together
+- **Many formats**: `.pdf`, `.docx`, `.rtf`, `.html` and `.md` from the same report
+- **Nothing else to install**: no Word, LaTeX or browser is needed to make the files
+- **Measured columns**: columns are as wide as their text, and decimals line up
+- **Figures**: plots from matplotlib, seaborn and plotnine, and PNG or JPEG files, get the same titles and notes
+- **Notebooks**: Jupyter, Quarto and marimo show the table below the code
+- **Any data frame**: pandas, Polars and PyArrow, or a [finished `great_tables` table](https://vthanik.github.io/tabreport/guide/great-tables.html)
 
-</div>
-
-**Give it a data frame or a finished `great_tables` table, and it makes the pages.** You
-get PDF, Word and RTF files with titles and column headers on every page. The columns are
-as wide as their text, and a group of rows can stay together on a page. It is made for
-reports and journal articles, and above all for the tables of a clinical trial.
-
-It does not need Word, LaTeX or a browser.
+tabreport does not calculate or sort: the counts and means must be in your data.
+[`tabsummary`](https://github.com/vthanik/tabsummary) calculates them, and uses tabreport for its files. The
+other limits are on [one page](https://vthanik.github.io/tabreport/guide/limits.html).
 
 Say the name as "tabular report". You type it as `tabreport`.
 
-```sh
-pip install "tabreport[great-tables] @ git+https://github.com/vthanik/tabreport"
-```
+## tabreport in action
 
-The package is not on PyPI yet. It needs Python 3.11 or newer, and works with pandas,
-Polars and PyArrow.
+### One chain makes a table
 
-## One chain makes a table
-
-The numbers are already in your data, one row for each row of the table. Each step then
-adds one part.
+Each row of the data frame is one row of the table, and each step adds one part:
 
 ```python
 import tabreport as tr
@@ -59,22 +69,9 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf")
 
 <img src="https://vthanik.github.io/tabreport/readme/demographics.png" width="760" alt="A page with the title Table 14.1.1, Demographics, Safety Population. Below it are the columns Placebo, Drug 50 and Drug 100 with N=86, N=96 and N=72, and the groups age, sex and race with indented rows.">
 
-| Step | What it adds |
-|---|---|
-| `.title()` | the lines above the table |
-| `.show_n()` | the number of subjects under a column label |
-| `.groups()` | headings for groups of rows |
-| `.spanners()` | headings over several columns |
-| `.style()` | bold, colours, lines, widths, number formats, for the cells you name |
-| `.footnote()` | notes, with or without a mark |
-| `.split_by()` | one section for each value, for example each sex |
-| `.page()` | paper, margins, font, page lines and page breaks |
-| `.save()` | the files |
+### Long tables
 
-## Long tables
-
-A table that is longer than a page is where most tools stop. Here every page has the
-header again, and `keep_together` ends a page only between two groups.
+Every page has the header again, and `keep_together` ends a page only between two groups:
 
 ```python
 events = tr.data.adverse_events()
@@ -104,34 +101,9 @@ report = (
 
 <img src="https://vthanik.github.io/tabreport/readme/adverse-events.png" width="880" alt="The first two pages of an adverse event table, side by side. Both have the title, the column headers and the note. The second says continued, and page 2 at the top right.">
 
-## A table from great_tables
+### Figures
 
-[Great Tables](https://posit-dev.github.io/great-tables/) makes tables for the screen. Give
-the finished table to `Report()`: its look stays, with fonts, colours and lines. You add the
-page layout: paper size, margins, and lines at the top and bottom of each page.
-
-```python
-from great_tables import GT, loc, style
-from great_tables.data import countrypops
-
-most = countrypops.query("year == 2024").nlargest(5, "population")
-table = (
-    GT(most[["country_name", "country_code_3", "population"]])
-    .tab_header("The five largest countries", "Population in 2024")
-    .cols_label(country_name="Country", country_code_3="Code", population="People")
-    .fmt_integer("population")
-    .tab_style(style.fill("honeydew"), loc.body("population", rows=[0, 1]))
-)
-
-report = tr.Report(table).footnote("Source: World Bank.")
-```
-
-<img src="https://vthanik.github.io/tabreport/readme/great-tables.png" width="420" alt="A small table of the five largest countries with their code and population. The two largest numbers have a light green background, as set in Great Tables.">
-
-## Figures
-
-`tr.figure()` puts a plot on the page, with the same titles, notes and page lines. It takes
-plots from matplotlib, seaborn or plotnine. PNG and JPEG files work too.
+`tr.figure()` puts a plot on the page, with the same titles, notes and page lines as a table:
 
 ```python
 import matplotlib.pyplot as plt
@@ -145,47 +117,49 @@ report = tr.figure(plot).title("Figure 14.2.1", "Mean Diastolic Blood Pressure")
 
 <img src="https://vthanik.github.io/tabreport/readme/figure.png" width="620" alt="A line plot of the mean blood pressure at three visits, with the title Figure 14.2.1 above it.">
 
-`tr.one_page([figure, table])` prints a figure and a table on the same page, with one title and one
-set of notes. `tr.one_page([[figure, table]])` prints them beside each other.
+`tr.one_page([figure, table])` prints both on the same page. `tr.save([first, second], "all.pdf")` puts
+several tables and figures in one file, with one count of the pages.
 
-`tr.save([first, second], "all.pdf")` puts several tables and figures in one file, with one
-count of the pages.
+## Installation
 
-## Notebooks and Quarto
-
-End a cell with the report. Jupyter, marimo and Quarto show the table below the code, and nothing
-has to be saved. A Quarto Word document gets a real Word table that you can edit.
-
-## What you can save
-
-| File | What is in it |
-|---|---|
-| `.pdf` | pages with the fonts inside |
-| `.docx` | a real Word table, with repeated headers |
-| `.rtf` | the same for programs that need RTF |
-| `.html` | one long table for the screen |
-| `.md` | plain Markdown, for a README or a chat |
-
-## What it does not do
-
-It does not calculate: counts and means must be in your data. It does not sort either. Word
-breaks the pages of a Word file itself, so the breaks can stand in another place than in the
-PDF. The other limits are on [one page](https://vthanik.github.io/tabreport/guide/limits.html).
-
-This is a first version, and names can still change until version 1.0. If a table comes out
-wrong, [open an issue](https://github.com/vthanik/tabreport/issues) with the smallest
-data frame that shows it.
-
-## Work on the package
+tabreport is not on PyPI yet. Install it from GitHub, together with pandas or Polars:
 
 ```sh
-git clone https://github.com/vthanik/tabreport && cd tabreport
-uv sync --all-groups --all-extras
-uv run pytest -n 6
-uv run python tools/build_site.py   # then open site/_site/index.html
+pip install git+https://github.com/vthanik/tabreport pandas
 ```
 
-Building the site runs every example, the ones in this file too, and stops at the first
-error.
+It needs Python 3.11 or later. This is a first version, and names can still change until version 1.0.
 
-MIT licence.
+<details>
+<summary><b>With support for great_tables</b></summary>
+
+```sh
+pip install "tabreport[great-tables] @ git+https://github.com/vthanik/tabreport" pandas
+```
+
+</details>
+
+## Contributing
+
+If a table comes out wrong, [open an issue](https://github.com/vthanik/tabreport/issues) with the smallest
+data frame that shows it.
+
+<details>
+<summary><b>Run the tests and build the website</b></summary>
+
+```sh
+git clone https://github.com/vthanik/tabreport
+cd tabreport
+uv sync --all-groups --all-extras
+uv run pytest -n 4
+uv run python tools/build_site.py
+```
+
+The website is then in `site/_site/index.html`. The build runs every example, the ones in this file too, and
+stops at the first error.
+
+</details>
+
+## License
+
+tabreport is licensed under the [MIT License](LICENSE).
