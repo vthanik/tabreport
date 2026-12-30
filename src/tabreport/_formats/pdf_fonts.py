@@ -224,8 +224,17 @@ def _load(kind: str, bold: bool, italic: bool) -> Face:
     widths = {code: known[code] for code in font.face.charToGlyph if code in known}
     if ours:
         return Face(name, widths, *_HEIGHTS[kind])
-    above, below = font.face.ascent / 1000, -font.face.descent / 1000
-    return Face(name, widths, above, below, 0.0, digit, (path, place))
+    return Face(name, widths, *_heights(font.face), digit, (path, place))
+
+
+def _heights(face: Any) -> tuple[float, float, float]:
+    """How far a font reaches above and below its line, and the space to the next.
+
+    From the table that Word uses. ``face.ascent`` is another, smaller height.
+    """
+    face.seek_table("hhea", 4)
+    above, below, gap = (face.read_short() / face.unitsPerEm for _ in range(3))
+    return above, -below, gap
 
 
 def _even(face: Any) -> float:

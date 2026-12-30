@@ -32,7 +32,7 @@ def open_ended(text: str) -> str:
     In RTF, no row runs over two pages, and Word does not squeeze the spaces of a line.
     The line above the notes has 3 pt below it, and not an empty line.
     """
-    thin = r"(?:\\f\d+)?(?:\\sl-20\\slmult0)?\\fs\d+\\par"
+    thin = r"(?:\\f\d+)?(?:\\sl-1\\slmult0)?\\fs\d+\\par"
     text = re.sub(r"(\\row\n)\\pard\\plain" + thin, r"\1", text)
     exact = r'<w:spacing w:line="20" w:lineRule="exact"/>'
     text = re.sub(rf"<w:p><w:pPr>{exact}</w:pPr></w:p>(?=<w:sectPr>)", "", text)

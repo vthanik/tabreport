@@ -41,8 +41,8 @@ _TURN = {90: "\\cltxbtlr", 270: "\\cltxtbrl"}
 _OFF = {"bold": "\\b0", "italic": "\\i0", "strike": "\\strike0"}
 _OFF |= {"underline": "\\ulnone"}
 _SIDES = ("top", "bottom", "left", "right")
-_THIN = "\\pard\\plain\\sl-20\\slmult0\\fs2"
-"""A paragraph that is 1 pt high."""
+_THIN = "\\pard\\plain\\sl-1\\slmult0\\fs2"
+"""A paragraph without height: on a full page, 1 pt starts an empty one."""
 
 
 def render(tables: Sequence[Table]) -> bytes:

@@ -690,7 +690,7 @@ def test_the_line_after_a_table_starts_no_empty_page():
     assert all('<w:spacing w:line="20" w:lineRule="exact"/>' in p for p in after)
     text = both(both_, "rtf").decode("ascii")
     ends = re.findall(r"\\row\n(\\pard.*)", text)
-    assert ends == [r"\pard\plain\sl-20\slmult0\fs2\par"] * 2
+    assert ends == [r"\pard\plain\sl-1\slmult0\fs2\par"] * 2
 
 
 @pytest.mark.parametrize("full", [True, False])

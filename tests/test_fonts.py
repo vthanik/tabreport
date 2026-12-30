@@ -29,7 +29,7 @@ def fonts(monkeypatch, tmp_path):
     caches = (pdf_fonts.installed, pdf_fonts._files, pdf_fonts._names, pdf_fonts.serif)
     forget = [cache.cache_clear for cache in (*caches, _measure._mono)]
 
-    def add(name, style="Regular", one=None, figure=True, like="sans", space=0):
+    def add(name, style="Regular", one=None, figure=True, like="sans", space=0, line=()):
         files = pdf_fonts._find(like)
         font = tt_lib.TTFont(files[style == "Bold"][0])
         for entry in font["name"].names:
@@ -43,6 +43,9 @@ def fonts(monkeypatch, tmp_path):
                 glyph = font.getBestCmap()[sign]
                 wide = round(space * font["head"].unitsPerEm / 1000)
                 font["hmtx"][glyph] = (wide, 0)
+        if line:
+            unit, hhea = font["head"].unitsPerEm, font["hhea"]
+            hhea.ascent, hhea.descent, hhea.lineGap = (round(x * unit) for x in line)
         if not figure:
             for table in font["cmap"].tables:
                 table.cmap.pop(0x2007, None)
@@ -150,6 +153,15 @@ def test_100_percent_stands_below_the_other_values(fonts, made):
     assert len(starts) == 3
     # It was 1.25 points. What is left comes from padding with whole spaces.
     assert max(starts) - min(starts) < 0.5
+
+
+def test_a_pdf_has_the_line_height_that_word_takes_from_the_font(fonts, made):
+    # A row was as high as another number in the font: 9.7 for 12.2 pt in Verdana.
+    for style in ("Regular", "Bold"):
+        fonts("House Sans", style, line=(1.0, -0.3, 0.1))
+    report = tr.Report(NUMBERS).page(font="House Sans", font_size=10)
+    found = words(made(report, "pdf"))
+    assert found["b"]["top"] - found["a"]["top"] == pytest.approx(14, abs=0.01)
 
 
 def test_a_font_whose_letters_have_one_width_counts_as_courier(fonts):

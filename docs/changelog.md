@@ -18,6 +18,9 @@ What is new in the version that you install from GitHub. The newest change is at
   `.style(part="footnote", border_top="1pt solid")`.
 - **A row stays on one page in RTF.** A row with several lines could start on one page and end on the next.
 - **RTF breaks lines where Word and PDF files do.** Word squeezed the spaces and put one word more on a line.
+- **The same with any font.** In a PDF, a font other than Courier New, Arial or Times New Roman had rows that were
+  too low: with Verdana, 29 rows stood on a page that has 22 in Word.
+- **No empty last page in RTF.** A table that filled its last page exactly could get one.
 - **No empty last page in Word.** A table that filled the page exactly got one, because Word wants a line after
   a table. That line is now 1 pt high.
 - **Word no longer breaks a short word in the middle.** Beside a column of long text, "Treatment" became
