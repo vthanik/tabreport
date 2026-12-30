@@ -5368,7 +5368,7 @@
 
 
 <h1 id="tabreportsave"><code>tabreport.save</code><a class="headerlink" href="#tabreportsave" title="Permanent link">&para;</a></h1>
-<div class="call"><code>tabreport.<strong>save</strong>(<span><b>reports</b>: <i>Report | SupportsReport | Sequence[Report | SupportsReport]</i>,</span><span>*<b>files</b>: <i>str | os.PathLike[str] | IO[bytes]</i>,</span><span><b>format</b>: <i>Literal["rtf", "docx", "pdf", "html", "md"] | None</i> = None,</span><span><b>data</b>: <i>bool | str | os.PathLike[str]</i> = False,</span>) → <i>None</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L1567-L1604">[source]</a></code></div>
+<div class="call"><code>tabreport.<strong>save</strong>(<span><b>reports</b>: <i>Report | SupportsReport | Sequence[Report | SupportsReport]</i>,</span><span>*<b>files</b>: <i>str | os.PathLike[str] | IO[bytes]</i>,</span><span><b>format</b>: <i>Literal["rtf", "docx", "pdf", "html", "md"] | None</i> = None,</span><span><b>data</b>: <i>bool | str | os.PathLike[str]</i> = False,</span>) → <i>None</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L1578-L1615">[source]</a></code></div>
 
 <p>Save several reports to one file.</p>
 <p>Each report starts on a new page and keeps its own paper, font, titles and
@@ -5387,8 +5387,8 @@ save the same reports in several formats.</dd>
 <dd>The file format, as in <a href="save.html"><code>Report.save()</code></a>.</dd>
 <dt><code>data</code> <span class="kind"><code>bool</code>, <code>str</code> or <code>Path</code></span> <span class="default">Default: <code>False</code></span></dt>
 <dd>Whether to save the printed values as well, as in <a href="save.html"><code>Report.save()</code></a>. Each
-table gets its own file, numbered by its position in the list: <code>all-1.csv</code>
-and <code>all-2.csv</code> for <code>all.docx</code>.</dd>
+table gets its own file, numbered by its position in the list, for example
+<code>all-1.csv</code> and <code>all-2.csv</code> for <code>all.docx</code>.</dd>
 </dl>
 </div>
 <h2 id="returns">Returns<a class="headerlink" href="#returns" title="Permanent link">&para;</a></h2>

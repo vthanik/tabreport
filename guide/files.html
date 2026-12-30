@@ -5445,28 +5445,28 @@ after <code>format=</code>, <code>missing=</code> and the choice of columns. Goo
 <p><code>data=True</code> writes the same values to a CSV file beside the table:</p>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"out/t_14_1_1.rtf"</span><span class="p">,</span> <span class="s2">"out/t_14_1_1.pdf"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
-<p>This makes one more file, <code>out/t_14_1_1.csv</code>. The default is <code>data=False</code>: no more files. Name
+<p>This makes one more file, <code>out/t_14_1_1.csv</code>. The default, <code>data=False</code>, makes no such file. Name
 a file to put the values in another place, or to get another kind:</p>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"out/t_14_1_1.rtf"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="s2">"qc/t_14_1_1.parquet"</span><span class="p">)</span>
 </code></pre></div>
 <table>
 <thead>
 <tr>
-<th><code>data=</code></th>
+<th>The name in <code>data=</code> ends in</th>
 <th>What you get</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>"qc/t.csv"</code></td>
+<td><code>.csv</code>, for example <code>"qc/t.csv"</code></td>
 <td>text with commas, which every program can read</td>
 </tr>
 <tr>
-<td><code>"qc/t.json"</code></td>
+<td><code>.json</code>, for example <code>"qc/t.json"</code></td>
 <td>a list with one entry for each row</td>
 </tr>
 <tr>
-<td><code>"qc/t.parquet"</code></td>
+<td><code>.parquet</code>, for example <code>"qc/t.parquet"</code></td>
 <td>a file that keeps the kind of each column. With pandas, it needs <code>pyarrow</code></td>
 </tr>
 </tbody>
@@ -5524,7 +5524,8 @@ reader can click from table to table.</p>
 <code>all-2.csv</code> and <code>all-3.csv</code>. A figure in the list has none.</p>
 <p>To put several of them on the <strong>same</strong> page, use
 <a href="figures.html#a-figure-and-a-table-on-one-page"><code>tr.one_page()</code></a>. With <code>data=True</code>, each table of
-that page gets a CSV file too: <code>page-1.csv</code> for the first part, <code>page-2.csv</code> for the second.</p>
+that page gets a CSV file too. If you save the page as <code>page.pdf</code>, for example, a table that is the
+first part gets <code>page-1.csv</code>, and one that is the second part gets <code>page-2.csv</code>.</p>
 <h2 id="insert-final-tables-into-your-own-word-document">Insert final tables into your own Word document<a class="headerlink" href="#insert-final-tables-into-your-own-word-document" title="Permanent link">&para;</a></h2>
 <p>First finish and review the tables, with <a href="../reference/save.html"><code>.save()</code></a> as always. When they are
 final, one short program inserts them into the article or report.</p>

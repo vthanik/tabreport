@@ -5296,16 +5296,17 @@
 returns a finished summary, ready to be printed. Percentages, means and quartiles are rounded half up, as
 in SAS: 6 of 96 is <code>6 (6.3)</code>.</p>
 <h2 id="demographics"><code>demographics</code><a class="headerlink" href="#demographics" title="Permanent link">&para;</a></h2>
-<div class="call"><code>tr.data.<strong>demographics</strong>() → <i>pd.DataFrame | pl.DataFrame</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/data.py#L39-L50">[source]</a></code></div>
+<div class="call"><code>tr.data.<strong>demographics</strong>() → <i>pd.DataFrame | pl.DataFrame</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/data.py#L39-L51">[source]</a></code></div>
 
 <p>Return age, sex and race by treatment group.</p>
 <p>Each row is one row of the printed table: a statistic such as the mean age, or a
 category such as female.</p>
-<p><strong>Returns:</strong> A data frame with the columns <code>variable</code>, <code>stat_label</code>, <code>placebo</code>,
-<code>drug_50</code>, <code>drug_100</code> and <code>Total</code>. It is a pandas data frame if pandas is
-installed, otherwise a Polars one.</p>
+<p><strong>Returns:</strong> A data frame. <code>variable</code> holds the characteristic, such as age, and
+<code>stat_label</code> the statistic or category. <code>placebo</code>, <code>drug_50</code>, <code>drug_100</code>
+and <code>Total</code> hold the values. It is a pandas data frame if pandas is installed,
+otherwise a Polars one.</p>
 <h2 id="adverse_events"><code>adverse_events</code><a class="headerlink" href="#adverse_events" title="Permanent link">&para;</a></h2>
-<div class="call"><code>tr.data.<strong>adverse_events</strong>() → <i>pd.DataFrame | pl.DataFrame</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/data.py#L53-L63">[source]</a></code></div>
+<div class="call"><code>tr.data.<strong>adverse_events</strong>() → <i>pd.DataFrame | pl.DataFrame</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/data.py#L54-L64">[source]</a></code></div>
 
 <p>Return adverse events by system organ class and preferred term.</p>
 <p>Each row is a system organ class or one of its preferred terms, with the number and
@@ -5313,13 +5314,14 @@ percentage of subjects in each treatment group.</p>
 <p><strong>Returns:</strong> A data frame. <code>term</code> holds the text, <code>soc</code> the class it belongs to, and
 <code>indent_level</code> is 0 for a class and 1 for a term.</p>
 <h2 id="vital_signs"><code>vital_signs</code><a class="headerlink" href="#vital_signs" title="Permanent link">&para;</a></h2>
-<div class="call"><code>tr.data.<strong>vital_signs</strong>() → <i>pd.DataFrame | pl.DataFrame</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/data.py#L66-L74">[source]</a></code></div>
+<div class="call"><code>tr.data.<strong>vital_signs</strong>() → <i>pd.DataFrame | pl.DataFrame</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/data.py#L67-L76">[source]</a></code></div>
 
 <p>Return blood pressure and pulse by visit and treatment group.</p>
 <p>Each row is one statistic of one vital sign at one visit.</p>
-<p><strong>Returns:</strong> A data frame with <code>param</code> and <code>visit</code> as grouping columns.</p>
+<p><strong>Returns:</strong> A data frame. <code>param</code> holds the vital sign and <code>visit</code> the visit. Both can
+be used as grouping columns.</p>
 <h2 id="blood_pressure_by_sex"><code>blood_pressure_by_sex</code><a class="headerlink" href="#blood_pressure_by_sex" title="Permanent link">&para;</a></h2>
-<div class="call"><code>tr.data.<strong>blood_pressure_by_sex</strong>() → <i>pd.DataFrame | pl.DataFrame</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/data.py#L77-L85">[source]</a></code></div>
+<div class="call"><code>tr.data.<strong>blood_pressure_by_sex</strong>() → <i>pd.DataFrame | pl.DataFrame</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/data.py#L79-L87">[source]</a></code></div>
 
 <p>Return blood pressure by sex, visit and treatment group.</p>
 <p>Each row is one statistic of one parameter at one visit, for one sex.</p>

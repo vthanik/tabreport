@@ -5246,7 +5246,7 @@
 
 
 <h1 id="tabreportreportframe"><code>tabreport.Report.frame</code><a class="headerlink" href="#tabreportreportframe" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>frame</strong> → <i>pd.DataFrame | pl.DataFrame</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L1153-L1186">[source]</a></code></div>
+<div class="call"><code>Report.<strong>frame</strong> → <i>pd.DataFrame | pl.DataFrame</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L1163-L1197">[source]</a></code></div>
 
 <p>Return the printed values as a data frame of strings.</p>
 <p>The data frame has one row for each printed row and one column for each printed
@@ -5259,7 +5259,8 @@ figure, the data that its package stored with the plot.</p>
 <div class="parameters">
 <dl>
 <dt><a href="errors.html"><code>ReportError</code></a></dt>
-<dd>If the report holds a figure without data.</dd>
+<dd>If the report holds a figure without data, or comes from
+<a href="one_page.html"><code>one_page()</code></a>.</dd>
 </dl>
 </div>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>

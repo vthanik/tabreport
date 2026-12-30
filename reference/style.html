@@ -5474,7 +5474,7 @@
 
 
 <h1 id="tabreportreportstyle"><code>tabreport.Report.style</code><a class="headerlink" href="#tabreportreportstyle" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>style</strong>(<span>*,</span><span><b>rows</b>: <i>Mapping[str, Any] | pl.Expr | Callable[[Any], Any] | int | Sequence[int] | None</i> = None,</span><span><b>columns</b>: <i>str | Sequence[str] | None</i> = None,</span><span><b>cells</b>: <i>pl.Expr | Callable[[Any], Any] | None</i> = None,</span><span><b>spanner</b>: <i>str | Sequence[str] | None</i> = None,</span><span><b>part</b>: <i>Literal["body", "header", "group", "section", "title", "footnote", "page_header", "page_footer", "table"] | None</i> = None,</span><span><b>bold</b>: <i>bool | None</i> = None,</span><span><b>italic</b>: <i>bool | None</i> = None,</span><span><b>underline</b>: <i>bool | None</i> = None,</span><span><b>color</b>: <i>str | None</i> = None,</span><span><b>background</b>: <i>str | None</i> = None,</span><span><b>font</b>: <i>str | None</i> = None,</span><span><b>font_size</b>: <i>float | None</i> = None,</span><span><b>align</b>: <i>Literal["left", "center", "right", "decimal", "auto"] | None</i> = None,</span><span><b>valign</b>: <i>Literal["top", "middle", "bottom"] | None</i> = None,</span><span><b>border</b>: <i>str | None</i> = None,</span><span><b>border_top</b>: <i>str | None</i> = None,</span><span><b>border_bottom</b>: <i>str | None</i> = None,</span><span><b>border_left</b>: <i>str | None</i> = None,</span><span><b>border_right</b>: <i>str | None</i> = None,</span><span><b>padding</b>: <i>float | Mapping[str, float] | None</i> = None,</span><span><b>width</b>: <i>float | str | None</i> = None,</span><span><b>wrap</b>: <i>bool | None</i> = None,</span><span><b>indent_by</b>: <i>str | None</i> = None,</span><span><b>align_by</b>: <i>str | None</i> = None,</span><span><b>format</b>: <i>str | Callable[[Any], Any] | None</i> = None,</span><span><b>missing</b>: <i>str | None</i> = None,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L490-L658">[source]</a></code></div>
+<div class="call"><code>Report.<strong>style</strong>(<span>*,</span><span><b>rows</b>: <i>Mapping[str, Any] | pl.Expr | Callable[[Any], Any] | int | Sequence[int] | None</i> = None,</span><span><b>columns</b>: <i>str | Sequence[str] | None</i> = None,</span><span><b>cells</b>: <i>pl.Expr | Callable[[Any], Any] | None</i> = None,</span><span><b>spanner</b>: <i>str | Sequence[str] | None</i> = None,</span><span><b>part</b>: <i>Literal["body", "header", "group", "section", "title", "footnote", "page_header", "page_footer", "table"] | None</i> = None,</span><span><b>bold</b>: <i>bool | None</i> = None,</span><span><b>italic</b>: <i>bool | None</i> = None,</span><span><b>underline</b>: <i>bool | None</i> = None,</span><span><b>color</b>: <i>str | None</i> = None,</span><span><b>background</b>: <i>str | None</i> = None,</span><span><b>font</b>: <i>str | None</i> = None,</span><span><b>font_size</b>: <i>float | None</i> = None,</span><span><b>align</b>: <i>Literal["left", "center", "right", "decimal", "auto"] | None</i> = None,</span><span><b>valign</b>: <i>Literal["top", "middle", "bottom"] | None</i> = None,</span><span><b>border</b>: <i>str | None</i> = None,</span><span><b>border_top</b>: <i>str | None</i> = None,</span><span><b>border_bottom</b>: <i>str | None</i> = None,</span><span><b>border_left</b>: <i>str | None</i> = None,</span><span><b>border_right</b>: <i>str | None</i> = None,</span><span><b>padding</b>: <i>float | Mapping[str, float] | None</i> = None,</span><span><b>width</b>: <i>float | str | None</i> = None,</span><span><b>wrap</b>: <i>bool | None</i> = None,</span><span><b>indent_by</b>: <i>str | None</i> = None,</span><span><b>align_by</b>: <i>str | None</i> = None,</span><span><b>format</b>: <i>str | Callable[[Any], Any] | None</i> = None,</span><span><b>missing</b>: <i>str | None</i> = None,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L491-L664">[source]</a></code></div>
 
 <p>Change the appearance of cells and other parts of the table.</p>
 <p>Select the cells with <code>rows</code>, <code>columns</code>, <code>cells</code>, <code>spanner</code> or <code>part</code>.
@@ -5489,11 +5489,13 @@ property of a cell, the later one wins.</p>
 <dd>
 <p>Select rows by a dictionary, a Polars expression or a function.</p>
 <ul>
-<li><code>{"visit": "Week 8"}</code> selects the rows with this value. A list
-  selects several values. With several columns, all of them must match.</li>
-<li><code>pl.col("n") &gt; 10</code> selects rows of a Polars data frame.</li>
-<li><code>lambda df: df["n"] &gt; 10</code> receives the data frame and returns one
-  <code>True</code> or <code>False</code> for each row.</li>
+<li>A dictionary with a column name and a value, for example
+  <code>{"visit": "Week 8"}</code>: the rows with this value. A list selects
+  several values. With several columns, all of them must match.</li>
+<li>A Polars expression, for example <code>pl.col("n") &gt; 10</code>. Only for a
+  Polars data frame.</li>
+<li>A function that receives the data frame and returns one <code>True</code> or
+  <code>False</code> for each row, for example <code>lambda df: df["n"] &gt; 10</code>.</li>
 <li>With <code>part="title"</code> or <code>part="footnote"</code>, the number of a line,
   starting at 1, or a list of numbers.</li>
 </ul>
@@ -5501,9 +5503,11 @@ property of a cell, the later one wins.</p>
 <dt><code>columns</code> <span class="kind"><code>str</code> or <code>list[str]</code></span></dt>
 <dd>Select columns by name. Also works with <code>part="header"</code>.</dd>
 <dt><code>cells</code> <span class="kind"><code>pl.Expr</code> or function</span></dt>
-<dd>Select single cells by their own values, across several columns:
-<code>cs.numeric() &lt; 0</code> for Polars, or <code>lambda df: df[["a", "b"]] &lt; 0</code>.
-Cannot be combined with another selection.</dd>
+<dd>Select single cells by their own values, across several columns. Use
+a Polars expression, for example <code>cs.numeric() &lt; 0</code> with
+<code>import polars.selectors as cs</code>, or a function that receives the data
+frame, for example <code>lambda df: df[["a", "b"]] &lt; 0</code> for the columns
+<code>a</code> and <code>b</code>. Cannot be combined with another selection.</dd>
 <dt><code>spanner</code> <span class="kind"><code>str</code> or <code>list[str]</code></span></dt>
 <dd>Select spanning headings by their text.</dd>
 <dt><code>part</code> <span class="kind"><code>"body"</code>, <code>"header"</code>, <code>"group"</code>, <code>"section"</code>, <code>"title"</code>, <code>"footnote"</code>, <code>"page_header"</code>, <code>"page_footer"</code> or <code>"table"</code></span> <span class="default">Default: <code>"body"</code></span></dt>
@@ -5528,15 +5532,16 @@ named.</dd>
 <dt><code>align</code> <span class="kind"><code>"left"</code>, <code>"center"</code>, <code>"right"</code>, <code>"decimal"</code> or <code>"auto"</code></span></dt>
 <dd>Horizontal alignment. <code>"decimal"</code> aligns numbers at the decimal
 point; it is the default for columns of numbers. <code>"auto"</code> does so in
-Courier New, and centers the values in Arial and most other fonts; it is
-the default for the columns named in <a href="show_n.html"><code>show_n()</code></a>.</dd>
+Courier New and in the system font of a screen, and centers the values
+in Arial and most other fonts; it is the default for the columns named
+in <a href="show_n.html"><code>show_n()</code></a>.</dd>
 <dt><code>valign</code> <span class="kind"><code>"top"</code>, <code>"middle"</code> or <code>"bottom"</code></span></dt>
 <dd>Vertical alignment, for a cell that is taller than its text.</dd>
 <dt><code>border</code> <span class="kind"><code>str</code></span></dt>
 <dd>Border on all four sides, given as width, line style and color in
-any order: <code>"1pt solid navy"</code>. The line styles are <code>solid</code>,
-<code>dashed</code>, <code>dotted</code>, <code>double</code> and <code>dashdot</code>. Omitted parts
-are <code>0.5pt</code>, <code>solid</code> and nearly black. <code>"none"</code> removes the
+any order, for example <code>"1pt solid navy"</code>. The line styles are
+<code>solid</code>, <code>dashed</code>, <code>dotted</code>, <code>double</code> and <code>dashdot</code>. Omitted
+parts are <code>0.5pt</code>, <code>solid</code> and nearly black. <code>"none"</code> removes the
 border.</dd>
 <dt><code>border_top</code> <span class="kind"><code>str</code></span></dt>
 <dd>Top border only. Overrides <code>border</code>.</dd>

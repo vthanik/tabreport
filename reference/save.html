@@ -5368,7 +5368,7 @@
 
 
 <h1 id="tabreportreportsave"><code>tabreport.Report.save</code><a class="headerlink" href="#tabreportreportsave" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>save</strong>(<span>*<b>files</b>: <i>str | os.PathLike[str] | IO[bytes]</i>,</span><span><b>format</b>: <i>Literal["rtf", "docx", "pdf", "html", "md"] | None</i> = None,</span><span><b>data</b>: <i>bool | str | os.PathLike[str]</i> = False,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L1314-L1348">[source]</a></code></div>
+<div class="call"><code>Report.<strong>save</strong>(<span>*<b>files</b>: <i>str | os.PathLike[str] | IO[bytes]</i>,</span><span><b>format</b>: <i>Literal["rtf", "docx", "pdf", "html", "md"] | None</i> = None,</span><span><b>data</b>: <i>bool | str | os.PathLike[str]</i> = False,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L1325-L1359">[source]</a></code></div>
 
 <p>Write the report to one or more files.</p>
 <p>The file extension sets the format. All files are created before the first one
@@ -5388,8 +5388,8 @@ another extension. If omitted, the extension decides.</dd>
 <p>Whether to save the printed values as well, for checking the table.</p>
 <ul>
 <li><code>False</code>: do not save them.</li>
-<li><code>True</code>: save a CSV file next to each file, with the same name:
-  <code>t.csv</code> for <code>t.pdf</code>.</li>
+<li><code>True</code>: save a CSV file next to each file, with the same name, for
+  example <code>t.csv</code> for <code>t.pdf</code>.</li>
 <li>A file name ending in <code>.csv</code>, <code>.parquet</code> or <code>.json</code>: save them
   there.</li>
 </ul>

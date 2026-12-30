@@ -5388,7 +5388,7 @@
 
 
 <h1 id="tabreportone_page"><code>tabreport.one_page</code><a class="headerlink" href="#tabreportone_page" title="Permanent link">&para;</a></h1>
-<div class="call"><code>tabreport.<strong>one_page</strong>(<span><b>parts</b>: <i>Sequence[Report | SupportsReport | Sequence[Report | SupportsReport]]</i>,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L1489-L1544">[source]</a></code></div>
+<div class="call"><code>tabreport.<strong>one_page</strong>(<span><b>parts</b>: <i>Sequence[Report | SupportsReport | Sequence[Report | SupportsReport]]</i>,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L1500-L1555">[source]</a></code></div>
 
 <p>Print several tables and figures together on one page.</p>
 <p>The parts share one title and one set of footnotes:</p>
@@ -5476,8 +5476,8 @@ the whole page:</p>
 <div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">one_page</span><span class="p">([[</span><span class="n">figure</span><span class="p">,</span> <span class="n">table</span><span class="p">]])</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Figure 1"</span><span class="p">,</span> <span class="s2">"ALT over Time"</span><span class="p">)</span><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">font</span><span class="o">=</span><span class="s2">"Arial"</span><span class="p">)</span>
 </code></pre></div>
 <img class="sheet" src="one_page-2-1.png" alt="Page 1 of 1" width="876">
-<p>Both ways work together. <code>tr.one_page([[first, second], table])</code> prints two figures beside each
-other and a table below them.</p>
+<p>Both ways work together. For example, <code>tr.one_page([[first, second], table])</code> prints two figures
+beside each other and a table below them.</p>
 <h3 id="give-each-part-a-title">Give each part a title<a class="headerlink" href="#give-each-part-a-title" title="Permanent link">&para;</a></h3>
 <p>The title of a part stands directly above it:</p>
 <div class="highlight"><pre><span></span><code><span class="n">parts</span> <span class="o">=</span> <span class="p">[</span><span class="n">figure</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Means"</span><span class="p">),</span> <span class="n">table</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Outliers"</span><span class="p">)]</span>

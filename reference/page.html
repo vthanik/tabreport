@@ -5520,7 +5520,7 @@
 
 
 <h1 id="tabreportreportpage"><code>tabreport.Report.page</code><a class="headerlink" href="#tabreportreportpage" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>page</strong>(<span>*,</span><span><b>size</b>: <i>Literal["letter", "a4"] | None</i> = None,</span><span><b>orientation</b>: <i>Literal["landscape", "portrait"] | None</i> = None,</span><span><b>margins</b>: <i>float | Sequence[float] | None</i> = None,</span><span><b>font</b>: <i>str | None</i> = None,</span><span><b>font_size</b>: <i>float | None</i> = None,</span><span><b>rows_per_page</b>: <i>int | None</i> = None,</span><span><b>keep_together</b>: <i>str | Sequence[str] | bool | None</i> = None,</span><span><b>keep_rows</b>: <i>Mapping[str, int] | Sequence[int] | Literal["all"] | None</i> = None,</span><span><b>continuation</b>: <i>str | None</i> = None,</span><span><b>repeat_groups</b>: <i>bool | str | None</i> = None,</span><span><b>panels</b>: <i>int | Sequence[Sequence[str]] | None</i> = None,</span><span><b>repeat_columns</b>: <i>str | Sequence[str] | None</i> = None,</span><span><b>page_header</b>: <i>Mapping[str, str | Sequence[str] | None] | None</i> = None,</span><span><b>page_footer</b>: <i>Mapping[str, str | Sequence[str] | None] | None</i> = None,</span><span><b>lines</b>: <i>str | Mapping[str, str | None] | None</i> = None,</span><span><b>spacing</b>: <i>Mapping[str, int | Sequence[int]] | None</i> = None,</span><span><b>stripe</b>: <i>str | Sequence[str | None] | None</i> = None,</span><span><b>full_width</b>: <i>bool | None</i> = None,</span><span><b>place</b>: <i>Literal["left", "center", "right"] | None</i> = None,</span><span><b>row_height</b>: <i>float | None</i> = None,</span><span><b>decimal_mark</b>: <i>Literal[".", ","] | None</i> = None,</span><span><b>footnote_marks</b>: <i>Literal["letters", "numbers", "symbols"] | None</i> = None,</span><span><b>footnote_place</b>: <i>Literal["page", "table"] | None</i> = None,</span><span><b>empty_text</b>: <i>str | None</i> = None,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L705-L962">[source]</a></code></div>
+<div class="call"><code>Report.<strong>page</strong>(<span>*,</span><span><b>size</b>: <i>Literal["letter", "a4"] | None</i> = None,</span><span><b>orientation</b>: <i>Literal["landscape", "portrait"] | None</i> = None,</span><span><b>margins</b>: <i>float | Sequence[float] | None</i> = None,</span><span><b>font</b>: <i>str | None</i> = None,</span><span><b>font_size</b>: <i>float | None</i> = None,</span><span><b>rows_per_page</b>: <i>int | None</i> = None,</span><span><b>keep_together</b>: <i>str | Sequence[str] | bool | None</i> = None,</span><span><b>keep_rows</b>: <i>Mapping[str, int] | Sequence[int] | Literal["all"] | None</i> = None,</span><span><b>continuation</b>: <i>str | None</i> = None,</span><span><b>repeat_groups</b>: <i>bool | str | None</i> = None,</span><span><b>panels</b>: <i>int | Sequence[Sequence[str]] | None</i> = None,</span><span><b>repeat_columns</b>: <i>str | Sequence[str] | None</i> = None,</span><span><b>page_header</b>: <i>Mapping[str, str | Sequence[str] | None] | None</i> = None,</span><span><b>page_footer</b>: <i>Mapping[str, str | Sequence[str] | None] | None</i> = None,</span><span><b>lines</b>: <i>str | Mapping[str, str | None] | None</i> = None,</span><span><b>spacing</b>: <i>Mapping[str, int | Sequence[int]] | None</i> = None,</span><span><b>stripe</b>: <i>str | Sequence[str | None] | None</i> = None,</span><span><b>full_width</b>: <i>bool | None</i> = None,</span><span><b>place</b>: <i>Literal["left", "center", "right"] | None</i> = None,</span><span><b>row_height</b>: <i>float | None</i> = None,</span><span><b>decimal_mark</b>: <i>Literal[".", ","] | None</i> = None,</span><span><b>footnote_marks</b>: <i>Literal["letters", "numbers", "symbols"] | None</i> = None,</span><span><b>footnote_place</b>: <i>Literal["page", "table"] | None</i> = None,</span><span><b>empty_text</b>: <i>str | None</i> = None,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L711-L969">[source]</a></code></div>
 
 <p>Set the paper, page breaks, page header and footer, and table lines.</p>
 <p>Every parameter defaults to <code>None</code>, which leaves the current setting
@@ -5569,7 +5569,7 @@ split if at least 3 rows stay before the break and 2 follow it.
 <dt><code>repeat_groups</code> <span class="kind"><code>bool</code> or <code>str</code></span> <span class="default">Default: <code>True</code> for groups with headings, including those of <code>great_tables</code></span></dt>
 <dd>Whether to repeat the group heading, followed by
 <code>(continued)</code>, when a page starts inside a group. A string replaces
-that word: <code>"(cont.)"</code>. In Word and RTF files it needs
+that word, for example <code>"(cont.)"</code>. In Word and RTF files it needs
 <code>rows_per_page</code>.</dd>
 <dt><code>panels</code> <span class="kind"><code>int</code> or <code>list</code></span> <span class="default">Default: <code>1</code></span></dt>
 <dd>Split a wide table into sets of columns, each on its own pages: the
@@ -5580,7 +5580,7 @@ shown below one another.</dd>
 <dd>Columns to repeat at the start of every panel.</dd>
 <dt><code>page_header</code> <span class="kind"><code>dict</code></span> <span class="default">Default: none</span></dt>
 <dd>Lines at the top edge of the paper, as a dictionary with the
-keys <code>"left"</code>, <code>"center"</code> and <code>"right"</code>:
+keys <code>"left"</code>, <code>"center"</code> and <code>"right"</code>, for example
 <code>{"right": "Page {page} of {npages}"}</code>. A list prints several lines.
 The placeholders are <code>{page}</code>, <code>{npages}</code>, <code>{program}</code>,
 <code>{program_path}</code> and <code>{datetime}</code> (UTC). <code>{}</code> removes the header.</dd>
@@ -5595,7 +5595,7 @@ The placeholders are <code>{page}</code>, <code>{npages}</code>, <code>{program}
 <li><code>"grid"</code>: around every cell.</li>
 <li><code>"frame"</code>: around the table.</li>
 <li><code>"none"</code>: no lines.</li>
-<li>A dictionary changes single lines and keeps the others:
+<li>A dictionary changes single lines and keeps the others, for example
   <code>{"top": "none", "header": "1pt navy"}</code>. The keys are <code>top</code>,
   <code>header</code>, <code>bottom</code>, <code>spanner</code>, <code>rows</code>, <code>footnote</code>, <code>left</code>,
   <code>right</code> and <code>columns</code>. The values are written like <code>border</code> in
@@ -5605,9 +5605,9 @@ The placeholders are <code>{page}</code>, <code>{npages}</code>, <code>{program}
 <dt><code>spacing</code> <span class="kind"><code>dict</code></span> <span class="default">Default: <code>1</code> for title and section, <code>0</code> for the others</span></dt>
 <dd>Empty lines above and below the <code>title</code>, <code>header</code> (the column
 labels), <code>body</code>, <code>section</code> and <code>footnote</code>. One number sets both;
-two numbers set above and below: <code>{"title": (1, 2)}</code>.
-<code>{"header": (0, 1)}</code> leaves an empty line below the column labels, on
-every page.</dd>
+two numbers set above and below. For example, <code>{"header": (0, 1)}</code>
+leaves an empty line below the column labels, on every page, and
+<code>{"title": (1, 2)}</code> one line above the title and two below it.</dd>
 <dt><code>stripe</code> <span class="kind"><code>str</code> or <code>list[str]</code></span> <span class="default">Default: <code>"none"</code></span></dt>
 <dd>Background color of every second row, or a list of two colors that
 alternate. <code>"none"</code> removes the stripes.</dd>

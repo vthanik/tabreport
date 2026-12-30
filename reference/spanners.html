@@ -5368,7 +5368,7 @@
 
 
 <h1 id="tabreportreportspanners"><code>tabreport.Report.spanners</code><a class="headerlink" href="#tabreportreportspanners" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>spanners</strong>(<span><b>spanners</b>: <i>Mapping[str, str | Sequence[str | Mapping[str, Any]] | Mapping[str, Any]] | None</i>,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L987-L1018">[source]</a></code></div>
+<div class="call"><code>Report.<strong>spanners</strong>(<span><b>spanners</b>: <i>Mapping[str, str | Sequence[str | Mapping[str, Any]] | Mapping[str, Any]] | None</i>,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L994-L1026">[source]</a></code></div>
 
 <p>Add headings that span several columns.</p>
 <p>A second call replaces the first.</p>
@@ -5376,9 +5376,10 @@
 <div class="parameters">
 <dl>
 <dt><code>spanners</code> <span class="kind"><code>dict</code> or <code>None</code></span></dt>
-<dd>A dictionary that maps each heading to its columns:
+<dd>A dictionary that maps each heading to its columns, for example
 <code>{"Active drug": ["drug_50", "drug_100"]}</code>. For two levels, put a
-dictionary inside the list: <code>{"Treatment": ["placebo", {"Active drug": ["drug_50", "drug_100"]}]}</code>. <code>None</code> removes all spanning headings.</dd>
+dictionary inside the list, for example <code>{"Treatment": ["placebo", {"Active drug": ["drug_50", "drug_100"]}]}</code>. <code>None</code> removes all
+spanning headings.</dd>
 </dl>
 </div>
 <h2 id="returns">Returns<a class="headerlink" href="#returns" title="Permanent link">&para;</a></h2>

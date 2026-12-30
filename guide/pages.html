@@ -5355,8 +5355,9 @@ the number of the page and <code>{npages}</code> the number of all pages. <a hre
 brackets</a> explains all such words.</p>
 <h2 id="a-table-that-is-too-long">A table that is too long<a class="headerlink" href="#a-table-that-is-too-long" title="Permanent link">&para;</a></h2>
 <p>It goes on over several pages by itself. Titles, column headers and notes are printed on
-every page. <code>keep_together=</code> names a column: rows with the same value in it stay on one page.
-<code>continuation=</code> marks the pages after the first.</p>
+every page. <code>keep_together=</code> names a column: rows with the same value in it stay on one page. In
+this example it is <code>soc</code>, which holds the class of each row. <code>continuation=</code> marks the pages after
+the first.</p>
 <div class="highlight"><pre><span></span><code><span class="p">(</span>
     <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">ae</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">columns</span><span class="p">)</span>
     <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Table 14.3.2"</span><span class="p">,</span> <span class="s2">"Adverse events"</span><span class="p">)</span>
@@ -5414,12 +5415,12 @@ starts with the class, without its numbers:</p>
 <td>the same, and also for groups that are made only by an indent</td>
 </tr>
 <tr>
-<td><code>repeat_groups="(cont.)"</code></td>
-<td>your own words</td>
-</tr>
-<tr>
 <td><code>repeat_groups=False</code></td>
 <td>no heading at the top of the next page</td>
+</tr>
+<tr>
+<td>a text of your own, for example <code>repeat_groups="(cont.)"</code></td>
+<td>the headings, with your text instead of <code>(continued)</code></td>
 </tr>
 </tbody>
 </table>
@@ -5429,9 +5430,9 @@ starts with the class, without its numbers:</p>
 There, <code>repeat_groups=False</code> takes away only the words: the heading stays.</p>
 </div>
 <h2 id="where-a-page-may-end">Where a page may end<a class="headerlink" href="#where-a-page-may-end" title="Permanent link">&para;</a></h2>
-<p>With <code>keep_together="soc"</code>, a page ends only between two classes. If a class does not fit on
-the rest of the page, it starts on the next one. Only a class that is longer than a whole page
-is split.</p>
+<p>If you name the column that holds the class, here <code>keep_together="soc"</code>, a page ends only between
+two classes. If a class does not fit on the rest of the page, it starts on the next one. Only a
+class that is longer than a whole page is split.</p>
 <p>If the table has headings from <code>.groups()</code>, write <code>keep_together=True</code>: each group then stays
 on one page. It does the same for the groups of a <code>great_tables</code> table.</p>
 <p>This can leave empty room at the bottom of a page. To fill it, allow a break inside a class:</p>

@@ -5410,7 +5410,7 @@
 
 
 <h1 id="tabreportreport"><code>tabreport.Report</code><a class="headerlink" href="#tabreportreport" title="Permanent link">&para;</a></h1>
-<div class="call"><code>tabreport.<strong>Report</strong>(<span><b>data</b>: <i>IntoDataFrame | GT | Report | SupportsReport</i>,</span><span><b>columns</b>: <i>Mapping[str, str] | Sequence[str] | None</i> = None,</span>)<a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L75-L1386">[source]</a></code></div>
+<div class="call"><code>tabreport.<strong>Report</strong>(<span><b>data</b>: <i>IntoDataFrame | GT | Report | SupportsReport</i>,</span><span><b>columns</b>: <i>Mapping[str, str] | Sequence[str] | None</i> = None,</span>)<a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L75-L1397">[source]</a></code></div>
 
 <p>Create a report from a data frame or a <code>great_tables</code> table.</p>
 <p>A report holds the data and the layout. Each method returns a new report, so calls
@@ -5430,7 +5430,7 @@ sales = pd.DataFrame({"product": ["Tea", "Coffee"], "units": [120, 85]})
 calculate or summarize: it prints the values it receives.</p>
 <p>A <code>great_tables</code> table keeps its own labels, styles and groups. Only the methods
 for the page around it apply: <a href="title.html"><code>title()</code></a>, <a href="footnote.html"><code>footnote()</code></a>, <a href="page.html"><code>page()</code></a>, <a href="view.html"><code>view()</code></a>,
-<a href="pipe.html"><code>pipe()</code></a> and <a href="save.html"><code>save()</code></a>.</p>
+<a href="pipe.html"><code>pipe()</code></a>, <a href="save.html"><code>save()</code></a> and <a href="to_docx.html"><code>to_docx()</code></a>.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <div class="parameters">
 <dl>
@@ -5442,7 +5442,7 @@ supports, or a <code>great_tables.GT</code> object.</dd>
 <p>The columns to print, from left to right. If omitted, all columns are
 printed.</p>
 <ul>
-<li>A dictionary maps each column name to its label:
+<li>A dictionary maps each column name to its label, for example
   <code>{"age": "Age (years)"}</code>.</li>
 <li>A list keeps the labels stored in <code>df.attrs["labels"]</code> of a pandas data
   frame. A column without a stored label is printed under its own name.</li>

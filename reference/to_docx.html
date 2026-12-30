@@ -5390,7 +5390,7 @@
 
 
 <h1 id="tabreportreportto_docx"><code>tabreport.Report.to_docx</code><a class="headerlink" href="#tabreportreportto_docx" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>to_docx</strong>(<span><b>document</b>: <i>Document</i>,</span><span><b>at</b>: <i>str | Paragraph | None</i> = None,</span>) → <i>Document</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L1350-L1386">[source]</a></code></div>
+<div class="call"><code>Report.<strong>to_docx</strong>(<span><b>document</b>: <i>Document</i>,</span><span><b>at</b>: <i>str | Paragraph | None</i> = None,</span>) → <i>Document</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L1361-L1397">[source]</a></code></div>
 
 <p>Insert the report into a Word document of <code>python-docx</code>.</p>
 <p>This is the last step, when the table is final. The table gets the width that
@@ -5401,8 +5401,8 @@ own page header and footer.</p>
 <div class="parameters">
 <dl>
 <dt><code>document</code> <span class="kind"><code>Document</code></span></dt>
-<dd>The document: <code>docx.Document("article.docx")</code>. Save it with its
-own <a href="save.html"><code>save()</code></a>.</dd>
+<dd>The document, for example <code>docx.Document("article.docx")</code>. Save
+it with its own <a href="save.html"><code>save()</code></a>.</dd>
 <dt><code>at</code> <span class="kind"><code>str</code> or <code>Paragraph</code></span></dt>
 <dd>
 <p>Where to insert the report.</p>

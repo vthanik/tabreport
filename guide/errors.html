@@ -5269,7 +5269,8 @@
 <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"stat_labl"</span><span class="p">:</span> <span class="s2">"Statistic"</span><span class="p">})</span>
 </code></pre></div>
 <p class="says">InputError: columns=: there is no column &#x27;stat_labl&#x27;. Did you mean &#x27;stat_label&#x27;?<br></p>
-<p>The message suggests the nearest name. <code>print(tr.Report(demo))</code> lists all of them.</p>
+<p>The message suggests the nearest name. To see the names of all columns, print the report without
+<code>columns=</code>, here <code>print(tr.Report(demo))</code>.</p>
 <h2 id="a-curly-bracket-in-a-title">A curly bracket in a title<a class="headerlink" href="#a-curly-bracket-in-a-title" title="Permanent link">&para;</a></h2>
 <p>Curly brackets have a meaning in titles and notes. Write them twice to print one.</p>
 <div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Set </span><span class="si">{a}</span><span class="s2">"</span><span class="p">)</span><span class="o">.</span><span class="n">_repr_html_</span><span class="p">()</span>
@@ -5282,8 +5283,9 @@
 </code></pre></div>
 <p class="says">InputError: rows=: this is a Polars condition, but the data is a pandas data frame. Use a function: rows=lambda df: df[...] &gt; 10.<br></p>
 <h2 id="a-condition-that-was-worked-out-before">A condition that was worked out before<a class="headerlink" href="#a-condition-that-was-worked-out-before" title="Permanent link">&para;</a></h2>
-<p><code>rows=demo["stat_label"] == "n"</code> is a list of true and false. If the table were sorted
-another way, it would mark the wrong rows. Give the condition itself.</p>
+<p>A comparison with your data frame, for example <code>demo["stat_label"] == "n"</code>, is a list of true and
+false. If the table were sorted another way, it would mark the wrong rows. Give the condition
+itself, for example <code>rows={"stat_label": "n"}</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="p">)</span><span class="o">.</span><span class="n">style</span><span class="p">(</span><span class="n">rows</span><span class="o">=</span><span class="n">demo</span><span class="p">[</span><span class="s2">"stat_label"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"n"</span><span class="p">,</span> <span class="n">bold</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
 <p class="says">InputError: rows= got a Series. If it was worked out before, give the condition itself, so that it is worked out on this table: rows=lambda df: df[...] &gt; 10, or a Polars condition.<br></p>
