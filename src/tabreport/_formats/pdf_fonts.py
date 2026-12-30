@@ -21,7 +21,7 @@ from threading import RLock
 from typing import Any
 
 from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFError, TTFont
+from reportlab.pdfbase.ttfonts import TTFError, TTFont, TTFontFile
 
 from .._errors import ReportError, warn
 from .._measure import FAMILIES, FIGURE, generic
@@ -265,6 +265,21 @@ def installed(font: str) -> tuple[tuple[Path, int], ...] | None:
         if four:
             return four
     return None
+
+
+@lru_cache(maxsize=256)
+def serif(font: str) -> bool:
+    """Whether the file of a font says that its letters have strokes at their ends."""
+    four = installed(font)
+    if not four:
+        return False
+    path, place = four[0]
+    file = TTFontFile(str(path), charInfo=0, subfontIndex=place)
+    if "OS/2" not in file.table:
+        return False
+    # The class of the font, and the first two numbers of its PANOSE.
+    said = file.get_table("OS/2")
+    return said[30] in (1, 2, 3, 4, 5, 7) or (said[32] == 2 and 2 <= said[33] <= 10)
 
 
 def _by_name(font: str) -> tuple[tuple[Path, int], ...] | None:

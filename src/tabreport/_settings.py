@@ -119,6 +119,8 @@ class Settings:
     split: Split | None = None
     styles: tuple[Style, ...] = ()
     page: Page = field(default_factory=Page)
+    basic_fonts: bool = False
+    """For RTF: only Arial, Times New Roman and Courier New."""
     page_header: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
     page_footer: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
     keep_together: tuple[str, ...] | Literal[True] = ()

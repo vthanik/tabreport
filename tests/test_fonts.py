@@ -1,6 +1,7 @@
 """Any font of the computer in ``page(font=)`` and ``style(font=)``."""
 
 import io
+import re
 import zipfile
 
 import pandas as pd
@@ -25,8 +26,8 @@ def fonts(monkeypatch, tmp_path):
     ours = list(pdf_fonts._folders())
     monkeypatch.setattr(pdf_fonts, "_folders", lambda: iter([*ours, folder]))
     monkeypatch.setattr(pdf_fonts, "_FACES", {})
-    caches = (pdf_fonts.installed, pdf_fonts._files, pdf_fonts._names, _measure._mono)
-    forget = [cache.cache_clear for cache in caches]
+    caches = (pdf_fonts.installed, pdf_fonts._files, pdf_fonts._names, pdf_fonts.serif)
+    forget = [cache.cache_clear for cache in (*caches, _measure._mono)]
 
     def add(name, style="Regular", one=None, figure=True, like="sans", space=0):
         files = pdf_fonts._find(like)
@@ -91,14 +92,13 @@ def test_a_pdf_without_courier_new_takes_the_next_font(
     assert pdf_words(raw) == pdf_words(want)
 
 
-@pytest.mark.filterwarnings("ignore:Word and RTF")
+@pytest.mark.filterwarnings("ignore:A Word file")
 def test_every_format_names_the_font(fonts, made):
     fonts("House Sans")
     fonts("House Sans", "Bold")
     report = tr.Report(NUMBERS).page(font="House Sans")
     with zipfile.ZipFile(io.BytesIO(made(report, "docx"))) as file:
         assert 'w:ascii="House Sans"' in file.read("word/styles.xml").decode()
-    assert b" House Sans;" in made(report, "rtf")
     look = report._repr_html_()
     # A reader without the font sees another one without strokes, not Times.
     assert "'House Sans',sans-serif" in look
@@ -172,21 +172,71 @@ def test_a_pdf_stops_if_the_font_is_missing(fonts, made, tmp_path):
         one._repr_html_()
 
 
-def test_word_and_rtf_warn_that_they_only_name_the_font(fonts, made):
+def in_rtf(raw):
+    table = raw.decode().split("{\\fonttbl")[1].split("}}")[0]
+    return set(re.findall(r" ([^;{}\\]+);", table.replace("{\\*\\falt", "{")))
+
+
+@pytest.mark.parametrize(
+    ("like", "one"),
+    [("sans", "Arial"), ("serif", "Times New Roman"), ("mono", "Courier New")],
+)
+def test_rtf_has_one_of_three_fonts(fonts, made, like, one):
+    fonts("House Font", like=like, space=0 if like == "mono" else 150)
+    fonts("House Font", "Bold", like=like)
+    table = tr.Report(NUMBERS).title("Title")
+    want = made(table.page(font=one), "rtf")
+    # Laid out as with that font, and without a warning.
+    assert made(table.page(font="House Font"), "rtf") == want
+    column = table.page(font="Arial").style(columns="a", font="House Font")
+    assert made(column, "rtf") == made(
+        table.page(font="Arial").style(columns="a", font=one), "rtf"
+    )
+    page = tr.one_page([column, table])
+    assert b"House Font" not in made(page, "rtf")
+
+
+@pytest.mark.filterwarnings("ignore:A Word file")
+def test_only_the_rtf_file_has_another_font(fonts, made, tmp_path):
+    fonts("House Sans", one=400)
+    fonts("House Sans", "Bold", one=400)
+    report = tr.Report(NUMBERS).page(font="House Sans")
+    kinds = ("docx", "rtf", "pdf")
+    report.save(*(tmp_path / f"a.{kind}" for kind in kinds))
+    for kind in kinds[1:]:
+        assert (tmp_path / f"a.{kind}").read_bytes() == made(report, kind)
+    with zipfile.ZipFile(tmp_path / "a.docx") as file:
+        assert 'w:ascii="House Sans"' in file.read("word/styles.xml").decode()
+
+
+def test_a_great_tables_table_has_one_of_three_fonts_in_rtf(fonts, made):
+    gt = pytest.importorskip("great_tables")
+    fonts("House Serif", like="serif")
+    fonts("House Serif", "Bold", like="serif")
+
+    def table(font):
+        here = gt.loc.body(columns="a")
+        whole = gt.GT(NUMBERS).tab_options(table_font_names=font)
+        report = tr.Report(whole.tab_style(gt.style.text(font="House Serif"), here))
+        return made(tr.one_page([report, tr.Report(NUMBERS)]), "rtf")
+
+    assert in_rtf(table("House Serif")) <= {"Times New Roman", "Courier New"}
+    assert table("House Serif") == table("Times New Roman")
+
+
+def test_word_warns_that_it_only_names_the_font(fonts, made):
     fonts("House Sans")
     fonts("House Sans", "Bold")
     here = tr.Report(NUMBERS).page(font="House Sans")
     away = tr.Report(NUMBERS).style(columns="a", font="Ariel")
     both = tr.one_page([away, tr.Report(NUMBERS)])
-    for kind in ("docx", "rtf"):
-        with pytest.warns(
-            tr.ReportWarning, match="only name the font 'House Sans'"
-        ) as w:
-            made(here, kind)
-        assert len(w) == 1 and "Arial" not in str(w[0].message)
-        for one in (away, both):
-            with pytest.warns(tr.ReportWarning, match="'Ariel'.*measured with Arial"):
-                made(one, kind)
+    with pytest.warns(tr.ReportWarning, match="only names the font 'House Sans'") as w:
+        made(here, "docx")
+    assert len(w) == 1 and "Arial" not in str(w[0].message)
+    for one in (away, both):
+        with pytest.warns(tr.ReportWarning, match="'Ariel'.*measured with Arial"):
+            made(one, "docx")
+        assert b"Ariel" not in made(one, "rtf")
     made(here, "pdf")  # Holds the font, so there is nothing to say.
     made(tr.Report(NUMBERS).page(font="Times New Roman"), "docx")
 

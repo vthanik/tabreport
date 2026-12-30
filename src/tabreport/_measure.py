@@ -66,9 +66,19 @@ def named(font: Any) -> str:
 def family(font: str) -> str:
     """``"sans"``, ``"serif"`` or ``"mono"`` for a font name.
 
-    Another font is ``"mono"`` if all its signs have one width, else ``"sans"``.
+    Another font is ``"mono"`` if all its signs have one width, and ``"serif"`` if its
+    file says so. If this computer does not have it, it is ``"sans"``.
     """
-    return _kind(font) or ("mono" if _mono(font) else "sans")
+    from ._formats.pdf_fonts import serif
+
+    return _kind(font) or (
+        "mono" if _mono(font) else "serif" if serif(font) else "sans"
+    )
+
+
+def basic(font: str) -> str:
+    """Arial, Times New Roman or Courier New: RTF files have no other font."""
+    return FAMILIES[family(font)][0]
 
 
 @lru_cache(maxsize=256)

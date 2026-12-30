@@ -9,8 +9,9 @@ What is new in the version that you install from GitHub. The newest change is at
   `tr.ReportError` and `tr.ReportWarning`. A report that you kept with `pickle` must be made again. Remove the old
   package first: `pip uninstall tabular-report`.
 - **Any font of your computer.** `.page(font="Calibri")` and `.style(font=)` take every font by the name
-  that it has in Word, not only Courier New, Arial and Times New Roman. A PDF holds the font. For Word and RTF files
-  you get a warning, because a reader without the font sees another one. [How to do it](guide/files.md#use-another-font).
+  that it has in Word, not only Courier New, Arial and Times New Roman. A PDF holds the font. For a Word file
+  you get a warning, because a reader without the font sees another one. An RTF file always has one of the
+  three fonts, the closest one. [How to do it](guide/files.md#use-another-font).
 - **A heading is repeated on the next page after an empty line too.** With `.page(repeat_groups=True)`, the
   heading was missing if the page ended at an empty line inside its block.
 - **Insert a final table into your own Word document.** `report.to_docx(document, at="[Table 1]")`

@@ -8,7 +8,7 @@ from dataclasses import replace
 from itertools import accumulate
 from textwrap import wrap
 
-from .._measure import FAMILIES, generic
+from .._measure import FAMILIES, family
 from .._model import (
     INK,
     Band,
@@ -87,11 +87,7 @@ class _Writer:
     def document(self) -> str:
         out = ["{\\rtf1\\ansi\\ansicpg1252\\deff0\\uc1", "{\\fonttbl"]
         for i, font in enumerate(self.fonts):
-            known = generic(font)
-            if known is None:
-                out.append(f"{{\\f{i}\\fnil {_escape(font)};}}")
-                continue
-            kind = known[1]
+            kind = family(font)
             names = FAMILIES[kind]
             out.append(
                 f"{{\\f{i}\\{_CLASS[kind]} {names[0]}{{\\*\\falt {names[1]}}};}}"

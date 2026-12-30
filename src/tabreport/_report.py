@@ -20,7 +20,7 @@ from ._errors import InputError, ReportError, warn
 from ._frame import Frame
 from ._great_tables import Styled, from_great_tables, lay_out
 from ._lines import as_border, as_lines
-from ._measure import generic, named
+from ._measure import basic, generic, named
 from ._model import Align, Page, Table, VAlign
 from ._quarto import can_click, in_quarto, quarto_target
 from ._resolve import notes_below, notes_page, resolve
@@ -208,6 +208,23 @@ class Report:
         """The same step for each part of a page."""
         new = self._with()
         new._parts = tuple(tuple(map(change, row)) for row in self._parts)
+        return new
+
+    def _with_basic_fonts(self) -> Report:
+        """For RTF: with the closest of three fonts, and laid out for them."""
+        new = self._inside(Report._with_basic_fonts)
+        says = self._says
+        new._says = replace(
+            says,
+            page=replace(says.page, font=basic(says.page.font)),
+            styles=tuple(
+                replace(s, settings={**s.settings, "font": basic(font)})
+                if (font := s.settings.get("font"))
+                else s
+                for s in says.styles
+            ),
+            basic_fonts=True,
+        )
         return new
 
     def __repr__(self) -> str:
@@ -724,9 +741,11 @@ class Report:
             margins: Page margins in inches: one number for all sides, or a list in the
                 order top, right, bottom, left. Default: ``1``.
             font: Font family, such as ``"Arial"``. Any font of your computer can be
-                named, by the name that it has in Word. A PDF holds the font. Word and
-                RTF files only name it. Default: ``"Courier New"`` in PDF, Word and RTF,
-                and the system font of the computer on a screen and in HTML.
+                named, by the name that it has in Word. A PDF holds the font, and a Word
+                file only names it. An RTF file has the closest of ``"Courier New"``,
+                ``"Arial"`` and ``"Times New Roman"``. Default: ``"Courier New"`` in
+                PDF, Word and RTF, and the system font of the computer on a screen and
+                in HTML.
             font_size: Font size in points, in files and on a screen. Default: ``9`` in
                 PDF, Word and RTF, and ``10`` on a screen and in HTML.
             rows_per_page: Maximum number of data rows on a page. The count starts again
@@ -1623,10 +1642,17 @@ def _save(
             ]
             made[kind] = _render(whole, kind)
         elif kind not in made:
-            if kind != "pdf":
+            if kind == "docx":
                 _only_named(reports)
-            tables = tables or [t for one in reports for t in one._paged(one._says)]
-            made[kind] = _render(tables, kind)
+            styled = any(part._styled for part in _every(reports))
+            if kind == "rtf" and (styled or _other_fonts(reports)):
+                own = [one._with_basic_fonts() for one in reports]
+                whole = [t for one in own for t in one._paged(one._says)]
+            else:
+                whole = tables = tables or [
+                    t for one in reports for t in one._paged(one._says)
+                ]
+            made[kind] = _render(whole, kind)
     written = [
         (
             path.with_stem(f"{path.stem}{number}"),
@@ -1637,19 +1663,26 @@ def _save(
     _write([*((target, made[kind]) for target, kind in targets), *written])
 
 
-def _only_named(reports: Sequence[Report]) -> None:
-    """Say it if a reader of a Word or RTF file may not see the chosen font."""
-    parts = [part for one in reports for part in (one, *chain(*one._parts))]
+def _every(reports: Sequence[Report]) -> list[Report]:
+    """The reports and the parts of their pages."""
+    return [part for one in reports for part in (one, *chain(*one._parts))]
+
+
+def _other_fonts(reports: Sequence[Report]) -> list[str]:
+    """The fonts besides Arial, Times New Roman and Courier New."""
+    parts = _every(reports)
     fonts: list[str | None] = [part._says.page.font for part in parts]
     fonts += [s.settings.get("font") for part in parts for s in part._says.styles]
-    others = [f for f in dict.fromkeys(fonts) if f and not generic(f)]
-    if not others:
-        return
+    return [f for f in dict.fromkeys(fonts) if f and not generic(f)]
+
+
+def _only_named(reports: Sequence[Report]) -> None:
+    """Say it if a reader of a Word file may not see the chosen font."""
     from ._formats.pdf_fonts import installed
 
-    for font in others:
+    for font in _other_fonts(reports):
         text = (
-            f"Word and RTF files only name the font {font!r}. A computer without it "
+            f"A Word file only names the font {font!r}. A computer without it "
             "shows another one. A PDF holds the font itself."
         )
         if not installed(font):

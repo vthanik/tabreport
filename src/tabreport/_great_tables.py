@@ -18,7 +18,7 @@ from ._css import Style, length
 from ._errors import InputError, warn
 from ._html import read
 from ._html_table import HtmlCell, HtmlRow, HtmlTable, Run, read_table
-from ._measure import em, generic
+from ._measure import basic, em, generic
 from ._model import (
     PLAIN,
     Border,
@@ -196,7 +196,7 @@ class _Sheet:
         self.says = says
         self.scale = scale
         self.page = replace(says.page, font_size=_half(html.style.size * scale))
-        self.root = font_of(html.style.fonts)
+        self.root = self.font_of(html.style.fonts)
         self.looks: dict[int, Look] = {}
         self.texts = {
             id(cell): _text(cell, self) for row in html.rows for cell in row.cells
@@ -205,10 +205,14 @@ class _Sheet:
 
     # ---- looks --------------------------------------------------------------
 
+    def font_of(self, fonts: Sequence[str]) -> str:
+        font = font_of(fonts)
+        return basic(font) if self.says.basic_fonts else font
+
     def run_look(self, style: Style) -> Look:
         """What a style says about text. The colour behind it comes from the cell."""
         if id(style) not in self.looks:
-            font = font_of(style.fonts)
+            font = self.font_of(style.fonts)
             size = _half(style.size * self.scale)
             self.looks[id(style)] = Look(
                 font=None if font == self.root else font,

@@ -219,7 +219,8 @@ PDF holds its fonts. Every PDF from this package does.
 
 | File | Where the font comes from |
 |---|---|
-| Word, RTF | The file only names the font. The computer that opens the file needs it. |
+| Word | The file only names the font. The computer that opens the file needs it. |
+| RTF | The same, but always Courier New, Arial or Times New Roman. |
 | PDF | The font of your computer is put into the file. The reader needs nothing. |
 
 Every Mac and Windows computer has the three fonts. If Courier New is missing on a Mac, a PDF takes Courier.
@@ -234,13 +235,16 @@ report.page(font="Calibri")
 
 - **PDF:** your computer needs the font, as a `.ttf` or `.ttc` file. If it is not there, the PDF stops with
   a message. The reader of the PDF needs nothing.
-- **Word and RTF:** a reader without the font sees another one, and lines can break at other places. You get
+- **Word:** a reader without the font sees another one, and lines can break at other places. You get
   a warning, because the file only holds the name of the font. For a file that goes to other people, one
   of the three fonts above is safer.
+- **RTF:** the file has only the three fonts above. Another font becomes the one of the same kind: Calibri
+  becomes Arial, Georgia becomes Times New Roman, and Menlo becomes Courier New. A font that does not say
+  its kind becomes Arial.
 - **Notebook and HTML:** a reader without the font sees a similar one.
 
 In some fonts, such as Inter and Georgia, a `1` is narrower than an `8`. In a PDF and on a screen all digits get the
-same width, so numbers line up. Word and RTF files cannot do this, and numbers there stand slightly beside each other.
+same width, so numbers line up. A Word file cannot do this, and numbers there stand slightly beside each other.
 
 ### On Linux
 
