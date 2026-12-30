@@ -13,10 +13,6 @@ What is new in the version that you install from GitHub. The newest change is at
 - The menu of the examples has short names: "By severity" below "Adverse events". The full title is on the page.
 - **A clear error of `.split_by()` for a table of `tabsummary`.** Such a table no longer has the columns of
   your data. The error now says what to do: make one table for each value, and save them in one file.
-- **The package has a shorter name: `tabreport`.** It was `tabular-report`, with the import `tabular_report`. Now
-  both are the same word. Change the line to `import tabreport as tr`. The errors have shorter names too:
-  `tr.ReportError` and `tr.ReportWarning`. A report that you kept with `pickle` must be made again. Remove the old
-  package first: `pip uninstall tabular-report`.
 - **Any font of your computer.** `.page(font="Calibri")` and `.style(font=)` take every font by the name
   that it has in Word, not only Courier New, Arial and Times New Roman. A PDF holds the font. For a Word file
   you get a warning, because a reader without the font sees another one. An RTF file always has one of the
