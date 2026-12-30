@@ -435,6 +435,12 @@ def test_keep_together_true_means_the_groups_of_the_table():
         made(tr.Report(data).page(keep_together=True))
 
 
+def test_keep_together_true_leaves_blocks_that_have_a_name():
+    data = groups(*[7] * 8)
+    named = tr.Report(data, columns=["x"]).page(keep_together="g")
+    assert made(named.page(keep_together=True)) == made(named)
+
+
 # ---- the size of the text ---------------------------------------------------
 
 

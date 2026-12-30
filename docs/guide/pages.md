@@ -90,6 +90,17 @@ starts with the class, without its numbers:
 )
 ```
 
+The words after the heading can be your own. This prints `(cont.)`:
+
+```{.python .pages}
+(
+    tr.Report(ae, columns=columns)
+    .title("Table 14.3.2", "Adverse events")
+    .style(columns="term", indent_by="indent_level")
+    .page(rows_per_page=14, repeat_groups="(cont.)")
+)
+```
+
 | You write | You get |
 |---|---|
 | nothing | `(continued)` after headings from `.groups()` and `great_tables` |
@@ -162,14 +173,29 @@ wide = {"stat_label": "Statistic", **dict(list(columns.items())[1:]), "Total": "
 )
 ```
 
-You can also choose the columns of each page. `repeat_columns=` names those that are printed on
-all pages. Without it, that is the first column.
+You can also choose the columns of each page. The first column is printed on all pages.
 
 ```{.python .pages}
 (
     tr.Report(demo.head(9), columns=wide)
     .title("Table 14.1.1", "Demographics")
     .page(panels=[["placebo"], ["drug_50", "drug_100", "Total"]])
+)
+```
+
+Here the labels stand in two columns, the characteristic and the statistic. With `repeat_columns=`, both are
+printed on every page:
+
+```{.python .pages}
+two = {"variable": "Characteristic", **wide}
+
+(
+    tr.Report(demo.head(9), columns=two)
+    .title("Table 14.1.1", "Demographics")
+    .page(
+        repeat_columns=["variable", "stat_label"],
+        panels=[["placebo"], ["drug_50", "drug_100", "Total"]],
+    )
 )
 ```
 

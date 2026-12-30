@@ -69,6 +69,39 @@ EXAMPLES = {
 }
 """The order of a study report (ICH E3), without its numbers: each company has its
 own. In each section the tables come first, then the figures."""
+MENU = {
+    "enrolment": "Enrolment by site",
+    "disposition": "Overview",
+    "ae-overview": "Overview",
+    "ae-soc-pt": "By class and term",
+    "ae-severity": "By severity",
+    "ae-grade": "By grade group",
+    "ae-events": "With event counts",
+    "ae-exposure-adjusted": "Exposure-adjusted",
+    "ae-subgroup": "By age group",
+    "lab-shift": "Shift table",
+    "lab-grade": "By worst grade",
+    "lab-marked": "Marked abnormalities",
+    "figure": "Blood pressure figure",
+    "figure-with-table": "Figure with a table",
+    "pk-parameters": "Parameters",
+    "listing": "A simple listing",
+    "listing-disposition": "Disposition",
+    "listing-concentrations": "Drug concentrations",
+    "listing-adverse-events": "Adverse events",
+    "listing-laboratory": "Laboratory values",
+    "listing-ecg": "ECG results",
+    "listing-pages": "Rows on each page",
+    "column-pages": "Columns on each page",
+    "spanning-headers": "Headings over columns",
+    "footnotes-symbols": "Footnotes and symbols",
+    "header-line": "One line under the headers",
+    "wide-table": "A wide table",
+    "several-outputs": "Several outputs in one file",
+    "timetable": "A train timetable",
+}
+"""Short names for the menu, which stand below the name of their group: "By severity"
+below "Adverse events". An example that is not here has its title in the menu."""
 REFERENCE = {
     "starting": (
         "Create a report",
@@ -336,7 +369,7 @@ def outputs(shown: dict[str, tuple]) -> str:
     return "\n\n".join(out)
 
 
-def menu() -> str:
+def menu(shown: dict[str, tuple]) -> str:
     """The examples, and the reference with a page that opens each group."""
     out = ["  - Examples:\n"]
     for part, groups in EXAMPLES.items():
@@ -344,8 +377,10 @@ def menu() -> str:
         if len(out) == 2:
             out.append("          - examples/index.md\n")
         for group, names in groups.items():
-            files = ", ".join(f"examples/{name}.md" for name in names.split())
-            out.append(f'          - "{group}": [{files}]\n')
+            out.append(f'          - "{group}":\n')
+            for name in names.split():
+                short = MENU.get(name, shown[name][0])
+                out.append(f'              - "{short}": examples/{name}.md\n')
     out.append("  - API reference:\n      - API reference:\n")
     out.append("          - reference/index.md\n")
     for file, (group, _, names) in REFERENCE.items():
@@ -723,7 +758,8 @@ def main() -> None:
         if name == "index":
             text = file.read_text("utf-8").replace("{{boxes}}", text)
         file.write_text(text, "utf-8")
-    config = (DOCS / "mkdocs.yml").read_text("utf-8").replace("  # lists\n", menu())
+    config = (DOCS / "mkdocs.yml").read_text("utf-8")
+    config = config.replace("  # lists\n", menu(shown))
     (SITE / "mkdocs.yml").write_text(config, "utf-8")
     built = subprocess.run(
         [Path(sys.executable).parent / "zensical", "build", "-f", SITE / "mkdocs.yml"],
@@ -748,6 +784,10 @@ def fill(made: Made) -> None:
         text = file.read_text("utf-8")
         new = word.sub(lambda found: left.pop(found[1]), text)
         new = new.replace('style.css">', f'style.css?{look}">')
+        if file.parent.name == "examples":  # The menu is short, the title is not.
+            head = re.search(r"<h1[^>]*>(.*?)<a ", new, re.S)
+            title = re.search(r"<title>.* - ", new)
+            new = new.replace(title[0], f"<title>{head[1]} - ")
         if new != text:
             file.write_text(new, "utf-8")
     index = SITE / "_site/search.json"

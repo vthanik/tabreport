@@ -4,6 +4,11 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **Printed pages of all ways to repeat.** [Page layout](guide/pages.md) now shows a repeated heading with your
+  own words, `repeat_groups="(cont.)"`, and two repeated columns, `repeat_columns=`.
+- `.page(keep_together=True)` works for a table of `tabsummary` that has its classes in one column. It was an error,
+  although such a table keeps its classes together already.
+- The menu of the examples has short names: "By severity" below "Adverse events". The full title is on the page.
 - **A clear error of `.split_by()` for a table of `tabsummary`.** Such a table no longer has the columns of
   your data. The error now says what to do: make one table for each value, and save them in one file.
 - **The package has a shorter name: `tabreport`.** It was `tabular-report`, with the import `tabular_report`. Now

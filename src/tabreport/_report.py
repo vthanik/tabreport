@@ -888,7 +888,10 @@ class Report:
             raise InputError("page(): these margins leave no room for the table.")
         breaks: dict[str, Any] = {}
         if keep_together is not None:
-            if isinstance(keep_together, bool):
+            if keep_together is True and not self._says.groups:
+                # A table of tabsummary has named its groups already.
+                breaks["keep_together"] = self._says.keep_together or True
+            elif isinstance(keep_together, bool):
                 breaks["keep_together"] = keep_together or ()
             elif self._styled is not None:
                 raise InputError(
