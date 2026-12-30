@@ -82,7 +82,7 @@ MENU = {
     "lab-shift": "Shift table",
     "lab-grade": "By worst grade",
     "lab-marked": "Marked abnormalities",
-    "figure": "Fig: Blood pressure",
+    "figure": "Blood pressure",
     "figure-with-table": "Figure with a table",
     "pk-parameters": "Parameters",
     "listing": "A simple listing",
@@ -320,7 +320,10 @@ def example(name: str) -> tuple[str, list[list[str]], str, Made]:
     files = made.put(f'<p class="files">Download it as {files}</p>', f"files-{name}")
     code = code.replace("  # fmt: skip", "")
     data, cut, chain = code.rpartition("\nreport = (")
-    parts = [f"---\nhide: [toc]\n---\n\n# {title}", words]
+    mark = "f" if "tr.figure(" in code else "t"
+    mark = "l" if name.startswith("listing") else mark
+    front = f"---\nhide: [toc]\nicon: lucide/square-letter-{mark}\n---"
+    parts = [f"{front}\n\n# {title}", words]
     if cut:
         what = "figure" if "tr.figure(" in chain else "table"
         what = "page" if "tr.one_page(" in chain else what
