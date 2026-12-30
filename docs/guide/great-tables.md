@@ -4,7 +4,7 @@
 to `tr.Report()`, and save it with `.save("table.pdf", "table.docx")`:
 
 ```python
-import tabular_report as tr
+import tabreport as tr
 from great_tables import GT, exibble, loc, style
 
 table = (

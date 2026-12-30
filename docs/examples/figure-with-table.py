@@ -6,7 +6,7 @@ from the vital signs table.
 
 import matplotlib.pyplot as plt
 
-import tabular_report as tr
+import tabreport as tr
 
 visits = ["Baseline", "Week 8", "Week 16", "End of Treatment"]
 arms = {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"}

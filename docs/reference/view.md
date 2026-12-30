@@ -10,7 +10,7 @@
 ### Display a few rows at a time
 
 ```python
-import tabular_report as tr
+import tabreport as tr
 
 events = tr.data.adverse_events()
 report = tr.Report(events, columns=["term", "placebo", "drug_50", "drug_100"])

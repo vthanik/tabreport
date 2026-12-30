@@ -3,7 +3,7 @@
 A heading over several columns is called a spanner here.
 
 ```python
-import tabular_report as tr
+import tabreport as tr
 
 demo = tr.data.demographics().head(5)
 columns = {

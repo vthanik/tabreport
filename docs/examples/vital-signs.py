@@ -4,7 +4,7 @@ Vital signs repeat the same statistics for each parameter and visit. Two group c
 give two levels of headings.
 """
 
-import tabular_report as tr
+import tabreport as tr
 
 data = tr.data.vital_signs()
 

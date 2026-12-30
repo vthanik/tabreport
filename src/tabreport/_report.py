@@ -16,7 +16,7 @@ import narwhals as nw
 from . import _direct, _figure, _one_page, _values
 from ._bands import as_band
 from ._colors import as_hex
-from ._errors import InputError, TabularReportError, warn
+from ._errors import InputError, ReportError, warn
 from ._frame import Frame
 from ._great_tables import Styled, from_great_tables, lay_out
 from ._lines import as_border, as_lines
@@ -79,7 +79,7 @@ class Report:
     can be chained::
 
         import pandas as pd
-        import tabular_report as tr
+        import tabreport as tr
 
         sales = pd.DataFrame({"product": ["Tea", "Coffee"], "units": [120, 85]})
 
@@ -108,7 +108,7 @@ class Report:
               frame. A column without a stored label is printed under its own name.
 
     Raises:
-        TabularReportError: If a column does not exist, if ``columns`` is empty or names
+        ReportError: If a column does not exist, if ``columns`` is empty or names
             a column twice, or if ``columns`` is used with a ``great_tables`` table.
     """
 
@@ -258,7 +258,7 @@ class Report:
             A new report with this title.
 
         Raises:
-            TabularReportError: If a line is not a string.
+            ReportError: If a line is not a string.
         """
         return self._with(titles=_lines(lines, "title()"))
 
@@ -309,7 +309,7 @@ class Report:
             A new report with the added footnotes.
 
         Raises:
-            TabularReportError: If a target does not exist, if ``spanner`` and ``part``
+            ReportError: If a target does not exist, if ``spanner`` and ``part``
                 are combined, or if ``own_page`` or ``position`` is used with a target.
         """
         texts = _lines(lines, "footnote()")
@@ -390,7 +390,7 @@ class Report:
             A new report with the numbers in its header.
 
         Raises:
-            TabularReportError: If a column does not exist or is not printed, or if
+            ReportError: If a column does not exist or is not printed, or if
                 ``text`` holds another word in curly brackets.
         """
         self._need_frame("show_n()")
@@ -444,7 +444,7 @@ class Report:
             A new report with grouped rows.
 
         Raises:
-            TabularReportError: If a column does not exist or is named twice, if it is
+            ReportError: If a column does not exist or is named twice, if it is
                 also used in ``split_by()``, or if no other column is left to print.
         """
         self._need_frame("groups()")
@@ -585,7 +585,7 @@ class Report:
             A new report with the added style.
 
         Raises:
-            TabularReportError: If a column does not exist, if a property does not apply
+            ReportError: If a column does not exist, if a property does not apply
                 to the selected part, or if nothing is set.
         """
         if (self._figure is None and not self._parts) or part not in AROUND:
@@ -810,7 +810,7 @@ class Report:
             A new report with these settings.
 
         Raises:
-            TabularReportError: If a value is not allowed, if the margins leave no room
+            ReportError: If a value is not allowed, if the margins leave no room
                 for the table, or if a setting for tables is used on a ``great_tables``
                 table.
         """
@@ -984,7 +984,7 @@ class Report:
             A new report with the headings.
 
         Raises:
-            TabularReportError: If a column does not exist, is not printed, or is placed
+            ReportError: If a column does not exist, is not printed, or is placed
                 under two headings.
         """
         self._need_frame("spanners()")
@@ -1041,7 +1041,7 @@ class Report:
             A new report with sections.
 
         Raises:
-            TabularReportError: If a column does not exist, if ``show_n`` names a value
+            ReportError: If a column does not exist, if ``show_n`` names a value
                 that is not in the data, or if a placeholder has several values in one
                 section.
         """
@@ -1089,7 +1089,7 @@ class Report:
             A new report with this display setting.
 
         Raises:
-            TabularReportError: If ``rows`` is neither a positive whole number nor
+            ReportError: If ``rows`` is neither a positive whole number nor
                 ``"all"``, or if the report holds a figure.
         """
         if self._figure is not None or self._parts:
@@ -1119,7 +1119,7 @@ class Report:
             The report that ``function`` returns.
 
         Raises:
-            TabularReportError: If ``function`` does not return a report.
+            ReportError: If ``function`` does not return a report.
         """
         out = function(self, *args, **kwargs)
         if not isinstance(out, Report):
@@ -1142,7 +1142,7 @@ class Report:
             figure, the data that its package stored with the plot.
 
         Raises:
-            TabularReportError: If the report holds a figure without data.
+            ReportError: If the report holds a figure without data.
         """
         if self._figure is not None:
             if self._figure.frame is None:
@@ -1319,7 +1319,7 @@ class Report:
             The same report, so that the chain can continue.
 
         Raises:
-            TabularReportError: If the extension is unknown, if the folder does not
+            ReportError: If the extension is unknown, if the folder does not
                 exist, or if a file cannot be written, for example because it is open in
                 Word.
         """
@@ -1350,7 +1350,7 @@ class Report:
             The same document.
 
         Raises:
-            TabularReportError: If ``document`` is not a document of ``python-docx``, or
+            ReportError: If ``document`` is not a document of ``python-docx``, or
                 if ``at`` is not in it, or is in it more than once.
         """
         from ._docx_into import insert
@@ -1405,7 +1405,7 @@ def figure(
             - The path of a PNG or JPEG file, or its content as ``bytes``.
             - A list of these. Each one is placed on its own page, under the same
               titles.
-            - A figure of a package that defines ``__tabular_report__()``. It keeps its
+            - A figure of a package that defines ``__tabreport__()``. It keeps its
               own footnotes, in a list too.
         width: Width in inches. If only one of ``width`` and ``height`` is given, the
             other one keeps the proportions. Default: the largest size that fits on the
@@ -1423,7 +1423,7 @@ def figure(
         A report that holds the figure.
 
     Raises:
-        TabularReportError: If ``plot`` is not one of these kinds, if a file cannot be
+        ReportError: If ``plot`` is not one of these kinds, if a file cannot be
             read, or if a size is not positive.
     """
     if isinstance(plot, list | tuple) and len(plot) == 1 and _direct.tells(plot[0]):
@@ -1492,7 +1492,7 @@ def one_page(
     Args:
         parts: The tables and figures, from top to bottom. Each one is a report from
             ``tr.Report()`` or ``tr.figure()``, or a result of a package that defines
-            ``__tabular_report__()``. A list inside the list holds the parts of one row,
+            ``__tabreport__()``. A list inside the list holds the parts of one row,
             from left to right.
 
     Returns:
@@ -1501,7 +1501,7 @@ def one_page(
         ``part="title"``, ``"footnote"``, ``"page_header"`` or ``"page_footer"``.
 
     Raises:
-        TabularReportError: If ``parts`` is not a list of tables and figures. When the
+        ReportError: If ``parts`` is not a list of tables and figures. When the
             page is saved or displayed: if the parts do not fit on one page, or if a
             part has several pages of its own.
     """
@@ -1554,7 +1554,7 @@ def save(
 
     Args:
         reports: The tables and figures, in the order of the file. Results of other
-            packages are accepted if they define ``__tabular_report__()``. A single
+            packages are accepted if they define ``__tabreport__()``. A single
             report needs no list.
         files: File names or binary file objects, as in ``Report.save()``. Several names
             save the same reports in several formats.
@@ -1564,7 +1564,7 @@ def save(
             and ``all-2.csv`` for ``all.docx``.
 
     Raises:
-        TabularReportError: If ``reports`` is not a list of reports, if the extension is
+        ReportError: If ``reports`` is not a list of reports, if the extension is
             unknown, or if a file cannot be written.
     """
     alone = isinstance(reports, Report) or _direct.tells(reports)
@@ -1847,7 +1847,7 @@ def _write(files: Sequence[tuple[Path | IO[bytes], bytes]]) -> None:
             if spare is not None and os.path.exists(spare):
                 os.unlink(spare)
     if failed:
-        raise TabularReportError(
+        raise ReportError(
             f"Not saved: {', '.join(failed)}. Is the file open in another program? "
             f"Saved: {', '.join(saved) or 'none'}."
         )

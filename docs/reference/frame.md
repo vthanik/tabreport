@@ -10,7 +10,7 @@
 `frame` is a property, so write it without parentheses:
 
 ```python
-import tabular_report as tr
+import tabreport as tr
 
 report = tr.Report(
     tr.data.demographics(), columns={"stat_label": "Statistic", "placebo": "Placebo"}

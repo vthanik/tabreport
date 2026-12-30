@@ -7,7 +7,7 @@ the most frequent terms.
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["term", "level", "placebo", "drug_50", "drug_100", "Total"],

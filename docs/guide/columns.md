@@ -5,7 +5,7 @@ which label.
 
 ```python
 import pandas as pd
-import tabular_report as tr
+import tabreport as tr
 
 shops = pd.DataFrame(
     {

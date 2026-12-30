@@ -19,7 +19,7 @@ pages: titles, column headers and notes on every one.
 <div markdown>
 
 ```{.python .quiet}
-import tabular_report as tr
+import tabreport as tr
 
 demo = tr.data.demographics()
 arms = {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"}
@@ -45,7 +45,7 @@ A report is one chain. Each step adds one thing. The new lines are marked.
     <div markdown>
 
     ```{.python .skip hl_lines="3 5"}
-    import tabular_report as tr
+    import tabreport as tr
 
     demo = tr.data.demographics()
 
@@ -241,8 +241,10 @@ tr.Report(table)
 
 ## Install it
 
+You type `tabreport` to install and to import it, and you say "tabular report".
+
 ```bash
-pip install "tabular-report[great-tables] @ git+https://github.com/vthanik/tabular-report"
+pip install "tabreport[great-tables] @ git+https://github.com/vthanik/tabreport"
 ```
 
 You need Python 3.11 or newer. Leave out `[great-tables]` if you only use data frames. The

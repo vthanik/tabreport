@@ -6,7 +6,7 @@ the header. `show_n=` gives each section its own number of subjects.
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["sex", "sex_n", "paramcd", "param", "visit", "stat_label", "placebo", "drug_50", "drug_100", "Total"],

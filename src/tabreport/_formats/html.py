@@ -134,7 +134,7 @@ def _table(
     parts += [f"<tfoot>{notes}</tfoot>"] if notes else []
     # Quarto would put its own look on a table that it reads.
     alone = "" if converted else ' data-quarto-disable-processing="true"'
-    names = " ".join(("tabular-report", *(part.name for part in pages if many)))
+    names = " ".join(("tabreport", *(part.name for part in pages if many)))
     out = (
         f'<div class="{names}" style="{box}"><table{alone} style="{look}">'
         f"{''.join(parts)}</table></div>"
@@ -168,7 +168,7 @@ def _several(table: Table, converted: bool, below: bool) -> str:
         look = "border-collapse:collapse;border:0;margin:0;width:100%;color:#000000"
         inner = f"<tbody>{_notes(table)}</tbody>"
         out.append(f'<table style="{look};{font}">{inner}</table>')
-    return f'<div class="tabular-report" style="{box}">{"".join(out)}</div>'
+    return f'<div class="tabreport" style="{box}">{"".join(out)}</div>'
 
 
 def _beside(table: Table, inner: str) -> str:

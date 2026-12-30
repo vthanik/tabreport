@@ -1,15 +1,15 @@
 <div align="center">
 
-<img src="https://vthanik.github.io/tabular-report/favicon.svg" alt="" width="96">
+<img src="https://vthanik.github.io/tabreport/favicon.svg" alt="" width="96">
 
-# tabular-report
+# tabreport
 
 _Tables and figures on real pages, from Python_
 
-**[Website](https://vthanik.github.io/tabular-report/)** ·
-**[Guide](https://vthanik.github.io/tabular-report/guide/start.html)** ·
-**[Examples](https://vthanik.github.io/tabular-report/examples/)** ·
-**[Reference](https://vthanik.github.io/tabular-report/reference/)**
+**[Website](https://vthanik.github.io/tabreport/)** ·
+**[Guide](https://vthanik.github.io/tabreport/guide/start.html)** ·
+**[Examples](https://vthanik.github.io/tabreport/examples/)** ·
+**[Reference](https://vthanik.github.io/tabreport/reference/)**
 
 </div>
 
@@ -20,8 +20,10 @@ reports and journal articles, and above all for the tables of a clinical trial.
 
 It does not need Word, LaTeX or a browser.
 
+Say the name as "tabular report". You type it as `tabreport`.
+
 ```sh
-pip install "tabular-report[great-tables] @ git+https://github.com/vthanik/tabular-report"
+pip install "tabreport[great-tables] @ git+https://github.com/vthanik/tabreport"
 ```
 
 The package is not on PyPI yet. It needs Python 3.11 or newer, and works with pandas,
@@ -33,7 +35,7 @@ The numbers are already in your data, one row for each row of the table. Each st
 adds one part.
 
 ```python
-import tabular_report as tr
+import tabreport as tr
 
 demo = tr.data.demographics()  # a small data frame that comes with the package
 
@@ -55,7 +57,7 @@ report = (
 report.save("demographics.pdf", "demographics.docx", "demographics.rtf")
 ```
 
-<img src="https://vthanik.github.io/tabular-report/readme/demographics.png" width="760" alt="A page with the title Table 14.1.1, Demographics, Safety Population. Below it are the columns Placebo, Drug 50 and Drug 100 with N=86, N=96 and N=72, and the groups age, sex and race with indented rows.">
+<img src="https://vthanik.github.io/tabreport/readme/demographics.png" width="760" alt="A page with the title Table 14.1.1, Demographics, Safety Population. Below it are the columns Placebo, Drug 50 and Drug 100 with N=86, N=96 and N=72, and the groups age, sex and race with indented rows.">
 
 | Step | What it adds |
 |---|---|
@@ -100,7 +102,7 @@ report = (
 )
 ```
 
-<img src="https://vthanik.github.io/tabular-report/readme/adverse-events.png" width="880" alt="The first two pages of an adverse event table, side by side. Both have the title, the column headers and the note. The second says continued, and page 2 at the top right.">
+<img src="https://vthanik.github.io/tabreport/readme/adverse-events.png" width="880" alt="The first two pages of an adverse event table, side by side. Both have the title, the column headers and the note. The second says continued, and page 2 at the top right.">
 
 ## A table from great_tables
 
@@ -124,7 +126,7 @@ table = (
 report = tr.Report(table).footnote("Source: World Bank.")
 ```
 
-<img src="https://vthanik.github.io/tabular-report/readme/great-tables.png" width="420" alt="A small table of the five largest countries with their code and population. The two largest numbers have a light green background, as set in Great Tables.">
+<img src="https://vthanik.github.io/tabreport/readme/great-tables.png" width="420" alt="A small table of the five largest countries with their code and population. The two largest numbers have a light green background, as set in Great Tables.">
 
 ## Figures
 
@@ -141,7 +143,7 @@ axes.set_ylabel("Mean blood pressure (mmHg)")
 report = tr.figure(plot).title("Figure 14.2.1", "Mean Diastolic Blood Pressure")
 ```
 
-<img src="https://vthanik.github.io/tabular-report/readme/figure.png" width="620" alt="A line plot of the mean blood pressure at three visits, with the title Figure 14.2.1 above it.">
+<img src="https://vthanik.github.io/tabreport/readme/figure.png" width="620" alt="A line plot of the mean blood pressure at three visits, with the title Figure 14.2.1 above it.">
 
 `tr.one_page([figure, table])` prints a figure and a table on the same page, with one title and one
 set of notes. `tr.one_page([[figure, table]])` prints them beside each other.
@@ -168,16 +170,16 @@ has to be saved. A Quarto Word document gets a real Word table that you can edit
 
 It does not calculate: counts and means must be in your data. It does not sort either. Word
 breaks the pages of a Word file itself, so the breaks can stand in another place than in the
-PDF. The other limits are on [one page](https://vthanik.github.io/tabular-report/guide/limits.html).
+PDF. The other limits are on [one page](https://vthanik.github.io/tabreport/guide/limits.html).
 
 This is a first version, and names can still change until version 1.0. If a table comes out
-wrong, [open an issue](https://github.com/vthanik/tabular-report/issues) with the smallest
+wrong, [open an issue](https://github.com/vthanik/tabreport/issues) with the smallest
 data frame that shows it.
 
 ## Work on the package
 
 ```sh
-git clone https://github.com/vthanik/tabular-report && cd tabular-report
+git clone https://github.com/vthanik/tabreport && cd tabreport
 uv sync --all-groups --all-extras
 uv run pytest -n 6
 uv run python tools/build_site.py   # then open site/_site/index.html

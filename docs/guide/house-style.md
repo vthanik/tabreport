@@ -4,7 +4,7 @@ Write the look of your team once, as a function that gets a report and gives it 
 put it into every chain with `.pipe()`.
 
 ```python
-import tabular_report as tr
+import tabreport as tr
 
 
 def house_style(report):

@@ -15,7 +15,7 @@ from tables import SAFETY, by_sex, demo, spans
 from test_direct import Result, plot  # noqa: F401
 from test_html import words
 
-import tabular_report as tr
+import tabreport as tr
 
 LAB = {
     "test": ["Sodium", "Sodium", "Albumin"],
@@ -196,7 +196,7 @@ def test_another_place_and_kind(tmp_path, library):
 
 
 def test_the_file_in_memory_needs_a_name_for_the_data(tmp_path):
-    with pytest.raises(tr.TabularReportError, match=r"data='table.csv'"):
+    with pytest.raises(tr.ReportError, match=r"data='table.csv'"):
         lab().save(io.BytesIO(), format="rtf", data=True)
     lab().save(io.BytesIO(), format="rtf", data=tmp_path / "t.csv")
     assert (tmp_path / "t.csv").exists()
@@ -212,7 +212,7 @@ def test_the_file_in_memory_needs_a_name_for_the_data(tmp_path):
 )
 def test_data_that_cannot_be_written(tmp_path, monkeypatch, data, message):
     monkeypatch.chdir(tmp_path)
-    with pytest.raises(tr.TabularReportError, match=message):
+    with pytest.raises(tr.ReportError, match=message):
         lab().save("t.rtf", data=data)
     assert not list(tmp_path.iterdir())
 
@@ -222,16 +222,16 @@ def test_parquet_without_pyarrow_says_what_to_install(tmp_path, monkeypatch):
         raise ImportError("no engine")
 
     monkeypatch.setattr(pd.DataFrame, "to_parquet", fail)
-    with pytest.raises(tr.TabularReportError, match="pip install pyarrow"):
+    with pytest.raises(tr.ReportError, match="pip install pyarrow"):
         lab().save(tmp_path / "t.rtf", data=tmp_path / "t.parquet")
     assert not list(tmp_path.iterdir())
 
 
 def test_a_figure_has_no_values(plot, tmp_path):  # noqa: F811
     report = tr.figure(plot)
-    with pytest.raises(tr.TabularReportError, match="figure has no printed values"):
+    with pytest.raises(tr.ReportError, match="figure has no printed values"):
         report.save(tmp_path / "f.pdf", data=True)
-    with pytest.raises(tr.TabularReportError, match="figure has no printed values"):
+    with pytest.raises(tr.ReportError, match="figure has no printed values"):
         _ = report.frame
     assert not list(tmp_path.iterdir())
 
@@ -247,7 +247,7 @@ def test_the_numbers_behind_a_figure(plot, tmp_path):  # noqa: F811
     text = (tmp_path / "f.png.csv").read_text("utf-8-sig")
     assert text == '"arm","mean","n"\n"001",75.5,86\n,0,96\n'
     result.frame = "no frame"
-    with pytest.raises(tr.TabularReportError, match=r"frame.*is not a data frame"):
+    with pytest.raises(tr.ReportError, match=r"frame.*is not a data frame"):
         report.save(tmp_path / "f.pdf", data=True)
 
 
@@ -263,5 +263,5 @@ def test_one_file_for_each_table(plot, tmp_path):  # noqa: F811
     )
     tr.save([lab()], tmp_path / "one.md", data=tmp_path / "qc.json")
     assert (tmp_path / "qc-1.json").exists()
-    with pytest.raises(tr.TabularReportError, match="figure has no printed values"):
+    with pytest.raises(tr.ReportError, match="figure has no printed values"):
         tr.save([tr.figure(plot)], tmp_path / "f.pdf", data=True)

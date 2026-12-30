@@ -7,7 +7,7 @@ The numbers under the arm names are the subjects in the population.
 below them.
 """
 
-import tabular_report as tr
+import tabreport as tr
 
 data = tr.data.demographics()
 

@@ -31,13 +31,13 @@ import matplotlib
 import pypdfium2
 from PIL import Image, ImageChops
 
-import tabular_report as tr
+import tabreport as tr
 
 matplotlib.use("Agg")  # Plots need no window.
 
 ROOT = Path(__file__).parents[1]
 DOCS, SITE = ROOT / "docs", ROOT / "site"
-REPO = "https://github.com/vthanik/tabular-report"
+REPO = "https://github.com/vthanik/tabreport"
 OUT = SITE / "pages"
 PAGES = 3
 """How many pages are shown where a page is the point."""
@@ -276,7 +276,7 @@ def example(name: str) -> tuple[str, list[list[str]], str, Made]:
         one = mock.patch.object(tr.Report, "save", keep)
         with one, mock.patch.object(tr, "save", keep_all):
             runpy.run_path(str(source), run_name=name)
-    told = [str(w.message) for w in seen if w.category is tr.TabularReportWarning]
+    told = [str(w.message) for w in seen if w.category is tr.ReportWarning]
     shutil.copy(source, into)
     # The page of the site has the name of the Markdown file, so that one waits.
     (into / f"{name}.md").rename(into / f"{name}.md.txt")
@@ -421,7 +421,7 @@ def page(path: Path) -> Made:
             where = f"{path}, block {len(made) + 1}"
             try:
                 value, printed = _run(code, said, where)
-            except tr.TabularReportError as error:
+            except tr.ReportError as error:
                 if ".error" not in marks:
                     raise
                 value, printed = None, f"{type(error).__name__}: {error}\n"
@@ -448,8 +448,8 @@ def page(path: Path) -> Made:
     if "{{data}}" in text:
         text = text.replace("{{data}}", members(SAMPLES, tr.data, "tr.data"))
     if "{{errors}}" in text:
-        errors = ["TabularReportError", "TabularReportWarning"]
-        text = text.replace("{{errors}}", members(errors, tr, "tabular_report"))
+        errors = ["ReportError", "ReportWarning"]
+        text = text.replace("{{errors}}", members(errors, tr, "tabreport"))
     for name in re.findall(r"^\{\{(.+\.svg)\}\}$", text, re.M):
         # In the page itself, so that it has the colours of the page.
         picture = (DOCS / path.parent / name).read_text("utf-8")
@@ -482,7 +482,7 @@ _KINDS = (
     ("Callable", "function"),
     (r"os\.PathLike", "`Path`"),
     (r"IO\[bytes\]", "binary file object"),
-    ("SupportsReport", "object with `__tabular_report__()`"),
+    ("SupportsReport", "object with `__tabreport__()`"),
     ("Any", "any value"),
 )
 """A type of the code, and the word for it in the list of the parameters.
@@ -579,8 +579,8 @@ def signature(name: str) -> str:
     step = hasattr(tr.Report, name)
     what = getattr(tr.Report, name) if step else getattr(tr, _public(name))
     path = _called(name)
-    line = call(path if "." in path else f"tabular_report.{path}", what, _source(what))
-    return f"# `tabular_report.{path}`\n\n{line}\n\n{explained(what, name)}"
+    line = call(path if "." in path else f"tabreport.{path}", what, _source(what))
+    return f"# `tabreport.{path}`\n\n{line}\n\n{explained(what, name)}"
 
 
 def explained(what: Any, name: str, head: str = "##") -> str:

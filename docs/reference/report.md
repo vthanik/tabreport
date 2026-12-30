@@ -14,7 +14,7 @@ A list prints the columns in this order, under their own names:
 
 ```python
 import polars as pl
-import tabular_report as tr
+import tabreport as tr
 
 scores = pl.DataFrame({"team": ["Red", "Blue"], "won": [7, 4], "lost": [2, 5]})
 
@@ -75,7 +75,7 @@ tr.Report(scores, columns=["team", "wins"])
 ## For authors of other packages
 
 This section is for authors of packages that produce tables or plots. A result of your package can be
-passed to `tr.Report()` directly if its class defines the method `__tabular_report__()`. The method
+passed to `tr.Report()` directly if its class defines the method `__tabreport__()`. The method
 returns a data frame, a `great_tables` table or a finished report. It can also return a tuple of the
 table and a dictionary of settings:
 
@@ -86,7 +86,7 @@ import pandas as pd
 class SexTable:
     """A result as another package can define it."""
 
-    def __tabular_report__(self):
+    def __tabreport__(self):
         counts = pd.DataFrame({"sex": ["Female", "Male"], "placebo": ["53", "33"]})
         settings = {
             "titles": ["Table 14.1.2", "Sex"],

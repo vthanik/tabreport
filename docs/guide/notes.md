@@ -5,7 +5,7 @@
 Each text is one line. The titles are printed again on every page.
 
 ```python
-import tabular_report as tr
+import tabreport as tr
 
 demo = tr.data.demographics().head(5)
 columns = {"stat_label": "Statistic", "placebo": "Placebo", "Total": "Total"}

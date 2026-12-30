@@ -3,7 +3,7 @@
 import narwhals as nw
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 ARMS = {
     "placebo": "Placebo",

@@ -5,7 +5,7 @@ A medication table groups the drugs by class. The numbers come from the public C
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["drug", "level", "placebo", "drug_50", "drug_100", "Total"],

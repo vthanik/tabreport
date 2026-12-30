@@ -10,7 +10,7 @@ The pictures on this page show printed pages, without their empty edges.
 ## Page header and footer
 
 ```{.python .pages}
-import tabular_report as tr
+import tabreport as tr
 
 ae = tr.data.adverse_events()
 columns = {

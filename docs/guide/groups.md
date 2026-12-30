@@ -16,7 +16,7 @@ Adverse events with a class and its terms in one column are a [fourth way](#leve
 Name the column that holds the groups. The rows must already be in order.
 
 ```python
-import tabular_report as tr
+import tabreport as tr
 
 demo = tr.data.demographics()
 arms = {"placebo": "Placebo", "drug_50": "Drug 50"}

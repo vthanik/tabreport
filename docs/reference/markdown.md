@@ -11,7 +11,7 @@
 
 ```python
 import pandas as pd
-import tabular_report as tr
+import tabreport as tr
 
 pk = pd.DataFrame({"name": ["C~max~", "AUC~0-24~"], "value": ["12.4", "101.7"]})
 report = tr.Report(pk, columns={"name": "Parameter", "value": "Value"})

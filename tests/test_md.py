@@ -8,10 +8,10 @@ from hypothesis import given
 from hypothesis import strategies as st
 from markdown_it import MarkdownIt
 
-import tabular_report as tr
-from tabular_report._formats.md import _TAGS, _marked, _start, _text
-from tabular_report._model import PLAIN, Look, Piece
-from tabular_report._text import markdown, merge, pieces
+import tabreport as tr
+from tabreport._formats.md import _TAGS, _marked, _start, _text
+from tabreport._model import PLAIN, Look, Piece
+from tabreport._text import markdown, merge, pieces
 
 READER = MarkdownIt("commonmark", {"html": True}).enable(["table", "strikethrough"])
 
@@ -117,7 +117,7 @@ def test_sections_are_one_table_with_their_own_counts(made):
 
 
 def test_several_tables_of_one_report_stay_apart():
-    from tabular_report._formats.md import render
+    from tabreport._formats.md import render
 
     table = small()._whole()[0]
     assert render([table, table]).decode("utf-8").count("\n\n----\n\n| a | b |\n") == 1

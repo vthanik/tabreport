@@ -1,4 +1,4 @@
-# `tabular_report.data`
+# `tabreport.data`
 
 Example data frames for the pages of this documentation, from the public CDISC pilot study. Each function
 returns a finished summary, ready to be printed. Percentages, means and quartiles are rounded half up, as
@@ -14,7 +14,7 @@ in SAS: 6 of 96 is `6 (6.3)`.
 ## Examples
 
 ```python
-import tabular_report as tr
+import tabreport as tr
 
 print(tr.data.demographics().head(3))
 ```

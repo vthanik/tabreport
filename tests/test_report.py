@@ -14,10 +14,10 @@ import polars.selectors as cs
 import pytest
 from tables import ARMS, demo
 
-import tabular_report as tr
-from tabular_report._formats import pdf_fonts
-from tabular_report._measure import em
-from tabular_report._resolve import resolve
+import tabreport as tr
+from tabreport._formats import pdf_fonts
+from tabreport._measure import em
+from tabreport._resolve import resolve
 
 SCORES = {
     "country": ["A", "B", "C"],
@@ -63,7 +63,7 @@ def test_wrong_names_say_what_was_meant():
     data = tr.data.demographics()
     with pytest.raises(ValueError, match="Did you mean 'placebo'"):
         tr.Report(data, columns=["placbo"])
-    with pytest.raises(tr.TabularReportError, match="The columns are"):
+    with pytest.raises(tr.ReportError, match="The columns are"):
         tr.Report(pd.DataFrame({"a": [1]})).groups("zzzz")
     with pytest.raises(ValueError, match=r"columns=\['a'\]"):
         tr.Report(pd.DataFrame({"a": [1]}), columns="a")
@@ -85,7 +85,7 @@ def test_wrong_names_say_what_was_meant():
     ],
 )
 def test_data_that_cannot_be_printed(data, message):
-    with pytest.raises(tr.TabularReportError, match=message):
+    with pytest.raises(tr.ReportError, match=message):
         tr.Report(data)
 
 
@@ -157,7 +157,7 @@ def test_format():
 
 
 def test_control_characters_are_removed_with_a_warning():
-    with pytest.warns(tr.TabularReportWarning, match="column 'a'"):
+    with pytest.warns(tr.ReportWarning, match="column 'a'"):
         assert texts(small(a=["x\x07y"])) == [["xy"]]
 
 
@@ -195,9 +195,9 @@ def test_a_note_can_be_the_first_or_the_last_one():
     assert texts == ["Source: x", "plain", texts[2], "CI, ..."]
     assert texts[2].endswith("marked")
     for wrong in ({"columns": "a"}, {"own_page": True}):
-        with pytest.raises(tr.TabularReportError, match="without a place"):
+        with pytest.raises(tr.ReportError, match="without a place"):
             small().footnote("x", position="first", **wrong)
-    with pytest.raises(tr.TabularReportError, match="'first' or 'last'"):
+    with pytest.raises(tr.ReportError, match="'first' or 'last'"):
         small().footnote("x", position="top")
 
 
@@ -334,13 +334,13 @@ def test_cells_in_pandas():
     ],
 )
 def test_wrong_places(frame, place, message):
-    with pytest.raises(tr.TabularReportError, match=message):
+    with pytest.raises(tr.ReportError, match=message):
         tr.Report(frame(SCORES)).style(**place, bold=True)
 
 
 def test_no_match_warns_for_rows_and_not_for_cells():
     report = tr.Report(pl.DataFrame(SCORES))
-    with pytest.warns(tr.TabularReportWarning, match="matches no row") as caught:
+    with pytest.warns(tr.ReportWarning, match="matches no row") as caught:
         report.style(rows={"country": "Z"}, bold=True)
     assert caught[0].filename == __file__
     with warnings.catch_warnings():
@@ -417,13 +417,13 @@ def test_numbers_wrap_when_nothing_else_makes_the_table_fit():
 
 
 def test_a_warning_when_it_cannot_fit():
-    with pytest.warns(tr.TabularReportWarning, match="wider than the page"):
+    with pytest.warns(tr.ReportWarning, match="wider than the page"):
         table_of(small(a=["x" * 60], b=["y" * 60]))
 
 
 def lines_of(report, name):
     """The label of a column as a PDF breaks it."""
-    from tabular_report._formats.pdf_layout import lay_out
+    from tabreport._formats.pdf_layout import lay_out
 
     table = table_of(report)
     at = [n for n, _ in report._says.columns].index(name)
@@ -564,7 +564,7 @@ def test_an_error_leaves_the_old_files(tmp_path, monkeypatch):
     old.write_text("old")
     monkeypatch.setattr(pdf_fonts, "_FACES", {})
     monkeypatch.setattr(pdf_fonts, "_folders", lambda: iter([]))
-    with pytest.raises(tr.TabularReportError):
+    with pytest.raises(tr.ReportError):
         small().save(old, tmp_path / "a.pdf")
     assert old.read_text() == "old"
     assert [p.name for p in tmp_path.iterdir()] == ["a.rtf"]
@@ -572,9 +572,7 @@ def test_an_error_leaves_the_old_files(tmp_path, monkeypatch):
 
 def test_a_file_that_cannot_be_replaced_is_named(tmp_path):
     (tmp_path / "b.rtf").mkdir()
-    with pytest.raises(
-        tr.TabularReportError, match=r"Not saved: .*b\.rtf.*Saved: .*a\.rtf"
-    ):
+    with pytest.raises(tr.ReportError, match=r"Not saved: .*b\.rtf.*Saved: .*a\.rtf"):
         small().save(tmp_path / "a.rtf", tmp_path / "b.rtf")
     assert sorted(p.name for p in tmp_path.iterdir()) == ["a.rtf", "b.rtf"]
 
@@ -588,7 +586,7 @@ def test_a_report_can_go_to_another_process():
 def test_a_figure_can_go_to_another_process():
     import matplotlib.figure
 
-    from tabular_report._picture import image_size
+    from tabreport._picture import image_size
 
     plot = matplotlib.figure.Figure(figsize=(4, 2))
     plot.subplots().plot([1, 2])
@@ -598,7 +596,7 @@ def test_a_figure_can_go_to_another_process():
         frame = pd.DataFrame({"x": [1, 2]})
         alt = "A line"
 
-        def __tabular_report__(self):
+        def __tabreport__(self):
             return plot, {"footnotes": ["Source: ADTTE."], "alt": self.alt}
 
     report = tr.figure(Result(), dpi=150).title("Figure 1")
@@ -633,7 +631,7 @@ def test_importing_loads_neither_reportlab_nor_a_data_library():
     import sys
 
     code = (
-        "import sys, tabular_report; "
+        "import sys, tabreport; "
         "print([m for m in ('reportlab', 'pandas', 'polars', 'markdown_it') "
         "if m in sys.modules])"
     )
@@ -696,5 +694,5 @@ def test_save_takes_one_report_without_a_list(tmp_path):
 @pytest.mark.parametrize("counts", [True, 86, [86, 84]])
 def test_show_n_asks_for_the_number_of_each_column(counts):
     report = tr.Report(pd.DataFrame({"a": [1]}))
-    with pytest.raises(tr.TabularReportError, match="number for each column"):
+    with pytest.raises(tr.ReportError, match="number for each column"):
         report.show_n(counts)

@@ -9,7 +9,7 @@ classes, and `continuation=` marks the pages after the first. Only a class that 
 than a page is split.
 """
 
-import tabular_report as tr
+import tabreport as tr
 
 data = tr.data.adverse_events()
 

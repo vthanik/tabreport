@@ -11,7 +11,7 @@
 ### Print one section for each value
 
 ```python
-import tabular_report as tr
+import tabreport as tr
 
 bp = tr.data.blood_pressure_by_sex()
 report = (

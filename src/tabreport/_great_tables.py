@@ -79,7 +79,7 @@ def from_great_tables(table: Any) -> Styled:
     except ImportError as error:
         raise InputError(
             "To read a great_tables table, 'css-inline' is needed: "
-            "pip install 'tabular-report[great-tables]'."
+            "pip install 'tabreport[great-tables]'."
         ) from error
     own = nw.from_native(table._tbl_data, eager_only=True)
     return replace(from_html(html), library=nw.get_native_namespace(own))

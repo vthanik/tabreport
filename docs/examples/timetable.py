@@ -11,7 +11,7 @@ example. Do not travel by them.
 import polars as pl
 from great_tables import GT, html, loc, style
 
-import tabular_report as tr
+import tabreport as tr
 
 trains = ["8210", "8716", "8318", "8322", "8338", "8242", "8750", "8756"]
 times = pl.DataFrame(

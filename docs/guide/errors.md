@@ -5,7 +5,7 @@ Messages say what is wrong and what to write instead. These are the ones you wil
 ## A column name is spelled wrong
 
 ```{.python .error}
-import tabular_report as tr
+import tabreport as tr
 
 demo = tr.data.demographics()
 
@@ -73,7 +73,7 @@ To stop the program at a warning:
 ```{.python .skip}
 import warnings
 
-warnings.simplefilter("error", tr.TabularReportWarning)
+warnings.simplefilter("error", tr.ReportWarning)
 ```
 
-To catch the errors of this package, use `tr.TabularReportError`.
+To catch the errors of this package, use `tr.ReportError`.

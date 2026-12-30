@@ -9,7 +9,7 @@ import pytest
 from great_tables import GT
 from readers import docx_parts, docx_rows, pdf_lines, pdf_words
 
-import tabular_report as tr
+import tabreport as tr
 
 
 def made(report, kind="pdf"):
@@ -93,7 +93,7 @@ def test_a_screen_has_no_pages():
 
 @pytest.mark.parametrize("bad", [0, -1, 2.5, True, "3"])
 def test_rows_per_page_must_be_a_whole_number(bad):
-    with pytest.raises(tr.TabularReportError, match="rows_per_page="):
+    with pytest.raises(tr.ReportError, match="rows_per_page="):
         tr.Report(groups(2)).page(rows_per_page=bad)
 
 
@@ -146,7 +146,7 @@ def test_keep_rows_takes_two_numbers():
     assert named._says == report.page(keep_rows=[2, 4])._says == free
     wrong = ({"before": 3}, {"before": 3, "below": 2}, {"before": 0, "after": 2}, {})
     for bad in (1, (1,), (0, 2), "some", (1.5, 2), *wrong):
-        with pytest.raises(tr.TabularReportError, match="keep_rows="):
+        with pytest.raises(tr.ReportError, match="keep_rows="):
             report.page(keep_rows=bad)
 
 
@@ -175,7 +175,7 @@ def test_panels_can_name_the_columns_of_each_page():
 )
 def test_panels_lose_no_column(panels, says):
     data = pd.DataFrame({k: [1] for k in "abcd"})
-    with pytest.raises(tr.TabularReportError, match=says):
+    with pytest.raises(tr.ReportError, match=says):
         made(tr.Report(data).page(panels=panels))
 
 
@@ -204,7 +204,7 @@ def test_notes_can_have_a_page_of_their_own(styled):
 
 
 def test_a_note_with_a_place_has_no_page_of_its_own():
-    with pytest.raises(tr.TabularReportError, match="own_page="):
+    with pytest.raises(tr.ReportError, match="own_page="):
         tr.Report(groups(2)).footnote("a", columns="x", own_page=True)
 
 
@@ -222,7 +222,7 @@ def test_each_section_can_have_its_own_note():
         "Group A: first.",
         "Group B: second.",
     ]
-    with pytest.raises(tr.TabularReportError, match="not known here"):
+    with pytest.raises(tr.ReportError, match="not known here"):
         report.split_by("g", note="{nothing}")
 
 
@@ -327,7 +327,7 @@ def test_the_parts_of_a_word_file_are_named_once():
 
 @pytest.mark.parametrize("bad", [[], "x", [1], groups(1)])
 def test_save_needs_a_list_of_reports(bad):
-    with pytest.raises(tr.TabularReportError, match="list of reports"):
+    with pytest.raises(tr.ReportError, match="list of reports"):
         tr.save(bad, "x.pdf")
 
 
@@ -342,10 +342,10 @@ def test_one_line_of_the_title_can_look_different():
     notes = tr.Report(groups(1)).footnote("a", "b")
     notes = notes.style(part="footnote", rows=1, italic=True)
     assert [n.look.italic for n in notes._paged(notes._says)[0].notes] == [True, None]
-    with pytest.raises(tr.TabularReportError, match="no line 4"):
+    with pytest.raises(tr.ReportError, match="no line 4"):
         made(report.style(part="title", rows=4, bold=False))
     for bad in ({"g": "A"}, 0, "1", True):
-        with pytest.raises(tr.TabularReportError, match="number of a line"):
+        with pytest.raises(tr.ReportError, match="number of a line"):
             report.style(part="title", rows=bad, bold=False)
 
 
@@ -359,7 +359,7 @@ def test_wrap_false_keeps_a_column_on_one_line():
     kept = one._paged(one._says)[0].widths
     assert kept[0] > both_wrap[0] and kept[1] < both_wrap[1]
     assert any(data["a"][0].strip() in line for line in pdf_lines(made(one))[0])
-    with pytest.raises(tr.TabularReportError, match="wrap="):
+    with pytest.raises(tr.ReportError, match="wrap="):
         report.style(columns="a", wrap="no")
 
 
@@ -373,7 +373,7 @@ def test_the_table_can_stand_at_the_left():
             b'<w:jc w:val="left"/><w:tblLayout'
             in docx_parts(made(left, "docx"))["word/document.xml"].encode()
         )
-    with pytest.raises(tr.TabularReportError, match="place="):
+    with pytest.raises(tr.ReportError, match="place="):
         report.page(place="top")
 
 
@@ -384,7 +384,7 @@ def test_rows_can_be_higher():
     xml = docx_parts(made(report, "docx"))["word/document.xml"]
     assert xml.count('<w:trHeight w:val="600" w:hRule="atLeast"/>') == 3
     assert made(report, "rtf").count(b"\\trrh600") == 3
-    with pytest.raises(tr.TabularReportError, match="row_height="):
+    with pytest.raises(tr.ReportError, match="row_height="):
         report.page(row_height=0)
 
 
@@ -421,7 +421,7 @@ def test_a_border_can_say_one_two_or_three_words_in_any_order(text, line):
 @pytest.mark.parametrize("text", ["2px", "1", "thick", "1pt wavy"])
 def test_a_wrong_border_says_what_a_border_is(text):
     says = f"style.*border.*{text.split()[-1]}.*'1pt'.*solid.*dashed.*'navy'"
-    with pytest.raises(tr.TabularReportError, match=says):
+    with pytest.raises(tr.ReportError, match=says):
         tr.Report(groups(1)).style(border=text)
 
 
@@ -431,7 +431,7 @@ def test_keep_together_true_means_the_groups_of_the_table():
     short = tr.Report(data, columns=["x"]).groups("g").page(keep_together=True)
     assert made(short) == made(named)
     assert short.page(keep_together=False)._says.keep_together == ()
-    with pytest.raises(tr.TabularReportError, match=r"\.groups\(\)"):
+    with pytest.raises(tr.ReportError, match=r"\.groups\(\)"):
         made(tr.Report(data).page(keep_together=True))
 
 
@@ -477,7 +477,7 @@ def test_the_usual_size_set_for_a_part_counts():
 
 
 def test_quarto_gets_the_size_of_files_for_a_pdf(monkeypatch):
-    from tabular_report import _report
+    from tabreport import _report
 
     monkeypatch.setattr(_report, "quarto_target", lambda: "typst")
     assert "font-size:9pt" in tr.Report(groups(2))._repr_html_()
@@ -543,7 +543,7 @@ def test_all_numbers_of_a_column_start_at_one_place_on_a_screen():
 
 
 def test_a_screen_has_room_for_the_widest_system_font():
-    from tabular_report._measure import SYSTEM, em
+    from tabreport._measure import SYSTEM, em
 
     # San Francisco draws "75.2 (8.59)" 13 percent wider than Arial does.
     assert em("75.2 (8.59)", SYSTEM) >= 1.13 * em("75.2 (8.59)", "Arial")

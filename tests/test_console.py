@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 from great_tables import GT
 
-import tabular_report as tr
+import tabreport as tr
 
 SEX = pd.DataFrame(
     {

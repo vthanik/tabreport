@@ -2,7 +2,7 @@
 
 import pytest
 
-from tabular_report._css import Line, Style, color, flat, length, look, parse, with_tag
+from tabreport._css import Line, Style, color, flat, length, look, parse, with_tag
 
 
 def styled(text, parent=None, tag="span"):

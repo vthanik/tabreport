@@ -16,7 +16,7 @@ import pytest
 from PIL import Image
 from readers import docx_parts
 
-import tabular_report as tr
+import tabreport as tr
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -281,7 +281,7 @@ def test_a_step_for_tables_says_so(step, words):
     ],
 )
 def test_wrong_input(make, words):
-    with pytest.raises(tr.TabularReportError, match=re.escape(words)):
+    with pytest.raises(tr.ReportError, match=re.escape(words)):
         make()
 
 
@@ -362,7 +362,7 @@ def test_quarto_gets_a_picture_it_can_put_anywhere(tmp_path, monkeypatch, target
 
 def test_no_plot_package_is_loaded_before_it_is_needed():
     code = (
-        "import sys, tabular_report as tr\n"
+        "import sys, tabreport as tr\n"
         f"tr.figure({str(WIDE)!r})._repr_html_()\n"
         "print([m for m in ('matplotlib', 'plotnine') if m in sys.modules])"
     )

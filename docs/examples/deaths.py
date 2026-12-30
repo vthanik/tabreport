@@ -5,7 +5,7 @@ A death summary gives the total first, then the causes. The numbers come from th
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["row", "level", "placebo", "drug_50", "drug_100", "Total"],

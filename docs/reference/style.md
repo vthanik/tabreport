@@ -13,7 +13,7 @@
 ```python
 import polars as pl
 import polars.selectors as cs
-import tabular_report as tr
+import tabreport as tr
 
 scores = pl.DataFrame(
     {

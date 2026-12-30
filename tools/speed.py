@@ -5,7 +5,7 @@ import time
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 
 def report(rows: int) -> tr.Report:

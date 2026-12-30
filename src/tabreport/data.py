@@ -25,7 +25,7 @@ __all__ = [
 
 
 def _read(name: str, whole: tuple[str, ...] = ()) -> Any:
-    raw = files("tabular_report").joinpath(f"_data/{name}.csv").read_text("utf-8")
+    raw = files("tabreport").joinpath(f"_data/{name}.csv").read_text("utf-8")
     rows = list(csv.DictReader(io.StringIO(raw)))
     columns: dict[str, list[Any]] = {
         key: [int(r[key]) if key in whole else r[key] for r in rows] for key in rows[0]

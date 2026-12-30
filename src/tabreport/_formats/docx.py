@@ -85,7 +85,7 @@ def render(tables: Sequence[Table]) -> bytes:
         "word/fontTable.xml": _font_table(writer.pages),
         "word/settings.xml": _settings(),
         "word/styles.xml": _styles(writer.pages),
-        "word/theme/theme1.xml": files("tabular_report")
+        "word/theme/theme1.xml": files("tabreport")
         .joinpath("_data/theme1.xml")
         .read_text("utf-8"),
         "word/webSettings.xml": (
@@ -731,7 +731,7 @@ def _content_types(edges: Sequence[str], kinds: Sequence[str]) -> str:
 def _app() -> str:
     return (
         f'{_XML}<Properties xmlns="{_OFFICE}/extended-properties" '
-        f'xmlns:vt="{_OFFICE}/docPropsVTypes"><Application>tabular-report (Python)'
+        f'xmlns:vt="{_OFFICE}/docPropsVTypes"><Application>tabreport (Python)'
         "</Application><AppVersion>16.0000</AppVersion></Properties>"
     )
 
@@ -748,7 +748,7 @@ def _core(table: Table) -> str:
         'xmlns:dc="http://purl.org/dc/elements/1.1/" '
         'xmlns:dcterms="http://purl.org/dc/terms/" '
         'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
-        f"<dc:title>{escape(title)}</dc:title><dc:creator>tabular-report</dc:creator>"
+        f"<dc:title>{escape(title)}</dc:title><dc:creator>tabreport</dc:creator>"
         f"{dates}</cp:coreProperties>"
     )
 

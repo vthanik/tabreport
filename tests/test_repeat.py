@@ -11,9 +11,9 @@ from hypothesis import strategies as st
 from readers import docx_rows, pdf_lines, rtf_rows
 from test_direct import Result
 
-import tabular_report as tr
-from tabular_report._formats.pdf_layout import lay_out
-from tabular_report._resolve import resolve
+import tabreport as tr
+from tabreport._formats.pdf_layout import lay_out
+from tabreport._resolve import resolve
 
 MORE = " (continued)"
 
@@ -180,7 +180,7 @@ def test_the_words_and_how_to_switch_it_off(made):
     for make in (by_groups, by_indent, by_gt_indent):
         off = str(bodies(made(small(make(), repeat_groups=False), "pdf")))
         assert "continued" not in off
-    with pytest.raises(tr.TabularReportError, match="repeat_groups= is True, False"):
+    with pytest.raises(tr.ReportError, match="repeat_groups= is True, False"):
         by_groups().page(repeat_groups=3)
 
 

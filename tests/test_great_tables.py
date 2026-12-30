@@ -15,9 +15,9 @@ import readers
 from docx.oxml.ns import qn
 from great_tables import GT, GTI, html, loc, md, style
 
-import tabular_report as tr
-from tabular_report._great_tables import from_html, lay_out
-from tabular_report._settings import Settings
+import tabreport as tr
+from tabreport._great_tables import from_html, lay_out
+from tabreport._settings import Settings
 
 SALES = pd.DataFrame(
     {
@@ -364,7 +364,7 @@ STEPS = {
 
 @pytest.mark.parametrize("step", STEPS)
 def test_a_step_for_data_frames_says_what_to_do(sales, step):
-    with pytest.raises(tr.TabularReportError, match="great_tables") as error:
+    with pytest.raises(tr.ReportError, match="great_tables") as error:
         STEPS[step](sales)
     assert step in str(error.value)
 
@@ -384,14 +384,14 @@ def wide(columns, digits=9):
 
 
 def test_a_table_a_little_too_wide_is_smaller():
-    with pytest.warns(tr.TabularReportWarning, match=r"it is \d+% smaller"):
+    with pytest.warns(tr.ReportWarning, match=r"it is \d+% smaller"):
         (table,) = saved(tr.Report(wide(10)))
     assert 8 <= table.page.font_size < 12
     assert sum(table.widths) <= 9 + 1e-6
 
 
 def test_a_much_wider_table_goes_on_more_pages():
-    with pytest.warns(tr.TabularReportWarning, match="on 3 pages, with the first on"):
+    with pytest.warns(tr.ReportWarning, match="on 3 pages, with the first on"):
         tables = saved(tr.Report(wide(30)))
     heads = [[c.plain for c in t.header[-1].cells] for t in tables]
     assert [t.panel for t in tables] == [0, 1, 2]
@@ -433,7 +433,7 @@ def test_what_is_lost_is_named_once():
     table = GT(SALES).tab_style(
         style.css("letter-spacing: 2px; border-top: 2px groove red"), loc.body()
     )
-    with pytest.warns(tr.TabularReportWarning) as seen:
+    with pytest.warns(tr.ReportWarning) as seen:
         made = finished(table)
     assert [str(w.message) for w in seen] == [
         "Not kept from the great_tables table: the CSS setting 'letter-spacing: 2px';"
@@ -465,13 +465,13 @@ def test_a_font_of_the_web_is_replaced():
 
 def test_without_css_inline_the_error_says_what_to_install(sales, monkeypatch):
     monkeypatch.setitem(sys.modules, "css_inline", None)
-    with pytest.raises(tr.TabularReportError, match=r"tabular-report\[great-tables\]"):
+    with pytest.raises(tr.ReportError, match=r"tabreport\[great-tables\]"):
         tr.Report(sales)
 
 
 @pytest.mark.parametrize("text", ["<p>no table</p>", "<table></table>"])
 def test_html_without_a_table_is_an_error(text):
-    with pytest.raises(tr.TabularReportError, match="great_tables"):
+    with pytest.raises(tr.ReportError, match="great_tables"):
         from_html(text)
 
 
@@ -524,5 +524,5 @@ def test_a_page_can_end_inside_a_long_group_if_you_say_so():
 
 
 def test_a_great_tables_table_keeps_its_own_groups_only():
-    with pytest.raises(tr.TabularReportError, match="keep_together=True"):
+    with pytest.raises(tr.ReportError, match="keep_together=True"):
         tr.Report(_grouped([2])).page(keep_together="g")

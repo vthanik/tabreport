@@ -13,7 +13,7 @@
 ```python
 from pathlib import Path
 
-import tabular_report as tr
+import tabreport as tr
 
 report = tr.Report(tr.data.demographics()).title("Demographics")
 report.save("demo.docx", "demo.rtf", Path("demo.pdf"))

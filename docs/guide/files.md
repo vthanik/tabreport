@@ -25,7 +25,7 @@ A second programmer often makes the same numbers again, and compares them with t
 that, they need the printed values as data, and not as a page. `.frame` gives them:
 
 ```python
-import tabular_report as tr
+import tabreport as tr
 
 demo = tr.data.demographics()
 
@@ -86,7 +86,7 @@ Write to memory and name the format:
 ```python
 import io
 
-import tabular_report as tr
+import tabreport as tr
 
 buffer = io.BytesIO()
 tr.Report(tr.data.demographics()).save(buffer, format="pdf")
@@ -182,7 +182,7 @@ demographics = pickle.loads(Path("demographics.pkl").read_bytes())
 demographics.to_docx(document, at="[Table 1]")
 ```
 
-Use the same version of `tabular-report` for both steps. The file holds the data frame of the report. Open
+Use the same version of `tabreport` for both steps. The file holds the data frame of the report. Open
 only `.pkl` files that you or your team wrote, because such a file can run code when it opens.
 
 ### How an inserted table looks

@@ -1,8 +1,8 @@
-site_name: tabular-report
-site_url: https://vthanik.github.io/tabular-report/
+site_name: tabreport
+site_url: https://vthanik.github.io/tabreport/
 site_description: Lay out a data frame or a great_tables table on pages, as PDF, Word and RTF.
-repo_url: https://github.com/vthanik/tabular-report
-repo_name: vthanik/tabular-report
+repo_url: https://github.com/vthanik/tabreport
+repo_name: vthanik/tabreport
 copyright: MIT licence. Vignesh Thanikachalam.
 docs_dir: pages
 site_dir: _site

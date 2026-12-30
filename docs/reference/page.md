@@ -11,7 +11,7 @@
 ### Set the paper and the font
 
 ```{.python .pages}
-import tabular_report as tr
+import tabreport as tr
 
 demo = tr.data.demographics()
 report = tr.Report(demo, columns=["stat_label", "placebo", "drug_50", "drug_100"])

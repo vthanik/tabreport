@@ -11,7 +11,7 @@ from great_tables import GT
 from readers import docx_rows, html_read, html_rows, plain
 from tables import by_sex, demo
 
-import tabular_report as tr
+import tabreport as tr
 
 SMALL = pd.DataFrame({"a": ["x < y & z", "two\nlines"], "b": [1, 2]})
 
@@ -97,7 +97,7 @@ def test_a_wide_table_in_panels_is_not_too_wide_for_a_screen(tmp_path):
     # A warning is an error in these tests.
     assert report._repr_html_().count("<table") == 3
     report.save(tmp_path / "t.html", tmp_path / "t.md", data=True)
-    with pytest.warns(tr.TabularReportWarning, match="wider than the page"):
+    with pytest.warns(tr.ReportWarning, match="wider than the page"):
         report.page(panels=1)._repr_html_()
 
 
@@ -163,7 +163,7 @@ def test_quarto_gets_indents_as_spaces_for_typst(quarto):
 
 def test_quarto_warns_about_latex(quarto):
     quarto("pdf")
-    with pytest.warns(tr.TabularReportWarning, match="format: typst"):
+    with pytest.warns(tr.ReportWarning, match="format: typst"):
         demo()._repr_html_()
 
 
@@ -193,7 +193,7 @@ def test_the_line_under_a_label_beside_a_heading_is_full():
 
 def test_tables_below_each_other_have_space_between_them():
     view = EXAMPLES["page-by"]()._repr_html_()
-    first, second = re.findall(r'<div class="tabular-report" style="([^"]*)"', view)
+    first, second = re.findall(r'<div class="tabreport" style="([^"]*)"', view)
     assert "margin" not in first
     assert "margin-top:3em;" in second
 

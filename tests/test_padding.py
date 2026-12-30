@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 from readers import docx_parts, pdf_words
 
-import tabular_report as tr
+import tabreport as tr
 
 DATA = pd.DataFrame({"a": ["one", "two", "three"], "b": ["x", "y", "z"]})
 
@@ -77,12 +77,10 @@ def test_padding_in_word():
     "bad", [-1, "3", True, {"up": 1}, {"top": -1}, {"top": "2"}, {}]
 )
 def test_wrong_padding(bad):
-    with pytest.raises(tr.TabularReportError, match="padding="):
+    with pytest.raises(tr.ReportError, match="padding="):
         tr.Report(DATA).style(padding=bad)
 
 
 def test_padding_is_only_for_cells():
-    with pytest.raises(
-        tr.TabularReportError, match="padding= cannot be used with a title"
-    ):
+    with pytest.raises(tr.ReportError, match="padding= cannot be used with a title"):
         tr.Report(DATA).title("T").style(part="title", padding=3)

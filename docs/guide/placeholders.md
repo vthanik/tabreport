@@ -26,7 +26,7 @@ They stand in `page_header=` and `page_footer=` of [`.page()`](../reference/page
 them in the text where you want the value:
 
 ```{.python .pages}
-import tabular_report as tr
+import tabreport as tr
 
 demo = tr.data.demographics()
 columns = {"stat_label": "Statistic", "placebo": "Placebo", "drug_50": "Drug 50"}

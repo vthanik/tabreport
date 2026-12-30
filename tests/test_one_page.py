@@ -13,7 +13,7 @@ from great_tables import GT
 from PIL import Image
 from readers import docx_parts, docx_rows, pdf_lines, pdf_words
 
-import tabular_report as tr
+import tabreport as tr
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -117,7 +117,7 @@ def test_a_list_inside_the_list_puts_them_beside_each_other(plot, made):
 
 
 def test_both_ways_on_one_page(plot, made):
-    with pytest.raises(tr.TabularReportError, match=r"9\.35 in.*at least 4\.5 x 2\.3"):
+    with pytest.raises(tr.ReportError, match=r"9\.35 in.*at least 4\.5 x 2\.3"):
         made(tr.one_page([[tr.figure(plot), tr.figure(plot)], table()]), "pdf")
     plot.set_size_inches(4, 2)
     report = tr.one_page([[tr.figure(plot), tr.figure(plot)], table()])
@@ -199,7 +199,7 @@ def test_the_abbreviations_stay_below_the_last_note_of_the_page():
 def test_two_meanings_of_a_short_form_are_both_kept():
     first = table().footnote("Abbreviations: n, subjects.")
     second = table().footnote("Abbreviations: n, subjects with a value.")
-    with pytest.warns(tr.TabularReportWarning, match="'n' has 2 meanings"):
+    with pytest.warns(tr.ReportWarning, match="'n' has 2 meanings"):
         [line] = notes_of(tr.one_page([first, second]))
     assert line == "Abbreviations: n, subjects; n, subjects with a value."
 
@@ -283,7 +283,7 @@ def test_its_letters_are_never_smaller_than_six_and_a_half(plot, made, monkeypat
         assert 6.5 <= round(letters, 2) <= 10 and dpi == pytest.approx(300, abs=1)
         monkeypatch.undo()
     assert letters < 9
-    with pytest.raises(tr.TabularReportError, match=r"under 6\.5 pt"):
+    with pytest.raises(tr.ReportError, match=r"under 6\.5 pt"):
         made(tr.one_page([tr.figure(plot), table(35)]).page(**page), "pdf")
 
 
@@ -291,14 +291,14 @@ def test_letters_that_are_small_already_do_not_get_smaller(plot, made):
     plot.axes[0].set_title("tiny", fontsize=5)
     report = tr.one_page([tr.figure(plot), table(5)])
     assert size(made(report, "pdf"))[0] >= 7
-    with pytest.raises(tr.TabularReportError, match=r"at least 7\.0 x 3\.5 in"):
+    with pytest.raises(tr.ReportError, match=r"at least 7\.0 x 3\.5 in"):
         made(tr.one_page([tr.figure(plot), table(20)]), "pdf")
 
 
 def test_a_size_that_you_choose_is_kept(plot, made):
     report = tr.one_page([tr.figure(plot, width=3, height=1.2), table(20)])
     assert size(made(report, "pdf")) == pytest.approx((3, 1.2), abs=0.01)
-    with pytest.raises(tr.TabularReportError, match=r"at least 3\.0 x 1\.2 in"):
+    with pytest.raises(tr.ReportError, match=r"at least 3\.0 x 1\.2 in"):
         made(tr.one_page([tr.figure(plot, width=3, height=1.2), table(33)]), "pdf")
 
 
@@ -306,13 +306,13 @@ def test_a_picture_file_has_a_least_size_too(made, tmp_path):
     file = tmp_path / "plot.png"
     Image.new("RGB", (900, 450)).save(file)
     assert size(made(tr.one_page([tr.figure(file), table(5)]), "pdf"))[0] > 6
-    with pytest.raises(tr.TabularReportError, match="at least"):
+    with pytest.raises(tr.ReportError, match="at least"):
         made(tr.one_page([tr.figure(file), table(20)]), "pdf")
 
 
 @pytest.mark.parametrize("kind", KINDS)
 def test_parts_that_do_not_fit_are_an_error(made, kind):
-    with pytest.raises(tr.TabularReportError) as error:
+    with pytest.raises(tr.ReportError) as error:
         made(tr.one_page([table(20), table(20)]), kind if kind != "md" else "pdf")
     message = str(error.value)
     assert "in too high for one page" in message and "tr.save([" in message
@@ -321,7 +321,7 @@ def test_parts_that_do_not_fit_are_an_error(made, kind):
 
 def test_parts_that_are_too_wide_are_an_error(made):
     wide = pd.DataFrame({f"column_{i}": ["a long_word_here"] for i in range(6)})
-    with pytest.raises(tr.TabularReportError, match="too wide"):
+    with pytest.raises(tr.ReportError, match="too wide"):
         made(tr.one_page([[tr.Report(wide), tr.Report(wide)]]), "pdf")
 
 
@@ -346,7 +346,7 @@ def test_a_page_that_is_just_full_stays_one_page(made, lines, most_rows):
     for rows in range(10, 40):
         try:
             assert pages(rows) == 1
-        except tr.TabularReportError:
+        except tr.ReportError:
             break
         most = rows
     # 36 lines of 13 pt. The titles have 4, the note 1, and the first rows 3. There is a
@@ -419,7 +419,7 @@ class Result:
     def __init__(self, gives):
         self.gives = gives
 
-    def __tabular_report__(self):
+    def __tabreport__(self):
         return self.gives
 
 
@@ -477,7 +477,7 @@ def test_the_printed_values_of_each_table(tmp_path, plot):
     names = sorted(path.name for path in tmp_path.glob("*.csv"))
     assert names == ["a-2.csv", "b-1.csv", "b-2-2.csv"]
     assert len(pd.read_csv(tmp_path / "a-2.csv")) == 5
-    with pytest.raises(tr.TabularReportError, match="several parts"):
+    with pytest.raises(tr.ReportError, match="several parts"):
         _ = page.frame
 
 
@@ -515,7 +515,7 @@ def test_the_steps_leave_the_first_report_as_it_was(made):
     ],
 )
 def test_wrong_input(make, words):
-    with pytest.raises(tr.TabularReportError, match=re.escape(words)):
+    with pytest.raises(tr.ReportError, match=re.escape(words)):
         make()
 
 
@@ -529,5 +529,5 @@ def test_wrong_input(make, words):
     ],
 )
 def test_a_part_with_several_pages_is_an_error(part, made):
-    with pytest.raises(tr.TabularReportError, match=r"part 2 has [235] pages"):
+    with pytest.raises(tr.ReportError, match=r"part 2 has [235] pages"):
         made(tr.one_page([table(), part()]), "pdf")

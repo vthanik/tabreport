@@ -6,7 +6,7 @@ Each treatment has pages of its own. The records are some of a public pilot stud
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["arm", "subject", "person", "soc", "term", "start", "day", "end", "end_day", "severity", "serious", "related", "outcome"],

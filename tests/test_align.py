@@ -7,11 +7,11 @@ import pandas as pd
 import pytest
 import same
 
-import tabular_report as tr
-from tabular_report._align import NBSP, align
-from tabular_report._errors import InputError
-from tabular_report._measure import em
-from tabular_report._resolve import resolve
+import tabreport as tr
+from tabreport._align import NBSP, align
+from tabreport._errors import InputError
+from tabreport._measure import em
+from tabreport._resolve import resolve
 
 CASES = json.loads(
     (Path(__file__).parent / "reference/decimals.json").read_text("utf-8")
@@ -100,7 +100,7 @@ def test_rows_of_the_same_kind_line_up_together():
         *("_86 (0)______", "_75.2 (_8.59)", "_76.0________", "_52__ - _89__"),
         *("__9 (1)______", "162.8 (12.77)", "_60.6________", "134.0 - 186.2"),
     ]
-    with pytest.raises(tr.TabularReportError, match="'lines'"):
+    with pytest.raises(tr.ReportError, match="'lines'"):
         report.style(columns="x", align_by="lines")
 
 
@@ -256,7 +256,7 @@ def test_a_column_of_plain_numbers_keeps_its_decimal_points_in_line():
 
 
 def test_centered_values_lose_the_spaces_that_lined_them_up():
-    """`tabular-summary` puts such spaces in front of stars and letters."""
+    """`tabsummary` puts such spaces in front of stars and letters."""
     padded = pd.DataFrame({"label": ["x"], "a": ["1.2 (\u2007\u20043.1)*"]})
     report = tr.Report(padded, columns={"label": "", "a": "A"})
     report = report.style(columns="a", align="auto").page(font="Arial")

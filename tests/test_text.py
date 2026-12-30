@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-import tabular_report as tr
-from tabular_report._text import pieces
+import tabreport as tr
+from tabreport._text import pieces
 
 READ_BY_R = json.loads(
     (Path(__file__).parent / "reference/markdown.json").read_text("utf-8")

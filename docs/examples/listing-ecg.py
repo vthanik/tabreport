@@ -7,7 +7,7 @@ The subjects and all values are made up.
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["arm", "subject", "person", "phase", "visit", "date", "day", "time", "hr", "pr", "qrs", "qt", "qtcf", "result", "finding"],

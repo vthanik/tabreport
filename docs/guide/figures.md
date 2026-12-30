@@ -5,7 +5,7 @@ it to `tr.figure()`.
 
 ```python
 import matplotlib.pyplot as plt
-import tabular_report as tr
+import tabreport as tr
 
 plot, axes = plt.subplots(figsize=(8, 4))
 axes.plot(["Baseline", "Week 8", "Week 16"], [75.7, 73.4, 72.4], marker="o")

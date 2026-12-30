@@ -9,7 +9,7 @@ from pathlib import Path
 _HERE = str(Path(__file__).parent)
 
 
-class TabularReportError(Exception):
+class ReportError(Exception):
     """Base class of all errors raised by this package.
 
     The message names the parameter that is wrong and says what to write instead. An
@@ -17,11 +17,11 @@ class TabularReportError(Exception):
     """
 
 
-class InputError(TabularReportError, ValueError):
+class InputError(ReportError, ValueError):
     """An argument is not valid."""
 
 
-class TabularReportWarning(UserWarning):
+class ReportWarning(UserWarning):
     """Category of all warnings issued by this package.
 
     A warning does not stop the program. It reports a result that may differ from what
@@ -37,7 +37,7 @@ def warn(message: str) -> None:
     while frame.f_back is not None and frame.f_code.co_filename.startswith(_HERE):
         frame = frame.f_back
         level += 1
-    warnings.warn(message, TabularReportWarning, stacklevel=level)
+    warnings.warn(message, ReportWarning, stacklevel=level)
 
 
 ALONE = "or save each on its own page: tr.save([a, b], 'all.pdf')"

@@ -10,10 +10,10 @@ import pytest
 from readers import docx_parts, pdf_lines, plain, rtf_rows
 from tables import ae, spans, wide
 
-import tabular_report as tr
-from tabular_report._formats.pdf_layout import lay_out
-from tabular_report._model import GREY
-from tabular_report._resolve import resolve
+import tabreport as tr
+from tabreport._formats.pdf_layout import lay_out
+from tabreport._model import GREY
+from tabreport._resolve import resolve
 
 WIDE = {"id": ["x"], "a": [1], "b": [2], "c": [3], "d": [4]}
 
@@ -102,7 +102,7 @@ def test_a_long_word_over_narrow_columns_gets_room():
     ],
 )
 def test_wrong_spanners(spanners, message):
-    with pytest.raises(tr.TabularReportError, match=message):
+    with pytest.raises(tr.ReportError, match=message):
         tables_of(small().spanners(spanners))
 
 
@@ -244,7 +244,7 @@ def test_no_rows_and_no_split():
     ],
 )
 def test_wrong_sections(step, message):
-    with pytest.raises(tr.TabularReportError, match=message):
+    with pytest.raises(tr.ReportError, match=message):
         tables_of(step(tr.Report(pd.DataFrame(SITES))))
 
 

@@ -17,9 +17,9 @@ import pdfplumber
 import pytest
 from readers import docx_parts, html_rows
 
-from tabular_report._formats import docx, html, pdf, rtf
-from tabular_report._formats.pdf_layout import lay_out
-from tabular_report._model import Border, Cell, Line, Look, Page, Piece, Row, Table
+from tabreport._formats import docx, html, pdf, rtf
+from tabreport._formats.pdf_layout import lay_out
+from tabreport._model import Border, Cell, Line, Look, Page, Piece, Row, Table
 
 HERE = Path(__file__).parent / "reference"
 SAME = {"font_size": "size", "font_family": "font"}

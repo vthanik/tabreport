@@ -5,7 +5,7 @@ QTc results are counted by the limits that regulators ask for. The numbers are m
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["block", "row", "placebo", "drug_50", "drug_100"],

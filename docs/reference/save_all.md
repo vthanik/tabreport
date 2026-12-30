@@ -12,7 +12,7 @@
 ### Save two tables to one file
 
 ```python
-import tabular_report as tr
+import tabreport as tr
 
 demo = tr.Report(tr.data.demographics()).title("Table 1", "Demographics")
 vitals = tr.Report(tr.data.vital_signs()).title("Table 2", "Vital Signs")

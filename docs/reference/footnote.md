@@ -12,7 +12,7 @@
 ### Add a plain line
 
 ```python
-import tabular_report as tr
+import tabreport as tr
 
 demo = tr.data.demographics().head(7)
 report = tr.Report(

@@ -8,8 +8,8 @@ import pandas as pd
 import pytest
 from great_tables import GT, loc, style
 
-from tabular_report._great_tables import from_great_tables, lay_out
-from tabular_report._settings import Settings
+from tabreport._great_tables import from_great_tables, lay_out
+from tabreport._settings import Settings
 
 DATA = pd.DataFrame(
     {

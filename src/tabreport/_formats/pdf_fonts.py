@@ -19,7 +19,7 @@ from threading import RLock
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFError, TTFont
 
-from .._errors import TabularReportError, warn
+from .._errors import ReportError, warn
 from .._measure import FAMILIES, generic
 
 # Names of the files for normal, bold, italic, and bold italic. Written without
@@ -168,11 +168,11 @@ def _load(kind: str, bold: bool, italic: bool) -> Face:
     path = (_find(kind) if ours else installed(kind) or ())[bold + 2 * italic]
     # A name of our own, so that nothing changes for the rest of the program.
     named = FAMILIES[kind][0] if ours else kind
-    name = f"tabular-report:{named}:{bold:d}{italic:d}"
+    name = f"tabreport:{named}:{bold:d}{italic:d}"
     try:
         font = TTFont(name, str(path))
     except TTFError as error:
-        raise TabularReportError(f"Cannot read the font {path}: {error}") from error
+        raise ReportError(f"Cannot read the font {path}: {error}") from error
     pdfmetrics.registerFont(font)
     known = font.face.charWidths
     widths = {code: known[code] for code in font.face.charToGlyph if code in known}
@@ -202,7 +202,7 @@ def installed(font: str) -> tuple[Path, ...] | None:
             four = tuple(found.get(stem + end, plain) for end in ("", "b", "i", "z"))
         try:
             for path in dict.fromkeys(four):
-                TTFont("tabular-report", str(path))
+                TTFont("tabreport", str(path))
         except TTFError:
             return None
         return four
@@ -233,7 +233,7 @@ def _find(kind: str) -> tuple[Path, ...]:
             if all(name in found for name in names):
                 return tuple(found[name] for name in names)
     names = FAMILIES[kind]
-    raise TabularReportError(
+    raise ReportError(
         f"A PDF needs the font {names[0]} or {names[-1]}, and this computer has "
         f"neither. On Linux, install the Liberation fonts: 'apt install "
         f"fonts-liberation' or 'dnf install liberation-fonts'. RTF and Word files "

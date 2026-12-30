@@ -13,7 +13,7 @@
 
 ```python
 import matplotlib.pyplot as plt
-import tabular_report as tr
+import tabreport as tr
 
 plot, axes = plt.subplots(figsize=(8, 3.5), layout="constrained")
 axes.bar(["Placebo", "Drug 50", "Drug 100"], [75.2, 76.0, 73.8], color="steelblue")
@@ -64,7 +64,7 @@ axes.set_ylabel("Subjects")
 tr.figure([plot, second]).title("Figure 1").save("figures.pdf")
 ```
 
-A figure of another package, such as `tabular-summary`, keeps its own footnotes on its page. The
+A figure of another package, such as `tabsummary`, keeps its own footnotes on its page. The
 lines of `.footnote()` are added on every page, and `.title()` replaces the titles of all.
 
 ### When the object is not a plot

@@ -6,7 +6,7 @@ the table is made, so the data stays numeric. It takes a number format or a func
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["model", "estimate", "lower_ci", "upper_ci", "p_value"],

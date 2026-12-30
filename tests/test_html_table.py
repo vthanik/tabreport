@@ -7,10 +7,10 @@ import zlib
 
 import pytest
 
-from tabular_report._css import Line
-from tabular_report._html import read
-from tabular_report._html_table import read_table
-from tabular_report._picture import drawn, image_size
+from tabreport._css import Line
+from tabreport._html import read
+from tabreport._html_table import read_table
+from tabreport._picture import drawn, image_size
 
 
 def png(width, height):

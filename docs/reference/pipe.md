@@ -12,7 +12,7 @@
 Apply the style first, so that later methods can still override it:
 
 ```python
-import tabular_report as tr
+import tabreport as tr
 
 
 def house_style(report):

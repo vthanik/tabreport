@@ -11,7 +11,7 @@ for this example.
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 terms = ["Headache", "Nausea", "Application site erythema", "Pruritus", "Dizziness"]
 arms = ["Placebo", "Drug 50", "Drug 100"]

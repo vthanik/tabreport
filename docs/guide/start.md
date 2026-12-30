@@ -23,14 +23,14 @@ Page header
 ## Install the package
 
 ```bash
-pip install "tabular-report[great-tables] @ git+https://github.com/vthanik/tabular-report"
+pip install "tabreport[great-tables] @ git+https://github.com/vthanik/tabreport"
 ```
 
 ## 1. Start from a data frame
 
 ```python
 import pandas as pd
-import tabular_report as tr
+import tabreport as tr
 
 sales = pd.DataFrame(
     {

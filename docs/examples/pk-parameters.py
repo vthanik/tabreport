@@ -6,7 +6,7 @@ between two `~` as a subscript. The numbers are made up for this example.
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["parameter", "stat", "drug_50", "drug_100"],

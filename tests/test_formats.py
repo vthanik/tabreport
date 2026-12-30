@@ -3,8 +3,8 @@
 import pytest
 from readers import docx_parts, pdf_lines
 
-from tabular_report._formats import docx, pdf, rtf
-from tabular_report._model import Border, Cell, Line, Look, Page, Piece, Row, Table
+from tabreport._formats import docx, pdf, rtf
+from tabreport._model import Border, Cell, Line, Look, Page, Piece, Row, Table
 
 
 def table(cell, *more, **settings):

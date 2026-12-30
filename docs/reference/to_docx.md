@@ -17,7 +17,7 @@ Write a mark such as `[Table 1]` on a line of its own in the Word document. The 
 
 ```python
 import docx
-import tabular_report as tr
+import tabreport as tr
 
 document = docx.Document()  # yours: docx.Document("article.docx")
 document.add_paragraph("The groups were similar at baseline.")

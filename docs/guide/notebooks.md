@@ -12,7 +12,7 @@ notes:
 === "python"
 
     ```{.text .no-copy}
-    >>> import tabular_report as tr
+    >>> import tabreport as tr
     >>> demo = tr.data.demographics().head(5)
     >>> columns = {"stat_label": "Age", "placebo": "Placebo", "drug_50": "Drug 50"}
     >>> report = tr.Report(demo, columns=columns).title("Table 1")
@@ -33,7 +33,7 @@ notes:
 === "ipython"
 
     ```{.text .no-copy}
-    In [1]: import tabular_report as tr
+    In [1]: import tabreport as tr
 
     In [2]: demo = tr.data.demographics().head(5)
 
@@ -59,7 +59,7 @@ notes:
 A script shows nothing by itself. Write `print(report)` there:
 
 ```python
-import tabular_report as tr
+import tabreport as tr
 
 demo = tr.data.demographics()
 
@@ -88,7 +88,7 @@ print(report)
 ## In Jupyter
 
 ```python
-import tabular_report as tr
+import tabreport as tr
 
 demo = tr.data.demographics()
 

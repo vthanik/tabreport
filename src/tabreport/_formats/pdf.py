@@ -49,7 +49,7 @@ def render(tables: Sequence[Table]) -> bytes:
         initialFontSize=page.font_size,
     )
     canvas.setTitle(table.name or "Table")
-    canvas.setCreator("tabular-report")
+    canvas.setCreator("tabreport")
     canvas.setAuthor("")
     canvas.setSubject("")
     _check([one for table in tables for one in table.every])

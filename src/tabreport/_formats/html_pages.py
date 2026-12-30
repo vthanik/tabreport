@@ -119,8 +119,8 @@ user-select:none}}}}
 {{it}}>[type=radio]:focus-visible~.trp-bar .trp-now,
 {{all}}:focus-visible~.trp-bar .trp-switch{{{{outline:3px solid #0B57D0;
 outline-offset:2px}}}}
-{{any}}.tabular-report .trp-again{{{{display:table-row!important}}}}
-{{any}}.tabular-report .trp-gap{{{{display:none}}}}
+{{any}}.tabreport .trp-again{{{{display:table-row!important}}}}
+{{any}}.tabreport .trp-gap{{{{display:none}}}}
 """
 
 
@@ -136,13 +136,13 @@ def around(pages: Pages, inner: str, line: str) -> str:
     ]
     if line:
         end = f"tbody.trp-cut{{border-bottom:{line}!important}}"
-        rules.append(f"{on}input:checked~.tabular-report {end}")
+        rules.append(f"{on}input:checked~.tabreport {end}")
     for part in parts:
         own, chosen = part.name, f"{on}#{part.name}:checked~"
         if len(pages.tables) > 1:
-            rules.append(f"{chosen}.tabular-report:not(.{own}){{display:none}}")
+            rules.append(f"{chosen}.tabreport:not(.{own}){{display:none}}")
         rest = f"tbody:not(.{own}):not(.trp-on)"
-        rules.append(f"{chosen}.tabular-report {rest}{{display:none}}")
+        rules.append(f"{chosen}.tabreport {rest}{{display:none}}")
         rules.append(f"{chosen}.trp-bar.{own}{{display:flex!important}}")
     buttons = [_input("checkbox", f"{name}-all", "Show all rows")]
     for k, part in enumerate(parts, 1):

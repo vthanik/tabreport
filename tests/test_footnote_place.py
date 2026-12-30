@@ -9,7 +9,7 @@ import pytest
 from great_tables import GT
 from readers import docx_parts, docx_rows, pdf_lines, pdf_words, rtf_rows
 
-import tabular_report as tr
+import tabreport as tr
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -128,5 +128,5 @@ def test_quarto_has_the_notes_once(tmp_path, monkeypatch, target):
 
 
 def test_a_wrong_word():
-    with pytest.raises(tr.TabularReportError, match=r"footnote_place= must be one of"):
+    with pytest.raises(tr.ReportError, match=r"footnote_place= must be one of"):
         table().page(footnote_place="below")

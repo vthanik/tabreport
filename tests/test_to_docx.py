@@ -12,7 +12,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt
 
-import tabular_report as tr
+import tabreport as tr
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -118,18 +118,18 @@ def test_a_wrong_place_stops_and_changes_nothing(at, says):
     document = article("[Table 1]", "[Table 1]", "See [Table 2] here")
     document.add_table(1, 1).cell(0, 0).text = "[Table 3]"
     before = document.element.xml
-    with pytest.raises(tr.TabularReportError, match=says):
+    with pytest.raises(tr.ReportError, match=says):
         report().to_docx(document, at=at)
     assert document.element.xml == before
 
 
 def test_a_paragraph_of_another_document_stops():
-    with pytest.raises(tr.TabularReportError, match="not a paragraph in the text"):
+    with pytest.raises(tr.ReportError, match="not a paragraph in the text"):
         report().to_docx(article("a"), at=article("b").paragraphs[0])
 
 
 def test_a_file_name_is_not_a_document():
-    with pytest.raises(tr.TabularReportError, match=r"docx\.Document\('article\.docx'"):
+    with pytest.raises(tr.ReportError, match=r"docx\.Document\('article\.docx'"):
         report().to_docx("article.docx")
 
 

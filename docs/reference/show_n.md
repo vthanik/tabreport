@@ -11,7 +11,7 @@
 ### Add the numbers of subjects
 
 ```python
-import tabular_report as tr
+import tabreport as tr
 
 demo = tr.data.demographics()
 arms = {"placebo": "Placebo", "drug_50": "Drug 50"}

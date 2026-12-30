@@ -7,7 +7,7 @@ put it into every table with `.pipe()`. `{page}`, `{npages}`, `{program}` and
 `{datetime}` are filled in when the file is made.
 """
 
-import tabular_report as tr
+import tabreport as tr
 
 data = tr.data.demographics()
 

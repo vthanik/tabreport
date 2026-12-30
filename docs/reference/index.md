@@ -30,7 +30,7 @@ Each method of [`Report`](report.md) returns a new report and leaves the origina
 the calls, or assign the result:
 
 ```python
-import tabular_report as tr
+import tabreport as tr
 
 report = tr.Report(tr.data.demographics(), columns=["stat_label", "placebo"])
 report = report.title("Demographics")

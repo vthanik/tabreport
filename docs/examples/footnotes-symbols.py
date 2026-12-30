@@ -5,7 +5,7 @@
 typed as they are.
 """
 
-import tabular_report as tr
+import tabreport as tr
 
 data = tr.data.demographics()
 

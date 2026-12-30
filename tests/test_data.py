@@ -10,7 +10,7 @@ import pytest
 from tables import ARMS, SAFETY
 from test_report import texts
 
-import tabular_report as tr
+import tabreport as tr
 
 SAS_ZERO = 5.397605346934028e-79
 """What pandas.read_sas() gives for a 0 in an XPT file."""

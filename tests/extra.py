@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 HERE = Path(__file__).parent / "extra"
 ARMS = {

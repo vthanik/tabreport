@@ -4,13 +4,17 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **The package has a shorter name: `tabreport`.** It was `tabular-report`, with the import `tabular_report`. Now
+  both are the same word. Change the line to `import tabreport as tr`. The errors have shorter names too:
+  `tr.ReportError` and `tr.ReportWarning`. A report that you kept with `pickle` must be made again. Remove the old
+  package first: `pip uninstall tabular-report`.
 - **A heading is repeated on the next page after an empty line too.** With `.page(repeat_groups=True)`, the
   heading was missing if the page ended at an empty line inside its block.
 - **Insert a final table into your own Word document.** `report.to_docx(document, at="[Table 1]")`
   puts a table or a figure where the mark stands. The document is one that you opened with `python-docx`.
   [How to do it](guide/files.md#insert-final-tables-into-your-own-word-document).
 - **Keep a finished figure in a file.** `pickle` could store a report with a table, but stopped at a figure
-  of `tabular-summary`. Now it stores both. [How to do it](guide/files.md#keep-a-finished-report-for-later).
+  of `tabsummary`. Now it stores both. [How to do it](guide/files.md#keep-a-finished-report-for-later).
 - **`.show_n()` prints the numbers of subjects.** It was `.big_n()`. `.split_by(show_n=)` has the same new
   name. [An example](reference/show_n.md).
 - **9 points in files, 10 points on a screen.** Before, both had 10 points. PDF, Word and RTF now hold
@@ -31,7 +35,7 @@ What is new in the version that you install from GitHub. The newest change is at
   which](guide/files.md#on-linux).
 - **Values are centered in Arial and Times New Roman.** `75.2 (8.59)` above `120 [107, 138]` was lined
   up on its first number in every font, which looked crooked outside Courier New. This applies to the
-  columns in `.show_n()` and to the tables of `tabular-summary`. `.style(align="auto")` does the same for
+  columns in `.show_n()` and to the tables of `tabsummary`. `.style(align="auto")` does the same for
   other columns, and `align="decimal"` lines the numbers up in every font. [How it
   works](guide/columns.md#center-the-values-in-arial-and-times-new-roman).
 - **A figure and a table on one page.** `tr.one_page([figure, table])` prints them below each other,
@@ -62,7 +66,7 @@ What is new in the version that you install from GitHub. The newest change is at
   page.
 - **`tr.save(report, "a.pdf")` works for one report too.** Before, it needed a list.
 - **Figures in a list keep their notes.** `tr.figure([figure])` lost the footnotes that a figure of
-  `tabular-summary` brings, and printed them only without the list. In a list of several figures,
+  `tabsummary` brings, and printed them only without the list. In a list of several figures,
   each page now has the notes of its own figure. [An
   example](reference/figure.md#place-several-plots-under-one-title).
 - **The line below a column label can be a text without a number.** `.show_n(..., text="n (%)")`
@@ -83,7 +87,7 @@ What is new in the version that you install from GitHub. The newest change is at
   and a link to its code.
 - **A website that is easier to read.** The examples follow the order of a study report. The
   [API reference](reference/index.md) has a box for each group and the full name of each function,
-  such as `tabular_report.Report.page`. [How to add a blank line](guide/groups.md#add-a-blank-line)
+  such as `tabreport.Report.page`. [How to add a blank line](guide/groups.md#add-a-blank-line)
   has its own part in the guide.
 - **Smaller page buttons in a notebook.** They were larger than the text of the table.
 - **No gap inside a name such as `Week 8`.** In a column that lines up its numbers, `Week 8` was
@@ -122,7 +126,7 @@ What is new in the version that you install from GitHub. The newest change is at
   `.save("t.rtf", data=True)` writes it to `t.csv`. [How to check a table with
   it](guide/files.md#the-printed-values-to-check-the-table).
 - **Results of other packages.** `tr.Report()` and `tr.figure()` take any object that has a
-  method `__tabular_report__()`. The method can also give a finished report. [For authors of
+  method `__tabreport__()`. The method can also give a finished report. [For authors of
   other packages](reference/report.md#for-authors-of-other-packages).
 - **Tables look right in marimo.** Inside `mo.md()`, column labels were white on white in a
   dark notebook, and the table stood on the left. [How to use it](guide/notebooks.md#in-marimo).

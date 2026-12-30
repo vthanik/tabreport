@@ -12,5 +12,5 @@ out/
 .env
 .env.*
 tests/great_tables/sweep*.json
-!src/tabular_report/_data/*.csv
+!src/tabreport/_data/*.csv
 site/

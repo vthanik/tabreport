@@ -9,9 +9,9 @@ import pytest
 from extra import EXTRA, base
 from readers import docx_parts, pdf_lines, plain
 
-import tabular_report as tr
-from tabular_report._formats.pdf_layout import lay_out
-from tabular_report._resolve import resolve
+import tabreport as tr
+from tabreport._formats.pdf_layout import lay_out
+from tabreport._resolve import resolve
 
 DATA = {
     "site": ["1", "1", "1", "2"],
@@ -128,7 +128,7 @@ def test_a_heading_row_in_a_grid_is_one_cell_and_an_empty_row_is_not():
     ],
 )
 def test_wrong_page_settings(wrong):
-    with pytest.raises(tr.TabularReportError):
+    with pytest.raises(tr.ReportError):
         small().page(**wrong)
 
 
@@ -355,7 +355,7 @@ def test_marks_on_spanners_and_sections():
 
 
 def test_a_note_that_marks_nothing():
-    with pytest.warns(tr.TabularReportWarning):
+    with pytest.warns(tr.ReportWarning):
         report = small().footnote("lost", rows={"id": "nope"}, columns="n")
         assert notes(report) == []
 
@@ -601,7 +601,7 @@ def test_the_second_title_line_of_a_journal_table_is_a_subtitle():
     ]
     again = look.title("Table 1", "By treatment").style(part="title", bold=True)
     assert bold(again) == [True, True]
-    with pytest.raises(tr.TabularReportError, match="title has no line 3"):
+    with pytest.raises(tr.ReportError, match="title has no line 3"):
         table_of(tr.Report(data).title("A", "B").style(part="title", rows=3, bold=True))
 
 

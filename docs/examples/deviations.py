@@ -6,7 +6,7 @@ counted in more than one row, so a note says so. The numbers are made up for thi
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["type", "row", "placebo", "drug_50", "drug_100", "Total"],

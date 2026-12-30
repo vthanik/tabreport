@@ -8,7 +8,7 @@
 ## Examples
 
 ```python
-import tabular_report as tr
+import tabreport as tr
 
 report = tr.Report(
     tr.data.demographics(),

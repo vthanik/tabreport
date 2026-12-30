@@ -11,7 +11,7 @@ from ._errors import InputError
 class SupportsReport(Protocol):
     """A result of another package that says itself how it is printed."""
 
-    def __tabular_report__(self) -> Any: ...
+    def __tabreport__(self) -> Any: ...
 
 
 def _is_texts(value: Any) -> bool:
@@ -45,13 +45,13 @@ FIGURE = ("titles", "footnotes", "last_footnotes", "alt")
 
 def tells(given: Any) -> bool:
     """Does it say itself how it is printed?"""
-    return hasattr(type(given), "__tabular_report__")
+    return hasattr(type(given), "__tabreport__")
 
 
 def unpacked(given: Any, known: tuple[str, ...]) -> tuple[Any, dict[str, Any]]:
     """What ``given`` holds, and its settings. Most things hold only themselves."""
     # Of the type, because a pandas data frame can have a column of any name.
-    tell = getattr(type(given), "__tabular_report__", None)
+    tell = getattr(type(given), "__tabreport__", None)
     if tell is None:
         return given, {}
     out = tell(given)
@@ -59,7 +59,7 @@ def unpacked(given: Any, known: tuple[str, ...]) -> tuple[Any, dict[str, Any]]:
     if not (isinstance(out, tuple) and len(out) == 2 and isinstance(out[1], Mapping)):
         return out, {}
     held, said = out
-    where = f"__tabular_report__() of {type(given).__name__!r}"
+    where = f"__tabreport__() of {type(given).__name__!r}"
     for name, value in said.items():
         if name == "alt" and known is TABLE:  # only a figure has one
             raise InputError(

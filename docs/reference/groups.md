@@ -12,7 +12,7 @@
 ### Print a heading above each group
 
 ```python
-import tabular_report as tr
+import tabreport as tr
 
 demo = tr.data.demographics()
 columns = {"stat_label": "Statistic", "placebo": "Placebo", "drug_50": "Drug 50"}

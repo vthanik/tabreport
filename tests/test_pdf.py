@@ -14,13 +14,13 @@ from hypothesis import strategies as st
 from readers import pdf_lines, pdf_words, plain
 from tables import TABLES, demo
 
-import tabular_report as tr
-from tabular_report._formats import pdf_fonts
-from tabular_report._formats.pdf import render
-from tabular_report._formats.pdf_layout import lay_out
-from tabular_report._measure import generic
-from tabular_report._model import Border, Cell, Look, Page, Piece, Row, Table
-from tabular_report._resolve import resolve
+import tabreport as tr
+from tabreport._formats import pdf_fonts
+from tabreport._formats.pdf import render
+from tabreport._formats.pdf_layout import lay_out
+from tabreport._measure import generic
+from tabreport._model import Border, Cell, Look, Page, Piece, Row, Table
+from tabreport._resolve import resolve
 
 pytestmark = pytest.mark.filterwarnings("ignore:The font Arial has no")
 
@@ -110,7 +110,7 @@ def test_a_row_taller_than_the_page_is_split(made):
 
 def test_no_room_for_the_rows_is_an_error(made):
     report = demo().title(*["line"] * 60)
-    with pytest.raises(tr.TabularReportError, match=r"leave no room.*in are missing"):
+    with pytest.raises(tr.ReportError, match=r"leave no room.*in are missing"):
         made(report, "pdf")
     made(report, "rtf")
 
@@ -216,7 +216,7 @@ def test_a_pdf_of_several_tables_has_a_bookmark_for_each(made, tmp_path):
 def test_without_the_font_the_error_says_what_to_install(monkeypatch, made, tmp_path):
     monkeypatch.setattr(pdf_fonts, "_FACES", {})
     monkeypatch.setattr(pdf_fonts, "_folders", lambda: iter([tmp_path]))
-    with pytest.raises(tr.TabularReportError, match="fonts-liberation"):
+    with pytest.raises(tr.ReportError, match="fonts-liberation"):
         made(demo(), "pdf")
     made(demo(), "rtf")
     made(demo(), "docx")
@@ -246,7 +246,7 @@ def test_a_computer_with_only_a_free_font_makes_the_same_pdf(
 
 def test_a_letter_the_font_lacks_is_named(made):
     report = tr.Report(pd.DataFrame({"x": ["a\U0001f600", "thin\u2009space"]}))
-    with pytest.warns(tr.TabularReportWarning, match=r"U\+1F600"):
+    with pytest.warns(tr.ReportWarning, match=r"U\+1F600"):
         raw = made(report, "pdf")
     assert [plain(line) for line in pdf_lines(raw)[0]] == ["x", "a?", "thinspace"]
 
@@ -312,7 +312,7 @@ def test_a_broken_font_file_is_named(monkeypatch, tmp_path):
     bad = tmp_path / "bad.ttf"
     bad.write_bytes(b"no font")
     monkeypatch.setattr(pdf_fonts, "_find", lambda kind: (bad,) * 4)
-    with pytest.raises(tr.TabularReportError, match=r"Cannot read the font .*bad\.ttf"):
+    with pytest.raises(tr.ReportError, match=r"Cannot read the font .*bad\.ttf"):
         pdf_fonts._load("mono", False, False)
 
 
@@ -333,7 +333,7 @@ def test_dashes_and_links_reach_the_pdf():
 def test_letters_that_a_pdf_cannot_join_are_named():
     words = ["\u0645\u0631\u062d\u0628\u0627", "\u05e9\u05dc\u05d5\u05dd", "plain"]
     report = tr.Report(pd.DataFrame({"word": [*words, "\u0939\u093f\u0928\u094d"]}))
-    with pytest.warns(tr.TabularReportWarning) as seen:
+    with pytest.warns(tr.ReportWarning) as seen:
         report.save(io.BytesIO(), format="pdf")
     said = [str(w.message) for w in seen if "joins" in str(w.message)]
     assert len(said) == 1

@@ -3,9 +3,9 @@ from dataclasses import replace
 
 import pytest
 
-from tabular_report import Report, _align, _marks, _resolve
-from tabular_report._formats import docx, rtf
-from tabular_report._model import Piece
+from tabreport import Report, _align, _marks, _resolve
+from tabreport._formats import docx, rtf
+from tabreport._model import Piece
 
 
 @pytest.fixture

@@ -45,8 +45,8 @@ def test_word_is_the_same_as_r(name, made, lines_as_in_r, size_as_in_r):
     }
     assert sorted(ours) == sorted(theirs)
     for part, text in theirs.items():
-        text = text.replace("tabular (R package)", "tabular-report (Python)")
-        text = text.replace("<dc:creator>tabular<", "<dc:creator>tabular-report<")
+        text = text.replace("tabular (R package)", "tabreport (Python)")
+        text = text.replace("<dc:creator>tabular<", "<dc:creator>tabreport<")
         if name == "wide" and part == "word/document.xml":
             # R says "(continued)" on the second panel in RTF, but not in Word.
             assert text.count(">Table 14.1.1<") == 2

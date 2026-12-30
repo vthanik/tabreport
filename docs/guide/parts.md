@@ -25,7 +25,7 @@ save the table to see them. This table has two sections, so the numbers of subje
 for each of them in `.split_by()`. Without sections, use `.show_n()`.
 
 ```python
-import tabular_report as tr
+import tabreport as tr
 
 pressure = tr.data.blood_pressure_by_sex()
 pressure = pressure[pressure["paramcd"] == "SYSBP"]

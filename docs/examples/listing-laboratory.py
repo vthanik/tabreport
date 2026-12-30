@@ -7,7 +7,7 @@ its zero. The records are some of a public pilot study.
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["test", "subject", "arm", "visit", "date", "day", "value", "low", "high"],

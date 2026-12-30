@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 from great_tables import GT
 
-import tabular_report as tr
+import tabreport as tr
 
 DATA = pd.DataFrame({"sex": ["F", "M"], "n": ["53", "33"], "p": ["61.6", "38.4"]})
 
@@ -18,7 +18,7 @@ class Result:
     def __init__(self, gives):
         self.gives = gives
 
-    def __tabular_report__(self):
+    def __tabreport__(self):
         return self.gives
 
 
@@ -80,7 +80,7 @@ def test_settings_of_a_result_are_the_first_steps():
     ],
 )
 def test_wrong_settings_name_the_result(said, message):
-    with pytest.raises(tr.TabularReportError, match=f"Result.*{message}"):
+    with pytest.raises(tr.ReportError, match=f"Result.*{message}"):
         tr.Report(Result((DATA, said)))
 
 
@@ -112,9 +112,9 @@ def test_the_outer_words_win_over_those_of_the_report_inside():
     assert report._says.notes == ("A note.",)
     own = tr.Report(Result((finished(), said)), columns={"p": "Percent"})
     assert labels(own) == ["Percent"]
-    with pytest.raises(tr.TabularReportError, match="'x'"):
+    with pytest.raises(tr.ReportError, match="'x'"):
         tr.Report(finished(), columns=["x"])
-    with pytest.raises(tr.TabularReportError, match="comes from great_tables"):
+    with pytest.raises(tr.ReportError, match="comes from great_tables"):
         tr.Report(tr.Report(GT(DATA)), columns=["n"])
 
 
@@ -125,21 +125,21 @@ def test_results_go_into_one_file(plot, made):
     tr.save(several, raw, format="html")
     page = raw.getvalue().decode()
     assert page.count("Inner") >= 2 and "Two" in page and page.count("<img") == 1
-    with pytest.raises(tr.TabularReportError, match="a list of reports"):
+    with pytest.raises(tr.ReportError, match="a list of reports"):
         tr.save([DATA], raw, format="html")
 
 
 def test_columns_are_not_for_a_great_tables_table():
-    with pytest.raises(tr.TabularReportError, match="comes from great_tables"):
+    with pytest.raises(tr.ReportError, match="comes from great_tables"):
         tr.Report(Result((GT(DATA), {"columns": {"sex": "Sex"}})))
 
 
 def test_other_objects_keep_their_errors():
-    with pytest.raises(tr.TabularReportError, match=r"needs a data frame.*'object'"):
+    with pytest.raises(tr.ReportError, match=r"needs a data frame.*'object'"):
         tr.Report(object())
-    with pytest.raises(tr.TabularReportError, match=r"needs a data frame.*'int'"):
+    with pytest.raises(tr.ReportError, match=r"needs a data frame.*'int'"):
         tr.Report(Result(5))
-    with pytest.raises(tr.TabularReportError, match=r"needs a matplotlib.*'object'"):
+    with pytest.raises(tr.ReportError, match=r"needs a matplotlib.*'object'"):
         tr.figure(object())
 
 
@@ -179,7 +179,7 @@ def test_a_result_that_gives_a_finished_figure(plot, made):
     report = tr.figure(Result((inner, said)))
     assert report._says.titles == ("Said",) and report._figure.alt == "Said."
     assert b"<img" in made(tr.Report(Result(inner)), "html")
-    with pytest.raises(tr.TabularReportError, match=r"needs a plot.*tr.Report"):
+    with pytest.raises(tr.ReportError, match=r"needs a plot.*tr.Report"):
         tr.figure(Result(finished()))
 
 
@@ -191,7 +191,7 @@ def test_a_result_that_gives_a_finished_figure(plot, made):
     ],
 )
 def test_wrong_settings_of_a_figure(plot, said, message):
-    with pytest.raises(tr.TabularReportError, match=message):
+    with pytest.raises(tr.ReportError, match=message):
         tr.figure(Result((plot, said)))
 
 
@@ -243,10 +243,10 @@ def test_each_figure_of_a_list_has_its_own_notes(plot, made):
 
 
 def test_a_table_in_a_list_of_figures_is_an_error(plot):
-    with pytest.raises(tr.TabularReportError, match="needs a matplotlib figure"):
+    with pytest.raises(tr.ReportError, match="needs a matplotlib figure"):
         tr.figure([plot, Result(DATA)])
 
 
 def test_a_figure_is_sent_to_the_right_function():
-    with pytest.raises(tr.TabularReportError, match="is a figure"):
+    with pytest.raises(tr.ReportError, match="is a figure"):
         tr.Report(Result((DATA, {"alt": "A curve"})))

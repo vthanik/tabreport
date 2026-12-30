@@ -6,7 +6,7 @@ until it changes. The records are made up for this example.
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["subject", "arm", "term", "start", "end", "severity", "related"],

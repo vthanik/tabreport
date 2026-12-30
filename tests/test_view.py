@@ -13,8 +13,8 @@ import pytest
 from great_tables import GT
 from readers import docx_rows
 
-import tabular_report as tr
-from tabular_report._html import read
+import tabreport as tr
+from tabreport._html import read
 
 MORE = " (continued)"
 
@@ -50,12 +50,12 @@ class Screen:
         name = self.pages[page - 1].get("id") if self.pages else ""
         paged = bool(self.sheet) and not whole
         if node.tag == "tbody":
-            rule = f"#{name}:checked~.tabular-report tbody:not(.{name})"
+            rule = f"#{name}:checked~.tabreport tbody:not(.{name})"
             assert not paged or f"{rule}:not(.trp-on){{display:none}}" in self.sheet
             return paged and not {name, "trp-on"} & node.classes
-        if node.tag == "div" and "tabular-report" in node.classes and self.pages:
-            many = self.html.count('class="tabular-report ') > 1
-            rule = f"#{name}:checked~.tabular-report:not(.{name}){{display:none}}"
+        if node.tag == "div" and "tabreport" in node.classes and self.pages:
+            many = self.html.count('class="tabreport ') > 1
+            rule = f"#{name}:checked~.tabreport:not(.{name}){{display:none}}"
             assert not (many and paged) or rule in self.sheet
             return paged and many and name not in node.classes
         if "trp-again" in node.classes:
@@ -190,7 +190,7 @@ def test_view_sets_the_rows():
 
 @pytest.mark.parametrize("rows", [0, -5, 2.5, True, "50", None, [50]])
 def test_view_says_what_it_needs(rows):
-    with pytest.raises(tr.TabularReportError, match=r"view\(\): rows= is a number"):
+    with pytest.raises(tr.ReportError, match=r"view\(\): rows= is a number"):
         listing(5).view(rows=rows)
 
 
@@ -198,7 +198,7 @@ def test_a_figure_has_no_rows_to_show():
     import matplotlib.pyplot as plt
 
     figure = plt.figure()
-    with pytest.raises(tr.TabularReportError, match=r"view\(\) is for a table"):
+    with pytest.raises(tr.ReportError, match=r"view\(\) is for a table"):
         tr.figure(figure).view(rows=10)
     plt.close(figure)
 
@@ -322,7 +322,7 @@ def test_an_older_quarto_has_it_too(monkeypatch):
 def test_a_real_quarto_document(tmp_path, monkeypatch):
     code = """
         import pandas as pd
-        import tabular_report as tr
+        import tabreport as tr
         data = pd.DataFrame({"s": [f"S{i}" for i in range(1, 255)]})
         tr.Report(data).title("Whole")
         """

@@ -13,7 +13,7 @@
 ```python
 import matplotlib.pyplot as plt
 import pandas as pd
-import tabular_report as tr
+import tabreport as tr
 
 plot, axes = plt.subplots(figsize=(6, 2.5), layout="constrained")
 axes.plot(["Baseline", "Week 8", "Week 16"], [17.6, 16.7, 17.1], marker="o")

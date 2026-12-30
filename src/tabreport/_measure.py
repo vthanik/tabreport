@@ -65,7 +65,7 @@ def family(font: str) -> str:
 
 @lru_cache(maxsize=1)
 def _load() -> dict[str, dict[int, int]]:
-    raw = files("tabular_report").joinpath("_data/font_widths.json").read_text("utf-8")
+    raw = files("tabreport").joinpath("_data/font_widths.json").read_text("utf-8")
     return {
         font: {int(point): width for point, width in table.items()}
         for font, table in json.loads(raw).items()

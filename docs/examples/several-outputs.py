@@ -5,7 +5,7 @@ Each keeps its own paper and titles, and the page numbers go on through the whol
 
 import matplotlib.pyplot as plt
 
-import tabular_report as tr
+import tabreport as tr
 
 
 def house_style(report):

@@ -5,7 +5,7 @@ import pytest
 from readers import docx_rows, pdf_lines, plain, rtf_rows
 from tables import ARMS, SALES, SEXES, ae, by_sex, demo, pressure, sales, wide
 
-import tabular_report as tr
+import tabreport as tr
 
 READ = {"rtf": rtf_rows, "docx": docx_rows}
 
