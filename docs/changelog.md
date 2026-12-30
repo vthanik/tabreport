@@ -4,6 +4,7 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **A page on [installation](guide/install.md)**: Windows, uv, Jupyter, how to update, and what to do if it fails.
 - **A skill for AI assistants.** Claude Code, Codex, Cursor and others can learn how to use the package. [How to
   install it, with prompts to copy](skill.md).
 - **Printed pages of all ways to repeat.** [Page layout](guide/pages.md) now shows a repeated heading with your

@@ -22,8 +22,10 @@ Page header
 
 ## Install the package
 
+Type this in a terminal. [Installation](install.md) explains each step, also for Windows, uv and Jupyter:
+
 ```bash
-pip install "tabreport[great-tables] @ git+https://github.com/vthanik/tabreport" pandas
+pip install git+https://github.com/vthanik/tabreport pandas
 ```
 
 ## 1. Start from a data frame

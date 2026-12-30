@@ -57,7 +57,8 @@ nav:
   - User guide:
       - User guide:
           - index.md
-          - guide/start.md
+          - Getting started: guide/start.md
+          - guide/install.md
           - guide/parts.md
           - The table:
               - guide/columns.md
