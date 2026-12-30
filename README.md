@@ -139,6 +139,17 @@ pip install "tabreport[great-tables] @ git+https://github.com/vthanik/tabreport"
 
 </details>
 
+## Use it with an AI assistant
+
+The package has a skill: text files that tell Claude Code, Codex, Cursor and other assistants how to use it.
+
+```text
+/plugin install tabreport --marketplace vthanik/tabreport
+```
+
+That line is for Claude Code. For the others, type `npx skills add vthanik/tabreport` in a terminal. Then ask in
+plain words. [Prompts to copy](https://vthanik.github.io/tabreport/skill.html) are on the website.
+
 ## Contributing
 
 If a table comes out wrong, [open an issue](https://github.com/vthanik/tabreport/issues) with the smallest

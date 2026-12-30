@@ -1,0 +1,19 @@
+{
+  "name": "tabreport",
+  "description": "Lay out tables and figures on PDF, Word and RTF pages in Python, with tabreport.",
+  "author": {
+    "name": "Vignesh Thanikachalam",
+    "url": "https://github.com/vthanik"
+  },
+  "homepage": "https://vthanik.github.io/tabreport/",
+  "repository": "https://github.com/vthanik/tabreport",
+  "license": "MIT",
+  "keywords": [
+    "python",
+    "clinical-trials",
+    "tables",
+    "rtf",
+    "docx",
+    "pdf"
+  ]
+}

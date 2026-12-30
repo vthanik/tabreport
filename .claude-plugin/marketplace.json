@@ -1,0 +1,15 @@
+{
+  "name": "tabreport",
+  "owner": {
+    "name": "Vignesh Thanikachalam",
+    "url": "https://github.com/vthanik"
+  },
+  "description": "Lay out tables and figures on PDF, Word and RTF pages in Python, with tabreport.",
+  "plugins": [
+    {
+      "name": "tabreport",
+      "source": "./",
+      "description": "Lay out tables and figures on PDF, Word and RTF pages in Python, with tabreport."
+    }
+  ]
+}

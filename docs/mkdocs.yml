@@ -75,6 +75,7 @@ nav:
               - guide/files.md
               - guide/notebooks.md
       - Help:
+          - skill.md
           - guide/errors.md
           - guide/limits.md
   # lists

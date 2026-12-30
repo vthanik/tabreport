@@ -733,6 +733,8 @@ def main() -> None:
     shutil.rmtree(SITE, ignore_errors=True)
     skip = shutil.ignore_patterns("*.py", "LICENSE", "mkdocs.yml")
     shutil.copytree(DOCS, OUT, ignore=skip)
+    skill = str(OUT / "tabreport-skill")
+    shutil.make_archive(skill, "zip", ROOT / "skills", "tabreport")
     (OUT / "examples").mkdir(exist_ok=True)
     names = _names()
     files = {path.stem for path in (DOCS / "examples").glob("*.py")}

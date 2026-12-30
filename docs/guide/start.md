@@ -107,3 +107,5 @@ on each page of the files. The view on this site has no pages, so you do not see
   values.
 - [Examples](../examples/index.md) has finished clinical tables. Start from the one that is
   closest to yours.
+- [Use with an AI assistant](../skill.md) has prompts to copy, if Claude Code, Codex or another assistant
+  writes your programs.
