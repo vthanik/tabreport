@@ -383,3 +383,24 @@ def test_the_names_on_the_pages_of_a_notebook():
     firsts = [" ".join(re.sub("<[^>]*>", " ", row).split()) for row in again]
     assert firsts[0] == "Class 0 Term 0.1 Grade 2 n7"
     assert html.count('class="trp-gap"') == len(again) == 5
+
+
+def test_an_empty_line_does_not_end_a_heading(made):
+    """A hidden group only sets the line: the rows below it keep their heading."""
+    frame = pd.DataFrame(
+        {
+            "label": ["High", *(f"P{i}" for i in range(12)), "n", "Mean"],
+            "level": [0] + [1] * 14,
+            "part": ["values"] * 13 + ["statistics"] * 2,
+            "n": [f"n{i}" for i in range(15)],
+        }
+    )
+    report = (
+        tr.Report(frame, columns={"label": "Subject", "n": "n"})
+        .groups("part", display="column", blank_line=True)
+        .style(columns="label", indent_by="level", width=3)
+        .page(repeat_groups=True, rows_per_page=13)
+    )
+    pages = bodies(made(small(report, margins=(1, 1, 1, 1)), "pdf"))
+    assert [page[0].split()[0] for page in pages] == ["High", "High"]
+    assert pages[1][0].endswith(MORE) and pages[1][1].startswith("n ")

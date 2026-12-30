@@ -592,6 +592,9 @@ def _rows(
     parts = says.groups if isinstance(says.blank_line, bool) else says.blank_line
     apart = max((says.groups.index(name) for name in parts), default=-1)
     gap, gaps = [0] * height, -1
+    # Does another group start here that the reader sees? One that only sets an empty
+    # line leaves the rows below their heading.
+    begins = [False] * height
     for i in range(height):
         changed = said = i in first
         for level, own in enumerate(texts):
@@ -603,6 +606,7 @@ def _rows(
             new[level][i] = said or i in pages
             goes_on[level][i] = i in parted and not changed
             gaps += changed and level == apart
+        begins[i] = said
         at += changed
         run[i], gap[i] = max(at, 0), max(gaps, 0)
     if says.display != "row":
@@ -614,7 +618,7 @@ def _rows(
                 names[name] = column.texts
                 pairs = zip(column.texts, new[level], strict=True)
                 column.texts = [text if start else "" for text, start in pairs]
-        above = _above(columns[0], run, first)
+        above = _above(columns[0], begins)
         return _Rows([], [], gap, [False] * height, keep, [], above, names)
     host = columns[0]
     size = Counter(run)
@@ -635,17 +639,16 @@ def _rows(
         for i in range(height):
             if not flat[i]:
                 host.indent[i] = sum(bool(own[i].strip()) for own in texts)
-    above = _above(host, run, first)
+    above = _above(host, begins)
     return _Rows(texts, starts, gap, flat, keep, goes_on, above)
 
 
-def _above(host: _Column, run: Sequence[int], first: Set[int]) -> list[tuple[int, ...]]:
+def _above(host: _Column, starts: Sequence[bool]) -> list[tuple[int, ...]]:
     """The rows that each row is indented under, inside its group."""
     depths = [
         depth * len(INDENT) + blanks(text) if text.strip() else None
         for depth, text in zip(host.indent, host.texts, strict=True)
     ]
-    starts = [i in first or run[i] != run[i - 1] for i in range(len(run))]
     return parents(depths, starts)
 
 

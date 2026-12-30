@@ -4,6 +4,8 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **A heading is repeated on the next page after an empty line too.** With `.page(repeat_groups=True)`, the
+  heading was missing if the page ended at an empty line inside its block.
 - **Insert a final table into your own Word document.** `report.to_docx(document, at="[Table 1]")`
   puts a table or a figure where the mark stands. The document is one that you opened with `python-docx`.
   [How to do it](guide/files.md#insert-final-tables-into-your-own-word-document).
