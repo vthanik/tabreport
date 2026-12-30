@@ -88,6 +88,31 @@ def test_a_centered_or_single_word_note_does_not_hang() -> None:
         assert r"\fi-" not in made(report, "rtf").decode()
 
 
+ADDRESS = "https://www.example.org/a/very/long/address/of/a/page/table-14"
+
+
+@pytest.mark.parametrize("place", ["page", "table"])
+@pytest.mark.parametrize("first", [ADDRESS, "Abbreviations_of_this_table:"])
+def test_a_long_first_word_is_no_mark(place: Any, first: str) -> None:
+    if place == "page" and first != ADDRESS:
+        first = 2 * first  # there is more room than below the small table
+    report = tr.Report(DATA).footnote(f"{first} {LONG}").page(footnote_place=place)
+    hung = report.style(part="footnote", hanging=True)
+    assert starts(hung) == starts(report)
+    for kind in ("docx", "rtf", "html"):
+        whole = made(hung, kind)
+        if kind == "docx":
+            files = zipfile.ZipFile(io.BytesIO(whole))
+            whole = b"".join(files.read(n) for n in files.namelist())
+        assert not re.search(rb"w:hanging|\\fi-|text-indent:-", whole)
+
+
+def test_a_long_first_word_leaves_the_other_notes_alone() -> None:
+    report = tr.Report(DATA).footnote(f"[1] {LONG}", f"{ADDRESS} {LONG}")
+    text = made(report.style(part="footnote", hanging=True), "rtf").decode()
+    assert text.count(r"\fi-") == 1
+
+
 def test_hanging_is_only_for_footnotes() -> None:
     with pytest.raises(tr.ReportError, match="hanging= cannot be used with a title"):
         tr.Report(DATA).title("x").style(part="title", hanging=True)

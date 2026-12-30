@@ -85,7 +85,8 @@ tr.Report(demo, columns=columns).footnote(
 ```
 
 `rows=` picks single notes, counted from 1. Notes that stand in the middle or at the right, and notes of
-one word, stay as they are.
+one word, stay as they are. So do notes that start with a long word, such as a web address: a first word that
+is longer than a quarter of the line is no mark.
 
 ## Notes directly below a short table
 

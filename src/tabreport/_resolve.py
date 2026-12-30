@@ -131,12 +131,15 @@ def resolve(
     lined_up: bool = True,
     fitted: bool = True,
     known: dict[str, str] | None = None,
+    grows: bool = False,
 ) -> tuple[Table, ...]:
     """``lined_up``: numbers get the spaces that put them below each other.
 
     ``fitted``: the columns are made as wide as the page allows.
 
     ``known``: the marks that other tables on the same page have.
+
+    ``grows``: a table that does not fit is wider than the page, as in a picture.
     """
     page = says.page
     shown = says.shown
@@ -173,7 +176,7 @@ def resolve(
     panels = _panels(says, shown)
     heads = [headings(says, [shown[i] for i in picked], marks) for picked in panels]
     widths = (
-        _widths(columns, says, marks, panels, heads)
+        _widths(columns, says, marks, panels, heads, grows)
         if fitted
         else [(MIN_WIDTH,) * len(picked) for picked in panels]
     )
@@ -184,11 +187,13 @@ def resolve(
     notes += [one.text for one in marks.notes]
     notes += [line(t, "The footnote") for t in says.last_notes]
 
-    def feet(part: _Section) -> tuple[Line, ...]:
+    def feet(part: _Section, table: float) -> tuple[Line, ...]:
         """The notes below one section. Its own note comes first."""
         texts = [part.note, *notes] if part.note else notes
         looks = line_looks(says, "footnote", note, len(texts))
-        return _lines(texts, looks, page, lines.get("footnote"))
+        below = fitted and says.footnote_place == "table"
+        room = table if below else page.available
+        return _lines(texts, looks, page, lines.get("footnote"), room)
 
     fills = _stripes(says, len(order))
     base = replace(
@@ -211,12 +216,13 @@ def resolve(
             # They belong to the header, so that every page has them.
             empty = _empty([c.head.align for c in some], lines)
             header = (*header, *[empty] * says.spacing["header"][1])
+            foot = feet(part, sum(widths[number]))
             for more, cut in enumerate(cuts[at]):
                 body = _body(
                     says, some, columns[0], found, order, cut, marks, fills, lines
                 )
                 table = replace(base, widths=widths[number], header=header, body=body)
-                out.append(replace(table, notes=feet(part), panel=number + more))
+                out.append(replace(table, notes=foot, panel=number + more))
     return tuple(out)
 
 
@@ -288,17 +294,27 @@ def notes_below(table: Table) -> Table:
 
 
 def _lines(
-    texts: Sequence[Text], looks: Sequence[Look], page: Page, top: Border | None = None
+    texts: Sequence[Text],
+    looks: Sequence[Look],
+    page: Page,
+    top: Border | None = None,
+    room: float | None = None,
 ) -> tuple[Line, ...]:
+    """``room``: how long a line can be, in inches. Else as long as the page allows."""
     looks = block(looks, top)
+    most = LONGEST_MARK * 72 * (page.available if room is None else room)
     return tuple(
-        Line(text, replace(own, hang=_hang(text, own, page)))
+        Line(text, replace(own, hang=_hang(text, own, page, most)))
         for text, own in zip(texts, looks, strict=True)
     )
 
 
-def _hang(text: Text, look: Look, page: Page) -> float:
-    """Where the second word starts, in points."""
+LONGEST_MARK = 1 / 4
+"""Of the line. A longer first word, such as a web address, is no mark of a note."""
+
+
+def _hang(text: Text, look: Look, page: Page, most: float) -> float:
+    """Where the second word starts, in points. 0 if the first one is no mark."""
     if not look.hanging or look.align not in (None, "left"):
         return 0.0
     out = 0.0
@@ -310,7 +326,7 @@ def _hang(text: Text, look: Look, page: Page) -> float:
         wide = em(start, own.font or page.font, bool(own.bold), bool(own.italic))
         out += wide * size / 1000
         if start != start.rstrip():
-            return out
+            return out if out <= most else 0.0
     return 0.0  # one word
 
 
@@ -812,6 +828,7 @@ def _widths(
     marks: Marks,
     panels: Sequence[Sequence[int]],
     heads: Sequence[Sequence[Sequence[Heading]]],
+    grows: bool,
 ) -> list[tuple[float, ...]]:
     """The widths of the columns on each of the pages that stand side by side."""
     page = says.page
@@ -870,10 +887,16 @@ def _widths(
             if sum(firmer) <= page.available:
                 low = firmer
                 break
+        else:
+            if grows:
+                low = [
+                    m if f or columns[i].number else better[i] for i, m, _, f in parts
+                ]
         for level in reversed(above):
             _make_room(level, page, firm, most, low)
-        most = _fewer_lines([columns[i] for i in picked], firm, most, page)
-        out.append(fit(most, low, firm, page.available, says.full_width))
+        room = max(page.available, sum(low)) if grows else page.available
+        most = _fewer_lines([columns[i] for i in picked], firm, most, room, page)
+        out.append(fit(most, low, firm, room, says.full_width))
     return out
 
 
@@ -911,7 +934,11 @@ def _in_lines(column: _Column, most: int, page: Page) -> float:
 
 
 def _fewer_lines(
-    columns: Sequence[_Column], fixed: Sequence[bool], widths: list[float], page: Page
+    columns: Sequence[_Column],
+    fixed: Sequence[bool],
+    widths: list[float],
+    room: float,
+    page: Page,
 ) -> list[float]:
     """Give free room to columns whose labels would break into many lines."""
     for most in range(FEWEST, MOST):
@@ -919,7 +946,7 @@ def _fewer_lines(
             wide if firm else max(wide, _in_lines(column, most, page))
             for column, wide, firm in zip(columns, widths, fixed, strict=True)
         ]
-        if sum(out) <= page.available:
+        if sum(out) <= room:
             return out
     return widths
 
