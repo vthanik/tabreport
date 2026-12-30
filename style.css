@@ -147,3 +147,6 @@
 
 /* The path above the title starts below the tab, whose name stands there already. */
 .md-path__item:first-child:not(:last-child), .md-path__item:nth-child(2)::before { display: none; }
+
+/* In the menu of the examples: a grey T for a table, a blue F for a figure */
+.md-nav__link .lucide-square-letter-f { color: var(--main); opacity: .75; }
