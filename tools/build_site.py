@@ -82,7 +82,7 @@ MENU = {
     "lab-shift": "Shift table",
     "lab-grade": "By worst grade",
     "lab-marked": "Marked abnormalities",
-    "figure": "Blood pressure figure",
+    "figure": "Fig: Blood pressure",
     "figure-with-table": "Figure with a table",
     "pk-parameters": "Parameters",
     "listing": "A simple listing",
