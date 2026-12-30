@@ -5287,6 +5287,22 @@
 <ul>
 <li><strong>Every page of a long table ends with the bottom line.</strong> It was only below the last row, so the pages before
   had no line at the end. This is so in PDF, Word and RTF files, also where Word itself ends the page.</li>
+<li><strong>PDF, Word and RTF files end their pages at the same row.</strong> Rows in PDF and RTF were 1.6 pt higher than in
+  Word, so a table that filled one page in Word needed two in the PDF. Now a row is as high as its text in all
+  three. For more space between the rows, use <code>.page(row_height=12)</code>.</li>
+<li><strong>The same with padding.</strong> With <code>padding=</code> or <code>row_height=</code>, the three files could still end their pages at
+  different rows. The space above and below one cell now counts for its whole row in the PDF, as in Word, and a
+  row height includes the padding in all three.</li>
+<li><strong>The same with lines.</strong> Word makes a table higher by the width of each line, and the PDF did not. With a line
+  below every row, or thick lines, the PDF put more rows on a page than Word.</li>
+<li><strong>No empty line between the notes and the line above them.</strong> Word and RTF files had one with
+  <code>.style(part="footnote", border_top="1pt solid")</code>.</li>
+<li><strong>A row stays on one page in RTF.</strong> A row with several lines could start on one page and end on the next.</li>
+<li><strong>RTF breaks lines where Word and PDF files do.</strong> Word squeezed the spaces and put one word more on a line.</li>
+<li><strong>No empty last page in Word.</strong> A table that filled the page exactly got one, because Word wants a line after
+  a table. That line is now 1 pt high.</li>
+<li><strong>Word no longer breaks a short word in the middle.</strong> Beside a column of long text, "Treatment" became
+  "Treatmen" and "t". Each column now gets 1 pt more than its longest word.</li>
 <li><strong>A page on <a href="guide/install.html">installation</a></strong>: Windows, uv, Jupyter, how to update, and what to do if it fails.</li>
 <li><strong>A skill for AI assistants.</strong> Claude Code, Codex, Cursor and others can learn how to use the package. <a href="skill.html">How to
   install it, with prompts to copy</a>.</li>
