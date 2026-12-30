@@ -625,6 +625,59 @@ def test_a_row_is_as_high_as_its_text_in_every_format():
             assert "trHeight" not in docx_parts(made(page, "docx"))["word/document.xml"]
 
 
+def test_a_set_row_height_includes_the_padding():
+    # Word adds the padding of the cells to the height that a file gives.
+    report = tr.Report(groups(40), columns=["x"]).page(row_height=20)
+    padded = report.style(padding={"top": 3, "bottom": 4})
+    for one in (report, padded):
+        words = pdf_words(made(one))[0]
+        tops = [w["top"] for w in words if w["text"].startswith("row")]
+        assert tops[1] - tops[0] == pytest.approx(20, abs=0.05)
+    # 1 pt of the bottom padding belongs to the paragraph.
+    for one, high in ((report, 400), (padded, 400 - 60 - 60)):
+        assert f"\\trrh{high}\\" in made(one, "rtf").decode("ascii")
+        xml = docx_parts(made(one, "docx"))["word/document.xml"]
+        assert f'<w:trHeight w:val="{high}"' in xml
+    low = report.page(row_height=6).style(padding=5)
+    assert "\\trrh" not in made(low, "rtf").decode("ascii")
+    assert "trHeight" not in docx_parts(made(low, "docx"))["word/document.xml"]
+
+
+def test_the_padding_of_one_cell_counts_for_its_row():
+    # Word gives every cell of a row the most space above and below of any of them.
+    long = "a longer text that needs more than one line"
+    data = pd.DataFrame({"a": ["row1", "row2"], "b": "x", "c": long})
+    report = tr.Report(data).style(columns="c", width=1)
+
+    def tops(one):
+        words = pdf_words(made(one))[0]
+        return {w["text"]: w["top"] for w in reversed(words)}
+
+    plain = tops(report)
+    padded = tops(report.style(columns="b", padding={"top": 8, "bottom": 4}))
+    first = padded["row1"]
+    assert first == pytest.approx(plain["row1"] + 8, abs=0.05)
+    assert padded["x"] == pytest.approx(first, abs=0.05)
+    assert padded["longer"] == pytest.approx(first, abs=0.05)
+    # 1 pt of the 4 stands below the text of the padded cell alone, as in Word.
+    high = plain["row2"] - plain["row1"]
+    assert padded["row2"] - first == pytest.approx(high + 8 + 3, abs=0.05)
+
+
+def test_no_row_runs_over_two_pages_in_rtf():
+    # Word put the first line of a long text on one page and the rest on the next.
+    text = made(tr.Report(groups(40), columns=["x"]), "rtf").decode("ascii")
+    rows = re.findall(r"\\trowd.*", text)
+    assert len(rows) > 40
+    assert all("\\trkeep" in row for row in rows)
+
+
+def test_word_breaks_the_lines_of_an_rtf_file_where_the_others_do():
+    # Without it Word squeezes the spaces, and a line takes one word more.
+    text = made(tr.Report(groups(3), columns=["x"]), "rtf").decode("ascii")
+    assert text.count("\\jexpand") == 1
+
+
 def test_the_line_after_a_table_starts_no_empty_page():
     # Word needs a line after a table. As high as a row, it went to a page of its own
     # when the table filled the last one.

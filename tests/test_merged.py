@@ -128,7 +128,7 @@ def rtf_meaning(raw):
             # The colour of a text that is not there says nothing.
             last = last if plain else {}
             cells.append((edge, words - {"\\clmgf"}, last, plain))
-        out.append(("\\trhdr" in row, "\\trkeep" in row, cells))
+        out.append(("\\trhdr" in row, cells))
     return out
 
 

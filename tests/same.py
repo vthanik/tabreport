@@ -25,10 +25,11 @@ def unnumbered(text: str) -> str:
 
 
 def open_ended(text: str) -> str:
-    """Without three things in which the files differ on purpose.
+    """Without the things in which the files differ on purpose.
 
     Every page ends with a line; R had only that below the last row. A row in RTF is as
     high as its text; R gives it a least height. The line after a table is 1 pt high.
+    In RTF, no row runs over two pages, and Word does not squeeze the spaces of a line.
     """
     thin = r"(?:\\f\d+)?(?:\\sl-20\\slmult0)?\\fs\d+\\par"
     text = re.sub(r"(\\row\n)\\pard\\plain" + thin, r"\1", text)
@@ -36,6 +37,7 @@ def open_ended(text: str) -> str:
     text = re.sub(rf"<w:p><w:pPr>{exact}</w:pPr></w:p>(?=<w:sectPr>)", "", text)
     text = re.sub(rf"(?<=</w:tbl><w:p><w:pPr>){exact}", "", text)
     text = re.sub(r"(\\trq[lcr])\\trrh\d+", r"\1", text)
+    text = text.replace("\\trkeep", "").replace("\\jexpand", "")
     text = re.sub(r"<w:tblBorders><w:bottom [^>]*/></w:tblBorders>", "", text)
     text = re.sub(r"\\trbrdrb" + BORDER, "", text)
     return text.replace("\\brdrtbl", "\\brdrnone")

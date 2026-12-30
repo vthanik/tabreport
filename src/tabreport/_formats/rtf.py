@@ -24,7 +24,7 @@ from .._model import (
     Table,
     Text,
 )
-from . import above, tail, turned, under
+from . import above, least, tail, turned, under
 
 _CLASS = {"sans": "fswiss\\fprq2", "serif": "froman\\fprq2", "mono": "fmodern\\fprq1"}
 _ALIGN = {"left": "\\ql", "center": "\\qc", "right": "\\qr"}
@@ -72,22 +72,21 @@ class _Writer:
         if page.font != self.fonts[0]:
             self.font = f"\\f{self.fonts.index(page.font)}"
         self.size = f"{self.font}\\fs{round(page.font_size * 2)}"
-        self.row = self.start(None)
         # A line of the whole table stands at the end of each page in Word.
         closing = table.closing
         self.closing = f"\\trbrdrb{self.border(closing)}" if closing else ""
         # What a cell without a line says. "\\brdrnone" would hide that line.
         self.none = "\\brdrtbl" if closing else "\\brdrnone"
 
-    def start(self, height: float | None) -> str:
-        """What every row says first. ``height`` is the least, in points.
+    def start(self, height: int = 0) -> str:
+        """What every row says first. ``height`` is the least, in twips.
 
         Less than 0 is an exact height. Without one, a row is as high as its text.
         """
-        high = "" if height is None else f"\\trrh{round(height * 20)}"
+        high = f"\\trrh{height}" if height else ""
         return (
             f"\\trgaph108\\trq{self.table.place[0]}{high}"
-            "\\trpaddt0\\trpaddft3\\trpaddb0\\trpaddfb3"
+            "\\trpaddt0\\trpaddft3\\trpaddb0\\trpaddfb3\\trkeep"
         )
 
     def document(self) -> str:
@@ -101,7 +100,8 @@ class _Writer:
         out.append("}")
         if self.colors:
             out.append("{\\colortbl;" + "".join(map(_rgb, self.colors)) + "}")
-        out.append(self.size)
+        # Word would squeeze the spaces of a line to take one word more.
+        out.append(f"\\jexpand{self.size}")
         for i, table in enumerate(self.tables):
             self.use(table)
             if i:
@@ -232,7 +232,7 @@ class _Writer:
     def merged(self, cell: str, text: str, kind: str = "") -> list[str]:
         """A row with one cell as wide as the table."""
         edges = self.table.edges
-        out = [f"\\trowd{kind}{self.row}"]
+        out = [f"\\trowd{kind}{self.start()}"]
         merges = ["\\clmgf", *["\\clmrg"] * (len(edges) - 1)]
         out += [f"{cell}{m}\\cellx{e}" for m, e in zip(merges, edges, strict=True)]
         out.append(f"\\pard\\plain\\intbl{self.size}{text}\\cell")
@@ -255,11 +255,8 @@ class _Writer:
 
     def cells(self, row: Row, header: bool) -> list[str]:
         start = ("\\trowd\\trhdr" if header else "\\trowd") + self.closing
-        if row.height is None:
-            start += self.row
-        else:
-            start += self.start(-row.height if row.kind == "figure" else row.height)
-        out = [start + ("\\trkeep" if row.keep else "")]
+        height = least(row)
+        out = [start + self.start(-height if row.kind == "figure" else height)]
         texts = []
         edges = iter(self.table.edges)
         keep = "\\keepn" if row.keep else ""

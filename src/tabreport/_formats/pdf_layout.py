@@ -23,7 +23,7 @@ from .._model import (
     Text,
 )
 from .._text import merge
-from . import above, inset
+from . import above, even, inset
 from .pdf_fonts import Face, face
 
 _SLACK = 0.06
@@ -260,6 +260,7 @@ def _notes(table: Table, start: float, width: float) -> tuple[Band, ...]:
 def _band(row: Row, edges: Sequence[float], table: Table, least: float) -> Band:
     boxes = []
     at = 0
+    row = even(row)
     for cell in row.cells:
         look, side = cell.look, table.page.pad_side
         left, right = edges[at], edges[at + cell.columns]

@@ -34,6 +34,36 @@ def tail(look: Look) -> int:
     return 0 if look.rotate else min(20, round((look.pad_bottom or 0) * 20))
 
 
+def least(row: Row) -> int:
+    """The least height of a row as Word wants it, in twips: without the padding."""
+    if row.height is None or row.kind == "figure":
+        return round((row.height or 0) * 20)
+    looks = [cell.look for cell in row.cells]
+    top = max(round((look.pad_top or 0) * 20) for look in looks)
+    low = max(round((look.pad_bottom or 0) * 20) - tail(look) for look in looks)
+    return max(0, round(row.height * 20) - top - low)
+
+
+def even(row: Row) -> Row:
+    """The row as Word draws it.
+
+    The most space above and below the text of a cell counts for the whole row.
+    """
+    looks = [cell.look for cell in row.cells if cell.rows == 1]
+    if len({(look.pad_top or 0, look.pad_bottom or 0) for look in looks}) < 2:
+        return row
+    top = max(look.pad_top or 0 for look in looks)
+    low = max((look.pad_bottom or 0) - tail(look) / 20 for look in looks)
+    cells = (
+        replace(
+            cell,
+            look=replace(cell.look, pad_top=top, pad_bottom=low + tail(cell.look) / 20),
+        )
+        for cell in row.cells
+    )
+    return replace(row, cells=tuple(cells))
+
+
 def turned(look: Look) -> Look:
     """The same place in a cell with turned text, whose lines run up or down.
 

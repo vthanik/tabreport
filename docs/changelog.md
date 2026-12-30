@@ -9,6 +9,11 @@ What is new in the version that you install from GitHub. The newest change is at
 - **PDF, Word and RTF files end their pages at the same row.** Rows in PDF and RTF were 1.6 pt higher than in
   Word, so a table that filled one page in Word needed two in the PDF. Now a row is as high as its text in all
   three. For more space between the rows, use `.page(row_height=12)`.
+- **The same with padding.** With `padding=` or `row_height=`, the three files could still end their pages at
+  different rows. The space above and below one cell now counts for its whole row in the PDF, as in Word, and a
+  row height includes the padding in all three.
+- **A row stays on one page in RTF.** A row with several lines could start on one page and end on the next.
+- **RTF breaks lines where Word and PDF files do.** Word squeezed the spaces and put one word more on a line.
 - **No empty last page in Word.** A table that filled the page exactly got one, because Word wants a line after
   a table. That line is now 1 pt high.
 - **Word no longer breaks a short word in the middle.** Beside a column of long text, "Treatment" became

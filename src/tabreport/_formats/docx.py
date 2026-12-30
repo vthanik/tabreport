@@ -25,7 +25,7 @@ from .._model import (
     Table,
     Text,
 )
-from . import above, tail, turned, under
+from . import above, least, tail, turned, under
 
 _XML = '<?xml version="1.0" encoding="UTF-8"?>\n'
 _OFFICE = "http://schemas.openxmlformats.org/officeDocument/2006"
@@ -493,7 +493,7 @@ class _Writer:
             width = sum(self.widths[at : at + cell.columns])
             at += cell.columns
             out.append(self.cell(cell, width, header, row))
-        height = round((row.height or 0) * 20)
+        height = least(row)
         rule = "exact" if row.kind == "figure" else "atLeast"
         high = f'<w:trHeight w:val="{height}" w:hRule="{rule}"/>' if height else ""
         return f"<w:tr><w:trPr><w:{kind}/>{high}</w:trPr>{''.join(out)}</w:tr>"

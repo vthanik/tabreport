@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any
 
 from . import _figure
 from ._errors import ALONE, InputError, too_high, warn
-from ._formats import above, row_height
+from ._formats import above, even, row_height
 from ._measure import em
 from ._model import BESIDE, Cell, Image, Look, Page, Row, Strip, Table, Text
 from ._resolve import frame
@@ -359,6 +359,7 @@ def _row_height(row: Row, page: Page, edges: Sequence[float], indent: float) -> 
     least = row_height(page.font_size) if row.height is None else row.height
     if row.kind == "figure":
         return least
+    row = even(row)
     cells = [
         _cell_height(cell, page, edges, at, indent)
         for at, cell in _places(row)
