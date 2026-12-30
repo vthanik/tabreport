@@ -2,8 +2,9 @@
 
 Nothing comes with the package. Courier New, Arial and Times New Roman are on
 every Mac and Windows computer. The free Liberation fonts, and Cousine, Arimo and
-Tinos, have the same widths and can be installed on Linux. Every other font is found
-by the name that it has in Word.
+Tinos, have the same widths and can be installed on Linux. Without them, Courier,
+Helvetica or Times of a Mac is taken. Every other font is found by the name that it
+has in Word.
 """
 
 from __future__ import annotations
@@ -188,7 +189,7 @@ def _spare(name: str) -> Face | None:
 
 def _load(kind: str, bold: bool, italic: bool) -> Face:
     ours = kind in FAMILIES
-    four = [(path, 0) for path in _find(kind)] if ours else installed(kind)
+    four = _find(kind) if ours else installed(kind)
     if not four:
         raise ReportError(
             f"A PDF holds its fonts, and this computer has no font {kind!r} in a file "
@@ -374,7 +375,7 @@ def _stem(name: str) -> str:
     return re.sub(r"[\s_-]", "", name.lower())
 
 
-def _find(kind: str) -> tuple[Path, ...]:
+def _find(kind: str) -> tuple[tuple[Path, int], ...]:
     found: dict[str, Path] = {}
     for folder in _folders():
         for path in folder.rglob("*"):
@@ -382,8 +383,13 @@ def _find(kind: str) -> tuple[Path, ...]:
                 found.setdefault(_stem(path.stem), path)
         for names in _FILES[kind]:
             if all(name in found for name in names):
-                return tuple(found[name] for name in names)
+                return tuple((found[name], 0) for name in names)
     names = FAMILIES[kind]
+    # Courier of a Mac, or Nimbus as .ttf. Linux has Nimbus as .otf, which ReportLab
+    # cannot take.
+    for name in names[1:3]:
+        if four := installed(name):
+            return four
     raise ReportError(
         f"A PDF needs the font {names[0]} or {names[-1]}, and this computer has "
         f"neither. On Linux, install the Liberation fonts: 'apt install "

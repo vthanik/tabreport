@@ -33,6 +33,8 @@ What is new in the version that you install from GitHub. The newest change is at
   below it in normal type. Before, all lines were bold. [An example](guide/notes.md#a-subtitle).
 - **Bookmarks in a PDF of several tables.** `tr.save([demo, vitals], "all.pdf")` lists each table
   beside the pages, with its titles. A click opens the table and keeps the zoom.
+- **A PDF on a Mac without Courier New.** It takes Courier. Before, it stopped with an error. The same is
+  true for Helvetica instead of Arial, and Times instead of Times New Roman.
 - **More free fonts for a PDF on Linux.** Cousine, Arimo and Tinos are found too, as the Liberation
   fonts are. They have the widths of Courier New, Arial and Times New Roman. [Which font replaces
   which](guide/files.md#on-linux).

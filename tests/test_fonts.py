@@ -30,7 +30,7 @@ def fonts(monkeypatch, tmp_path):
 
     def add(name, style="Regular", one=None, figure=True, like="sans", space=0):
         files = pdf_fonts._find(like)
-        font = tt_lib.TTFont(files[style == "Bold"])
+        font = tt_lib.TTFont(files[style == "Bold"][0])
         for entry in font["name"].names:
             if entry.nameID in (1, 2):
                 entry.string = name if entry.nameID == 1 else style
@@ -74,6 +74,21 @@ def test_a_font_is_found_by_the_name_that_word_shows(fonts, made, name):
     assert "111.1" in words(made(report, "pdf"))
     regular, bold = (pdf_fonts.installed(name)[k] for k in (0, 1))
     assert regular != bold
+
+
+@pytest.mark.parametrize("name", ["Courier", "Nimbus Mono PS"])
+def test_a_pdf_without_courier_new_takes_the_next_font(
+    fonts, made, monkeypatch, tmp_path, name
+):
+    want = made(tr.Report(NUMBERS).title("Title"), "pdf")
+    fonts(name, like="mono")
+    fonts(name, "Bold", like="mono")
+    monkeypatch.setattr(pdf_fonts, "_folders", lambda: iter([tmp_path / "fonts"]))
+    monkeypatch.setattr(pdf_fonts, "_OF_A_MAC", ())
+    monkeypatch.setattr(pdf_fonts, "_FACES", {})
+    assert pdf_fonts._names().keys() == {pdf_fonts._stem(name)}
+    raw = made(tr.Report(NUMBERS).title("Title"), "pdf")
+    assert pdf_words(raw) == pdf_words(want)
 
 
 @pytest.mark.filterwarnings("ignore:Word and RTF")

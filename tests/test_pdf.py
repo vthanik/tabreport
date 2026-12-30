@@ -216,6 +216,7 @@ def test_a_pdf_of_several_tables_has_a_bookmark_for_each(made, tmp_path):
 def test_without_the_font_the_error_says_what_to_install(monkeypatch, made, tmp_path):
     monkeypatch.setattr(pdf_fonts, "_FACES", {})
     monkeypatch.setattr(pdf_fonts, "_folders", lambda: iter([tmp_path]))
+    monkeypatch.setattr(pdf_fonts, "installed", lambda font: None)
     with pytest.raises(tr.ReportError, match="fonts-liberation"):
         made(demo(), "pdf")
     made(demo(), "rtf")
@@ -237,7 +238,7 @@ def test_a_computer_with_only_a_free_font_makes_the_same_pdf(
     kind = generic(font)[1]
     want = made(demo().page(font=font), "pdf")
     ends = ("Regular", "Bold", "Italic", "BoldItalic")
-    for file, end in zip(pdf_fonts._find(kind), ends, strict=True):
+    for (file, _), end in zip(pdf_fonts._find(kind), ends, strict=True):
         shutil.copy(file, tmp_path / f"{free}-{end}.ttf")
     monkeypatch.setattr(pdf_fonts, "_FACES", {})
     monkeypatch.setattr(pdf_fonts, "_folders", lambda: iter([tmp_path]))
@@ -311,7 +312,7 @@ def test_where_fonts_are_looked_for(monkeypatch, tmp_path):
 def test_a_broken_font_file_is_named(monkeypatch, tmp_path):
     bad = tmp_path / "bad.ttf"
     bad.write_bytes(b"no font")
-    monkeypatch.setattr(pdf_fonts, "_find", lambda kind: (bad,) * 4)
+    monkeypatch.setattr(pdf_fonts, "_find", lambda kind: ((bad, 0),) * 4)
     with pytest.raises(tr.ReportError, match=r"Cannot read the font .*bad\.ttf"):
         pdf_fonts._load("mono", False, False)
 

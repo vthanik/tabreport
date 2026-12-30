@@ -222,7 +222,7 @@ PDF holds its fonts. Every PDF from this package does.
 | Word, RTF | The file only names the font. The computer that opens the file needs it. |
 | PDF | The font of your computer is put into the file. The reader needs nothing. |
 
-Every Mac and Windows computer has the three fonts.
+Every Mac and Windows computer has the three fonts. If Courier New is missing on a Mac, a PDF takes Courier.
 
 ### Use another font
 
@@ -256,6 +256,9 @@ apt install fonts-liberation
 | Courier New | Liberation Mono or Cousine |
 | Arial | Liberation Sans or Arimo |
 | Times New Roman | Liberation Serif or Tinos |
+
+Many Linux computers have Nimbus Mono instead. Word files and the screen can use it. A PDF cannot,
+because Linux has it only as an `.otf` file, so install the Liberation fonts for a PDF.
 
 You change nothing in your code: `font="Courier New"` finds the free font. If there is none, the
 PDF stops with a message that says what to install. Word and RTF files are written without any font.

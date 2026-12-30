@@ -564,6 +564,7 @@ def test_an_error_leaves_the_old_files(tmp_path, monkeypatch):
     old.write_text("old")
     monkeypatch.setattr(pdf_fonts, "_FACES", {})
     monkeypatch.setattr(pdf_fonts, "_folders", lambda: iter([]))
+    monkeypatch.setattr(pdf_fonts, "installed", lambda font: None)
     with pytest.raises(tr.ReportError):
         small().save(old, tmp_path / "a.pdf")
     assert old.read_text() == "old"
