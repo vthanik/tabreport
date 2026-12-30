@@ -7,6 +7,8 @@ What is new in the version that you install from GitHub. The newest change is at
 - **Insert a final table into your own Word document.** `report.to_docx(document, at="[Table 1]")`
   puts a table or a figure where the mark stands. The document is one that you opened with `python-docx`.
   [How to do it](guide/files.md#insert-final-tables-into-your-own-word-document).
+- **Keep a finished figure in a file.** `pickle` could store a report with a table, but stopped at a figure
+  of `tabular-summary`. Now it stores both. [How to do it](guide/files.md#keep-a-finished-report-for-later).
 - **`.show_n()` prints the numbers of subjects.** It was `.big_n()`. `.split_by(show_n=)` has the same new
   name. [An example](reference/show_n.md).
 - **9 points in files, 10 points on a screen.** Before, both had 10 points. PDF, Word and RTF now hold

@@ -5,11 +5,13 @@ from __future__ import annotations
 import io
 import math
 import os
+import pickle
 import re
 import sys
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, fields, replace
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 from ._errors import InputError
@@ -48,6 +50,28 @@ class Figure:
     def frame(self) -> Any:
         """The numbers behind the plot, if the result has them."""
         return getattr(self.source, "frame", None)
+
+    def __reduce__(self) -> tuple[Any, ...]:
+        """For ``pickle``. A plot that it cannot store becomes a picture."""
+        plots = tuple(
+            p if _can_be_stored(p) else _drawn(p, *_shape(p), self.dpi)
+            for p in self.plots
+        )
+        source = None if self.frame is None else SimpleNamespace(frame=self.frame)
+        own = {one.name: getattr(self, one.name) for one in fields(self)}
+        return _again, (own | {"plots": plots, "source": source},)
+
+
+def _again(parts: dict[str, Any]) -> Figure:
+    return Figure(**parts)
+
+
+def _can_be_stored(plot: Any) -> bool:
+    try:
+        pickle.dumps(plot)
+    except Exception:  # Each kind of object has its own error for it.
+        return False
+    return True
 
 
 def as_plots(plot: Any) -> tuple[Any, ...]:

@@ -162,6 +162,31 @@ final, one short program inserts them into the article or report.
 `demographics`, `adverse_events` and `survival_plot` are your finished reports. Save the result under
 a new name: `article.docx` then keeps its marks, and you can run the program again after a change.
 
+### Keep a finished report for later
+
+A report is a Python object, and `pickle` stores it in a file. `pickle` is part of Python. Store the
+report when the table is approved:
+
+```{.python .skip}
+import pickle
+from pathlib import Path
+
+Path("demographics.pkl").write_bytes(pickle.dumps(demographics))
+```
+
+Later, open it in any program: VS Code, Positron, Jupyter or a script. Your data are not read again and
+nothing is calculated again, so the numbers are those that were approved:
+
+```{.python .skip}
+demographics = pickle.loads(Path("demographics.pkl").read_bytes())
+demographics.to_docx(document, at="[Table 1]")
+```
+
+Use the same version of `tabular-report` for both steps. The file holds the data frame of the report. Open
+only `.pkl` files that you or your team wrote, because such a file can run code when it opens.
+
+### How an inserted table looks
+
 Each table is a normal Word table with its titles above and its footnotes below. It takes the width of
 the text where it stands, also on a landscape page or in a narrow column. It keeps its own font and
 size, whatever the document uses. [Reference page](../reference/to_docx.md).

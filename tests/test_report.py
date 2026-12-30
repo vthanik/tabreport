@@ -585,6 +585,36 @@ def test_a_report_can_go_to_another_process():
     assert table_of(again) == table_of(report)
 
 
+def test_a_figure_can_go_to_another_process():
+    import matplotlib.figure
+
+    from tabular_report._picture import image_size
+
+    plot = matplotlib.figure.Figure(figsize=(4, 2))
+    plot.subplots().plot([1, 2])
+    plot.hook = lambda: None  # As a package may add to its figures. pickle refuses it.
+
+    class Result:
+        frame = pd.DataFrame({"x": [1, 2]})
+        alt = "A line"
+
+        def __tabular_report__(self):
+            return plot, {"footnotes": ["Source: ADTTE."], "alt": self.alt}
+
+    report = tr.figure(Result(), dpi=150).title("Figure 1")
+    again = pickle.loads(pickle.dumps(report))
+    assert again.frame.equals(Result.frame)
+    page, was = (one._paged(one._says)[0] for one in (again, report))
+    assert (page.titles, page.notes) == (was.titles, was.notes)
+    image, first = (one.body[0].cells[0].text[0].image for one in (page, was))
+    assert (image.alt, image.width, image.height) == ("A line", *image_of(first))
+    assert image_size(image.data) == (600, 300)  # 4 x 2 inches with 150 dots each.
+
+
+def image_of(image):
+    return image.width, image.height
+
+
 # ---- how the package is built -----------------------------------------------
 
 
