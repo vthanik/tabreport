@@ -241,6 +241,14 @@ def test_word_warns_that_it_only_names_the_font(fonts, made):
     made(tr.Report(NUMBERS).page(font="Times New Roman"), "docx")
 
 
+def test_a_font_that_is_not_here_gets_more_room():
+    # Many fonts, such as Inter and Verdana, are wider than Arial. Without more room a
+    # value such as "75.2 (8.59)" would be broken in two lines.
+    assert _measure.em("75.2 (8.59)", "Ariel") > 1.1 * _measure.em(
+        "75.2 (8.59)", "Arial"
+    )
+
+
 def test_a_font_without_bold_is_named(fonts, made):
     fonts("Thin Only")
     with pytest.warns(tr.ReportWarning, match="no bold form of the font 'Thin Only'"):

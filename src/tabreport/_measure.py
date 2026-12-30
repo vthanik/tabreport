@@ -21,7 +21,8 @@ FAMILIES = {
 SYSTEM = "system"
 """The font of the computer, on a screen only."""
 _WIDER = 1.15
-"""That of a Mac is up to so much wider than Arial, those of Windows and Linux less."""
+"""That of a Mac is up to so much wider than Arial, those of Windows and Linux less. A
+font that this computer does not have gets the same room."""
 FIGURE = "\u2007"
 """A space as wide as a digit."""
 
@@ -125,7 +126,7 @@ def em(text: str, font: str, bold: bool = False, italic: bool = False) -> float:
 
         if installed(font):
             return face(font, bold, italic).width(text)
-        kind = "sans"
+        return _em(text, _TABLES["sans"][bold + 2 * italic]) * _WIDER
     wide = _em(text, _TABLES[kind][bold + 2 * italic])
     return wide * _WIDER if font == SYSTEM else wide
 
