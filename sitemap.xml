@@ -1,285 +1,288 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
       <url>
-        <loc>https://vthanik.github.io/tabular-report/changelog.html</loc>
+        <loc>https://vthanik.github.io/tabreport/changelog.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/ae-events.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/ae-events.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/ae-exposure-adjusted.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/ae-exposure-adjusted.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/ae-grade.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/ae-grade.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/ae-overview.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/ae-overview.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/ae-severity.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/ae-severity.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/ae-soc-pt.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/ae-soc-pt.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/ae-subgroup.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/ae-subgroup.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/change-from-baseline.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/change-from-baseline.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/coloured-cells.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/coloured-cells.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/column-pages.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/column-pages.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/deaths.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/deaths.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/demographics.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/demographics.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/deviations.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/deviations.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/disposition.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/disposition.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/ecg.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/ecg.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/enrolment.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/enrolment.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/estimates.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/estimates.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/exposure.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/exposure.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/figure-with-table.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/figure-with-table.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/figure.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/figure.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/fonts-borders.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/fonts-borders.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/footnotes-symbols.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/footnotes-symbols.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/header-line.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/header-line.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/index.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/index.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/lab-grade.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/lab-grade.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/lab-marked.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/lab-marked.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/lab-shift.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/lab-shift.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/listing-adverse-events.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/listing-adverse-events.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/listing-concentrations.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/listing-concentrations.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/listing-disposition.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/listing-disposition.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/listing-ecg.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/listing-ecg.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/listing-laboratory.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/listing-laboratory.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/listing-pages.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/listing-pages.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/listing.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/listing.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/medical-history.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/medical-history.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/medications.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/medications.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/no-data.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/no-data.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/page-by.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/page-by.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/page-header.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/page-header.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/pk-parameters.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/pk-parameters.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/populations.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/populations.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/response.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/response.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/several-outputs.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/several-outputs.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/spanning-headers-2.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/spanning-headers-2.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/spanning-headers.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/spanning-headers.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/time-to-event.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/time-to-event.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/timetable.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/timetable.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/vital-signs.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/vital-signs.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/examples/wide-table.html</loc>
+        <loc>https://vthanik.github.io/tabreport/examples/wide-table.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/guide/columns.html</loc>
+        <loc>https://vthanik.github.io/tabreport/guide/columns.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/guide/errors.html</loc>
+        <loc>https://vthanik.github.io/tabreport/guide/errors.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/guide/figures.html</loc>
+        <loc>https://vthanik.github.io/tabreport/guide/figures.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/guide/files.html</loc>
+        <loc>https://vthanik.github.io/tabreport/guide/files.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/guide/great-tables.html</loc>
+        <loc>https://vthanik.github.io/tabreport/guide/great-tables.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/guide/groups.html</loc>
+        <loc>https://vthanik.github.io/tabreport/guide/groups.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/guide/headings.html</loc>
+        <loc>https://vthanik.github.io/tabreport/guide/headings.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/guide/house-style.html</loc>
+        <loc>https://vthanik.github.io/tabreport/guide/house-style.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/guide/limits.html</loc>
+        <loc>https://vthanik.github.io/tabreport/guide/limits.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/guide/notebooks.html</loc>
+        <loc>https://vthanik.github.io/tabreport/guide/notebooks.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/guide/notes.html</loc>
+        <loc>https://vthanik.github.io/tabreport/guide/notes.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/guide/pages.html</loc>
+        <loc>https://vthanik.github.io/tabreport/guide/pages.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/guide/parts.html</loc>
+        <loc>https://vthanik.github.io/tabreport/guide/parts.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/guide/placeholders.html</loc>
+        <loc>https://vthanik.github.io/tabreport/guide/placeholders.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/guide/start.html</loc>
+        <loc>https://vthanik.github.io/tabreport/guide/start.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/guide/styling.html</loc>
+        <loc>https://vthanik.github.io/tabreport/guide/styling.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/index.html</loc>
+        <loc>https://vthanik.github.io/tabreport/index.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/big_n.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/data.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/data.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/errors.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/errors.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/figure.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/figure.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/footnote.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/footnote.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/frame.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/frame.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/groups.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/groups.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/helpers/index.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/helpers/index.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/index.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/index.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/journal.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/journal.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/markdown.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/markdown.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/one_page.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/one_page.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/page.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/page.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/pages/index.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/pages/index.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/pipe.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/pipe.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/report.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/report.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/rows/index.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/rows/index.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/save.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/save.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/save_all.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/save_all.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/saving/index.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/saving/index.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/show_n.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/spanners.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/spanners.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/split_by.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/split_by.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/starting/index.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/starting/index.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/style.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/style.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/texts/index.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/texts/index.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/title.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/title.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabular-report/reference/view.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/to_docx.html</loc>
+      </url>
+      <url>
+        <loc>https://vthanik.github.io/tabreport/reference/view.html</loc>
       </url>
 </urlset>

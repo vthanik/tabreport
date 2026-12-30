@@ -27,5 +27,3 @@
 |  | Follow-up | Week 12 | 23JUN2025 | 84 | 11:45 | 69 | 163 | 83 | 407 | 426 | Normal |
 
 HR = heart rate. QTcF = QT interval corrected with the formula of Fridericia.
-
-Day 1 is the day of the first dose.

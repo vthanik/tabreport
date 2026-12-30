@@ -5,7 +5,7 @@ Each keeps its own paper and titles, and the page numbers go on through the whol
 
 import matplotlib.pyplot as plt
 
-import tabular_report as tr
+import tabreport as tr
 
 
 def house_style(report):
@@ -21,7 +21,7 @@ axes.spines[["top", "right"]].set_visible(False)
 demographics = (
     tr.Report(tr.data.demographics(), columns={"stat_label": "Statistic", **arms})
     .title("Table 14.1.14", "Demographics")
-    .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
+    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
     .groups("variable")
     .pipe(house_style)
     .page(orientation="portrait")

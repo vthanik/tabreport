@@ -6,7 +6,7 @@ The numbers come from the public CDISC pilot study. The table shows part of the 
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["term", "level", "placebo_n", "placebo_e", "drug_50_n", "drug_50_e", "drug_100_n", "drug_100_e"],

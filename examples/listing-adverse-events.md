@@ -21,5 +21,3 @@
 |  | Gastrointestinal disorders<br/>&nbsp;&nbsp;Gastrointestinal haemorrhage | 05FEB2013<br/>Day 151 | 10FEB2013<br/>Day 156 | Severe<br/>No | None | Recovered |
 | 01-718-1371<br/>69/F/White | Nervous system disorders<br/>&nbsp;&nbsp;Partial seizures with secondary generalisation | 02JUN2013<br/>Day 38 | 05JUN2013<br/>Day 41 | Severe<br/>Yes | None | Recovered |
 | 01-718-1427<br/>74/F/Black | Gastrointestinal disorders<br/>&nbsp;&nbsp;Nausea | 21JAN2013<br/>Day 36 | 24JAN2013<br/>Day 39 | Severe<br/>No | Probable | Recovered |
-
-Day 1 is the day of the first dose.

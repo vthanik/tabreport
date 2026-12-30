@@ -4,7 +4,7 @@ Vital signs repeat the same statistics for each parameter and visit. Two group c
 give two levels of headings.
 """
 
-import tabular_report as tr
+import tabreport as tr
 
 data = tr.data.vital_signs()
 
@@ -19,7 +19,7 @@ report = (
         },
     )
     .title("Table 14.3.5.1", "Vital Signs by Visit", "Safety Population")
-    .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
+    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
     .groups("param", "visit")
     .page(keep_together="visit")
 )

@@ -6,7 +6,7 @@ a heading of its own. The records are some of a public pilot study.
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["subject", "arm", "randomized", "first", "last", "days", "ended", "status", "reason"],
@@ -50,7 +50,7 @@ report = (
         }
     )
     .style(columns="reason", missing="")
-    .page(font_size=9, full_width=True)
+    .page(full_width=True)
 )
 
 report.save(

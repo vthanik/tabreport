@@ -5,7 +5,7 @@
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["stat_label", "placebo", "drug_50", "drug_100", "Total"],

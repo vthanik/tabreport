@@ -4,7 +4,7 @@ When the columns do not fit on one page, `panels=2` puts half of them on the nex
 and repeats the row labels.
 """
 
-import tabular_report as tr
+import tabreport as tr
 
 data = tr.data.demographics()
 

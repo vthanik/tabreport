@@ -6,7 +6,7 @@ The numbers come from the public CDISC pilot study.
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["variable", "stat", "placebo", "drug_50", "drug_100"],
@@ -35,7 +35,7 @@ report = (
         },
     )
     .title("Table 14.1.8", "Exposure to Study Drug", "Safety Population")
-    .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
+    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
     .groups("variable")
 )
 

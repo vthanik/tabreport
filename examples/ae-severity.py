@@ -7,7 +7,7 @@ shows part of the terms.
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["term", "level", "placebo_mild", "placebo_moderate", "placebo_severe", "drug_50_mild", "drug_50_moderate", "drug_50_severe", "drug_100_mild", "drug_100_moderate", "drug_100_severe"],

@@ -6,7 +6,7 @@ heading by its text, and `columns=` says which of the two gets the note.
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["stat_label", "a1", "p1", "a2", "p2"],

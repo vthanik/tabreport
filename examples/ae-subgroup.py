@@ -6,7 +6,7 @@ of each column label. The numbers come from the public CDISC pilot study.
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["category", "placebo_lt65", "placebo_ge65", "drug_50_lt65", "drug_50_ge65", "drug_100_lt65", "drug_100_ge65"],

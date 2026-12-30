@@ -10,7 +10,7 @@ terms.
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["class", "term", "level", "placebo_any", "placebo_3_4", "placebo_5", "drug_50_any", "drug_50_3_4", "drug_50_5", "drug_100_any", "drug_100_3_4", "drug_100_5"],

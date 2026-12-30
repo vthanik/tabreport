@@ -6,7 +6,7 @@ The numbers come from the public CDISC pilot study. The table shows the six larg
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["row", "level", "placebo", "drug_50", "drug_100", "Total"],
@@ -34,7 +34,7 @@ report = (
     )
     .title("Table 14.1.1", "Enrolment by Country and Site", "Safety Population")
     .style(columns="row", indent_by="level")
-    .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254})
+    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254})
 )
 
 report.save("enrolment.pdf", "enrolment.docx", "enrolment.rtf", "enrolment.md")

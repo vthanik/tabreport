@@ -6,7 +6,7 @@ worst grade after baseline. The numbers come from the public CDISC pilot study.
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["test", "grade", "placebo", "drug_50", "drug_100"],
@@ -38,7 +38,7 @@ report = (
         },
     )
     .title("Table 14.3.4.3", "Laboratory Results by Worst Grade", "Safety Population")
-    .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
+    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
     .groups("test")
     .style(rows={"grade": "Any grade ≥ 1"}, bold=True)
 )

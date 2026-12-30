@@ -6,7 +6,7 @@ patient-years is easier to compare than a percentage. The numbers come from the 
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["term", "level", "placebo_n", "placebo_rate", "drug_50_n", "drug_50_rate", "drug_100_n", "drug_100_rate"],
@@ -35,7 +35,9 @@ report = (
         },
     )
     .title(
-        "Table 14.3.1.5", "Exposure-Adjusted Rates of Adverse Events", "Safety Population"
+        "Table 14.3.1.5",
+        "Exposure-Adjusted Rates of Adverse Events",
+        "Safety Population",
     )
     .footnote(
         "PY = patient-years of exposure.",

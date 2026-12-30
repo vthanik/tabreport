@@ -7,7 +7,7 @@ The subjects and all values are made up.
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["arm", "subject", "person", "phase", "visit", "date", "day", "time", "hr", "pr", "qrs", "qt", "qtcf", "result", "finding"],
@@ -57,13 +57,12 @@ report = (
     )
     .title("Listing 16.2.9.1", "ECG Results", "Safety Population")
     .footnote(
-        "HR = heart rate. QTcF = QT interval corrected with the formula of Fridericia.",
-        "Day 1 is the day of the first dose.",
+        "HR = heart rate. QTcF = QT interval corrected with the formula of Fridericia."
     )
     .spanners({"Interval (msec)": ["pr", "qrs", "qt", "qtcf"]})
     .groups("subject", display="column", blank_line=True)
     .split_by("arm", label="Treatment: {arm}")
-    .page(font_size=9, full_width=True, keep_together="subject")
+    .page(full_width=True, keep_together="subject")
 )
 
 report.save(

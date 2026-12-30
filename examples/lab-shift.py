@@ -6,7 +6,7 @@ A shift table compares the range at baseline (rows) with the worst range after b
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["param", "base", "p_low", "p_norm", "p_high", "d_low", "d_norm", "d_high"],

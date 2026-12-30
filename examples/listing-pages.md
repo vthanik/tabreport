@@ -54,5 +54,3 @@ Study ABC-123 |  | Page 1 of 1
 |  |  | Nausea | 56 | Mild |
 |  |  | Application site erythema | 65 | Mild |
 |  |  | Pruritus | 74 | Moderate |
-
-Study day 1 is the day of the first dose.

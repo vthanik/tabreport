@@ -6,7 +6,7 @@ counted in more than one row, so a note says so. The numbers are made up for thi
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["type", "row", "placebo", "drug_50", "drug_100", "Total"],
@@ -33,7 +33,7 @@ report = (
     )
     .title("Table 14.1.3", "Major Protocol Deviations", "Safety Population")
     .footnote("A subject can be counted in more than one row.")
-    .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254})
+    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254})
     .groups("type")
 )
 

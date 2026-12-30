@@ -374,7 +374,7 @@ endobj
 endobj
 14 0 obj
 <<
-/Author () /CreationDate (D:20000101000000+00'00') /Creator (tabular-report) /Keywords () /ModDate (D:20000101000000+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+/Author () /CreationDate (D:20000101000000+00'00') /Creator (tabreport) /Keywords () /ModDate (D:20000101000000+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
   /Subject () /Title (Figure 14.3.5.2) /Trapped /False
 >>
 endobj
@@ -407,8 +407,8 @@ xref
 0000202108 00000 n 
 0000203481 00000 n 
 0000203551 00000 n 
-0000203805 00000 n 
-0000203865 00000 n 
+0000203800 00000 n 
+0000203860 00000 n 
 trailer
 <<
 /ID 
@@ -420,5 +420,5 @@ trailer
 /Size 17
 >>
 startxref
-205041
+205036
 %%EOF

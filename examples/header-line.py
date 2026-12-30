@@ -7,7 +7,7 @@ put it into every table with `.pipe()`. `{page}`, `{npages}`, `{program}` and
 `{datetime}` are filled in when the file is made.
 """
 
-import tabular_report as tr
+import tabreport as tr
 
 data = tr.data.demographics()
 
@@ -47,7 +47,9 @@ report = (
         "Note: Percentages are based on the number of subjects in each arm.",
         "Note: SD = standard deviation.",
     )
-    .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254}, text="(N={n})")
+    .show_n(
+        {"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254}, text="(N={n})"
+    )
     .spanners({"Active treatment": ["drug_50", "drug_100"]})
     .groups("variable")
 )

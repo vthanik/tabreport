@@ -6,13 +6,15 @@ from the vital signs table.
 
 import matplotlib.pyplot as plt
 
-import tabular_report as tr
+import tabreport as tr
 
 visits = ["Baseline", "Week 8", "Week 16", "End of Treatment"]
 arms = {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"}
 data = tr.data.vital_signs()
 data = data[(data["paramcd"] == "DIABP") & data["stat_label"].isin(["n", "Mean (SD)"])]
-means = data[data["stat_label"] == "Mean (SD)"].set_index("visit").loc[visits, list(arms)]
+means = (
+    data[data["stat_label"] == "Mean (SD)"].set_index("visit").loc[visits, list(arms)]
+)
 means = means.apply(lambda column: column.str.split(" ").str[0].astype(float))
 
 plot, axes = plt.subplots(figsize=(7, 3.8), layout="constrained")
@@ -25,9 +27,11 @@ axes.legend(frameon=False)
 figure = tr.figure(plot).footnote("Symbols: means at each visit.")
 table = (
     tr.Report(data, columns={"stat_label": "Visit\n  Statistic", **arms})
-    .big_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
+    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
     .groups("visit")
-    .footnote("Abbreviations: n, number of subjects with a value; SD, standard deviation.")
+    .footnote(
+        "Abbreviations: n, number of subjects with a value; SD, standard deviation."
+    )
 )
 
 report = (
@@ -37,7 +41,6 @@ report = (
     )
     .page(
         orientation="portrait",
-        font_size=9,
         page_header={"right": "Page {page} of {npages}"},
     )
 )

@@ -6,7 +6,7 @@ between two `~` as a subscript. The numbers are made up for this example.
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["parameter", "stat", "drug_50", "drug_100"],
@@ -38,7 +38,7 @@ report = (
         "Pharmacokinetic Population",
     )
     .footnote("CV% = geometric coefficient of variation.")
-    .big_n({"drug_50": 24, "drug_100": 23})
+    .show_n({"drug_50": 24, "drug_100": 23})
     .groups("parameter")
     .style(columns="parameter", format=tr.markdown)
 )

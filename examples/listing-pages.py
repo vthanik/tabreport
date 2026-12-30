@@ -11,7 +11,7 @@ for this example.
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 terms = ["Headache", "Nausea", "Application site erythema", "Pruritus", "Dizziness"]
 arms = ["Placebo", "Drug 50", "Drug 100"]
@@ -43,7 +43,6 @@ report = (
         },
     )
     .title("Listing 16.2.7.2", "Adverse Events by Subject", "Safety Population")
-    .footnote("Study day 1 is the day of the first dose.")
     .groups("subject", "arm", display="column")
     .page(
         rows_per_page=22,

@@ -10,7 +10,7 @@ are twelve subjects of one site in the public CDISC pilot study.
 
 import pandas as pd
 
-import tabular_report as tr
+import tabreport as tr
 
 data = pd.DataFrame(
     columns=["arm", "subject", "base", "wk2", "wk4", "wk8", "wk16", "wk24"],
