@@ -81,6 +81,7 @@ line.
 | Task | Command |
 |---|---|
 | Print tables of [`great_tables`](great-tables.md) | `pip install "tabreport[great-tables] @ git+https://github.com/vthanik/tabreport"` |
+| Save [a table as a picture](files.md#a-table-as-a-picture) | `pip install pypdfium2` |
 | Change a saved [Word file](files.md) in Python | `pip install python-docx` |
 
 ## Update to the newest version

@@ -4,6 +4,13 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **A table as a picture.** `.save("table-1.png")` writes the whole table as one picture with 300 dots per inch,
+  without the paper around it. It needs the package `pypdfium2`.
+- **The second line of a note starts under its text** with `.style(part="footnote", hanging=True)`. The mark, or a
+  word such as `Note:`, then stands alone at the left.
+- **Word tables have an alternative text.** Programs that read a page aloud say the title of the table.
+- **Letters of China, Japan and Korea in a PDF.** The page on limits said that they do not work. They do, on a Mac
+  without a setting, and elsewhere with a font that has them.
 - **Every page of a long table ends with the bottom line.** It was only below the last row, so the pages before
   had no line at the end. This is so in PDF, Word and RTF files, also where Word itself ends the page.
 - **PDF, Word and RTF files end their pages at the same row.** Rows in PDF and RTF were 1.6 pt higher than in

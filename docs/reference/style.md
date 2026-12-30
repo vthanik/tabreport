@@ -90,6 +90,17 @@ report.style(columns="country", width=2, align="right").style(
 )
 ```
 
+### Start the second line of a note under its text
+
+`hanging` leaves the mark of a long note alone at the left:
+
+```python
+report.footnote(
+    "[1] The values of 2024 are not final. They may change when all countries have sent their "
+    "numbers, and the total changes with them."
+).style(part="footnote", hanging=True)
+```
+
 ### Indent rows
 
 `indent_by` names a column of the data that holds the level of each row:

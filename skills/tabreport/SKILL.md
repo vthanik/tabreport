@@ -75,6 +75,8 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf")
 |---|---|
 | Titles, one text for each line | `.title("Table 1", "Subtitle")` |
 | A note below the table | `.footnote("Text.")` |
+| Long notes: the second line starts under the text | `.style(part="footnote", hanging=True)` |
+| The table as a picture | `.save("table-1.png")`, needs the package `pypdfium2` |
 | A note with a mark at a cell | `.footnote("Text.", rows={"stat_label": "Mean (SD)"}, columns="placebo")` |
 | N below the column labels | `.show_n({"placebo": 86}, text="(N={n})")` |
 | A heading over several columns | `.spanners({"Active": ["drug_50", "drug_100"]})` |

@@ -287,7 +287,7 @@ def _height(one: Line, page: Page, room: float) -> float:
         used, count = 0.0, count + 1
         for word in re.findall(r"\S+", part):
             more = wide(word) + (wide(" ") if used else 0.0)
-            if used and used + more > room:
+            if used and used + more > room - (look.hang if count > 1 else 0.0):
                 used, count = wide(word), count + 1
             else:
                 used += more

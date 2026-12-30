@@ -552,7 +552,7 @@ def test_wrong_files(tmp_path):
         small().save(tmp_path / "no" / "a.rtf")
     with pytest.raises(ValueError, match="named twice"):
         small().save(tmp_path / "a.rtf", tmp_path / "." / "a.rtf")
-    with pytest.raises(ValueError, match=r"Use \.rtf, \.docx, \.pdf, \.html or \.md"):
+    with pytest.raises(ValueError, match=r"\.html, \.md or \.png"):
         small().save(tmp_path / "a.xls")
     with pytest.raises(ValueError, match="name of a file"):
         small().save()
@@ -620,7 +620,7 @@ def image_of(image):
 def test_writers_know_only_the_finished_table():
     folder = Path(tr.__file__).parent / "_formats"
     allowed = {"_model", "_measure", "_errors", "_text", "", "pdf_fonts", "pdf_layout"}
-    allowed.add("html_pages")
+    allowed |= {"html_pages", "pdf"}
     for file in folder.glob("*.py"):
         for node in ast.walk(ast.parse(file.read_text("utf-8"))):
             if isinstance(node, ast.ImportFrom) and node.level:

@@ -5,8 +5,11 @@
   text: as text, `9 (10.5)` comes after `10 (11.6)`.
 - Word and RTF files only name their font. A reader without it sees another one. Courier New, Arial
   and Times New Roman are on every Mac and Windows computer. [Fonts](files.md#fonts).
-- A PDF does not print Arabic, Hebrew or Hindi in the right way yet, and has no letters for
-  Chinese, Japanese or Korean. You get a warning. Use the Word file for these.
+- A PDF does not print Arabic, Hebrew or Hindi in the right way yet. You get a warning. Use the
+  Word file for these.
+- Chinese, Japanese and Korean work in a PDF that is made on a Mac. On Windows and Linux, name a
+  font that has these characters, with `.page(font=)`. Otherwise the PDF shows `?`, and a warning
+  names the characters.
 - In Word and RTF files, Word makes the page breaks, unless you use `rows_per_page=`.
   Only then can a page start with the heading of a group and `(continued)`, as in a PDF.
 - PDF files have no marks for screen readers. Give readers who need them the Word file.

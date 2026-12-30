@@ -11,12 +11,12 @@ from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen.canvas import Canvas
 
 from .._errors import warn
+from .._measure import SCRIPT_SIZE
 from .._model import Border, Table
 from . import turned
 from .pdf_fonts import face
 from .pdf_layout import (
     MIDDLE,
-    SCRIPT_SIZE,
     Band,
     Box,
     Layout,
@@ -178,7 +178,7 @@ class _Pen:
         for line in box.lines:
             room = box.text_right - box.text_left - line.width
             shift = {"center": room / 2, "right": room}.get(box.look.align or "", 0.0)
-            self.line(line, x + box.text_left + shift, at - line.above)
+            self.line(line, x + box.text_left + line.left + shift, at - line.above)
             at -= line.height
 
     def turned(self, box: Box, x: float, y: float, height: float) -> None:

@@ -152,6 +152,7 @@ _MARGINS = (
     '<w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/>'
     '<w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar>'
 )
+_QUOTE = {'"': "&quot;"}
 _NO_BOTTOM = '<w:bottom w:val="nil"/>'
 _ALONE = (
     "<w:tblBorders>"
@@ -228,10 +229,13 @@ class _Writer:
         keep = "<w:pPr><w:keepNext/>" if head and self.embedded else "<w:pPr>"
         return self.empty.replace("<w:pPr>", keep)
 
-    def indent(self, left: int) -> str:
-        if self.embedded:
-            return f'<w:ind w:left="{left}" w:right="0" w:firstLine="0"/>'
-        return f'<w:ind w:left="{left}"/>' if left else ""
+    def indent(self, left: int, hang: float = 0.0) -> str:
+        back = round(hang * 20)
+        first = f' w:hanging="{back}"' if back else ' w:firstLine="0"' * self.embedded
+        right = ' w:right="0"' * self.embedded
+        left += back
+        some = left or self.embedded
+        return f'<w:ind w:left="{left}"{right}{first}/>' if some else ""
 
     # ---- parts --------------------------------------------------------------
 
@@ -274,10 +278,12 @@ class _Writer:
         if self.embedded:
             rows += [self.title(note, head=False) for note in table.notes]
         self.hide = ""
+        about = self.table.about
+        about = f"<w:tblCaption w:val={quoteattr(about, _QUOTE)}/>" if about else ""
         made = (
             f'<w:tbl><w:tblPr><w:tblW w:w="{sum(self.widths)}" w:type="dxa"/>'
             f'<w:jc w:val="{self.table.place}"/>{line}<w:tblLayout w:type="fixed"/>'
-            "</w:tblPr>"
+            f"{about}</w:tblPr>"
             f"<w:tblGrid>{grid}</w:tblGrid>{''.join(rows)}</w:tbl>"
         )
         return made if self.embedded else self.styled(made)
@@ -469,7 +475,8 @@ class _Writer:
         # In a text, a title is not alone at the end of a page.
         keep = "<w:keepNext/>" if titles and self.embedded else ""
         return (
-            f"<w:p><w:pPr>{named}{keep}{shade}{self.tight}{self.indent(0)}{jc}"
+            f"<w:p><w:pPr>{named}{keep}{shade}{self.tight}"
+            f"{self.indent(0, line.look.hang)}{jc}"
             f"{_run(self.own | own) if self.embedded else ''}</w:pPr>"
             f"{self.text(line.text, own)}</w:p>"
         )
@@ -534,7 +541,7 @@ class _Writer:
             else ""
         )
         indent = round(cell.indent * self.table.indent * 20)
-        left = self.indent(indent)
+        left = self.indent(indent, look.hang)
         to = look.align or ("left" if self.embedded else "")
         align = f'<w:jc w:val="{to}"/>' if to else ""
         text = cell.text

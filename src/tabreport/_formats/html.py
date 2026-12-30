@@ -278,6 +278,8 @@ def _notes(table: Table) -> str:
 def _line(line: Line) -> str:
     look = {"min-height": "1.2em", "white-space": "pre-wrap"} | _look(line.look)
     look.setdefault("text-align", "left")
+    if hang := line.look.hang:
+        look |= {"padding-left": f"{hang:.4g}pt", "text-indent": f"-{hang:.4g}pt"}
     return f'<div style="{_css(look)}">{_text(line.text, line.look)}</div>'
 
 

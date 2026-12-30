@@ -40,6 +40,8 @@ _GENERIC = {"sans-serif": "sans", "monospace": "mono"}
 _NO_NAME = re.compile(r"[\\{}<>;,$%#&~^`|\[\]'\"\x00-\x1f]")
 """Signs that mean something else in one of the files."""
 
+SCRIPT_SIZE = 0.65
+"""Raised and lowered text, as a part of the normal size."""
 MIN_WIDTH = 0.3
 """Narrowest measured column in inches."""
 

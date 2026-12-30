@@ -19,6 +19,15 @@ report = tr.Report(tr.data.demographics()).title("Demographics")
 report.save("demo.docx", "demo.rtf", Path("demo.pdf"))
 ```
 
+### Save a table as a picture
+
+This needs the package `pypdfium2`. The [guide](../guide/files.md#a-table-as-a-picture) says what the
+picture shows:
+
+```python
+report.save("demo.png")
+```
+
 ### Save the printed values for checking
 
 This also writes `demo.csv`:
@@ -49,5 +58,5 @@ print(buffer.getvalue()[:8])
 ### When the extension is unknown
 
 ```{.python .error}
-report.save("demo.xlsx")
+report.save("demo.txt")
 ```

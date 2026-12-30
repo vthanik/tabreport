@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any
 from . import _figure
 from ._errors import ALONE, InputError, too_high, warn
 from ._formats import above, even, row_height
-from ._measure import em
+from ._measure import SCRIPT_SIZE, em
 from ._model import BESIDE, Cell, Image, Look, Page, Row, Strip, Table, Text
 from ._resolve import frame
 from ._settings import AROUND, Settings
@@ -402,9 +402,11 @@ def _lines(
     gap = 0.0
 
     def put() -> None:
-        nonlocal word, gap
+        nonlocal word, gap, room
         used, high = out[-1]
         if used and used + gap + word > room + 0.06:
+            if len(out) == 1:
+                room -= look.hang
             out.append((0.0, size * _LINE))
             used, high, gap = 0.0, size * _LINE, 0.0
         out[-1] = (used + gap + word, high)
@@ -421,7 +423,7 @@ def _lines(
             continue
         for part in re.findall(r"\n|[ \t]+|[^ \t\n]+", piece.text):
             wide = em(part, own.font or page.font, bool(own.bold), bool(own.italic))
-            wide *= points * (0.65 if piece.script else 1) / 1000
+            wide *= points * (SCRIPT_SIZE if piece.script else 1) / 1000
             if part[0] in " \t\n" and word:
                 put()
             if part == "\n":

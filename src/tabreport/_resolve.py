@@ -26,6 +26,7 @@ from ._marks import Body, Marks, find_marks
 from ._measure import (
     FIGURE,
     MIN_WIDTH,
+    SCRIPT_SIZE,
     SYSTEM,
     em,
     family,
@@ -55,7 +56,7 @@ from ._model import (
 )
 from ._nesting import blanks, continued, parents, words
 from ._settings import Settings
-from ._text import Markdown, clean, line, pieces
+from ._text import Markdown, clean, line, merge, pieces
 
 INDENT = "  "
 """One level of indent, as text of the base font."""
@@ -187,7 +188,7 @@ def resolve(
         """The notes below one section. Its own note comes first."""
         texts = [part.note, *notes] if part.note else notes
         looks = line_looks(says, "footnote", note, len(texts))
-        return _lines(texts, looks, lines.get("footnote"))
+        return _lines(texts, looks, page, lines.get("footnote"))
 
     fills = _stripes(says, len(order))
     base = replace(
@@ -227,8 +228,8 @@ def frame(says: Settings, titles: Sequence[Text], notes: Sequence[Text] = ()) ->
     return Table(
         page=says.page,
         widths=(),
-        titles=_lines(titles, line_looks(says, "title", bold, len(titles))),
-        notes=_lines(notes, looks, table_lines(says).get("footnote")),
+        titles=_lines(titles, line_looks(says, "title", bold, len(titles)), says.page),
+        notes=_lines(notes, looks, says.page, table_lines(says).get("footnote")),
         page_header=bands(
             says.page_header, "page_header", part_look(says, "page_header", PLAIN)
         ),
@@ -243,7 +244,9 @@ def notes_page(says: Settings, table: Table) -> Table:
     """The page after ``table`` with the notes that have a page of their own."""
     texts = [line(t, "The footnote") for t in says.own_notes]
     looks = _lines(
-        texts, [part_look(says, "footnote", Look(align="left"))] * len(texts)
+        texts,
+        [part_look(says, "footnote", Look(align="left"))] * len(texts),
+        says.page,
     )
     return replace(
         table,
@@ -285,10 +288,30 @@ def notes_below(table: Table) -> Table:
 
 
 def _lines(
-    texts: Sequence[Text], looks: Sequence[Look], top: Border | None = None
+    texts: Sequence[Text], looks: Sequence[Look], page: Page, top: Border | None = None
 ) -> tuple[Line, ...]:
     looks = block(looks, top)
-    return tuple(Line(text, own) for text, own in zip(texts, looks, strict=True))
+    return tuple(
+        Line(text, replace(own, hang=_hang(text, own, page)))
+        for text, own in zip(texts, looks, strict=True)
+    )
+
+
+def _hang(text: Text, look: Look, page: Page) -> float:
+    """Where the second word starts, in points."""
+    if not look.hanging or look.align not in (None, "left"):
+        return 0.0
+    out = 0.0
+    for piece in text:
+        own = merge(look, piece.look)
+        first = re.match(r"\S*[ \t]*", piece.text)
+        start = first[0] if first else ""
+        size = (own.size or page.font_size) * (SCRIPT_SIZE if piece.script else 1)
+        wide = em(start, own.font or page.font, bool(own.bold), bool(own.italic))
+        out += wide * size / 1000
+        if start != start.rstrip():
+            return out
+    return 0.0  # one word
 
 
 def _gaps(says: Settings) -> Gaps:

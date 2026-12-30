@@ -72,6 +72,21 @@ The marks are letters. `.page(footnote_marks="numbers")` or `"symbols"` changes 
 report.page(footnote_marks="symbols")
 ```
 
+## A long note whose second line starts under its text
+
+With `hanging=True`, a mark such as `a`, `[1]` or `Note:` stands alone at the left. All other lines of the
+note start under its second word:
+
+```python
+tr.Report(demo, columns=columns).footnote(
+    "[1] Subjects who were screened twice are counted once, with the values of the second "
+    "screening. Subjects who withdrew before the first dose are not in this table.",
+).style(part="footnote", hanging=True)
+```
+
+`rows=` picks single notes, counted from 1. Notes that stand in the middle or at the right, and notes of
+one word, stay as they are.
+
 ## Notes directly below a short table
 
 In PDF, Word and RTF files the notes stand at the bottom of the page. Below a short table that

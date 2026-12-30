@@ -13,11 +13,30 @@ report.save("t_14_1_1.pdf", "t_14_1_1.docx", "t_14_1_1.rtf")
 | `.rtf` | The same for programs that ask for RTF | Submissions, joining many tables |
 | `.md` | The words of the table, without colours and fonts | GitHub, notes |
 | `.html` | One long table without pages | Web pages, e-mail |
+| `.png` | One picture of the whole table, without the paper around it | Slides, posters, chats |
 
 !!! tip "Your old files are safe"
 
     All files are made before the first one is written. If something goes wrong while they are
     made, your old files stay as they are.
+
+## A table as a picture
+
+A name that ends in `.png` gives a picture that you can put on a slide. It needs one more package:
+
+```bash
+pip install pypdfium2
+```
+
+```{.python .skip}
+report.save("table-1.png")
+```
+
+- The picture has 300 dots per inch, and the letters are as large as in the PDF.
+- The notes stand directly below the table. A long table is one long picture. The page header, the page
+  footer and page numbers are left out.
+- Sections with a page of their own stand below each other.
+- A picture can be 100 inches (2.5 m) high. A longer table is an error: use a PDF for it, or fewer rows.
 
 ## The printed values, to check the table
 

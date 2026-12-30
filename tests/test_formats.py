@@ -1,8 +1,13 @@
 """What the finished table can hold beyond the tables made so far."""
 
+import io
+import zipfile
+
+import pandas as pd
 import pytest
 from readers import docx_parts, pdf_lines
 
+import tabreport as tr
 from tabreport._formats import docx, pdf, rtf
 from tabreport._model import Border, Cell, Line, Look, Page, Piece, Row, Table
 
@@ -152,3 +157,13 @@ def test_a_large_space_above_the_line_of_a_heading():
     assert '<w:bottom w:w="160"' in word
     assert 'w:after="20"' in word
     assert "\\brsp620" in rtf.render([one]).decode()
+
+
+def test_a_word_table_has_its_title_as_alternative_text() -> None:
+    out = io.BytesIO()
+    report = tr.Report(pd.DataFrame({"a": ["1"]}))
+    report.title("Table 1", 'Age & "sex"').save(out, format="docx")
+    xml = zipfile.ZipFile(out).read("word/document.xml").decode()
+    assert '<w:tblCaption w:val="Table 1 Age &amp; &quot;sex&quot;"/></w:tblPr>' in xml
+    report.save(out := io.BytesIO(), format="docx")
+    assert "tblCaption" not in zipfile.ZipFile(out).read("word/document.xml").decode()

@@ -62,7 +62,7 @@ _ACCEPTS: dict[Part, tuple[str, ...]] = {
     "group": (*_TEXT, "align", *_EDGES, *_PADS),
     "section": (*_TEXT, "align", *_EDGES[:2], *_PADS),
     "title": (*_TEXT, "align", *_EDGES[:2]),
-    "footnote": (*_TEXT, "align", *_EDGES[:2]),
+    "footnote": (*_TEXT, "align", *_EDGES[:2], "hanging"),
     "page_header": (*_TEXT, "border_bottom"),
     "page_footer": (*_TEXT, "border_top"),
     "table": _EDGES,
@@ -533,6 +533,7 @@ class Report:
         padding: float | Mapping[str, float] | None = None,
         width: float | str | None = None,
         wrap: bool | None = None,
+        hanging: bool | None = None,
         indent_by: str | None = None,
         align_by: str | None = None,
         format: str | Callable[[Any], Any] | None = None,
@@ -599,6 +600,9 @@ class Report:
                 ``"40%"``. Default: fitted to the content.
             wrap: Whether text may wrap onto several lines. ``False`` keeps the column
                 on one line and wraps the other columns first. Default: ``True``.
+            hanging: Whether the second line of a footnote starts under the second word
+                of the first line, so that a mark such as ``[1]`` or ``Note:`` stands
+                alone at the left. For ``part="footnote"``, on paper and on a screen.
             indent_by: Name of a column in the data that holds the indent level of each
                 row: 0, 1, 2 and so on.
             align_by: Name of a column in the data that says which rows are aligned
@@ -631,6 +635,7 @@ class Report:
             **dict.fromkeys(_EDGES, border),
             "width": width,
             "wrap": wrap,
+            "hanging": hanging,
             "indent_by": indent_by,
             "align_by": align_by,
             "format": format,
@@ -690,7 +695,7 @@ class Report:
             raise InputError("style(): font_size= must be more than 0.")
         if said.get("valign") not in ("top", "middle", "bottom", None):
             raise InputError("style(): valign= is 'top', 'middle' or 'bottom'.")
-        for name in ("bold", "italic", "underline", "wrap"):
+        for name in ("bold", "italic", "underline", "wrap", "hanging"):
             if not isinstance(said.get(name), bool | None):
                 raise InputError(f"style(): {name}= must be True or False.")
         sides = ("left", "center", "right", "decimal", "auto", None)
@@ -1237,6 +1242,16 @@ class Report:
             return resolve(self._data, says)
         return resolve(self._data, replace(says, panels=1), fitted=False)
 
+    def _drawn(self) -> tuple[Table, ...]:
+        """The table for a picture: the text of the files, and nothing of the page."""
+        says = replace(
+            self._says, page_header={}, page_footer={}, footnote_place="table"
+        )
+        if self._figure is None and not self._parts:
+            paper = says.page.twips[0] / 1440, LONGEST
+            says = replace(says, page=replace(says.page, paper=paper))
+        return tuple(map(_figure.as_high_as_needed, self._paged(says)))
+
     @property
     def _own_notes(self) -> tuple[str, ...]:
         """The notes on a page of their own, first those of the parts."""
@@ -1339,7 +1354,7 @@ class Report:
     def save(
         self,
         *files: str | os.PathLike[str] | IO[bytes],
-        format: Literal["rtf", "docx", "pdf", "html", "md"] | None = None,
+        format: Literal["rtf", "docx", "pdf", "html", "md", "png"] | None = None,
         data: bool | str | os.PathLike[str] = False,
     ) -> Report:
         """Write the report to one or more files.
@@ -1348,9 +1363,11 @@ class Report:
         is written, so an error never leaves incomplete files behind.
 
         Args:
-            files: File names that end in ``.pdf``, ``.docx``, ``.rtf``, ``.md`` or
-                ``.html``, or binary file objects such as ``io.BytesIO()``. Existing
-                files are overwritten. The folder must exist.
+            files: File names that end in ``.pdf``, ``.docx``, ``.rtf``, ``.md``,
+                ``.html`` or ``.png``, or binary file objects such as ``io.BytesIO()``.
+                Existing files are overwritten. The folder must exist. A ``.png`` file
+                is one picture of the whole table, without the page around it. It needs
+                the package ``pypdfium2``.
             format: The file format. Required for a file object, and for a name with
                 another extension. If omitted, the extension decides.
             data: Whether to save the printed values as well, for checking the table.
@@ -1594,7 +1611,7 @@ def _part(one: Any) -> Report:
 def save(
     reports: Report | SupportsReport | Sequence[Report | SupportsReport],
     *files: str | os.PathLike[str] | IO[bytes],
-    format: Literal["rtf", "docx", "pdf", "html", "md"] | None = None,
+    format: Literal["rtf", "docx", "pdf", "html", "md", "png"] | None = None,
     data: bool | str | os.PathLike[str] = False,
 ) -> None:
     """Save several reports to one file.
@@ -1668,6 +1685,8 @@ def _save(
                 )._whole(panels=False)
             ]
             made[kind] = _render(whole, kind)
+        elif kind == "png":
+            made[kind] = _render([t for one in reports for t in one._drawn()], kind)
         elif kind not in made:
             if kind == "docx":
                 _only_named(reports)
@@ -1785,7 +1804,9 @@ def _over(says: Settings, said: Mapping[str, Any]) -> Settings:
     return replace(says, **new)
 
 
-_ENDINGS = (".rtf", ".docx", ".pdf", ".html", ".md")
+LONGEST = 100.0
+"""Inches of a picture. More is a file that few programs open."""
+_ENDINGS = (".rtf", ".docx", ".pdf", ".html", ".md", ".png")
 
 
 def _styled(step: str) -> InputError:
@@ -1894,7 +1915,7 @@ def _target(
     if ending not in _ENDINGS:
         raise InputError(
             f"save() does not know the ending {ending!r}. Use .rtf, .docx, .pdf, "
-            ".html or .md."
+            ".html, .md or .png."
         )
     return target, ending[1:]
 
@@ -1909,6 +1930,8 @@ def _render(tables: Sequence[Table], kind: str) -> bytes:
         from ._formats.html import render
     elif kind == "md":
         from ._formats.md import render
+    elif kind == "png":
+        from ._formats.png import render
     else:
         from ._formats.pdf import render
     return render(tables)

@@ -195,8 +195,8 @@ def test_the_look_of_the_document_does_not_reach_the_table():
         assert one.pPr.find(qn("w:ind")).get(qn("w:firstLine")) == "0"
         assert one.pPr.find(qn("w:rPr")).find(qn("w:sz")).get(qn("w:val")) == "18"
     props = [child.tag for child in table.tblPr]
-    names = ("w:tblBorders", "w:tblLayout", "w:tblCellMar", "w:tblLook")
-    assert props[-4:] == [qn(name) for name in names]
+    names = ("tblBorders", "tblLayout", "tblCellMar", "tblLook", "tblCaption")
+    assert props[-5:] == [qn(f"w:{name}") for name in names]
 
 
 def test_titles_and_headings_stay_with_the_rows_below():

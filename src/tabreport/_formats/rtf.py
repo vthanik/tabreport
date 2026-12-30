@@ -255,7 +255,9 @@ class _Writer:
         size = f"{self.font}\\fs{round((look.size or self.table.page.font_size) * 2)}"
         props = "".join(self.tokens(replace(look, size=None)))
         fill = self.shade(look, "\\cbpat")
-        return f"\\pard\\plain{align}{fill}{size}{props} {self.text(line.text)}\\par"
+        hang = _hanging(look)
+        text = self.text(line.text)
+        return f"\\pard\\plain{align}{hang}{fill}{size}{props} {text}\\par"
 
     # ---- rows ---------------------------------------------------------------
 
@@ -290,7 +292,7 @@ class _Writer:
             indent = round(cell.indent * self.table.indent * 20)
             low = 0 if spanner and not cell.text else tail(cell.look)
             left = f"\\sa{low}" if low else ""
-            left += f"\\li{indent}" if indent else ""
+            left += f"\\li{indent}" if indent else _hanging(cell.look)
             left += f"\\brdrb{self.border(line, gap)}" if line else ""
             props, text = self.wrapped(cell.text, cell.look)
             if cell.columns > 1 or spanner:
@@ -495,3 +497,9 @@ def _spaces(line: str, first: bool, last: bool) -> str:
         return "\\~" * count if edge else "\\~" * (count - 1) + " "
 
     return re.sub(" +", swap, line)
+
+
+def _hanging(look: Look) -> str:
+    """The lines after the first one start under its second word."""
+    size = round(look.hang * 20)
+    return f"\\li{size}\\fi-{size}" if size else ""

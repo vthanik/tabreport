@@ -55,6 +55,10 @@ class Look:
     pad_right: float | None = None
     rotate: Literal[90, 270] | None = None
     """Degrees against the clock: 90 reads up, 270 reads down. For cells."""
+    hanging: bool | None = None
+    """Does the second line start under the second word? For notes."""
+    hang: float = 0.0
+    """How far, in points. Known when the text is known."""
 
 
 PLAIN = Look()
@@ -263,6 +267,13 @@ class Table:
             return "".join(piece.text for piece in self.titles[0].text)
         rows = (row for row in self.header if row.kind == "title")
         return next((row.cells[0].plain for row in rows), "")
+
+    @property
+    def about(self) -> str:
+        """All titles in one line, for readers who hear the table."""
+        rows = [row.cells[0].text for row in self.header if row.kind == "title"]
+        texts = [line.text for line in self.titles] or rows
+        return " ".join("".join(piece.text for piece in text) for text in texts)
 
     @property
     def closing(self) -> Border | None:

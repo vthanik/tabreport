@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 from itertools import chain
 
 from .._errors import InputError, too_high
-from .._measure import em
+from .._measure import SCRIPT_SIZE, em
 from .._model import Band as Edge
 from .._model import (
     Border,
@@ -56,6 +56,8 @@ class TextLine:
     spans: tuple[Span, ...]
     above: float
     height: float
+    left: float = 0.0
+    """Points before the first word."""
 
     @property
     def width(self) -> float:
@@ -540,10 +542,11 @@ def break_lines(
 
     def fits(spans: Sequence[Span]) -> bool:
         width = min(sum(s.width for s in spans), sum(s.measure for s in spans))
-        return width <= room + _SLACK
+        return width <= room - (look.hang if lines else 0.0) + _SLACK
 
     def close() -> None:
-        lines.append(_line(line, base))
+        made = _line(line, base)
+        lines.append(replace(made, left=look.hang) if lines and look.hang else made)
         line.clear()
 
     for word in _words(text, look, table):
@@ -677,5 +680,3 @@ def _again(span: Span, text: str) -> Span:
 
 MIDDLE = 0.3
 """The middle of the letters above the line they stand on, for 1 pt text."""
-SCRIPT_SIZE = 0.65
-"""Raised and lowered text, as a part of the normal size."""
