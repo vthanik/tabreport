@@ -1,13 +1,13 @@
 ---
-title: Tables on paper, from Python
+title: Tables and figures on paper, from Python
 ---
 
 <div class="hero" markdown>
 <div markdown>
 
-# Tables on paper, from Python
+# Tables and figures on paper, from Python
 
-Give it a data frame or a `great_tables` table. You get PDF, Word and RTF files with real
+Give it a data frame, a `great_tables` table or a plot. You get PDF, Word and RTF files with real
 pages: titles, column headers and notes on every one.
 
 <div class="go" markdown>

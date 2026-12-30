@@ -1,10 +1,14 @@
 [project]
 name = "tabreport"
 version = "0.1.0.dev0"
-description = "Lay out a data frame or a great_tables table on pages, as RTF, Word and PDF."
+description = "Lay out tables and figures on pages, as PDF, Word and RTF, from a data frame, a great_tables table or a plot."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
+keywords = [
+  "tables", "figures", "listings", "clinical trials", "report",
+  "pdf", "docx", "rtf", "pandas", "polars",
+]
 license-files = ["LICENSE"]
 authors = [{ name = "Vignesh Thanikachalam", email = "about.vignesh@gmail.com" }]
 dependencies = ["narwhals>=2.0", "reportlab>=4.2", "markdown-it-py>=3.0"]
