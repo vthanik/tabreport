@@ -661,3 +661,10 @@ def test_save_takes_one_report_without_a_list(tmp_path):
     assert "Alone" in (tmp_path / "a.html").read_text("utf-8")
     names = sorted(path.name for path in tmp_path.iterdir())
     assert names == ["a.csv", "a.html", "a.pdf"]
+
+
+@pytest.mark.parametrize("counts", [True, 86, [86, 84]])
+def test_show_n_asks_for_the_number_of_each_column(counts):
+    report = tr.Report(pd.DataFrame({"a": [1]}))
+    with pytest.raises(tr.TabularReportError, match="number for each column"):
+        report.show_n(counts)

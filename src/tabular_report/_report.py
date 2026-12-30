@@ -40,6 +40,8 @@ from ._text import line
 if TYPE_CHECKING:
     import pandas as pd
     import polars as pl
+    from docx.document import Document
+    from docx.text.paragraph import Paragraph
     from great_tables import GT
     from matplotlib.axes import Axes
     from matplotlib.figure import Figure
@@ -392,6 +394,11 @@ class Report:
                 ``text`` holds another word in curly brackets.
         """
         self._need_frame("show_n()")
+        if not isinstance(counts, Mapping):
+            raise InputError(
+                "show_n() needs the number for each column, such as {'placebo': 86}. A "
+                "report has only the finished rows and cannot count subjects."
+            )
         shown = [name for name, _ in self._says.columns]
         for name in counts:
             self._data.check(name, "show_n()")
@@ -1318,6 +1325,42 @@ class Report:
         """
         _save([self], files, format, data, numbered=False)
         return self
+
+    def to_docx(
+        self, document: Document, at: str | Paragraph | None = None
+    ) -> Document:
+        """Insert the report into a Word document of ``python-docx``.
+
+        This is the last step, when the table is final. The table gets the width that
+        the text has there, and keeps its own font. The titles are its first rows, and
+        the footnotes its last rows. The document keeps its paper, its margins and its
+        own page header and footer.
+
+        Args:
+            document: The document: ``docx.Document("article.docx")``. Save it with its
+                own ``save()``.
+            at: Where to insert the report.
+
+                - A text, such as ``"[Table 1]"``: in place of the paragraph that holds
+                  this text and nothing else.
+                - A paragraph of the document: below it.
+                - ``None``: at the end.
+
+        Returns:
+            The same document.
+
+        Raises:
+            TabularReportError: If ``document`` is not a document of ``python-docx``, or
+                if ``at`` is not in it, or is in it more than once.
+        """
+        from ._docx_into import insert
+
+        def make(page: Page) -> tuple[Table, ...]:
+            says = replace(self._says, page=page, footnote_place="table")
+            return tuple(map(_figure.as_high_as_needed, self._paged(says)))
+
+        insert(document, at, self._says.page, make)
+        return document
 
 
 def figure(

@@ -150,6 +150,8 @@ class Page:
     screen_size: float | None = 10.0
     """On a screen. None if ``font`` or ``font_size`` was set, which then counts."""
     pad_side: float = 5.4
+    paper: tuple[float, float] | None = None
+    """Width and height in inches, if another document says how large its paper is."""
 
     @property
     def on_screen(self) -> Page:
@@ -163,6 +165,8 @@ class Page:
     @property
     def twips(self) -> tuple[int, int]:
         """Width and height of the paper in 1/20 pt."""
+        if self.paper:
+            return round(self.paper[0] * 1440), round(self.paper[1] * 1440)
         short, long = {"letter": (12240, 15840), "a4": (11906, 16838)}[self.size]
         return (long, short) if self.orientation == "landscape" else (short, long)
 
@@ -176,6 +180,7 @@ class Page:
         """Room for the columns in inches."""
         paper = {"letter": (8.5, 11.0), "a4": (8.27, 11.69)}[self.size]
         width = paper[1] if self.orientation == "landscape" else paper[0]
+        width = self.paper[0] if self.paper else width
         return width - self.margins[1] - self.margins[3]
 
 

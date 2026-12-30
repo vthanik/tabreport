@@ -139,6 +139,33 @@ To put several of them on the **same** page, use
 [`tr.one_page()`](figures.md#a-figure-and-a-table-on-one-page). With `data=True`, each table of
 that page gets a CSV file too: `page-1.csv` for the first part, `page-2.csv` for the second.
 
+## Insert final tables into your own Word document
+
+First finish and review the tables, with [`.save()`](../reference/save.md) as always. When they are
+final, one short program inserts them into the article or report.
+
+1. In Word, write a mark on a line of its own where each table belongs, such as `[Table 1]`. Save and
+   close the document.
+2. Install `python-docx`, which opens and saves Word documents: `pip install python-docx`.
+3. Run a program such as this one:
+
+    ```{.python .skip}
+    import docx
+
+    document = docx.Document("article.docx")
+    demographics.to_docx(document, at="[Table 1]")
+    adverse_events.to_docx(document, at="[Table 2]")
+    survival_plot.to_docx(document, at="[Figure 1]")
+    document.save("article-with-tables.docx")
+    ```
+
+`demographics`, `adverse_events` and `survival_plot` are your finished reports. Save the result under
+a new name: `article.docx` then keeps its marks, and you can run the program again after a change.
+
+Each table is a normal Word table with its titles above and its footnotes below. It takes the width of
+the text where it stands, also on a landscape page or in a narrow column. It keeps its own font and
+size, whatever the document uses. [Reference page](../reference/to_docx.md).
+
 ## Fonts
 
 Font and size depend on where you read the table:

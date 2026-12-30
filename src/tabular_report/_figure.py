@@ -146,6 +146,15 @@ def cell(figure: Figure, image: Image, high: float) -> Row:
     return Row((Cell((Piece("", image=image),), look),), "figure", height=high)
 
 
+def as_high_as_needed(table: Table) -> Table:
+    """A plot in another document does not take a page of its own."""
+    rows = []
+    for row in table.body:
+        image = row.cells[0].text[0].image if row.kind == "figure" else None
+        rows.append(replace(row, height=image.height) if image else row)
+    return replace(table, body=tuple(rows))
+
+
 Size = tuple[float, float]
 """Width and height in inches."""
 

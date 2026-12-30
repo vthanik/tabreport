@@ -5,7 +5,7 @@ from __future__ import annotations
 import io
 import re
 import zipfile
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from importlib.resources import files
 from itertools import pairwise
 from xml.sax.saxutils import escape, quoteattr
@@ -30,7 +30,7 @@ from . import above, tail, turned, under
 _XML = '<?xml version="1.0" encoding="UTF-8"?>\n'
 _OFFICE = "http://schemas.openxmlformats.org/officeDocument/2006"
 _PACKAGE = "http://schemas.openxmlformats.org/package/2006"
-_NAMES = " ".join(
+NAMES = " ".join(
     f'xmlns:{key}="{url}"'
     for key, url in (
         ("w", "http://schemas.openxmlformats.org/wordprocessingml/2006/main"),
@@ -89,7 +89,7 @@ def render(tables: Sequence[Table]) -> bytes:
         .joinpath("_data/theme1.xml")
         .read_text("utf-8"),
         "word/webSettings.xml": (
-            f"{_XML}<w:webSettings {_NAMES}><w:allowPNG/>"
+            f"{_XML}<w:webSettings {NAMES}><w:allowPNG/>"
             "<w:doNotSaveAsSingleFile/></w:webSettings>"
         ),
     }
@@ -118,29 +118,53 @@ def render(tables: Sequence[Table]) -> bytes:
     return out.getvalue()
 
 
-def fragment(tables: Sequence[Table]) -> str:
+def fragment(
+    tables: Sequence[Table],
+    attach: Callable[[bytes], str] | None = None,
+    first: int = 1,
+) -> str:
     """The tables alone, to stand in another Word file.
+
+    ``attach`` puts a picture into that file and gives its name there. ``first`` is the
+    first number that is free for a picture.
 
     They bring their own font, because that file has none of our styles, and the
     notes stand under the table and not at the bottom of the page.
     """
     writer = _Writer(tables, embedded=True)
+    writer.attach, writer.pictures = attach, first - 1
     parts = []
     for table in tables:
         writer.use(table)
         parts.append(writer.one())
-    return "<w:p/>".join(parts)
+    # What the other file says about its own tables does not count for these.
+    return re.sub(
+        r'<w:tblLayout w:type="fixed"/>(<w:tblCellMar>.*?</w:tblCellMar>)?',
+        lambda found: _ALONE.format(found[1] or _MARGINS),
+        writer.empty.join(parts),
+    )
 
 
-_TIGHT = '<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>'
+_MARGINS = (
+    '<w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/>'
+    '<w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar>'
+)
+_ALONE = (
+    "<w:tblBorders>"
+    + "".join(
+        f'<w:{side} w:val="nil"/>'
+        for side in ("top", "left", "bottom", "right", "insideH", "insideV")
+    )
+    + '</w:tblBorders><w:tblLayout w:type="fixed"/>{}<w:tblLook w:val="0000"/>'
+)
+TIGHT = '<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>'
 
 
 class _Writer:
     def __init__(self, tables: Sequence[Table], embedded: bool = False) -> None:
         self.tables = tables
         self.embedded = embedded
-        self.tight = _TIGHT if embedded else ""
-        self.empty = f"<w:p><w:pPr>{_TIGHT}</w:pPr></w:p>" if embedded else "<w:p/>"
+        self.tight = TIGHT if embedded else ""
         self.pages = list(
             dict.fromkeys(
                 (t.page.font, t.page.font_size) for table in tables for t in table.every
@@ -173,11 +197,35 @@ class _Writer:
         self.media: dict[bytes, str] = {}
         """The file of each picture."""
         self.pictures = 0
+        self.attach: Callable[[bytes], str] | None = None
 
     def use(self, table: Table) -> None:
         self.table = table
         self.widths = [b - a for a, b in pairwise((0, *table.edges))]
         self.style = self.pages.index((table.page.font, table.page.font_size))
+
+    @property
+    def own(self) -> dict[str, str]:
+        """The font of the table, which another file does not know."""
+        page = self.table.page
+        look = Look(font=page.font, size=page.font_size)
+        return _props(look) if self.embedded else {}
+
+    @property
+    def empty(self) -> str:
+        if not self.embedded:
+            return "<w:p/>"
+        return f"<w:p><w:pPr>{TIGHT}{self.indent(0)}{_run(self.own)}</w:pPr></w:p>"
+
+    def gap(self, head: bool) -> str:
+        """An empty line above the rows. In a text, it holds the titles to them."""
+        keep = "<w:pPr><w:keepNext/>" if head and self.embedded else "<w:pPr>"
+        return self.empty.replace("<w:pPr>", keep)
+
+    def indent(self, left: int) -> str:
+        if self.embedded:
+            return f'<w:ind w:left="{left}" w:right="0" w:firstLine="0"/>'
+        return f'<w:ind w:left="{left}"/>' if left else ""
 
     # ---- parts --------------------------------------------------------------
 
@@ -193,7 +241,7 @@ class _Writer:
             section = self.section(table.page)
         parts.append(section)
         return (
-            f"{_XML}<w:document {_NAMES}><w:body>{''.join(parts)}</w:body></w:document>"
+            f"{_XML}<w:document {NAMES}><w:body>{''.join(parts)}</w:body></w:document>"
         )
 
     def one(self) -> str:
@@ -287,7 +335,7 @@ class _Writer:
 
     def header(self) -> str:
         bands = "".join(self.band(b, "bottom") for b in self.table.page_header)
-        return f"{_XML}<w:hdr {_NAMES}>{self.styled(bands or '<w:p/>')}</w:hdr>"
+        return f"{_XML}<w:hdr {NAMES}>{self.styled(bands or '<w:p/>')}</w:hdr>"
 
     def footer(self) -> str:
         out = []
@@ -299,7 +347,7 @@ class _Writer:
                 out += [self.rule(last), _THIN]
         out += [self.band(band, "top") for band in self.table.page_footer]
         inner = self.styled("".join(out) or "<w:p/>")
-        return f"{_XML}<w:ftr {_NAMES}>{inner}</w:ftr>"
+        return f"{_XML}<w:ftr {NAMES}>{inner}</w:ftr>"
 
     def styled(self, xml: str) -> str:
         """The paragraphs of a table whose font is not that of the file.
@@ -307,6 +355,11 @@ class _Writer:
         They get styles of their own, also because an empty one is as high as the font
         of its style.
         """
+        if self.embedded:
+            thin = '<w:spacing w:before="0" w:after="0" w:line="20"'
+            return xml.replace("<w:p/>", self.empty).replace(
+                '<w:spacing w:line="20"', thin
+            )
         if not self.style:
             return xml
 
@@ -371,7 +424,7 @@ class _Writer:
 
     def title(self, line: Line, head: bool = True) -> str:
         style = "TabularTitle" if head else "TabularFoot"
-        paragraph = self.paragraph(style, line) if line.text else self.empty
+        paragraph = self.paragraph(style, line) if line.text else self.gap(head)
         borders = "".join(
             f'<w:{side} w:space="0" {_border(border)}/>'
             for side in ("top", "bottom")
@@ -386,17 +439,20 @@ class _Writer:
         )
 
     def paragraph(self, style: str, line: Line) -> str:
-        titled = style == "TabularTitle" and not self.embedded
+        titles = style == "TabularTitle"
+        titled = titles and not self.embedded
         base = Look(bold=True) if titled else Look()
         plain = "center" if titled else "left"
         align = line.look.align or plain
-        jc = f'<w:jc w:val="{align}"/>' if align != plain else ""
+        jc = f'<w:jc w:val="{align}"/>' if align != plain or self.embedded else ""
         own = _props(line.look, base)
-        shade = "" if style == "TabularTitle" else _shade(line.look)
+        shade = "" if titles else _shade(line.look)
         named = "" if self.embedded else f'<w:pStyle w:val="{style}"/>'
+        # In a text, a title is not alone at the end of a page.
+        keep = "<w:keepNext/>" if titles and self.embedded else ""
         return (
-            f"<w:p><w:pPr>{named}{shade}{self.tight}{jc}"
-            f"</w:pPr>"
+            f"<w:p><w:pPr>{named}{keep}{shade}{self.tight}{self.indent(0)}{jc}"
+            f"{_run(self.own | own) if self.embedded else ''}</w:pPr>"
             f"{self.text(line.text, own)}</w:p>"
         )
 
@@ -456,18 +512,21 @@ class _Writer:
             else ""
         )
         indent = round(cell.indent * self.table.indent * 20)
-        left = f'<w:ind w:left="{indent}"/>' if indent else ""
-        align = f'<w:jc w:val="{look.align}"/>' if look.align else ""
+        left = self.indent(indent)
+        to = look.align or ("left" if self.embedded else "")
+        align = f'<w:jc w:val="{to}"/>' if to else ""
         text = cell.text
         if not text and (not header or row.kind == "blank"):
             text = (Piece("" if look.align else " "),)
         # The end of the paragraph is as high as its font, also without text.
-        end = "" if row.height is None or not look.size else _run(_props(look))
+        own = self.embedded or (row.height is not None and look.size)
+        end = _run(self.own | _props(look)) if own else ""
         rule = f'<w:bottom w:space="{gap // 20}" {_border(line)}/>' if line else ""
         rule = f"<w:pBdr>{rule}</w:pBdr>" if rule else ""
+        keep = row.keep or (header and self.embedded)
         turn = f'<w:textDirection w:val="{_TURN[look.rotate]}"/>' if look.rotate else ""
         paragraph = (
-            f"<w:p><w:pPr>{'<w:keepNext/>' if row.keep else ''}"
+            f"<w:p><w:pPr>{'<w:keepNext/>' if keep else ''}"
             f"{rule}{self.after(low)}{left}{align}{end}</w:pPr>"
             f"{self.text(text, _props(look))}</w:p>"
         )
@@ -476,7 +535,7 @@ class _Writer:
             f"{self.span(cell.columns, cell.rows)}"
             f"{borders}{_shade(look)}"
             f"<w:tcMar>{margins}</w:tcMar>{turn}{valign}</w:tcPr>"
-            f"{self.empty if empty else paragraph}</w:tc>"
+            f"{self.gap(header) if empty else paragraph}</w:tc>"
         )
 
     # ---- text ---------------------------------------------------------------
@@ -485,9 +544,7 @@ class _Writer:
         return "".join(self.piece(piece, props) for piece in text)
 
     def piece(self, piece: Piece, props: dict[str, str]) -> str:
-        if self.embedded:
-            page = self.table.page
-            props = _props(Look(font=page.font, size=page.font_size)) | props
+        props = self.own | props
         if piece.image:
             return self.picture(piece.image)
         if piece.look is not None:
@@ -528,13 +585,16 @@ class _Writer:
         return self.current.index(entry) + 1
 
     def picture(self, image: Image) -> str:
-        if self.embedded:
+        if self.attach is not None:
+            link = self.attach(image.data)
+        elif self.embedded:
             # A picture needs a file of its own, which Quarto does not take.
             return f"<w:r><w:t>{escape(image.alt)}</w:t></w:r>"
-        new = f"word/media/image{len(self.media) + 1}.{image.kind}"
-        name = self.media.setdefault(image.data, new)
+        else:
+            new = f"word/media/image{len(self.media) + 1}.{image.kind}"
+            name = self.media.setdefault(image.data, new)
+            link = f"rId{self.linked('image', name.removeprefix('word/'))}"
         self.pictures += 1
-        link = self.linked("image", name.removeprefix("word/"))
         size = f'cx="{round(image.width * _EMU)}" cy="{round(image.height * _EMU)}"'
         named = f'id="{self.pictures}" name="Picture {self.pictures}"'
         alt = f" descr={quoteattr(image.alt)}" if image.alt else ""
@@ -544,7 +604,7 @@ class _Writer:
             f"<wp:extent {size}/><wp:docPr {named}{alt}/>"
             f'<a:graphic><a:graphicData uri="{kind}"><pic:pic><pic:nvPicPr>'
             f"<pic:cNvPr {named}/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill>"
-            f'<a:blip r:embed="rId{link}"/><a:stretch><a:fillRect/></a:stretch>'
+            f'<a:blip r:embed="{link}"/><a:stretch><a:fillRect/></a:stretch>'
             f'</pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext {size}/>'
             '</a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>'
             "</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>"
@@ -695,7 +755,7 @@ def _core(table: Table) -> str:
 
 def _font_table(pages: Sequence[tuple[str, float]]) -> str:
     fonts = dict.fromkeys(_font(font) for font, _ in pages)
-    return f"{_XML}<w:fonts {_NAMES}>{''.join(fonts)}</w:fonts>"
+    return f"{_XML}<w:fonts {NAMES}>{''.join(fonts)}</w:fonts>"
 
 
 def _font(name: str) -> str:
@@ -720,7 +780,7 @@ def _font(name: str) -> str:
 
 def _settings() -> str:
     return (
-        f'{_XML}<w:settings {_NAMES}><w:defaultTabStop w:val="720"/><w:compat>'
+        f'{_XML}<w:settings {NAMES}><w:defaultTabStop w:val="720"/><w:compat>'
         '<w:compatSetting w:name="compatibilityMode" '
         'w:uri="http://schemas.microsoft.com/office/word" w:val="15"/>'
         "</w:compat></w:settings>"
@@ -753,7 +813,7 @@ def _styles(pages: Sequence[tuple[str, float]]) -> str:
                 f'<w:basedOn w:val="Tabular{i}"/><w:qFormat/>{look}</w:style>'
             )
     return (
-        f"{_XML}<w:styles {_NAMES}><w:docDefaults><w:rPrDefault><w:rPr>"
+        f"{_XML}<w:styles {NAMES}><w:docDefaults><w:rPrDefault><w:rPr>"
         f'{_face(font)}<w:sz w:val="{half}"/><w:szCs w:val="{half}"/>'
         '<w:lang w:val="en-US" w:eastAsia="en-US" w:bidi="ar-SA"/>'
         "</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr>"

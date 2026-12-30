@@ -93,7 +93,7 @@ REFERENCE = {
     "saving": (
         "Save and check",
         "Write files, and get the printed values for checking.",
-        "save save_all frame",
+        "save save_all to_docx frame",
     ),
     "helpers": (
         "Reuse, sample data and errors",
