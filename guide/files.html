@@ -5514,7 +5514,8 @@ With a double click, Excel still turns 1-2 into a date and 001 into 1. In Excel,
 <div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">report</span> <span class="ow">in</span> <span class="n">reports</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
     <span class="n">report</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="sa">f</span><span class="s2">"out/</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.rtf"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"out/</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.pdf"</span><span class="p">)</span>
 </code></pre></div>
-<p><a href="../reference/save_all.html"><code>tr.save()</code></a> puts tables and <a href="figures.html">figures</a> into <strong>one</strong> file:</p>
+<p><a href="../reference/save_all.html"><code>tr.save()</code></a> puts tables and <a href="figures.html">figures</a> into <strong>one</strong> file, for example
+one page for each laboratory test:</p>
 <div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">save</span><span class="p">([</span><span class="n">demographics</span><span class="p">,</span> <span class="n">adverse_events</span><span class="p">,</span> <span class="n">vital_signs</span><span class="p">],</span> <span class="s2">"all.docx"</span><span class="p">,</span> <span class="s2">"all.pdf"</span><span class="p">)</span>
 </code></pre></div>
 <p>Each table starts on a new page and keeps its own paper, font, titles and notes. The page

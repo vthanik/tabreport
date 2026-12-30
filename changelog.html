@@ -5129,6 +5129,8 @@
 <p>What is new in the version that you install from GitHub. The newest change is at the top.</p>
 <h2 id="version-010-not-finished-yet">Version 0.1.0 (not finished yet)<a class="headerlink" href="#version-010-not-finished-yet" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>A clear error of <code>.split_by()</code> for a table of <code>tabsummary</code>.</strong> Such a table no longer has the columns of
+  your data. The error now says what to do: make one table for each value, and save them in one file.</li>
 <li><strong>The package has a shorter name: <code>tabreport</code>.</strong> It was <code>tabular-report</code>, with the import <code>tabular_report</code>. Now
   both are the same word. Change the line to <code>import tabreport as tr</code>. The errors have shorter names too:
   <code>tr.ReportError</code> and <code>tr.ReportWarning</code>. A report that you kept with <code>pickle</code> must be made again. Remove the old
