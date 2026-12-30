@@ -197,7 +197,7 @@ def in_lines(text: str, most: int, font: str, bold: bool, italic: bool) -> float
     return next(w for w in sorted(parts) if w >= least and lines(w) <= most)
 
 
-def _room(widths: Sequence[float], available: float) -> float:
+def _more(widths: Sequence[float], available: float) -> float:
     """Up to 1 pt more for each column, from free room only.
 
     A column exactly as wide as its text gets a second line in Word.
@@ -227,6 +227,10 @@ def fit(
     remaining = available - sum(out[i] for i, f in enumerate(fixed) if f)
     if sum(out[i] for i in loose) > remaining:
         low = [min(least[i], out[i]) for i in loose]
+        more = _more(low, remaining)
+        low = [wide + more for wide in low]
+        for i in loose:
+            out[i] += more
         spare = [out[i] - low[k] for k, i in enumerate(loose)]
         free = remaining - sum(low)
         if free < -1e-6:
@@ -235,14 +239,15 @@ def fit(
         for k, i in enumerate(loose):
             out[i] = low[k] + spare[k] * share
         return tuple(out)
+    share = remaining / sum(out[i] for i in loose)
+    if not full or min(out[i] for i in loose) * (share - 1) < 1 / 72:
+        more = _more([out[i] for i in loose], remaining)
+        for i in loose:
+            out[i] += more
     if full:
         share = remaining / sum(out[i] for i in loose)
         for i in loose:
             out[i] *= share
-        return tuple(out)
-    more = _room([out[i] for i in loose], remaining)
-    for i in loose:
-        out[i] += more
     return tuple(out)
 
 

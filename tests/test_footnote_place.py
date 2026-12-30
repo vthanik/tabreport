@@ -73,7 +73,8 @@ def test_every_page_has_them_with_rows_per_page(made):
 def test_the_line_and_the_space_above_the_notes_go_with_them(made):
     report = table().page(lines={"footnote": "2pt red"}, spacing={"footnote": (2, 0)})
     at = places(made(report, "pdf"))
-    assert 26 < at["Source:"]["top"] - at["S-05"]["bottom"] < 34
+    # Two empty lines and the line itself.
+    assert 20 < at["Source:"]["top"] - at["S-05"]["bottom"] < 26
     text = docx_parts(made(report, "docx"))["word/document.xml"]
     assert text.count('w:color="FF0000"') == 1
 

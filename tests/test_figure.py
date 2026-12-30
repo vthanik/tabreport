@@ -184,8 +184,8 @@ def test_the_place_of_the_plot(made):
     assert lefts == [72, 324, 576]
     tops = [at(valign=v)[1] for v in ("top", "middle", "bottom")]
     assert tops[0] < tops[1] < tops[2]
-    # The titles take three lines of 13 points, and the note one.
-    assert tops[0] == 72 + 39
+    # The titles take three lines of 11.33 points, and the note one.
+    assert tops[0] == 72 + 34
     assert tops[1] - tops[0] == pytest.approx(tops[2] - tops[1], abs=1)
 
 

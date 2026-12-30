@@ -6,6 +6,13 @@ What is new in the version that you install from GitHub. The newest change is at
 
 - **Every page of a long table ends with the bottom line.** It was only below the last row, so the pages before
   had no line at the end. This is so in PDF, Word and RTF files, also where Word itself ends the page.
+- **PDF, Word and RTF files end their pages at the same row.** Rows in PDF and RTF were 1.6 pt higher than in
+  Word, so a table that filled one page in Word needed two in the PDF. Now a row is as high as its text in all
+  three. For more space between the rows, use `.page(row_height=12)`.
+- **No empty last page in Word.** A table that filled the page exactly got one, because Word wants a line after
+  a table. That line is now 1 pt high.
+- **Word no longer breaks a short word in the middle.** Beside a column of long text, "Treatment" became
+  "Treatmen" and "t". Each column now gets 1 pt more than its longest word.
 - **A page on [installation](guide/install.md)**: Windows, uv, Jupyter, how to update, and what to do if it fails.
 - **A skill for AI assistants.** Claude Code, Codex, Cursor and others can learn how to use the package. [How to
   install it, with prompts to copy](skill.md).

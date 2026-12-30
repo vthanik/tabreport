@@ -154,18 +154,18 @@ def test_rows_per_page_must_be_a_whole_number(bad):
 
 
 def test_keep_rows_all_breaks_pages_only_between_blocks():
-    data = groups(*[7] * 8)
+    data = groups(*[9] * 7)
     whole = tr.Report(data, columns=["x"]).page(keep_together="g")
     report = whole.page(keep_rows=(3, 2))
     assert report.page(keep_rows="all")._says == whole._says
     pages = rows_by_page(made(whole))
     assert len(pages) > 1
-    assert all(len(page) % 7 == 0 for page in pages)
+    assert all(len(page) % 9 == 0 for page in pages)
     # With two numbers, a page can end inside a block.
-    assert any(len(page) % 7 for page in rows_by_page(made(report)))
+    assert any(len(page) % 9 for page in rows_by_page(made(report)))
     # Word gets the same rule: only the last row of a block is free.
     free = [i for i, r in enumerate(whole._paged(whole._says)[0].body, 1) if not r.keep]
-    assert free == [7, 14, 21, 28, 35, 42, 49, 56]
+    assert free == [9, 18, 27, 36, 45, 54, 63]
 
 
 def test_the_last_row_of_a_block_longer_than_a_page_is_not_alone():
@@ -609,3 +609,41 @@ def test_a_screen_has_room_for_the_widest_system_font():
 
     # San Francisco draws "75.2 (8.59)" 13 percent wider than Arial does.
     assert em("75.2 (8.59)", SYSTEM) >= 1.13 * em("75.2 (8.59)", "Arial")
+
+
+def test_a_row_is_as_high_as_its_text_in_every_format():
+    # Word files had 10.2 pt for a row of 9 pt, PDF and RTF 11.8 pt: a table that
+    # filled one page in Word went over two in the PDF.
+    report = tr.Report(groups(40), columns=["x"])
+    for font, high in (("Courier New", 1.1328), ("Arial", 1.1499)):
+        for size in (8, 9, 10):
+            page = report.page(font=font, font_size=size)
+            words = pdf_words(made(page))[0]
+            tops = [w["top"] for w in words if w["text"].startswith("row")]
+            assert tops[1] - tops[0] == pytest.approx(high * size, abs=0.05)
+            assert b"\\trrh" not in made(page, "rtf")
+            assert "trHeight" not in docx_parts(made(page, "docx"))["word/document.xml"]
+
+
+def test_the_line_after_a_table_starts_no_empty_page():
+    # Word needs a line after a table. As high as a row, it went to a page of its own
+    # when the table filled the last one.
+    report = tr.Report(groups(3), columns=["x"])
+    both_ = [report, report]
+    xml = docx_parts(both(both_, "docx"))["word/document.xml"]
+    after = re.findall(r"</w:tbl><w:p><w:pPr>(.*?)</w:pPr></w:p>", xml)
+    assert len(after) == 2
+    assert all('<w:spacing w:line="20" w:lineRule="exact"/>' in p for p in after)
+    text = both(both_, "rtf").decode("ascii")
+    ends = re.findall(r"\\row\n(\\pard.*)", text)
+    assert ends == [r"\pard\plain\sl-20\slmult0\fs2\par"] * 2
+
+
+@pytest.mark.parametrize("full", [True, False])
+def test_a_word_has_a_little_more_room_than_it_needs(full):
+    # Word broke "Treatment" as "Treatmen" and "t" beside a column that wraps.
+    data = pd.DataFrame({"a": ["x"], "b": ["Treatment"], "long": ["many words " * 20]})
+    xml = docx_parts(made(tr.Report(data).page(full_width=full), "docx"))
+    grid = re.findall(r'<w:gridCol w:w="(\d+)"', xml["word/document.xml"])
+    # Nine letters of 5.4 pt, the space at both sides, and 1 pt.
+    assert int(grid[1]) == pytest.approx(20 * (9 * 5.4 + 10.8 + 1), abs=2)

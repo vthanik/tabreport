@@ -699,7 +699,7 @@ def test_the_line_below_the_labels_is_on_every_page(made):
         for more in ({}, {"spacing": {"header": (0, 1)}})
     )
     assert len(wide) >= 3
-    assert [round(w - plain[0]) for w in wide] == [13] * len(wide)
+    assert [round(w - plain[0]) for w in wide] == [11] * len(wide)
 
 
 def test_the_labels_share_the_line_above_with_the_title():

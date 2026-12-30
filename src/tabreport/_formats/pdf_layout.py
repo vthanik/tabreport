@@ -23,13 +23,11 @@ from .._model import (
     Text,
 )
 from .._text import merge
-from . import above, inset, row_height
+from . import above, inset
 from .pdf_fonts import Face, face
 
 _SLACK = 0.06
 """Points a text may be too wide: column edges are rounded to 1/20 pt."""
-_PAD = 0.5
-"""Space above and below the text of a body row, as in R."""
 _RULE = 3.0
 """Space between the notes and the line beside them."""
 
@@ -133,7 +131,8 @@ class Layout:
 
 def lay_out(table: Table) -> Layout:
     page = table.page
-    least = row_height(page.font_size)
+    # As high as its text, as in Word: the pages end at the same rows.
+    least = _band(Row((Cell((), Look()),)), (0.0, 72.0), table, 0.0).height
     edges = [0.0, *(edge / 20 for edge in table.edges)]
     lines = above(table)
     if table.continuation and not lines:
@@ -169,7 +168,8 @@ def lay_out(table: Table) -> Layout:
     if count:
         top = max(top, page_top + _height(page_edge(table, table.page_header)))
     foot = _height(page_edge(table, table.page_footer))
-    room = height - top - bottom - foot - _height((*later, *notes))
+    # Word wants a line after the table, which is 1 pt high.
+    room = height - top - bottom - foot - _height((*later, *notes)) - 1
     if table.strips:
         parts = _placed(table, _height(first), room, least)
         return Layout(first, later, ((),), notes, start, top, page_top, foot, parts)
@@ -275,8 +275,8 @@ def _band(row: Row, edges: Sequence[float], table: Table, least: float) -> Band:
                 right=right,
                 text_left=text_left,
                 text_right=text_right,
-                pad_top=_PAD if look.pad_top is None else look.pad_top,
-                pad_bottom=_PAD if look.pad_bottom is None else look.pad_bottom,
+                pad_top=look.pad_top or 0.0,
+                pad_bottom=look.pad_bottom or 0.0,
                 lines=break_lines(cell.text, look, table, room),
                 rows=cell.rows,
             )

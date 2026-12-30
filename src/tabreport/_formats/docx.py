@@ -242,10 +242,11 @@ class _Writer:
             self.use(table)
             # The end of a section stands in the paragraph after its table.
             if parts:
-                parts.append(f"<w:p><w:pPr>{section}</w:pPr></w:p>")
+                parts.append(_THIN.replace("</w:pPr>", f"{section}</w:pPr>"))
             parts.append(self.one())
             section = self.section(table.page)
-        parts.append(section)
+        # Without a line after the last table, Word adds one as high as a row.
+        parts += [_THIN, section]
         return (
             f"{_XML}<w:document {NAMES}><w:body>{''.join(parts)}</w:body></w:document>"
         )

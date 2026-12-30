@@ -24,7 +24,7 @@ from .._model import (
     Table,
     Text,
 )
-from . import above, row_height, tail, turned, under
+from . import above, tail, turned, under
 
 _CLASS = {"sans": "fswiss\\fprq2", "serif": "froman\\fprq2", "mono": "fmodern\\fprq1"}
 _ALIGN = {"left": "\\ql", "center": "\\qc", "right": "\\qr"}
@@ -72,20 +72,21 @@ class _Writer:
         if page.font != self.fonts[0]:
             self.font = f"\\f{self.fonts.index(page.font)}"
         self.size = f"{self.font}\\fs{round(page.font_size * 2)}"
-        self.row = self.start(row_height(page.font_size))
+        self.row = self.start(None)
         # A line of the whole table stands at the end of each page in Word.
         closing = table.closing
         self.closing = f"\\trbrdrb{self.border(closing)}" if closing else ""
         # What a cell without a line says. "\\brdrnone" would hide that line.
         self.none = "\\brdrtbl" if closing else "\\brdrnone"
 
-    def start(self, height: float) -> str:
+    def start(self, height: float | None) -> str:
         """What every row says first. ``height`` is the least, in points.
 
-        Less than 0 is an exact height.
+        Less than 0 is an exact height. Without one, a row is as high as its text.
         """
+        high = "" if height is None else f"\\trrh{round(height * 20)}"
         return (
-            f"\\trgaph108\\trq{self.table.place[0]}\\trrh{round(height * 20)}"
+            f"\\trgaph108\\trq{self.table.place[0]}{high}"
             "\\trpaddt0\\trpaddft3\\trpaddb0\\trpaddfb3"
         )
 
@@ -129,7 +130,7 @@ class _Writer:
             for band in table.page_footer:
                 out += self.band(band, "top")
             out += [*([] if table.notes or table.page_footer else nothing), "}"]
-        return [*out, *self.rows(), f"\\pard\\plain{self.size}\\par"]
+        return [*out, *self.rows(), f"{_THIN}\\par"]
 
     def rows(self) -> list[str]:
         """The titles, the header and the body, or the parts of a page."""

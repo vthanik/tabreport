@@ -33,7 +33,7 @@ def test_rtf_is_the_same_as_r(name, made, lines_as_in_r, size_as_in_r):
     for r, python in SAME_IN_RTF:
         assert (r in theirs) == (name == "marked")
         theirs = theirs.replace(r, python)
-    assert open_ended(ours).splitlines() == theirs.splitlines()
+    assert open_ended(ours).splitlines() == open_ended(theirs).splitlines()
 
 
 @pytest.mark.parametrize("name", TABLES)

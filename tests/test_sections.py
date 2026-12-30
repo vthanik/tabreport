@@ -329,7 +329,7 @@ def test_continued_in_word_and_rtf_is_only_on_panels(made):
 
 
 def test_continued_in_pdf_is_on_every_page_but_the_first(made):
-    pages = pdf_lines(made(ae().page(font_size=10), "pdf"))
+    pages = pdf_lines(made(ae().page(font_size=12), "pdf"))
     assert len(pages) == 3
     assert ["(continued)" in page for page in pages] == [False, True, True]
     pages = pdf_lines(made(wide(), "pdf"))

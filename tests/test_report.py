@@ -393,7 +393,8 @@ def test_text_wraps_when_the_table_is_too_wide():
     long = "many words that go on " * 12
     table = table_of(small(a=[long], b=[long], c=["x"]))
     assert sum(table.widths) == pytest.approx(9.0)
-    assert table.widths[2] == pytest.approx(0.3)
+    # The least width of a column, and 1 pt.
+    assert table.widths[2] == pytest.approx(0.3 + 1 / 72)
 
 
 def test_numbers_stay_on_one_line_while_words_can_wrap():
@@ -406,8 +407,7 @@ def test_numbers_stay_on_one_line_while_words_can_wrap():
 
     alone, table = widths(["x"]), widths(words)
     assert sum(table) == pytest.approx(6.5)
-    # A table with free room gives each column up to 1 pt more.
-    assert table[1:] == pytest.approx([w - 1 / 72 for w in alone[1:]])
+    assert table[1:] == pytest.approx(alone[1:])
 
 
 def test_numbers_wrap_when_nothing_else_makes_the_table_fit():

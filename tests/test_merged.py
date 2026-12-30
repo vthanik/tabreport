@@ -218,13 +218,13 @@ def test_a_tall_merged_cell_makes_its_last_row_taller():
     short = heights(spanning(3, "a"))[0]
     tall = heights(spanning(3, "a\nb\nc\nd\ne\nf"))[0]
     assert short[0] == short[1] == short[2] == tall[0] == tall[1]
-    assert sum(tall) == pytest.approx(6 * 11.33 + 1, abs=0.5)
+    assert sum(tall) == pytest.approx(6 * 11.33, abs=0.5)
 
 
 def test_rows_under_a_merged_cell_stay_on_one_page():
-    plain = tuple(Row((Cell((Piece("x"),)), Cell())) for _ in range(34))
+    plain = tuple(Row((Cell((Piece("x"),)), Cell())) for _ in range(38))
     pages = heights((*plain, *spanning(4, "a")))
-    assert [len(p) for p in pages] == [34, 4]
+    assert [len(p) for p in pages] == [38, 4]
     # More rows than a page has room for: they go on, and none is lost.
     pages = heights(spanning(100, "a"))
     assert sum(len(p) for p in pages) == 100

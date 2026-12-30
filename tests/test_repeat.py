@@ -232,7 +232,7 @@ def test_a_group_of_one_row_has_no_heading_to_repeat(made):
         }
     )
     report = tr.Report(data, columns=["x"]).groups("g").style(columns="x", width=3)
-    pages = bodies(made(small(report), "pdf"))
+    pages = bodies(made(small(report, margins=(2.75, 1, 2.75, 1)), "pdf"))
     assert [page[0] for page in pages[1:]] == ["A" + MORE, "C" + MORE, "d3"]
     assert sum(page.count("B") for page in pages) == 1
 
