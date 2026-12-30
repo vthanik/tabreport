@@ -244,7 +244,7 @@ tr.Report(table)
 You type `tabreport` to install and to import it, and you say "tabular report".
 
 ```bash
-pip install "tabreport[great-tables] @ git+https://github.com/vthanik/tabreport"
+pip install "tabreport[great-tables] @ git+https://github.com/vthanik/tabreport" pandas
 ```
 
 You need Python 3.11 or newer. Leave out `[great-tables]` if you only use data frames. The

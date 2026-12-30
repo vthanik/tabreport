@@ -465,7 +465,7 @@ def test_a_font_of_the_web_is_replaced():
 
 def test_without_css_inline_the_error_says_what_to_install(sales, monkeypatch):
     monkeypatch.setitem(sys.modules, "css_inline", None)
-    with pytest.raises(tr.ReportError, match=r"tabreport\[great-tables\]"):
+    with pytest.raises(tr.ReportError, match="pip install css-inline"):
         tr.Report(sales)
 
 

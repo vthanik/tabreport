@@ -23,7 +23,7 @@ Page header
 ## Install the package
 
 ```bash
-pip install "tabreport[great-tables] @ git+https://github.com/vthanik/tabreport"
+pip install "tabreport[great-tables] @ git+https://github.com/vthanik/tabreport" pandas
 ```
 
 ## 1. Start from a data frame
