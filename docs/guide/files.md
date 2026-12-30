@@ -224,6 +224,24 @@ PDF holds its fonts. Every PDF from this package does.
 
 Every Mac and Windows computer has the three fonts.
 
+### Use another font
+
+Write the name that the font has in Word, for example the font of your company:
+
+```{.python .skip}
+report.page(font="Calibri")
+```
+
+- **PDF:** your computer needs the font, as a `.ttf` or `.ttc` file. If it is not there, the PDF stops with
+  a message. The reader of the PDF needs nothing.
+- **Word and RTF:** a reader without the font sees another one, and lines can break at other places. You get
+  a warning, because the file only holds the name of the font. For a file that goes to other people, one
+  of the three fonts above is safer.
+- **Notebook and HTML:** a reader without the font sees a similar one.
+
+In some fonts, such as Inter and Georgia, a `1` is narrower than an `8`. In a PDF and on a screen all digits get the
+same width, so numbers line up. Word and RTF files cannot do this, and numbers there stand slightly beside each other.
+
 ### On Linux
 
 Linux often has none of them. Install a free set with the same widths, so that every line breaks at

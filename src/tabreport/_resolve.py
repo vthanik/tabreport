@@ -30,6 +30,7 @@ from ._measure import (
     em,
     family,
     fit,
+    generic,
     in_digits,
     in_lines,
     widest_line,
@@ -702,14 +703,22 @@ def _aligned(
     }
     font, bold, italic = fonts.pop() if len(fonts) == 1 else (page.font, False, False)
     space = em(NBSP, font, bold, italic)
+    # In these fonts a digit is as wide as two spaces, or as one.
+    simple = font == SYSTEM or generic(font) or family(font) == "mono"
+
+    def measure(text: str) -> int:
+        if simple:
+            return round(em(text, font, bold, italic) / space)
+        return round(2 * in_digits(text, font))
+
     texts = align(
         [text if pad else "" for text, pad in zip(old_texts, own, strict=True)],
         blocks,
-        lambda t: round(em(t, font, bold, italic) / space),
+        measure,
         says.decimal_mark,
         kinds,
     )
-    if font == SYSTEM:  # Its spaces are not half as wide as its digits.
+    if font == SYSTEM or not simple:  # Its spaces are not half as wide as its digits.
         texts = [re.sub(f"{NBSP}{{2,}}", _as_digits, text) for text in texts]
     return [
         old if not pad else type(old)(new) if isinstance(old, Markdown) else new

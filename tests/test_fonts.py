@@ -1,0 +1,182 @@
+"""Any font of the computer in ``page(font=)`` and ``style(font=)``."""
+
+import io
+import zipfile
+
+import pandas as pd
+import pdfplumber
+import pytest
+from readers import pdf_words
+
+import tabreport as tr
+from tabreport import _measure
+from tabreport._formats import pdf_fonts
+
+tt_lib = pytest.importorskip("fontTools.ttLib")
+
+NUMBERS = pd.DataFrame({"x": list("abcd"), "a": [111.1, 888.8, 1.11, 20.5]})
+
+
+@pytest.fixture
+def fonts(monkeypatch, tmp_path):
+    """Adds fonts to those of this computer: ``fonts("Name", "Bold", one=400)``."""
+    folder = tmp_path / "fonts"
+    folder.mkdir()
+    ours = list(pdf_fonts._folders())
+    monkeypatch.setattr(pdf_fonts, "_folders", lambda: iter([*ours, folder]))
+    monkeypatch.setattr(pdf_fonts, "_FACES", {})
+    caches = (pdf_fonts.installed, pdf_fonts._files, pdf_fonts._names, _measure._mono)
+    forget = [cache.cache_clear for cache in caches]
+
+    def add(name, style="Regular", one=None, figure=True, like="sans", space=0):
+        files = pdf_fonts._find(like)
+        font = tt_lib.TTFont(files[style == "Bold"])
+        for entry in font["name"].names:
+            if entry.nameID in (1, 2):
+                entry.string = name if entry.nameID == 1 else style
+        if one:
+            glyph = font.getBestCmap()[ord("1")]
+            font["hmtx"][glyph] = (round(one * font["head"].unitsPerEm / 1000), 0)
+        if space:
+            for sign in (32, 160):
+                glyph = font.getBestCmap()[sign]
+                wide = round(space * font["head"].unitsPerEm / 1000)
+                font["hmtx"][glyph] = (wide, 0)
+        if not figure:
+            for table in font["cmap"].tables:
+                table.cmap.pop(0x2007, None)
+        # A file name says little on Windows: "Gill Sans MT" is in "GIL_____.TTF".
+        font.save(folder / f"f{len(list(folder.iterdir()))}.ttf")
+        for one_ in forget:
+            one_()
+
+    for one in forget:
+        one()
+    yield add
+    for one in forget:
+        one()
+
+
+def words(raw):
+    return {w["text"]: w for page in pdf_words(raw) for w in page}
+
+
+def names(raw):
+    with pdfplumber.open(io.BytesIO(raw)) as file:
+        return {char["fontname"].split("+")[-1] for char in file.pages[0].chars}
+
+
+@pytest.mark.parametrize("name", ["House Sans", "house sans", " House  Sans "])
+def test_a_font_is_found_by_the_name_that_word_shows(fonts, made, name):
+    fonts("House Sans")
+    fonts("House Sans", "Bold")
+    report = tr.Report(NUMBERS).title("Title").page(font=name)
+    assert "111.1" in words(made(report, "pdf"))
+    regular, bold = (pdf_fonts.installed(name)[k] for k in (0, 1))
+    assert regular != bold
+
+
+@pytest.mark.filterwarnings("ignore:Word and RTF")
+def test_every_format_names_the_font(fonts, made):
+    fonts("House Sans")
+    fonts("House Sans", "Bold")
+    report = tr.Report(NUMBERS).page(font="House Sans")
+    with zipfile.ZipFile(io.BytesIO(made(report, "docx"))) as file:
+        assert 'w:ascii="House Sans"' in file.read("word/styles.xml").decode()
+    assert b" House Sans;" in made(report, "rtf")
+    look = report._repr_html_()
+    # A reader without the font sees another one without strokes, not Times.
+    assert "'House Sans',sans-serif" in look
+    assert "tabular-nums" in look
+
+
+def test_numbers_stand_in_line_though_the_1_is_narrow(fonts, made):
+    fonts("Narrow One", one=400)
+    fonts("Narrow One", "Bold", one=400)
+    # The program of the user may use the same font with ReportLab.
+    path, _ = pdf_fonts.installed("Narrow One")[0]
+    own = pdf_fonts.TTFont("own", str(path))
+    pdf_fonts.pdfmetrics.registerFont(own)
+    raw = made(tr.Report(NUMBERS).page(font="Narrow One", font_size=10), "pdf")
+    with pdfplumber.open(io.BytesIO(raw)) as file:
+        points = [c["x0"] for c in file.pages[0].chars if c["text"] == "."]
+        ones = [c for c in file.pages[0].chars if c["text"] == "1"]
+    assert len(points) == 4
+    assert max(points) - min(points) < 0.05
+    assert {round(c["width"], 1) for c in ones} == {5.6}
+    # Digits that are searched and copied stay one number.
+    assert "111.1" in words(raw)
+    face = pdf_fonts.pdfmetrics.getFont("tabreport:Narrow One:00").face
+    wide, left = face.hmetrics[face.charToGlyph[ord("1")]]
+    # The 1 began at 0. Now it stands in the middle of the place for a digit.
+    assert left == pytest.approx((wide - 0.4 * face.unitsPerEm) / 2, abs=1)
+    assert own.face.hmetrics[own.face.charToGlyph[ord("1")]] == (819, 0)
+
+
+def test_numbers_stand_in_line_without_a_space_as_wide_as_a_digit(fonts, made):
+    # Calibri has a space of 226 and digits of 507.
+    fonts("No Figure", figure=False, space=200)
+    fonts("No Figure", "Bold", figure=False, space=200)
+    raw = made(tr.Report(NUMBERS).page(font="No Figure"), "pdf")
+    with pdfplumber.open(io.BytesIO(raw)) as file:
+        points = [c["x0"] for c in file.pages[0].chars if c["text"] == "."]
+    assert max(points) - min(points) < 0.05
+
+
+def test_a_font_whose_letters_have_one_width_counts_as_courier(fonts):
+    for style in ("Regular", "Bold"):
+        fonts("House Mono", style, like="mono")
+        fonts("House Sans", style)
+    data = pd.DataFrame({"x": list("ab"), "a": ["22.9 (5.0)", "120 [107, 138]"]})
+    report = tr.Report(data).style(columns="a", align="auto")
+    lined = report.page(font="House Mono")._repr_html_()
+    centred = report.page(font="House Sans")._repr_html_()
+    assert "\u00a022.9" in lined
+    assert "\u00a022.9" not in centred
+
+
+def test_a_pdf_stops_if_the_font_is_missing(fonts, made, tmp_path):
+    report = tr.Report(NUMBERS)
+    for one in (report.page(font="Ariel"), report.style(columns="a", font="Ariel")):
+        with pytest.raises(tr.ReportError, match=r"'Ariel'.*\.ttf"):
+            made(one, "pdf")
+        one._repr_html_()
+
+
+def test_word_and_rtf_warn_that_they_only_name_the_font(fonts, made):
+    fonts("House Sans")
+    fonts("House Sans", "Bold")
+    here = tr.Report(NUMBERS).page(font="House Sans")
+    away = tr.Report(NUMBERS).style(columns="a", font="Ariel")
+    both = tr.one_page([away, tr.Report(NUMBERS)])
+    for kind in ("docx", "rtf"):
+        with pytest.warns(
+            tr.ReportWarning, match="only name the font 'House Sans'"
+        ) as w:
+            made(here, kind)
+        assert len(w) == 1 and "Arial" not in str(w[0].message)
+        for one in (away, both):
+            with pytest.warns(tr.ReportWarning, match="'Ariel'.*measured with Arial"):
+                made(one, kind)
+    made(here, "pdf")  # Holds the font, so there is nothing to say.
+    made(tr.Report(NUMBERS).page(font="Times New Roman"), "docx")
+
+
+def test_a_font_without_bold_is_named(fonts, made):
+    fonts("Thin Only")
+    with pytest.warns(tr.ReportWarning, match="no bold form of the font 'Thin Only'"):
+        made(tr.Report(NUMBERS).page(font="Thin Only"), "pdf")
+
+
+def test_one_font_can_be_written_in_two_ways(fonts, made):
+    for style in ("Regular", "Bold"):
+        fonts("House Sans", style)
+    report = tr.Report(NUMBERS).page(font="House Sans")
+    assert "888.8" in words(made(report.style(columns="a", font="house sans"), "pdf"))
+
+
+@pytest.mark.parametrize("wrong", ["", "  ", "a;b", 'x"y', "{\\f", 3, ["Arial"]])
+def test_what_is_not_the_name_of_a_font(wrong):
+    for step in (tr.Report(NUMBERS).page, tr.Report(NUMBERS).style):
+        with pytest.raises(ValueError, match="name of a font"):
+            step(font=wrong)

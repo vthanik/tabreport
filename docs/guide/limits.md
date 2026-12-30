@@ -3,8 +3,8 @@
 - It does not calculate. Counts, percentages and means must be in your data.
 - It does not sort. Sort the data frame first, on the numbers and not on the printed
   text: as text, `9 (10.5)` comes after `10 (11.6)`.
-- It has three fonts: Courier New, Arial and Times New Roman. A `great_tables` table with
-  another font is saved with the nearest of them.
+- Word and RTF files only name their font. A reader without it sees another one. Courier New, Arial
+  and Times New Roman are on every Mac and Windows computer. [Fonts](files.md#fonts).
 - A PDF does not print Arabic, Hebrew or Hindi in the right way yet, and has no letters for
   Chinese, Japanese or Korean. You get a warning. Use the Word file for these.
 - In Word and RTF files, Word makes the page breaks, unless you use `rows_per_page=`.

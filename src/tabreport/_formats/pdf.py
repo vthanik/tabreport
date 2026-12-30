@@ -224,7 +224,10 @@ class _Pen:
             color = span.look.color or _BLACK
             canvas.setFillColor(color)
             canvas.setFont(span.face.name, size)
-            canvas.drawString(x, base, span.face.shown(span.text))
+            at = x
+            for text, wide in span.face.parts(span.text):
+                canvas.drawString(at, base, text)
+                at += wide * size / 1000
             for on, shift in ((span.look.underline, -0.12), (span.look.strike, 0.25)):
                 if on:
                     at = base + shift * size

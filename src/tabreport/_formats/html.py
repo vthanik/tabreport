@@ -12,7 +12,7 @@ from collections.abc import Sequence
 from dataclasses import replace
 from html import escape
 
-from .._measure import FAMILIES, SYSTEM, generic
+from .._measure import FAMILIES, SYSTEM, family, generic
 from .._model import (
     BESIDE,
     Border,
@@ -353,7 +353,8 @@ _SYSTEM = (
 
 def _of_page(page: Page) -> str:
     look = {"font-family": _font(page.font), "font-size": f"{page.font_size:g}pt"}
-    if page.font == SYSTEM:  # All digits are equally wide, so numbers line up.
+    if page.font == SYSTEM or not generic(page.font):
+        # All digits get the same width, so numbers line up.
         look["font-variant-numeric"] = "tabular-nums"
     return _css(look)
 
@@ -363,7 +364,7 @@ def _font(font: str) -> str:
         return _SYSTEM
     known = generic(font)
     if known is None:
-        return f"'{font}'"
+        return f"'{font}',{_GENERIC[family(font)]}"
     kind = known[1]
     names = dict.fromkeys((font, *FAMILIES[kind]))
     quoted = (f"'{name}'" if " " in name else name for name in names)

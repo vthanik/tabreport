@@ -20,7 +20,7 @@ from ._errors import InputError, ReportError, warn
 from ._frame import Frame
 from ._great_tables import Styled, from_great_tables, lay_out
 from ._lines import as_border, as_lines
-from ._measure import FAMILIES, family
+from ._measure import generic, named
 from ._model import Align, Page, Table, VAlign
 from ._quarto import can_click, in_quarto, quarto_target
 from ._resolve import notes_below, notes_page, resolve
@@ -548,11 +548,12 @@ class Report:
             color: Text color: a CSS name such as ``"navy"``, or a hex code such as
                 ``"#1f4e79"``.
             background: Background color of the cell, written like ``color``.
-            font: Font family: ``"Courier New"``, ``"Arial"`` or ``"Times New Roman"``.
+            font: Font family, such as ``"Arial"``. Any font of your computer can be
+                named.
             font_size: Font size in points.
             align: Horizontal alignment. ``"decimal"`` aligns numbers at the decimal
                 point; it is the default for columns of numbers. ``"auto"`` does so in
-                Courier New, and centers the values in Arial and Times New Roman; it is
+                Courier New, and centers the values in Arial and most other fonts; it is
                 the default for the columns named in ``show_n()``.
             valign: Vertical alignment, for a cell that is taller than its text.
             border: Border on all four sides, given as width, line style and color in
@@ -656,7 +657,7 @@ class Report:
             if name in said:
                 said[name] = as_border(said[name], f"style(): {name}")
         if said.get("font") is not None:
-            said["font"] = FAMILIES[family(said["font"])][0]
+            said["font"] = named(said["font"])
         size = said.get("size")
         if size is not None and not (isinstance(size, int | float) and size > 0):
             raise InputError("style(): font_size= must be more than 0.")
@@ -722,9 +723,10 @@ class Report:
             orientation: Page orientation. Default: ``"landscape"``.
             margins: Page margins in inches: one number for all sides, or a list in the
                 order top, right, bottom, left. Default: ``1``.
-            font: Font family: ``"Courier New"``, ``"Arial"`` or ``"Times New Roman"``.
-                Default: ``"Courier New"`` in PDF, Word and RTF, and the system font of
-                the computer on a screen and in HTML.
+            font: Font family, such as ``"Arial"``. Any font of your computer can be
+                named, by the name that it has in Word. A PDF holds the font. Word and
+                RTF files only name it. Default: ``"Courier New"`` in PDF, Word and RTF,
+                and the system font of the computer on a screen and in HTML.
             font_size: Font size in points, in files and on a screen. Default: ``9`` in
                 PDF, Word and RTF, and ``10`` on a screen and in HTML.
             rows_per_page: Maximum number of data rows on a page. The count starts again
@@ -844,7 +846,7 @@ class Report:
                 raise InputError("page(): margins= is one number of inches, or four.")
             changes["margins"] = tuple(float(m) for m in four)
         if font is not None:
-            changes["font"] = FAMILIES[family(font)][0]
+            changes["font"] = named(font)
             changes["screen_font"] = None
         if font_size is not None:
             if not font_size > 0:
@@ -1355,6 +1357,8 @@ class Report:
         """
         from ._docx_into import insert
 
+        _only_named([self])
+
         def make(page: Page) -> tuple[Table, ...]:
             says = replace(self._says, page=page, footnote_place="table")
             return tuple(map(_figure.as_high_as_needed, self._paged(says)))
@@ -1619,6 +1623,8 @@ def _save(
             ]
             made[kind] = _render(whole, kind)
         elif kind not in made:
+            if kind != "pdf":
+                _only_named(reports)
             tables = tables or [t for one in reports for t in one._paged(one._says)]
             made[kind] = _render(tables, kind)
     written = [
@@ -1629,6 +1635,29 @@ def _save(
         for path, number, frame in values
     ]
     _write([*((target, made[kind]) for target, kind in targets), *written])
+
+
+def _only_named(reports: Sequence[Report]) -> None:
+    """Say it if a reader of a Word or RTF file may not see the chosen font."""
+    parts = [part for one in reports for part in (one, *chain(*one._parts))]
+    fonts: list[str | None] = [part._says.page.font for part in parts]
+    fonts += [s.settings.get("font") for part in parts for s in part._says.styles]
+    others = [f for f in dict.fromkeys(fonts) if f and not generic(f)]
+    if not others:
+        return
+    from ._formats.pdf_fonts import installed
+
+    for font in others:
+        text = (
+            f"Word and RTF files only name the font {font!r}. A computer without it "
+            "shows another one. A PDF holds the font itself."
+        )
+        if not installed(font):
+            text += (
+                " This computer does not have it either, so the columns were measured "
+                "with Arial."
+            )
+        warn(text)
 
 
 def _beside(data: Any, paths: Sequence[Path]) -> list[Path]:

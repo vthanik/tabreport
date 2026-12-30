@@ -8,6 +8,9 @@ What is new in the version that you install from GitHub. The newest change is at
   both are the same word. Change the line to `import tabreport as tr`. The errors have shorter names too:
   `tr.ReportError` and `tr.ReportWarning`. A report that you kept with `pickle` must be made again. Remove the old
   package first: `pip uninstall tabular-report`.
+- **Any font of your computer.** `.page(font="Calibri")` and `.style(font=)` take every font by the name
+  that it has in Word, not only Courier New, Arial and Times New Roman. A PDF holds the font. For Word and RTF files
+  you get a warning, because a reader without the font sees another one. [How to do it](guide/files.md#use-another-font).
 - **A heading is repeated on the next page after an empty line too.** With `.page(repeat_groups=True)`, the
   heading was missing if the page ended at an empty line inside its block.
 - **Insert a final table into your own Word document.** `report.to_docx(document, at="[Table 1]")`
@@ -37,7 +40,7 @@ What is new in the version that you install from GitHub. The newest change is at
   up on its first number in every font, which looked crooked outside Courier New. This applies to the
   columns in `.show_n()` and to the tables of `tabsummary`. `.style(align="auto")` does the same for
   other columns, and `align="decimal"` lines the numbers up in every font. [How it
-  works](guide/columns.md#center-the-values-in-arial-and-times-new-roman).
+  works](guide/columns.md#center-the-values-in-arial-and-other-fonts).
 - **A figure and a table on one page.** `tr.one_page([figure, table])` prints them below each other,
   and `tr.one_page([[figure, table]])` beside each other. They share one title and one set of
   footnotes. The figure gets smaller to leave room for the table. [An

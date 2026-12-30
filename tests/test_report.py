@@ -510,7 +510,7 @@ def test_page_changes_only_what_it_names():
     page = table_of(report).page
     assert (page.font, page.font_size, page.margins) == ("Arial", 8.0, (0.5,) * 4)
     for wrong in (
-        {"font": "Comic"},
+        {"font": ""},
         {"size": "a3"},
         {"margins": 6},
         {"font_size": 0},

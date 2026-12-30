@@ -2,25 +2,28 @@
 
 Nothing comes with the package. Courier New, Arial and Times New Roman are on
 every Mac and Windows computer. The free Liberation fonts, and Cousine, Arimo and
-Tinos, have the same widths and can be installed on Linux.
+Tinos, have the same widths and can be installed on Linux. Every other font is found
+by the name that it has in Word.
 """
 
 from __future__ import annotations
 
 import os
 import re
+import struct
 import sys
 from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from threading import RLock
+from typing import Any
 
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFError, TTFont
 
 from .._errors import ReportError, warn
-from .._measure import FAMILIES, generic
+from .._measure import FAMILIES, FIGURE, generic
 
 # Names of the files for normal, bold, italic, and bold italic. Written without
 # case, spaces, "-" and "_".
@@ -85,17 +88,37 @@ _SPARE = ("Arial Unicode", "Segoe UI Symbol", "seguisym", "DejaVu Sans")
 
 @dataclass(frozen=True, slots=True)
 class Face:
-    """One font of the PDF. Widths are in 1/1000 of the size."""
+    """One font of the PDF. Widths are in 1/1000 of the size.
+
+    ``digit`` is the width of every digit, and of the space that stands for one. It is
+    0 for our three families, whose digits are as wide as two spaces, or as one.
+    """
 
     name: str
     widths: dict[int, float]
     above: float
     below: float
     gap: float
+    digit: float = 0.0
+    file: tuple[Path, int] | None = None
 
     def width(self, text: str) -> float:
-        widths = self.widths
-        return sum(widths[ord(char)] for char in self.shown(text))
+        return sum(wide for _, wide in self.parts(text))
+
+    def parts(self, text: str) -> list[tuple[str, float]]:
+        """``text`` as it is drawn, with widths.
+
+        Many fonts have no space as wide as a digit, so its place stays empty.
+        """
+        parts = re.split(f"({FIGURE})", text) if self.digit else [text]
+        out = []
+        for part in parts:
+            if self.digit and part == FIGURE:
+                out.append(("", self.digit))
+            elif part:
+                shown = self.shown(part)
+                out.append((shown, sum(self.widths[ord(char)] for char in shown)))
+        return out
 
     def shown(self, text: str) -> str:
         """``text`` with only the characters this font has."""
@@ -160,33 +183,99 @@ def face(font: str, bold: bool, italic: bool) -> Face:
 
 
 def _spare(name: str) -> Face | None:
-    return face(name, False, False) if installed(name) else None
+    return face(name, False, False) if _by_file(name) and installed(name) else None
 
 
 def _load(kind: str, bold: bool, italic: bool) -> Face:
     ours = kind in FAMILIES
-    path = (_find(kind) if ours else installed(kind) or ())[bold + 2 * italic]
+    four = [(path, 0) for path in _find(kind)] if ours else installed(kind)
+    if not four:
+        raise ReportError(
+            f"A PDF holds its fonts, and this computer has no font {kind!r} in a file "
+            "that a PDF can take (.ttf or .ttc). Install it, or use 'Arial', 'Times "
+            "New Roman' or 'Courier New'."
+        )
+    path, place = four[bold + 2 * italic]
+    if bold and not ours and (path, place) == four[2 * italic]:
+        warn(
+            f"This computer has no bold form of the font {kind!r}. Bold text is "
+            "printed in normal letters in a PDF."
+        )
+    # Two names or two styles can have one file, which a PDF takes only once.
+    for one in _FACES.values():
+        if one.file == (path, place):
+            return one
     # A name of our own, so that nothing changes for the rest of the program.
     named = FAMILIES[kind][0] if ours else kind
     name = f"tabreport:{named}:{bold:d}{italic:d}"
     try:
-        font = TTFont(name, str(path))
+        font = TTFont(name, str(path), subfontIndex=place)
     except TTFError as error:
         raise ReportError(f"Cannot read the font {path}: {error}") from error
-    pdfmetrics.registerFont(font)
+    digit = 0.0 if ours else _even(font.face)
+    if ours:
+        pdfmetrics.registerFont(font)
+    else:
+        # registerFont() shares a font with everybody who has one of the same inner
+        # name. Ours has other digits, so it must stay apart.
+        pdfmetrics._fonts[name] = font
     known = font.face.charWidths
     widths = {code: known[code] for code in font.face.charToGlyph if code in known}
     if ours:
         return Face(name, widths, *_HEIGHTS[kind])
-    return Face(name, widths, font.face.ascent / 1000, -font.face.descent / 1000, 0.0)
+    above, below = font.face.ascent / 1000, -font.face.descent / 1000
+    return Face(name, widths, above, below, 0.0, digit, (path, place))
+
+
+def _even(face: Any) -> float:
+    """Give all digits of a font the width of the widest, so that numbers line up.
+
+    A narrow digit, such as the 1 of Inter, stands in the middle of its place. Only
+    the copy in the PDF is changed, as the "tabular numbers" of a font do it.
+    """
+    glyphs = {ord(d): face.charToGlyph.get(ord(d)) for d in "0123456789"}
+    if None in glyphs.values():
+        return 0.0
+    digit = float(max(face.charWidths[code] for code in glyphs))
+    for code, glyph in glyphs.items():
+        room = digit - face.charWidths[code]
+        if room:
+            unit = face.unitsPerEm / 1000
+            # The distance at the left is a signed number, read as one without a sign.
+            left = (face.hmetrics[glyph][1] + round(room * unit / 2)) & 0xFFFF
+            face.hmetrics[glyph] = (round(digit * unit), left)
+            face.charWidths[code] = digit
+    return digit
 
 
 @lru_cache(maxsize=256)
-def installed(font: str) -> tuple[Path, ...] | None:
+def installed(font: str) -> tuple[tuple[Path, int], ...] | None:
     """The files of another font, if this computer has it in a form for PDF.
 
-    A font without a file for bold or italic is shown without it.
+    Each comes with the place of the font in its file. A font without a file for bold
+    or italic is shown without it.
     """
+    for four in (_by_file(font), _by_name(font)):
+        try:
+            for path, place in dict.fromkeys(four or ()):
+                TTFont("tabreport", str(path), subfontIndex=place)
+        except TTFError:
+            continue
+        if four:
+            return four
+    return None
+
+
+def _by_name(font: str) -> tuple[tuple[Path, int], ...] | None:
+    styles = _names().get(_stem(font), {})
+    if 0 not in styles:
+        return None
+    plain = styles[0]
+    bold, italic = styles.get(1, plain), styles.get(2, plain)
+    return plain, bold, italic, styles.get(3, bold if 1 in styles else italic)
+
+
+def _by_file(font: str) -> tuple[tuple[Path, int], ...] | None:
     stem = _stem(font)
     found = _files()
     for ends in (
@@ -200,13 +289,75 @@ def installed(font: str) -> tuple[Path, ...] | None:
         four = tuple(found.get(stem + end, plain) for end in ends)
         if four[1:] == (plain,) * 3 and ends[1] == "bold":
             four = tuple(found.get(stem + end, plain) for end in ("", "b", "i", "z"))
-        try:
-            for path in dict.fromkeys(four):
-                TTFont("tabreport", str(path))
-        except TTFError:
-            return None
-        return four
+        return tuple((path, 0) for path in four)
     return None
+
+
+_STYLES = {
+    **dict.fromkeys(("regular", "normal", "roman", "book", "plain"), 0),
+    "bold": 1,
+    **dict.fromkeys(("italic", "oblique"), 2),
+    **dict.fromkeys(("bolditalic", "boldoblique"), 3),
+}
+
+
+_OF_A_MAC = (
+    Path("/System/Library/Fonts"),
+    Path("/Applications/Microsoft Word.app/Contents/Resources/DFonts"),
+)
+"""More folders for a font that is asked for by its name, such as Calibri."""
+
+
+@lru_cache(maxsize=1)
+def _names() -> dict[str, dict[int, tuple[Path, int]]]:
+    """The files by the name that a font has in Word, then by bold and italic."""
+    out: dict[str, dict[int, tuple[Path, int]]] = {}
+    for folder in (*_folders(), *filter(Path.is_dir, _OF_A_MAC)):
+        for path in sorted(folder.rglob("*")):
+            if path.suffix.lower() not in (".ttf", ".ttc"):
+                continue
+            try:
+                for place, name, style in _titles(path):
+                    if (kind := _STYLES.get(_stem(style))) is not None:
+                        out.setdefault(_stem(name), {}).setdefault(kind, (path, place))
+            except (OSError, struct.error, UnicodeDecodeError):
+                continue  # A broken file, or one that we may not read.
+    return out
+
+
+def _titles(path: Path) -> Iterator[tuple[int, str, str]]:
+    """Place, name and style of each font in a file, from its table of names."""
+    with path.open("rb") as file:
+
+        def at(place: int, form: str) -> tuple[Any, ...]:
+            file.seek(place)
+            return struct.unpack(form, file.read(struct.calcsize(form)))
+
+        starts: tuple[int, ...] = (0,)
+        if at(0, ">4s")[0] == b"ttcf":
+            starts = at(12, f">{at(8, '>I')[0]}I")
+        for place, start in enumerate(starts):
+            tables = {}
+            for i in range(at(start + 4, ">H")[0]):
+                tag, _, offset, _ = at(start + 12 + 16 * i, ">4sIII")
+                tables[tag] = offset
+            if b"name" not in tables:
+                continue
+            base = tables[b"name"]
+            _, count, texts = at(base, ">HHH")
+            said: dict[int, str] = {}
+            for i in range(count):
+                system, _, tongue, what, size, offset = at(base + 6 + 12 * i, ">6H")
+                windows = (system, tongue) == (3, 0x409)
+                if what in (1, 2) and (windows or (system, tongue) == (1, 0)):
+                    file.seek(base + texts + offset)
+                    raw = file.read(size)
+                    if windows:
+                        said[what] = raw.decode("utf-16-be")
+                    else:
+                        said.setdefault(what, raw.decode("mac-roman"))
+            if len(said) == 2:
+                yield place, said[1], said[2]
 
 
 @lru_cache(maxsize=1)

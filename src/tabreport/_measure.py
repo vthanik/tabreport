@@ -8,6 +8,7 @@ import unicodedata
 from collections.abc import Sequence
 from functools import lru_cache
 from importlib.resources import files
+from typing import Any
 
 from ._errors import InputError, warn
 
@@ -35,6 +36,8 @@ _TABLES = {
     "mono": ("Courier", "Courier-Bold", "Courier-Oblique", "Courier-BoldOblique"),
 }
 _GENERIC = {"sans-serif": "sans", "monospace": "mono"}
+_NO_NAME = re.compile(r"[\\{}<>;,$%#&~^`|\[\]'\"\x00-\x1f]")
+"""Signs that mean something else in one of the files."""
 
 MIN_WIDTH = 0.3
 """Narrowest measured column in inches."""
@@ -51,16 +54,26 @@ def generic(font: str) -> tuple[str, str] | None:
     return None
 
 
+def named(font: Any) -> str:
+    """The name that the files get for a font. Every font can be named."""
+    if not isinstance(font, str) or not font.strip() or _NO_NAME.search(font):
+        raise InputError(f"{font!r} is not the name of a font, such as 'Arial'.")
+    font = " ".join(font.split())
+    known = generic(_GENERIC.get(font, font))
+    return known[0] if known else font
+
+
 def family(font: str) -> str:
-    """``"sans"``, ``"serif"`` or ``"mono"`` for a font name."""
-    name = "sans" if font == SYSTEM else _GENERIC.get(font, font)
-    if name in FAMILIES:
-        return name
-    for key, names in FAMILIES.items():
-        if name in names:
-            return key
-    known = ", ".join(repr(names[0]) for names in FAMILIES.values())
-    raise InputError(f"The font {font!r} cannot be used yet. Use one of {known}.")
+    """``"sans"``, ``"serif"`` or ``"mono"`` for a font name.
+
+    Another font is ``"mono"`` if all its signs have one width, else ``"sans"``.
+    """
+    return _kind(font) or ("mono" if _mono(font) else "sans")
+
+
+@lru_cache(maxsize=256)
+def _mono(font: str) -> bool:
+    return len({round(em(sign, font)) for sign in " 0iW."}) == 1
 
 
 @lru_cache(maxsize=1)
@@ -97,10 +110,12 @@ def em(text: str, font: str, bold: bool = False, italic: bool = False) -> float:
     """Width of one line of text in 1/1000 of the font size."""
     kind = _kind(font)
     if kind is None:
-        # Another font of this computer, which only a great_tables table can have.
-        from ._formats.pdf_fonts import face
+        # Another font. If this computer does not have it, nobody knows its widths.
+        from ._formats.pdf_fonts import face, installed
 
-        return face(font, bold, italic).width(text)
+        if installed(font):
+            return face(font, bold, italic).width(text)
+        kind = "sans"
     wide = _em(text, _TABLES[kind][bold + 2 * italic])
     return wide * _WIDER if font == SYSTEM else wide
 

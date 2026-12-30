@@ -118,11 +118,11 @@ tr.Report(age, columns={"label": "", "placebo": "Placebo"}).style(
 
 `align_by=` is for whole columns.
 
-### Center the values in Arial and Times New Roman
+### Center the values in Arial and other fonts
 
 In Arial and Times New Roman, `120 [107, 138]` below `22.9 (5.0)` looks as if it had slipped to the
 right when the first numbers are lined up. So `align="auto"` lines the numbers up in Courier New
-and in the system font of a screen, and centers each value in the other two fonts. It is the default for the columns in `.show_n()`:
+and in the system font of a screen, and centers each value in the other fonts. It is the default for the columns in `.show_n()`:
 
 ```python
 tr.Report(age, columns={"label": "", "placebo": "Placebo"}).style(
