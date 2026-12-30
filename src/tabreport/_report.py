@@ -1532,8 +1532,8 @@ def one_page(
     - ``title()`` sets the title of the page. A part that has a title of its own keeps
       it, directly above the part.
     - The footnotes of all parts are printed once below the page, and the marks go on
-      from part to part. Several lines that start with ``Abbreviations:`` become one
-      sorted line, the last one.
+      from part to part. Several lines that start with ``Abbreviations:`` or
+      ``Abbreviation:`` become one sorted line, the last one.
     - The paper, the page header and the page footer are those of the first part that
       sets them. ``page()`` on the result changes them, and also the font and the lines
       of all tables.

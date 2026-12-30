@@ -26,7 +26,8 @@ Parts = tuple[tuple["Report", ...], ...]
 """From top to bottom, and in each of them from left to right."""
 
 _USUAL = Settings(columns=())
-_SHORT = "Abbreviations:"
+_SHORT = ("Abbreviations:", "Abbreviation:")
+"""For several and for one."""
 _LINE = 1.15
 """Height of a line of text, as a part of its size. Word and PDF have a little less."""
 _PAD = 0.5
@@ -208,7 +209,7 @@ def _joined(lines: Sequence[str]) -> Iterator[str]:
         entries: dict[str, str] = {}
         """Each explanation, and the short form that it explains."""
         for one in same:
-            text = one.removeprefix(_SHORT).strip().removesuffix(".")
+            text = one.partition(":")[2].strip().removesuffix(".")
             for entry in filter(None, map(str.strip, re.split(r";\s", text))):
                 entries.setdefault(entry, re.split(r"\s*(?:,|=|:)\s", entry)[0])
         shorts = [*entries.values()]
@@ -220,7 +221,7 @@ def _joined(lines: Sequence[str]) -> Iterator[str]:
         order = sorted(
             entries, key=lambda e: (entries[e].lower(), entries[e].swapcase())
         )
-        yield kind(f"{_SHORT} {'; '.join(order)}.")
+        yield kind(f"{_SHORT[len(order) == 1]} {'; '.join(order)}.")
 
 
 # ---- widths -----------------------------------------------------------------

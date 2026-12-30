@@ -62,7 +62,7 @@ abbreviations:
 
 ```python
 (
-    report.footnote("Abbreviations: SD, standard deviation.", position="last")
+    report.footnote("Abbreviation: SD, standard deviation.", position="last")
     .footnote("Percentages are based on all subjects of the group.")
     .footnote("All treatment groups together.", columns="Total")
     .footnote("Source: the public CDISC pilot study.", position="first")

@@ -531,3 +531,13 @@ def test_wrong_input(make, words):
 def test_a_part_with_several_pages_is_an_error(part, made):
     with pytest.raises(tr.ReportError, match=r"part 2 has [235] pages"):
         made(tr.one_page([table(), part()]), "pdf")
+
+
+def test_lines_in_the_singular_are_joined_too():
+    one = table().footnote("Abbreviation: SD, standard deviation.")
+    two = table().footnote("Abbreviation: CI, confidence interval.")
+    assert notes_of(tr.one_page([one, two])) == [
+        "Abbreviations: CI, confidence interval; SD, standard deviation."
+    ]
+    [line] = notes_of(tr.one_page([one, one]))
+    assert line == "Abbreviation: SD, standard deviation."

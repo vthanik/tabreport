@@ -99,7 +99,7 @@ What happens to the parts:
 - The figure gets smaller until the table fits, but its letters never get smaller than 6.5 points.
   Say `tr.figure(plot, width=4, height=2.5)` to choose the size yourself.
 - The notes of all parts stand together below the page, each of them once. If several parts have
-  a line that starts with `Abbreviations:`, you get one line with all of them from A to Z, below
+  a line that starts with `Abbreviations:` or `Abbreviation:`, you get one line with all of them from A to Z, below
   the other notes.
 - The marks of the notes go on from part to part, so an `a` means the same on the whole page.
 - A title of a part stays directly above that part. `.title()` after `tr.one_page()` is the

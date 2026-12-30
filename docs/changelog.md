@@ -25,6 +25,8 @@ What is new in the version that you install from GitHub. The newest change is at
   a table. That line is now 1 pt high.
 - **Word no longer breaks a short word in the middle.** Beside a column of long text, "Treatment" became
   "Treatmen" and "t". Each column now gets 1 pt more than its longest word.
+- **"Abbreviation:" for a single one.** `tr.one_page()` joins lines that start with `Abbreviation:` and
+  `Abbreviations:`, and writes the singular if only one entry is left.
 - **A page on [installation](guide/install.md)**: Windows, uv, Jupyter, how to update, and what to do if it fails.
 - **A skill for AI assistants.** Claude Code, Codex, Cursor and others can learn how to use the package. [How to
   install it, with prompts to copy](skill.md).
