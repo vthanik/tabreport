@@ -93,7 +93,8 @@ def align(
     for block, rows in blocks.items():
         for i in rows:
             out[i] = _render(splits[i], shapes[block], measure)
-    widths = [measure(t) for t in out]
+    # A space for padding counts as one, though in some fonts it is a bit narrower.
+    widths = [t.count(NBSP) + measure(t.replace(NBSP, "")) for t in out]
     widest = max(widths, default=0)
     out = [t + NBSP * (widest - w) for t, w in zip(out, widths, strict=True)]
     out = _trim(out)

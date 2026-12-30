@@ -138,6 +138,20 @@ def test_numbers_stand_in_line_without_a_space_as_wide_as_a_digit(fonts, made):
     assert max(points) - min(points) < 0.05
 
 
+def test_100_percent_stands_below_the_other_values(fonts, made):
+    # The spaces of Inter are narrower than half a digit.
+    for style in ("Regular", "Bold"):
+        fonts("Narrow Space", style, figure=False, space=200)
+    data = pd.DataFrame({"x": list("abc"), "a": ["74 (93.7)", "1 (50.0)", "1 (100)"]})
+    report = tr.Report(data).style(columns="a", align="decimal")
+    raw = made(report.page(font="Narrow Space"), "pdf")
+    with pdfplumber.open(io.BytesIO(raw)) as file:
+        starts = [c["x0"] for c in file.pages[0].chars if c["text"] == "("]
+    assert len(starts) == 3
+    # It was 1.25 points. What is left comes from padding with whole spaces.
+    assert max(starts) - min(starts) < 0.5
+
+
 def test_a_font_whose_letters_have_one_width_counts_as_courier(fonts):
     for style in ("Regular", "Bold"):
         fonts("House Mono", style, like="mono")
