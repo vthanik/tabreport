@@ -85,7 +85,8 @@ tr.Report(vitals, columns={**names, **arms}).groups("param", "visit", display="r
 ## Add a blank line
 
 `blank_line=` is a parameter of [`.groups()`](../reference/groups.md). It puts an empty line between
-two groups:
+two groups. The column names in this table, such as `"variable"` and `"subject"`, are examples. Write
+those of your own data:
 
 | Your table | You write |
 |---|---|
@@ -93,7 +94,7 @@ two groups:
 | Has headings, but should have no line | `.groups("variable", blank_line=False)` |
 | Is a listing, `display="column"` or `"repeat"` | `.groups("subject", display="column", blank_line=True)` |
 | Has two levels, and only the outer one gets a line | `.groups("param", "visit", blank_line="param")` |
-| Has the names of its groups in its own rows | `.groups("soc", display="column", blank_line=True)`, and `soc` is not in `columns=` |
+| Has the names of its groups in its own rows | `.groups("soc", display="column", blank_line=True)`, and leave this column out of `columns=` |
 
 **Only between the outer groups.** Here the line stands between two tests, not between two visits:
 
@@ -110,8 +111,8 @@ tr.Report(two, columns={**names, **arms}).groups(
 ```
 
 **In a table that has its groups in its own rows**, such as adverse events by class and term. The
-data has a column `soc` with the class of each row. Name it in `.groups()`, but not in `columns=`.
-Then it does not print, and only makes the empty lines:
+example data has a column `soc` with the class of each row. Name such a column in `.groups()`, but not
+in `columns=`. Then it does not print, and only makes the empty lines:
 
 ```python
 ae = tr.data.adverse_events().head(9)
@@ -124,8 +125,8 @@ ae = tr.data.adverse_events().head(9)
 )
 ```
 
-**Anywhere else.** Make a column that changes its value where you want the line. Here it stands after
-the second row:
+**Anywhere else.** Make a column that changes its value where you want the line. Here this column is
+called `part`, and the line stands after the second row:
 
 ```python
 some = tr.data.adverse_events().head(5).assign(part=[1, 1, 2, 2, 2])
@@ -155,8 +156,8 @@ To put an empty line before each class, see [Add a blank line](#add-a-blank-line
 
 ## Keep a group together on the page
 
-`.page(keep_together="soc")` ends a page only between two classes. See
-[Where a page may end](pages.md#where-a-page-may-end).
+To end a page only between two classes, name the column that holds the class, for example
+`.page(keep_together="soc")`. See [Where a page may end](pages.md#where-a-page-may-end).
 
 If a page of a PDF ends inside a group, the next page starts with the heading and `(continued)`.
 [How to change or stop this](pages.md#the-heading-of-a-group-on-the-next-page).
@@ -176,5 +177,5 @@ bp = tr.data.blood_pressure_by_sex().query("visit == 'Baseline' and paramcd == '
 )
 ```
 
-`note=` prints a line below each section. Like the label, it can name columns of your data:
-`note="{comment}"`.
+`note=` prints a line below each section. Like the label, it can name columns of your data. If you
+have a column `comment`, for example, write `note="{comment}"`.

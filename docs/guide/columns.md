@@ -75,8 +75,8 @@ report
 ## Line up the decimal points
 
 Columns of numbers are lined up without asking. So are columns of text that you name in
-[`.show_n()`](../reference/show_n.md), if the font is Courier New. Other columns of text need
-`align="decimal"`:
+[`.show_n()`](../reference/show_n.md), if the font is Courier New or the system font of a screen.
+Other columns of text need `align="decimal"`:
 
 ```python
 lab = pd.DataFrame(
@@ -159,7 +159,7 @@ tr.Report(
 )
 ```
 
-You can also set a width yourself, in inches or in percent of the page:
+You can also set a width yourself, in inches or in percent of the width between the margins:
 
 ```python
 report.style(columns="shop", width=2.5).style(
@@ -167,7 +167,7 @@ report.style(columns="shop", width=2.5).style(
 )
 ```
 
-`.style(columns="shop", wrap=False)` keeps the text of a column on one line. Other columns are
-wrapped first.
+`wrap=False` keeps the text of a column on one line, for example `.style(columns="shop", wrap=False)`.
+Other columns are wrapped first.
 
 `.page(full_width=True)` makes the table as wide as the page.

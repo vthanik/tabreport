@@ -39,8 +39,9 @@ brackets](placeholders.md) explains all such words.
 ## A table that is too long
 
 It goes on over several pages by itself. Titles, column headers and notes are printed on
-every page. `keep_together=` names a column: rows with the same value in it stay on one page.
-`continuation=` marks the pages after the first.
+every page. `keep_together=` names a column: rows with the same value in it stay on one page. In
+this example it is `soc`, which holds the class of each row. `continuation=` marks the pages after
+the first.
 
 ```{.python .pages}
 (
@@ -93,8 +94,8 @@ starts with the class, without its numbers:
 |---|---|
 | nothing | `(continued)` after headings from `.groups()` and `great_tables` |
 | `repeat_groups=True` | the same, and also for groups that are made only by an indent |
-| `repeat_groups="(cont.)"` | your own words |
 | `repeat_groups=False` | no heading at the top of the next page |
+| a text of your own, for example `repeat_groups="(cont.)"` | the headings, with your text instead of `(continued)` |
 
 !!! note "In Word and RTF"
 
@@ -103,9 +104,9 @@ starts with the class, without its numbers:
 
 ## Where a page may end
 
-With `keep_together="soc"`, a page ends only between two classes. If a class does not fit on
-the rest of the page, it starts on the next one. Only a class that is longer than a whole page
-is split.
+If you name the column that holds the class, here `keep_together="soc"`, a page ends only between
+two classes. If a class does not fit on the rest of the page, it starts on the next one. Only a
+class that is longer than a whole page is split.
 
 If the table has headings from `.groups()`, write `keep_together=True`: each group then stays
 on one page. It does the same for the groups of a `great_tables` table.

@@ -13,7 +13,7 @@ word, and the package prints the value. Each word works only in its own place.
 | `{program_path}` | The same, with its folders | `/study/t_14_1_1.py` | `.page()` |
 | `{datetime}` | The date and time when the table is made, in UTC (world time) | `28DEC2026 17:55:14` | `.page()` |
 | `{n}` | The number of subjects in the column | `86` | `.show_n()` |
-| `{sex}`, or any other column of your data | The value of that column | `F` | `.split_by()` |
+| The name of a column of your data, for example `{sex}` | The value of that column | `F` | `.split_by()` |
 
 !!! note "In a notebook"
 
@@ -68,7 +68,7 @@ bp = tr.data.blood_pressure_by_sex().query("visit == 'Baseline' and paramcd == '
 tr.Report(bp, columns=columns).split_by("sex", label="Sex: {sex}")
 ```
 
-You can use other columns too, if they have one value in each part.
+You can use other columns too, if they have only one value in each of these tables.
 
 ## To print a curly bracket
 

@@ -51,8 +51,8 @@ A list inside the list holds the parts of one row:
 tr.one_page([[figure, table]]).title("Figure 1", "ALT over Time").page(font="Arial")
 ```
 
-Both ways work together. `tr.one_page([[first, second], table])` prints two figures beside each
-other and a table below them.
+Both ways work together. For example, `tr.one_page([[first, second], table])` prints two figures
+beside each other and a table below them.
 
 ### Give each part a title
 

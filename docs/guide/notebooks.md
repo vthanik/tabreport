@@ -81,7 +81,7 @@ print(report)
   you, and no file has it.
 - **A long table:** with more than 60 rows you see the first 25. `.view(rows=100)` shows 100 rows,
   and `.view(rows="all")` shows all.
-- **Fonts, colors and lines** of your own are not in the text. Save a file to see them.
+- **Fonts, colours and lines** of your own are not in the text. Save a file to see them.
 - **A figure** cannot be shown as text. You see `<Report: 1 figure>`. Save it to look at it:
   `report.save("figure.pdf")`.
 

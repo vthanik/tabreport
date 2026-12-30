@@ -94,7 +94,7 @@ class Report:
 
     A ``great_tables`` table keeps its own labels, styles and groups. Only the methods
     for the page around it apply: ``title()``, ``footnote()``, ``page()``, ``view()``,
-    ``pipe()`` and ``save()``.
+    ``pipe()``, ``save()`` and ``to_docx()``.
 
     Args:
         data: The table to print: a pandas, Polars or other data frame that Narwhals
@@ -102,7 +102,7 @@ class Report:
         columns: The columns to print, from left to right. If omitted, all columns are
             printed.
 
-            - A dictionary maps each column name to its label:
+            - A dictionary maps each column name to its label, for example
               ``{"age": "Age (years)"}``.
             - A list keeps the labels stored in ``df.attrs["labels"]`` of a pandas data
               frame. A column without a stored label is printed under its own name.
@@ -397,8 +397,9 @@ class Report:
         A second call updates the columns it names and keeps the others.
 
         Args:
-            counts: The number for each column: ``{"placebo": 86, "drug_50": 96}``. A
-                string is printed unchanged.
+            counts: A dictionary with the name of each column and its number, for
+                example ``{"placebo": 86, "drug_50": 96}``. A string instead of a number
+                is printed unchanged.
             text: The text to print, with ``{n}`` in place of the number. A text without
                 ``{n}``, such as ``"n (%)"``, is printed without the number. Default:
                 ``"N={n}"``.
@@ -545,17 +546,21 @@ class Report:
         Args:
             rows: Select rows by a dictionary, a Polars expression or a function.
 
-                - ``{"visit": "Week 8"}`` selects the rows with this value. A list
-                  selects several values. With several columns, all of them must match.
-                - ``pl.col("n") > 10`` selects rows of a Polars data frame.
-                - ``lambda df: df["n"] > 10`` receives the data frame and returns one
-                  ``True`` or ``False`` for each row.
+                - A dictionary with a column name and a value, for example
+                  ``{"visit": "Week 8"}``: the rows with this value. A list selects
+                  several values. With several columns, all of them must match.
+                - A Polars expression, for example ``pl.col("n") > 10``. Only for a
+                  Polars data frame.
+                - A function that receives the data frame and returns one ``True`` or
+                  ``False`` for each row, for example ``lambda df: df["n"] > 10``.
                 - With ``part="title"`` or ``part="footnote"``, the number of a line,
                   starting at 1, or a list of numbers.
             columns: Select columns by name. Also works with ``part="header"``.
-            cells: Select single cells by their own values, across several columns:
-                ``cs.numeric() < 0`` for Polars, or ``lambda df: df[["a", "b"]] < 0``.
-                Cannot be combined with another selection.
+            cells: Select single cells by their own values, across several columns. Use
+                a Polars expression, for example ``cs.numeric() < 0`` with
+                ``import polars.selectors as cs``, or a function that receives the data
+                frame, for example ``lambda df: df[["a", "b"]] < 0`` for the columns
+                ``a`` and ``b``. Cannot be combined with another selection.
             spanner: Select spanning headings by their text.
             part: Select another part of the table. ``"table"`` accepts only borders and
                 draws them around the whole table. Default: ``"body"``.
@@ -570,13 +575,14 @@ class Report:
             font_size: Font size in points.
             align: Horizontal alignment. ``"decimal"`` aligns numbers at the decimal
                 point; it is the default for columns of numbers. ``"auto"`` does so in
-                Courier New, and centers the values in Arial and most other fonts; it is
-                the default for the columns named in ``show_n()``.
+                Courier New and in the system font of a screen, and centers the values
+                in Arial and most other fonts; it is the default for the columns named
+                in ``show_n()``.
             valign: Vertical alignment, for a cell that is taller than its text.
             border: Border on all four sides, given as width, line style and color in
-                any order: ``"1pt solid navy"``. The line styles are ``solid``,
-                ``dashed``, ``dotted``, ``double`` and ``dashdot``. Omitted parts
-                are ``0.5pt``, ``solid`` and nearly black. ``"none"`` removes the
+                any order, for example ``"1pt solid navy"``. The line styles are
+                ``solid``, ``dashed``, ``dotted``, ``double`` and ``dashdot``. Omitted
+                parts are ``0.5pt``, ``solid`` and nearly black. ``"none"`` removes the
                 border.
             border_top: Top border only. Overrides ``border``.
             border_bottom: Bottom border only. Overrides ``border``.
@@ -769,7 +775,7 @@ class Report:
                 text.
             repeat_groups: Whether to repeat the group heading, followed by
                 ``(continued)``, when a page starts inside a group. A string replaces
-                that word: ``"(cont.)"``. In Word and RTF files it needs
+                that word, for example ``"(cont.)"``. In Word and RTF files it needs
                 ``rows_per_page``. Default: ``True`` for groups with headings, including
                 those of ``great_tables``.
             panels: Split a wide table into sets of columns, each on its own pages: the
@@ -779,7 +785,7 @@ class Report:
             repeat_columns: Columns to repeat at the start of every panel. Default: the
                 first column.
             page_header: Lines at the top edge of the paper, as a dictionary with the
-                keys ``"left"``, ``"center"`` and ``"right"``:
+                keys ``"left"``, ``"center"`` and ``"right"``, for example
                 ``{"right": "Page {page} of {npages}"}``. A list prints several lines.
                 The placeholders are ``{page}``, ``{npages}``, ``{program}``,
                 ``{program_path}`` and ``{datetime}`` (UTC). ``{}`` removes the header.
@@ -792,7 +798,7 @@ class Report:
                 - ``"grid"``: around every cell.
                 - ``"frame"``: around the table.
                 - ``"none"``: no lines.
-                - A dictionary changes single lines and keeps the others:
+                - A dictionary changes single lines and keeps the others, for example
                   ``{"top": "none", "header": "1pt navy"}``. The keys are ``top``,
                   ``header``, ``bottom``, ``spanner``, ``rows``, ``footnote``, ``left``,
                   ``right`` and ``columns``. The values are written like ``border`` in
@@ -801,9 +807,10 @@ class Report:
                 Default: ``"default"``.
             spacing: Empty lines above and below the ``title``, ``header`` (the column
                 labels), ``body``, ``section`` and ``footnote``. One number sets both;
-                two numbers set above and below: ``{"title": (1, 2)}``.
-                ``{"header": (0, 1)}`` leaves an empty line below the column labels, on
-                every page. Default: ``1`` for title and section, ``0`` for the others.
+                two numbers set above and below. For example, ``{"header": (0, 1)}``
+                leaves an empty line below the column labels, on every page, and
+                ``{"title": (1, 2)}`` one line above the title and two below it.
+                Default: ``1`` for title and section, ``0`` for the others.
             stripe: Background color of every second row, or a list of two colors that
                 alternate. ``"none"`` removes the stripes. Default: ``"none"``.
             full_width: Whether to stretch the table to the full text width. Default:
@@ -996,10 +1003,11 @@ class Report:
         A second call replaces the first.
 
         Args:
-            spanners: A dictionary that maps each heading to its columns:
+            spanners: A dictionary that maps each heading to its columns, for example
                 ``{"Active drug": ["drug_50", "drug_100"]}``. For two levels, put a
-                dictionary inside the list: ``{"Treatment": ["placebo", {"Active drug":
-                ["drug_50", "drug_100"]}]}``. ``None`` removes all spanning headings.
+                dictionary inside the list, for example ``{"Treatment": ["placebo",
+                {"Active drug": ["drug_50", "drug_100"]}]}``. ``None`` removes all
+                spanning headings.
 
         Returns:
             A new report with the headings.
@@ -1049,10 +1057,12 @@ class Report:
         Args:
             column: The column that defines the sections. It is not printed as a column.
                 ``None`` removes the sections.
-            label: The line above each section, with column names in curly brackets:
-                ``"Sex: {sex}"``. A column can be used if it has a single value in each
-                section. Default: the label of the column, a colon and its value.
-            show_n: The numbers of subjects in each section:
+            label: The line above each section, with column names in curly brackets, for
+                example ``"Sex: {sex}"``. A column can be used if it has a single value
+                in each section. Default: the label of the column, a colon and its
+                value.
+            show_n: The numbers of subjects in each section: a dictionary with each
+                value of ``column`` and its numbers, for example
                 ``{"F": {"placebo": 53}, "M": {"placebo": 33}}``. They override those of
                 ``show_n()``. Default: the numbers of ``show_n()`` in every section.
             note: A line below each section, above the footnotes. It accepts column
@@ -1111,7 +1121,7 @@ class Report:
 
         Raises:
             ReportError: If ``rows`` is neither a positive whole number nor
-                ``"all"``, or if the report holds a figure.
+                ``"all"``, or if the report holds a figure or comes from ``one_page()``.
         """
         if self._figure is not None or self._parts:
             self._need_frame("view()")
@@ -1163,7 +1173,8 @@ class Report:
             figure, the data that its package stored with the plot.
 
         Raises:
-            ReportError: If the report holds a figure without data.
+            ReportError: If the report holds a figure without data, or comes from
+                ``one_page()``.
         """
         if self._figure is not None:
             if self._figure.frame is None:
@@ -1331,8 +1342,8 @@ class Report:
             data: Whether to save the printed values as well, for checking the table.
 
                 - ``False``: do not save them.
-                - ``True``: save a CSV file next to each file, with the same name:
-                  ``t.csv`` for ``t.pdf``.
+                - ``True``: save a CSV file next to each file, with the same name, for
+                  example ``t.csv`` for ``t.pdf``.
                 - A file name ending in ``.csv``, ``.parquet`` or ``.json``: save them
                   there.
 
@@ -1358,8 +1369,8 @@ class Report:
         own page header and footer.
 
         Args:
-            document: The document: ``docx.Document("article.docx")``. Save it with its
-                own ``save()``.
+            document: The document, for example ``docx.Document("article.docx")``. Save
+                it with its own ``save()``.
             at: Where to insert the report.
 
                 - A text, such as ``"[Table 1]"``: in place of the paragraph that holds
@@ -1583,8 +1594,8 @@ def save(
             save the same reports in several formats.
         format: The file format, as in ``Report.save()``.
         data: Whether to save the printed values as well, as in ``Report.save()``. Each
-            table gets its own file, numbered by its position in the list: ``all-1.csv``
-            and ``all-2.csv`` for ``all.docx``.
+            table gets its own file, numbered by its position in the list, for example
+            ``all-1.csv`` and ``all-2.csv`` for ``all.docx``.
 
     Raises:
         ReportError: If ``reports`` is not a list of reports, if the extension is

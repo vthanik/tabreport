@@ -58,18 +58,18 @@ after `format=`, `missing=` and the choice of columns. Good to know:
 report.save("out/t_14_1_1.rtf", "out/t_14_1_1.pdf", data=True)
 ```
 
-This makes one more file, `out/t_14_1_1.csv`. The default is `data=False`: no more files. Name
+This makes one more file, `out/t_14_1_1.csv`. The default, `data=False`, makes no such file. Name
 a file to put the values in another place, or to get another kind:
 
 ```{.python .skip}
 report.save("out/t_14_1_1.rtf", data="qc/t_14_1_1.parquet")
 ```
 
-| `data=` | What you get |
+| The name in `data=` ends in | What you get |
 |---|---|
-| `"qc/t.csv"` | text with commas, which every program can read |
-| `"qc/t.json"` | a list with one entry for each row |
-| `"qc/t.parquet"` | a file that keeps the kind of each column. With pandas, it needs `pyarrow` |
+| `.csv`, for example `"qc/t.csv"` | text with commas, which every program can read |
+| `.json`, for example `"qc/t.json"` | a list with one entry for each row |
+| `.parquet`, for example `"qc/t.parquet"` | a file that keeps the kind of each column. With pandas, it needs `pyarrow` |
 
 !!! note "Values such as 1-2 and 001 in Excel"
 
@@ -137,7 +137,8 @@ With `data=True`, each table gets a CSV file with its place in the list: `all-1.
 
 To put several of them on the **same** page, use
 [`tr.one_page()`](figures.md#a-figure-and-a-table-on-one-page). With `data=True`, each table of
-that page gets a CSV file too: `page-1.csv` for the first part, `page-2.csv` for the second.
+that page gets a CSV file too. If you save the page as `page.pdf`, for example, a table that is the
+first part gets `page-1.csv`, and one that is the second part gets `page-2.csv`.
 
 ## Insert final tables into your own Word document
 

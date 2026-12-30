@@ -25,7 +25,8 @@ report.split_by("sex")
 
 ### Change the text around a section
 
-`label` and `note` can name any column that has one value in each section:
+`label` and `note` can name any column that has one value in each section. Here `sex_n` is a column
+with the number of subjects of that sex:
 
 ```python
 report.split_by("sex", label="Sex: {sex}", note="{sex_n} subjects.")
@@ -38,7 +39,7 @@ report.split_by(
     "sex",
     label="Sex: {sex}",
     show_n={
-        "F": {"placebo": 52, "drug_50": 55, "drug_100": 35},
+        "F": {"placebo": 53, "drug_50": 55, "drug_100": 35},
         "M": {"placebo": 33, "drug_50": 41, "drug_100": 37},
     },
 )

@@ -32,7 +32,7 @@ timetable](../examples/timetable.md).
 - Fonts, sizes, colours, lines, stripes, spacing, groups, summary rows, notes, pictures and
   small charts are kept.
 - Change labels, formats and cell styles in `great_tables`. On the report you can still
-  use `.title()`, `.footnote("text")`, `.page()`, `.pipe()` and `.save()`.
+  use `.title()`, `.footnote("text")`, `.page()`, `.view()`, `.pipe()`, `.save()` and `.to_docx()`.
 - Sorting and searching in a web page cannot be printed. An interactive table is saved
   with all its rows.
 - Arabic, Hebrew and Hindi are not right in the PDF yet. You get a message. Use the

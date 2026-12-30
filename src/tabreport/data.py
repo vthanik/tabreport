@@ -43,9 +43,10 @@ def demographics() -> pd.DataFrame | pl.DataFrame:
     category such as female.
 
     Returns:
-        A data frame with the columns ``variable``, ``stat_label``, ``placebo``,
-        ``drug_50``, ``drug_100`` and ``Total``. It is a pandas data frame if pandas is
-        installed, otherwise a Polars one.
+        A data frame. ``variable`` holds the characteristic, such as age, and
+        ``stat_label`` the statistic or category. ``placebo``, ``drug_50``, ``drug_100``
+        and ``Total`` hold the values. It is a pandas data frame if pandas is installed,
+        otherwise a Polars one.
     """
     return _read("demographics")
 
@@ -69,7 +70,8 @@ def vital_signs() -> pd.DataFrame | pl.DataFrame:
     Each row is one statistic of one vital sign at one visit.
 
     Returns:
-        A data frame with ``param`` and ``visit`` as grouping columns.
+        A data frame. ``param`` holds the vital sign and ``visit`` the visit. Both can
+        be used as grouping columns.
     """
     return _read("vital_signs")
 

@@ -55,7 +55,8 @@ Add an empty line between the groups of a listing:
 listing.groups("variable", display="column", blank_line=True)
 ```
 
-With two grouping columns, name the one that adds the line. Here only a new parameter does:
+With two grouping columns, name the one that adds the line. Here it is `param`, the vital sign, so a
+new visit adds no line:
 
 ```python
 vitals = tr.data.vital_signs()
@@ -64,8 +65,9 @@ vitals = vitals[vitals["stat_label"].isin(["n", "Mean (SD)"])].head(12)
 tr.Report(vitals, columns=columns).groups("param", "visit", blank_line="param")
 ```
 
-If the table prints its groups in its own rows, group by a column that is not printed. `soc` is not
-listed in `columns`, so it only sets the empty lines:
+If the table prints its groups in its own rows, group by a column that is not printed. Here it is
+`soc`, which holds the class of each row. It is not listed in `columns`, so it only sets the empty
+lines:
 
 ```python
 (
