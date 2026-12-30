@@ -29,7 +29,9 @@ def fonts(monkeypatch, tmp_path):
     caches = (pdf_fonts.installed, pdf_fonts._files, pdf_fonts._names, pdf_fonts.serif)
     forget = [cache.cache_clear for cache in (*caches, _measure._mono)]
 
-    def add(name, style="Regular", one=None, figure=True, like="sans", space=0, line=()):
+    def add(
+        name, style="Regular", one=None, figure=True, like="sans", space=0, line=()
+    ):
         files = pdf_fonts._find(like)
         font = tt_lib.TTFont(files[style == "Bold"][0])
         for entry in font["name"].names:
