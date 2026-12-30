@@ -143,6 +143,10 @@ others.
 A column is as wide as its longest text. If the table does not fit on the page, text columns
 are wrapped. Numbers, and a date with its time, are wrapped last.
 
+A word is never broken to make a table fit. If the longest words need more room than the page has,
+you get a warning, and the table runs over the right margin. See
+[a table that is too wide](pages.md#a-table-that-is-too-wide) for what you can do.
+
 A long label breaks into two lines if the page has room, else into three or four. If you break it
 yourself with `\n`, each of your lines stays whole:
 
@@ -166,6 +170,9 @@ report.style(columns="shop", width=2.5).style(
     columns=["visitors", "change"], width="15%"
 )
 ```
+
+A width that you set is always used. If it is smaller than the longest word of the column, that word
+is broken over two lines, so choose a larger one.
 
 `wrap=False` keeps the text of a column on one line, for example `.style(columns="shop", wrap=False)`.
 Other columns are wrapped first.
