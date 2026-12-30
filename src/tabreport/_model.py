@@ -265,6 +265,16 @@ class Table:
         return next((row.cells[0].plain for row in rows), "")
 
     @property
+    def closing(self) -> Border | None:
+        """The line below the last row, if it is the same below all its cells.
+
+        Every page on which the table goes on ends with it.
+        """
+        rows = self.body[: len(self.body) - self.foot]
+        found = {cell.look.border_bottom for cell in rows[-1].cells} if rows else set()
+        return found.pop() if len(found) == 1 else None
+
+    @property
     def edges(self) -> tuple[int, ...]:
         """Right edge of each column in 1/20 pt, the same for every format."""
         out, at = [], 0.0

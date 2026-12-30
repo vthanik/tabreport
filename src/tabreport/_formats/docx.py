@@ -139,8 +139,11 @@ def fragment(
         parts.append(writer.one())
     # What the other file says about its own tables does not count for these.
     return re.sub(
+        r"(?:<w:tblBorders>(.*?)</w:tblBorders>)?"
         r'<w:tblLayout w:type="fixed"/>(<w:tblCellMar>.*?</w:tblCellMar>)?',
-        lambda found: _ALONE.format(found[1] or _MARGINS),
+        lambda found: _ALONE.replace(_NO_BOTTOM, found[1] or _NO_BOTTOM).format(
+            found[2] or _MARGINS
+        ),
         writer.empty.join(parts),
     )
 
@@ -149,6 +152,7 @@ _MARGINS = (
     '<w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/>'
     '<w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar>'
 )
+_NO_BOTTOM = '<w:bottom w:val="nil"/>'
 _ALONE = (
     "<w:tblBorders>"
     + "".join(
@@ -197,6 +201,8 @@ class _Writer:
         self.media: dict[bytes, str] = {}
         """The file of each picture."""
         self.pictures = 0
+        self.hide = ""
+        """What a cell below the last row says to have no line."""
         self.attach: Callable[[bytes], str] | None = None
 
     def use(self, table: Table) -> None:
@@ -255,12 +261,21 @@ class _Writer:
         ]
         header = (row for row in table.header if row.kind != "section")
         rows += [self.row(row, header=True) for row in header]
-        rows += [self.row(row, header=False) for row in table.body]
+        end = len(table.body) - table.foot
+        rows += [self.row(row, header=False) for row in table.body[:end]]
+        # A line of the whole table stands at the end of each page in Word. Below the
+        # notes it would be a second one, so they hide it.
+        line, self.hide = "", ""
+        if closing := table.closing:
+            line = f'<w:bottom w:space="0" {_border(closing)}/>'
+            line, self.hide = f"<w:tblBorders>{line}</w:tblBorders>", _NO_BOTTOM
+        rows += [self.row(row, header=False) for row in table.body[end:]]
         if self.embedded:
             rows += [self.title(note, head=False) for note in table.notes]
+        self.hide = ""
         made = (
             f'<w:tbl><w:tblPr><w:tblW w:w="{sum(self.widths)}" w:type="dxa"/>'
-            f'<w:jc w:val="{self.table.place}"/><w:tblLayout w:type="fixed"/>'
+            f'<w:jc w:val="{self.table.place}"/>{line}<w:tblLayout w:type="fixed"/>'
             "</w:tblPr>"
             f"<w:tblGrid>{grid}</w:tblGrid>{''.join(rows)}</w:tbl>"
         )
@@ -430,6 +445,7 @@ class _Writer:
             for side in ("top", "bottom")
             if (border := getattr(line.look, f"border_{side}"))
         )
+        borders += "" if line.look.border_bottom else self.hide
         borders = f"<w:tcBorders>{borders}</w:tcBorders>" if borders else ""
         return (
             f"<w:tr><w:trPr><w:{'tblHeader' if head else 'cantSplit'}/></w:trPr>"
@@ -491,6 +507,10 @@ class _Writer:
             for side in ("top", "left", "bottom", "right")
             if (border := getattr(look, f"border_{side}")) is not None
         )
+        if self.hide and look.border_bottom is None:
+            right = borders.find("<w:right")
+            at = right if right >= 0 else len(borders)
+            borders = borders[:at] + self.hide + borders[at:]
         borders = f"<w:tcBorders>{borders}</w:tcBorders>" if borders else ""
         side = self.table.page.pad_side
         low = 0 if empty else tail(look)

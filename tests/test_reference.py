@@ -3,7 +3,8 @@
 In the files of R, tools/half_up.py has rounded a half up, as SAS does. The only
 differences allowed here are the name of the program that made the file,
 "(continued)" on the second panel of a wide table in Word, the names of panels in
-Markdown, which has no pages, and the gap between the lines below two headings.
+Markdown, which has no pages, the gap between the lines below two headings, and the
+line at the end of each page of a long table.
 """
 
 import re
@@ -13,6 +14,7 @@ import pandas as pd
 import polars as pl
 import pytest
 from readers import docx_parts
+from same import open_ended
 from tables import TABLES, sales, styled
 
 HERE = Path(__file__).parent / "reference"
@@ -31,7 +33,7 @@ def test_rtf_is_the_same_as_r(name, made, lines_as_in_r, size_as_in_r):
     for r, python in SAME_IN_RTF:
         assert (r in theirs) == (name == "marked")
         theirs = theirs.replace(r, python)
-    assert ours.splitlines() == theirs.splitlines()
+    assert open_ended(ours).splitlines() == theirs.splitlines()
 
 
 @pytest.mark.parametrize("name", TABLES)
@@ -53,7 +55,7 @@ def test_word_is_the_same_as_r(name, made, lines_as_in_r, size_as_in_r):
             first, second = text.split("</w:tbl>", 1)
             second = second.replace(">Table 14.1.1<", ">Table 14.1.1 (continued)<")
             text = f"{first}</w:tbl>{second}"
-        assert ours[part].rstrip("\n") == text.rstrip("\n"), part
+        assert open_ended(ours[part]).rstrip("\n") == text.rstrip("\n"), part
 
 
 @pytest.mark.parametrize("name", TABLES)

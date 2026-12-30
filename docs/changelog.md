@@ -4,6 +4,8 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **Every page of a long table ends with the bottom line.** It was only below the last row, so the pages before
+  had no line at the end. This is so in PDF, Word and RTF files, also where Word itself ends the page.
 - **A page on [installation](guide/install.md)**: Windows, uv, Jupyter, how to update, and what to do if it fails.
 - **A skill for AI assistants.** Claude Code, Codex, Cursor and others can learn how to use the package. [How to
   install it, with prompts to copy](skill.md).

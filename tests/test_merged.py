@@ -16,6 +16,7 @@ from pathlib import Path
 import pdfplumber
 import pytest
 from readers import docx_parts, html_rows
+from same import open_ended
 
 from tabreport._formats import docx, html, pdf, rtf
 from tabreport._formats.pdf_layout import lay_out
@@ -132,7 +133,7 @@ def rtf_meaning(raw):
 
 
 def test_rtf_says_the_same_as_r():
-    ours = rtf_meaning(rtf.render([merged_table()]).decode("ascii"))
+    ours = rtf_meaning(open_ended(rtf.render([merged_table()]).decode("ascii")))
     theirs = rtf_meaning((HERE / "merged.rtf").read_text())
     # The titles stand before these 7 rows.
     for a, b in zip(ours[-7:], theirs[-7:], strict=True):

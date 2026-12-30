@@ -5,6 +5,7 @@ import re
 
 import docx
 import pandas as pd
+import pdfplumber
 import pytest
 from great_tables import GT
 from readers import docx_parts, docx_rows, pdf_lines, pdf_words
@@ -64,6 +65,61 @@ def test_rows_per_page_ends_every_page_with_the_bottom_line():
     tables = report._paged(report._says)
     assert all(t.body[-1].cells[0].look.border_bottom for t in tables)
     assert [t.panel for t in tables] == [0, 1]
+
+
+def closing(raw):
+    """For each page of a PDF: is there a line just below the last row?"""
+    out = []
+    with pdfplumber.open(io.BytesIO(raw)) as pdf:
+        for page in pdf.pages:
+            rows = [w for w in page.extract_words() if w["text"].startswith("row")]
+            end = max(word["bottom"] for word in rows)
+            out.append(any(-1 < line["top"] - end < 5 for line in page.lines))
+    return out
+
+
+def test_every_page_of_a_long_table_ends_with_the_bottom_line():
+    report = tr.Report(groups(60, 30), columns=["x"])
+    assert closing(made(report)) == [True] * 3
+    assert closing(made(report.groups("g").page(keep_together="g"))) == [True] * 3
+    assert closing(made(report.page(lines="none"))) == [False] * 3
+    assert (
+        closing(made(report.page(footnote_place="table").footnote("N"))) == [True] * 3
+    )
+
+
+def test_a_page_that_ends_at_an_empty_line_has_the_bottom_line_too():
+    data = groups(*[7] * 8)
+    report = tr.Report(data, columns=["x"]).groups("g")
+    assert all(closing(made(report)))
+
+
+def test_word_draws_the_bottom_line_where_it_ends_a_page():
+    """Word does it for a line that belongs to the table and not to its last row."""
+    report = tr.Report(groups(90), columns=["x"]).page(lines={"bottom": "1pt red"})
+    text = docx_parts(made(report, "docx"))["word/document.xml"]
+    line = '<w:bottom w:space="0" w:val="single" w:sz="8" w:color="FF0000"/>'
+    assert text.count(f"<w:tblBorders>{line}</w:tblBorders>") == 1
+
+    rtf = made(report, "rtf").decode()
+    rows = rtf.split("\\trowd")[1:]
+    assert all("\\trbrdrb\\brdrs\\brdrw20" in row for row in rows)
+    # "\\brdrnone" would hide the line of the table, "\\brdrtbl" does not.
+    assert not any("\\brdrnone" in row for row in rows)
+
+    for kind, sign in (("docx", "tblBorders"), ("rtf", "trbrdr")):
+        raw = made(report.page(lines="none"), kind)
+        text = docx_parts(raw)["word/document.xml"] if kind == "docx" else raw.decode()
+        assert sign not in text
+
+
+def test_word_has_no_second_line_below_the_notes_of_a_table():
+    report = tr.Report(groups(90), columns=["x"]).footnote("Note")
+    report = report.page(footnote_place="table")
+    last = docx_parts(made(report, "docx"))["word/document.xml"].split("<w:tr>")[-1]
+    assert '<w:bottom w:val="nil"/>' in last
+    last = made(report, "rtf").decode().split("\\trowd")[-1]
+    assert "\\clbrdrb\\brdrnone" in last
 
 
 def test_rows_per_page_says_that_the_table_goes_on_in_word_too():
@@ -370,7 +426,7 @@ def test_the_table_can_stand_at_the_left():
         x = [min(w["x0"] for w in pdf_words(made(r))[0]) for r in (report, left)]
         assert x[1] < 80 < x[0]
         assert (
-            b'<w:jc w:val="left"/><w:tblLayout'
+            b'<w:jc w:val="left"/><w:tblBorders'
             in docx_parts(made(left, "docx"))["word/document.xml"].encode()
         )
     with pytest.raises(tr.ReportError, match="place="):

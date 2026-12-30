@@ -798,7 +798,8 @@ class Report:
                 ``page_header``. Default: none.
             lines: The horizontal and vertical lines of the table.
 
-                - ``"default"``: above and below the header, and below the table.
+                - ``"default"``: above and below the header, and below the table. A
+                  table that goes on over several pages has the last one on every page.
                 - ``"grid"``: around every cell.
                 - ``"frame"``: around the table.
                 - ``"none"``: no lines.

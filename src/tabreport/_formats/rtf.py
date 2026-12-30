@@ -73,6 +73,11 @@ class _Writer:
             self.font = f"\\f{self.fonts.index(page.font)}"
         self.size = f"{self.font}\\fs{round(page.font_size * 2)}"
         self.row = self.start(row_height(page.font_size))
+        # A line of the whole table stands at the end of each page in Word.
+        closing = table.closing
+        self.closing = f"\\trbrdrb{self.border(closing)}" if closing else ""
+        # What a cell without a line says. "\\brdrnone" would hide that line.
+        self.none = "\\brdrtbl" if closing else "\\brdrnone"
 
     def start(self, height: float) -> str:
         """What every row says first. ``height`` is the least, in points.
@@ -137,7 +142,11 @@ class _Writer:
         for row in table.header:
             if row.kind != "section":
                 out += self.cells(row, header=True)
-        for row in table.body:
+        end = len(table.body) - table.foot
+        for row in table.body[:end]:
+            out += self.cells(row, header=False)
+        self.none = "\\brdrnone"  # No second line below the notes.
+        for row in table.body[end:]:
             out += self.cells(row, header=False)
         for strip in table.strips:
             if out:
@@ -216,7 +225,8 @@ class _Writer:
         if line.text:
             props, inner = self.wrapped(line.text, look)
             text = f"{_ALIGN[look.align or 'left']}{props} {inner}"
-        return self.merged(f"{borders}{self.shade(look)}", text, "\\trhdr")
+        kind = f"\\trhdr{self.closing}"
+        return self.merged(f"{borders}{self.shade(look)}", text, kind)
 
     def merged(self, cell: str, text: str, kind: str = "") -> list[str]:
         """A row with one cell as wide as the table."""
@@ -243,7 +253,7 @@ class _Writer:
     # ---- rows ---------------------------------------------------------------
 
     def cells(self, row: Row, header: bool) -> list[str]:
-        start = "\\trowd\\trhdr" if header else "\\trowd"
+        start = ("\\trowd\\trhdr" if header else "\\trowd") + self.closing
         if row.height is None:
             start += self.row
         else:
@@ -297,8 +307,9 @@ class _Writer:
 
     def cell(self, look: Look) -> tuple[str, str, str]:
         borders = "".join(
-            f"\\clbrdr{side[0]}{self.border(getattr(look, f'border_{side}'))}"
+            f"\\clbrdr{side[0]}{self.border(line) if line else self.none}"
             for side in _SIDES
+            for line in (getattr(look, f"border_{side}"),)
         )
         rest = self.shade(look)
         # Word reads the top padding under the name of the left one, and back.

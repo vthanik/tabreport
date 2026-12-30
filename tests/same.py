@@ -24,6 +24,13 @@ def unnumbered(text: str) -> str:
     return re.sub(r"\b(Table|Listing|Figure) \d+(\.\d+)+", r"\1 0", text)
 
 
+def open_ended(text: str) -> str:
+    """Without the line at the end of each page. R has only that below the last row."""
+    text = re.sub(r"<w:tblBorders><w:bottom [^>]*/></w:tblBorders>", "", text)
+    text = re.sub(r"\\trbrdrb" + BORDER, "", text)
+    return text.replace("\\brdrtbl", "\\brdrnone")
+
+
 def rtf(text: str) -> list[str]:
     """The lines of an RTF file.
 
@@ -34,7 +41,7 @@ def rtf(text: str) -> list[str]:
     - The side margin of a row counts only for text in a cell without its own.
     """
     text = re.sub(r"(?m)^\\cell$", r"\\pard\\plain\\intbl\\fs20\\cell", text)
-    text = re.sub(STAMP, "PROGRAM TIME", text)
+    text = open_ended(re.sub(STAMP, "PROGRAM TIME", text))
     table = re.search(r"\{\\colortbl;(.*?)\}\n", text)
     colors = table[1].split(";") if table else []
     text = text.replace(table[0], "") if table else text
@@ -97,7 +104,7 @@ def _ordered(line: str) -> str:
 
 def word(text: str) -> list[str]:
     """The elements of a part of a Word file, without what says nothing."""
-    text = re.sub(STAMP, "PROGRAM TIME", text)
+    text = open_ended(re.sub(STAMP, "PROGRAM TIME", text))
     text = text.replace(' w:space="0"', "").replace("<w:rPr></w:rPr>", "")
     text = re.sub(r'<w:szCs w:val="\d+"/>', "", text)  # For Arabic and Hebrew only.
     text = text.replace('w:color="auto"', 'w:color="212529"')

@@ -174,7 +174,7 @@ def lay_out(table: Table) -> Layout:
         parts = _placed(table, _height(first), room, least)
         return Layout(first, later, ((),), notes, start, top, page_top, foot, parts)
     body = _spans(_nested(table, edges, least))
-    pages = _closed(_pages(body, room))
+    pages = _closed(_pages(body, room), table.closing)
     return Layout(first, later, pages, notes, start, top, page_top, foot)
 
 
@@ -414,22 +414,30 @@ def _pages(rows: Sequence[Band], room: float) -> list[tuple[Band, ...]]:
     return pages
 
 
-def _closed(pages: Sequence[tuple[Band, ...]]) -> tuple[tuple[Band, ...], ...]:
-    """A line between two rows stands on both pages if the page ends there."""
+def _closed(
+    pages: Sequence[tuple[Band, ...]], closing: Border | None
+) -> tuple[tuple[Band, ...], ...]:
+    """Every page ends with the line that is below the table.
+
+    Without one, a line between two rows stands on both pages if the page ends there.
+    """
     out = []
     for rows, after in zip(pages, (*pages[1:], None), strict=True):
-        if after and len(rows[-1].boxes) == len(after[0].boxes):
+        if after:
+            last, below = rows[-1], after[0]
+            lines = [closing] * len(last.boxes)
+            if closing is None and len(last.boxes) == len(below.boxes):
+                lines = [box.look.border_top for box in below.boxes]
             boxes = tuple(
                 replace(
                     box,
                     look=replace(
-                        box.look,
-                        border_bottom=box.look.border_bottom or below.look.border_top,
+                        box.look, border_bottom=box.look.border_bottom or line
                     ),
                 )
-                for box, below in zip(rows[-1].boxes, after[0].boxes, strict=True)
+                for box, line in zip(last.boxes, lines, strict=True)
             )
-            rows = (*rows[:-1], replace(rows[-1], boxes=boxes))
+            rows = (*rows[:-1], replace(last, boxes=boxes))
         out.append(rows)
     return tuple(out)
 

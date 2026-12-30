@@ -39,7 +39,7 @@ brackets](placeholders.md) explains all such words.
 ## A table that is too long
 
 It goes on over several pages by itself. Titles, column headers and notes are printed on
-every page. `keep_together=` names a column: rows with the same value in it stay on one page. In
+every page, and every page ends with the bottom line of the table. `keep_together=` names a column: rows with the same value in it stay on one page. In
 this example it is `soc`, which holds the class of each row. `continuation=` marks the pages after
 the first.
 
@@ -138,9 +138,9 @@ a class, or its last row, never stands alone on a page. `keep_rows=[3, 2]` is sh
 
 ## A set number of rows
 
-`rows_per_page=` starts a new page after so many rows of your data. Every page then ends with
-the bottom line of the table, also in Word. Together with `keep_together=`, a page has *at
-most* so many rows, and a group that does not fit moves to the next page.
+`rows_per_page=` starts a new page after so many rows of your data. Together with
+`keep_together=`, a page has *at most* so many rows, and a group that does not fit moves to
+the next page.
 
 ```{.python .pages}
 (
