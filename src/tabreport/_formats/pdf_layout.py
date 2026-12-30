@@ -362,7 +362,7 @@ def _ruled(bands: Sequence[Band], before: Band | None = None) -> list[Band]:
 
     The line below ``before``, the header, is part of the header.
     """
-    out = []
+    out: list[Band] = []
     for band in bands:
         line = _thick(band, "top")
         if before:
