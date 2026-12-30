@@ -30,12 +30,17 @@ def open_ended(text: str) -> str:
     Every page ends with a line; R had only that below the last row. A row in RTF is as
     high as its text; R gives it a least height. The line after a table is 1 pt high.
     In RTF, no row runs over two pages, and Word does not squeeze the spaces of a line.
+    The line above the notes has 3 pt below it, and not an empty line.
     """
     thin = r"(?:\\f\d+)?(?:\\sl-20\\slmult0)?\\fs\d+\\par"
     text = re.sub(r"(\\row\n)\\pard\\plain" + thin, r"\1", text)
     exact = r'<w:spacing w:line="20" w:lineRule="exact"/>'
     text = re.sub(rf"<w:p><w:pPr>{exact}</w:pPr></w:p>(?=<w:sectPr>)", "", text)
     text = re.sub(rf"(?<=</w:tbl><w:p><w:pPr>){exact}", "", text)
+    text = re.sub(exact.replace("20", "60"), "", text).replace(
+        "<w:p><w:pPr></w:pPr></w:p>", "<w:p/>"
+    )
+    text = text.replace("\\sl-60\\slmult0", "")
     text = re.sub(r"(\\trq[lcr])\\trrh\d+", r"\1", text)
     text = text.replace("\\trkeep", "").replace("\\jexpand", "")
     text = re.sub(r"<w:tblBorders><w:bottom [^>]*/></w:tblBorders>", "", text)

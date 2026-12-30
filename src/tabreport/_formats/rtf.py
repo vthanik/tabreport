@@ -241,7 +241,13 @@ class _Writer:
 
     def rule(self, border: Border | None) -> list[str]:
         """A line beside the notes, as wide as the table and not as the page."""
-        return self.merged(f"\\clbrdrt{self.border(border)}", "") if border else []
+        if border is None:
+            return []
+        start = "\\pard\\plain\\intbl"
+        return [  # 3 pt to the letters, as in a PDF.
+            line.replace(start, f"{start}\\sl-60\\slmult0")
+            for line in self.merged(f"\\clbrdrt{self.border(border)}", "")
+        ]
 
     def note(self, line: Line) -> str:
         look = line.look

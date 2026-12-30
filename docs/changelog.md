@@ -12,6 +12,10 @@ What is new in the version that you install from GitHub. The newest change is at
 - **The same with padding.** With `padding=` or `row_height=`, the three files could still end their pages at
   different rows. The space above and below one cell now counts for its whole row in the PDF, as in Word, and a
   row height includes the padding in all three.
+- **The same with lines.** Word makes a table higher by the width of each line, and the PDF did not. With a line
+  below every row, or thick lines, the PDF put more rows on a page than Word.
+- **No empty line between the notes and the line above them.** Word and RTF files had one with
+  `.style(part="footnote", border_top="1pt solid")`.
 - **A row stays on one page in RTF.** A row with several lines could start on one page and end on the next.
 - **RTF breaks lines where Word and PDF files do.** Word squeezed the spaces and put one word more on a line.
 - **No empty last page in Word.** A table that filled the page exactly got one, because Word wants a line after

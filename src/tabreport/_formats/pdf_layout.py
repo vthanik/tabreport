@@ -138,6 +138,10 @@ def lay_out(table: Table) -> Layout:
     if table.continuation and not lines:
         lines = [Line(())]
 
+    space = max(
+        (c.look.pad_top or 0.0 for r in table.body[:1] for c in r.cells), default=0
+    )
+
     def head(goes_on: bool) -> tuple[Band, ...]:
         rows = list(lines)
         if goes_on and table.continuation:
@@ -152,7 +156,13 @@ def lay_out(table: Table) -> Layout:
             for row in rows
         ]
         done += [row for row in table.header if row.kind != "section"]
-        return tuple(_spans([_band(row, edges, table, least) for row in done]))
+        bands = _ruled(_spans([_band(row, edges, table, least) for row in done]))
+        if not bands:
+            return ()
+        # Word lets the line below the header run into the space above the first row.
+        line = max(0.0, _thick(bands[-1], "bottom") - space)
+        last = _raised(bands[-1], 0.0, line)
+        return (*bands[:-1], last)
 
     first, later = head(table.panel > 0), head(True)
     top, right, bottom, left = (m / 20 for m in page.margin_twips)
@@ -168,12 +178,12 @@ def lay_out(table: Table) -> Layout:
     if count:
         top = max(top, page_top + _height(page_edge(table, table.page_header)))
     foot = _height(page_edge(table, table.page_footer))
-    # Word wants a line after the table, which is 1 pt high.
-    room = height - top - bottom - foot - _height((*later, *notes)) - 1
+    room = height - top - bottom - foot - _height((*later, *notes))
+    room -= _width(table.closing)
     if table.strips:
         parts = _placed(table, _height(first), room, least)
         return Layout(first, later, ((),), notes, start, top, page_top, foot, parts)
-    body = _spans(_nested(table, edges, least))
+    body = _ruled(_spans(_nested(table, edges, least)), later[-1] if later else None)
     pages = _closed(_pages(body, room), table.closing)
     return Layout(first, later, pages, notes, start, top, page_top, foot)
 
@@ -247,7 +257,7 @@ def _notes(table: Table, start: float, width: float) -> tuple[Band, ...]:
             return []
         look = Look(border_top=border)
         box = Box(look, start, start + width, start, start, 0.0, 0.0, ())
-        return [Band((box,), _RULE)]
+        return [Band((box,), _RULE + _width(border))]
 
     return (
         *[text(Line(()))] * table.gaps.notes_above,
@@ -321,6 +331,47 @@ def _spans(bands: list[Band]) -> list[Band]:
             for k in range(i, last + 1):
                 bands[k] = _inside(bands[k], box, k == i, k == last)
     return bands
+
+
+def _width(border: Border | None) -> float:
+    """What a line takes from the height of the page. Two lines have a gap between."""
+    if border is None:
+        return 0.0
+    return border.width * (3 if border.style == "double" else 1)
+
+
+def _thick(band: Band, side: str) -> float:
+    return max(
+        (_width(getattr(box.look, f"border_{side}")) for box in band.boxes), default=0.0
+    )
+
+
+def _raised(band: Band, top: float, bottom: float = 0.0) -> Band:
+    if not top and not bottom:
+        return band
+    boxes = tuple(
+        replace(box, pad_top=box.pad_top + top, pad_bottom=box.pad_bottom + bottom)
+        for box in band.boxes
+    )
+    first = _raised(band.first, top, bottom) if band.first else None
+    return replace(band, boxes=boxes, height=band.height + top + bottom, first=first)
+
+
+def _ruled(bands: Sequence[Band], before: Band | None = None) -> list[Band]:
+    """Give each row the width of the line above it, as Word does.
+
+    The line below ``before``, the header, is part of the header.
+    """
+    out = []
+    for band in bands:
+        line = _thick(band, "top")
+        if before:
+            line = max(line, _thick(before, "bottom"))
+        if before and not out:
+            line -= _thick(before, "bottom")
+        out.append(_raised(band, line))
+        before = band
+    return out
 
 
 def _inside(band: Band, over: Box, first: bool, last: bool) -> Band:

@@ -391,13 +391,14 @@ class _Writer:
         if border is None:
             return ""
         width = sum(self.widths)
+        air = _THIN.replace('"20"', '"60"')  # 3 pt to the letters, as in a PDF.
         return (
             f'<w:tbl><w:tblPr><w:tblW w:w="{width}" w:type="dxa"/>'
             f'<w:jc w:val="{self.table.place}"/><w:tblLayout w:type="fixed"/>'
             "</w:tblPr>"
             f'<w:tblGrid><w:gridCol w:w="{width}"/></w:tblGrid><w:tr><w:tc><w:tcPr>'
             f'<w:tcW w:w="{width}" w:type="dxa"/><w:tcBorders><w:top w:space="0" '
-            f"{_border(border)}/></w:tcBorders></w:tcPr><w:p/></w:tc></w:tr></w:tbl>"
+            f"{_border(border)}/></w:tcBorders></w:tcPr>{air}</w:tc></w:tr></w:tbl>"
         )
 
     def band(self, band: Band, side: str) -> str:

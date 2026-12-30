@@ -656,7 +656,8 @@ def test_the_padding_of_one_cell_counts_for_its_row():
     plain = tops(report)
     padded = tops(report.style(columns="b", padding={"top": 8, "bottom": 4}))
     first = padded["row1"]
-    assert first == pytest.approx(plain["row1"] + 8, abs=0.05)
+    # The line below the header, 0.5 pt, runs into the 8.
+    assert first == pytest.approx(plain["row1"] + 7.5, abs=0.05)
     assert padded["x"] == pytest.approx(first, abs=0.05)
     assert padded["longer"] == pytest.approx(first, abs=0.05)
     # 1 pt of the 4 stands below the text of the padded cell alone, as in Word.
@@ -700,3 +701,51 @@ def test_a_word_has_a_little_more_room_than_it_needs(full):
     grid = re.findall(r'<w:gridCol w:w="(\d+)"', xml["word/document.xml"])
     # Nine letters of 5.4 pt, the space at both sides, and 1 pt.
     assert int(grid[1]) == pytest.approx(20 * (9 * 5.4 + 10.8 + 1), abs=2)
+
+
+def test_a_line_between_rows_takes_its_width_from_the_page():
+    # Word makes a table higher by the width of each line, and the PDF did not.
+    report = tr.Report(groups(40), columns=["x"])
+
+    def tops(one):
+        words = pdf_words(made(one))[0]
+        return [w["top"] for w in words if w["text"].startswith("row")]
+
+    plain = tops(report)
+    lines = tops(report.style(border_bottom="3pt solid"))
+    high = plain[1] - plain[0]
+    assert lines[1] - lines[0] == pytest.approx(high + 3, abs=0.05)
+    assert len(lines) < len(plain)
+
+
+def test_a_thick_line_below_the_header_moves_the_rows_down():
+    report = tr.Report(groups(3), columns=["x"])
+    thick = report.style(part="header", border_bottom="3pt solid")
+    first = [
+        next(w["top"] for w in pdf_words(made(one))[0] if w["text"].startswith("row"))
+        for one in (report, thick)
+    ]
+    assert first[1] - first[0] == pytest.approx(2.5, abs=0.05)
+
+
+def test_the_line_above_the_notes_is_no_empty_line_in_word():
+    # Word drew the line as a row as high as a line of text.
+    report = tr.Report(groups(3), columns=["x"]).footnote("A note.")
+    report = report.style(part="footnote", border_top="1pt solid")
+    parts = docx_parts(made(report, "docx"))
+    foot = next(parts[name] for name in parts if "footer" in name)
+    row = re.search(r"</w:tcPr>(.*?)</w:tc>", foot)[1]
+    assert '<w:spacing w:line="60" w:lineRule="exact"/>' in row
+    text = made(report, "rtf").decode("ascii")
+    assert "\\intbl\\sl-60\\slmult0" in text
+
+
+def test_the_line_below_the_header_runs_into_the_space_above_the_first_row():
+    # In Word it does, so that the PDF gives this space only once.
+    report = tr.Report(groups(3), columns=["x"]).style(padding={"top": 4})
+    thick = report.style(part="header", border_bottom="3pt solid")
+    first = [
+        next(w["top"] for w in pdf_words(made(one))[0] if w["text"].startswith("row"))
+        for one in (report, thick)
+    ]
+    assert first[1] == pytest.approx(first[0], abs=0.05)
