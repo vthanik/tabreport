@@ -133,6 +133,22 @@ def test_numbers_stand_in_line_though_the_1_is_narrow(fonts, made):
     assert own.face.hmetrics[own.face.charToGlyph[ord("1")]] == (819, 0)
 
 
+def test_arial_does_not_take_a_font_that_the_program_registered(monkeypatch, made):
+    metrics = pdf_fonts.pdfmetrics
+    monkeypatch.setattr(pdf_fonts, "_FACES", {})
+    monkeypatch.setattr(metrics, "_fonts", dict(metrics._fonts))
+    monkeypatch.setattr(metrics, "_dynFaceNames", {})
+    path, place = pdf_fonts._find("sans")[0]
+    own = pdf_fonts.TTFont("own", str(path), subfontIndex=place)
+    # The same inner name, but another version of the font with other widths.
+    own.face.charWidths = {code: 2000 for code in own.face.charWidths}
+    metrics.registerFont(own)
+    raw = made(tr.Report(NUMBERS).page(font="Arial", font_size=10), "pdf")
+    with pdfplumber.open(io.BytesIO(raw)) as file:
+        ones = [c for c in file.pages[0].chars if c["text"] == "1"]
+    assert {round(c["width"], 1) for c in ones} == {5.6}
+
+
 def test_numbers_stand_in_line_without_a_space_as_wide_as_a_digit(fonts, made):
     # Calibri has a space of 226 and digits of 507.
     fonts("No Figure", figure=False, space=200)

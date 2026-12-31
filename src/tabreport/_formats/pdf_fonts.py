@@ -214,12 +214,9 @@ def _load(kind: str, bold: bool, italic: bool) -> Face:
     except TTFError as error:
         raise ReportError(f"Cannot read the font {path}: {error}") from error
     digit = 0.0 if ours else _even(font.face)
-    if ours:
-        pdfmetrics.registerFont(font)
-    else:
-        # registerFont() shares a font with everybody who has one of the same inner
-        # name. Ours has other digits, so it must stay apart.
-        pdfmetrics._fonts[name] = font
+    # registerFont() shares a font with everybody who has one of the same inner name.
+    # Ours can have other widths, so it must stay apart.
+    pdfmetrics._fonts[name] = font
     known = font.face.charWidths
     widths = {code: known[code] for code in font.face.charToGlyph if code in known}
     if ours:

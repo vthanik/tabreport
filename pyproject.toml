@@ -44,7 +44,6 @@ packages = ["src/tabreport"]
 
 [tool.ruff]
 line-length = 88
-extend-exclude = ["tests/great_tables", "docs/great_tables"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "N", "D", "B", "UP", "SIM", "RUF"]

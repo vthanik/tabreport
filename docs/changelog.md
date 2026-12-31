@@ -4,6 +4,8 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **Arial in a PDF is always the right Arial.** When your program had registered another version of the font with
+  `reportlab`, the PDF took the widths of that one, and lines started in the wrong place.
 - **Plots in a PDF are sharp at any size.** A plot of matplotlib, seaborn or plotnine is drawn as lines and letters,
   not as a picture, so you can enlarge it, search its texts and copy them. A plot with more than 40,000 shapes, such
   as a map with many points, stays a picture with 300 dots per inch.
