@@ -80,4 +80,4 @@ def _plain(text: str) -> str:
     """Without the marks of Markdown."""
     text = re.sub(r"!?\[([^\]]*)\](\([^)]*\)|\{[^}]*\})?", r"\1", text)
     text = re.sub(r"<[^>]+>|\*\*|(?<!`)`(?!`)", "", text)
-    return " ".join(text.split())
+    return re.sub(r":$", ".", " ".join(text.split()))
