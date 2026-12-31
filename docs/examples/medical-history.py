@@ -26,20 +26,19 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
-            "term": "System organ class\n  Preferred term",
+    tr.Report(data, row_labels="term", indent="level")
+    .title("Table 14.1.6", "Medical History", "Safety Population")
+    .row_labels("System organ class\n  Preferred term")
+    .column_headings(
+        {
             "placebo": "Placebo",
             "drug_50": "Drug 50",
             "drug_100": "Drug 100",
             "Total": "Total",
         },
+        n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72, "Total": 254},
     )
-    .title("Table 14.1.6", "Medical History", "Safety Population")
-    .style(columns="term", indent_by="level")
-    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254})
-    .style(rows={"level": 0}, bold=True)
+    .cells(rows={"level": 0}, bold=True)
 )
 
 report.save(

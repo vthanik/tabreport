@@ -1,0 +1,216 @@
+"""Read whatever ``Report()`` is given: a data frame, a figure, a table of a package."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, replace
+from typing import TYPE_CHECKING, Any, Protocol
+
+from . import _figure
+from ._conditions import nearest
+from ._errors import InputError
+from ._frame import Frame, from_rows, is_frame
+from ._great_tables import Styled, from_great_tables
+from ._look import LookSteps
+from ._table import Source
+from ._theme import Step
+from ._words import names
+
+if TYPE_CHECKING:
+    from ._report import Report
+
+
+class SupportsReport(Protocol):
+    """An object of any package that says itself how it is printed.
+
+    ``__tabreport__()`` returns a dictionary. Its keys are the arguments of ``Report``
+    and the names of its steps, such as ``{"data": frame, "row_labels": "term",
+    "title": ["Table 2"]}``.
+    """
+
+    def __tabreport__(self) -> Mapping[str, Any]: ...
+
+
+@dataclass(frozen=True, slots=True)
+class Several:
+    """Reports one after another in one file."""
+
+    reports: tuple[Report, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class OnePage:
+    """The parts of one page: rows from the top, with the parts of each row."""
+
+    rows: tuple[tuple[Report, ...], ...]
+
+
+Given = Source | Styled | _figure.Figure | Several | OnePage
+Read = tuple[Given, tuple[Step, ...]]
+
+TABLE = ("row_labels", "indent", "sections", "pages")
+PICTURE = ("width", "height", "align", "alt")
+"""The arguments of ``Report()``."""
+
+
+def read(given: Any, words: Mapping[str, Any]) -> Read:
+    """What ``given`` holds, and the steps that it brings with it."""
+    from ._report import Report
+
+    said = {name: value for name, value in words.items() if value is not None}
+    if isinstance(given, Report):
+        return _with(given._given, said), given._steps
+    if tells(given):
+        return _told(given, said)
+    return _with(_plain(given), said), ()
+
+
+def tells(given: Any) -> bool:
+    """Does it say itself how it is printed?"""
+    # Of the type, because a pandas data frame can have a column of any name.
+    return hasattr(type(given), "__tabreport__")
+
+
+def _told(given: Any, said: Mapping[str, Any]) -> Read:
+    where = f"__tabreport__() of {type(given).__name__!r}"
+    out = type(given).__tabreport__(given)
+    if not isinstance(out, Mapping):
+        raise InputError(
+            f'{where} must give a dictionary, such as {{"data": frame, "row_labels": '
+            f'"term"}}, not {type(out).__name__!r}.'
+        )
+    told = dict(out)
+    data = told.pop("data", given)
+    own = {k: told.pop(k) for k in (*TABLE, *PICTURE) if k in told}
+    numbers, steps = told.pop("numbers", None), told.pop("steps", ())
+    # An object that says something about itself can still be the thing to draw.
+    alone = data is given
+    held, first = (_plain(data), ()) if alone else read(data, {})
+    if isinstance(held, _figure.Figure):
+        held = replace(held, source=given)
+    held = _with(held, {**own, **said})
+    if numbers is not None:
+        if not isinstance(held, Source):
+            raise InputError(f"{where}: numbers are only for a data frame.")
+        held = replace(held, numbers=tuple(numbers))
+        held.check()
+    more = [_as_step(name, value, where) for name, value in told.items()]
+    more += [_checked(one, where) for one in steps]
+    return held, (*first, *more)
+
+
+_LINES = ("title", "add_footnote", "borders")
+_FIRST = {
+    "column_headings": "headings",
+    "section_headings": "place",
+    "blank_lines": "after",
+    "texts": "changes",
+    "theme": "theme",
+    "precision": "format",
+}
+"""The word that a plain value of a step stands for."""
+
+
+def _as_step(name: str, value: Any, where: str) -> Step:
+    """A key of ``__tabreport__()`` that is the name of a step."""
+    if not hasattr(LookSteps, name) or name.startswith("_"):
+        known = [one for one in dir(LookSteps) if one[0] != "_"]
+        raise InputError(
+            f"{where} has the key {name!r}, which is no argument and no step of "
+            f"Report. {nearest(name, [*TABLE, *PICTURE, *known])}"
+        )
+    if name in _LINES:
+        many = isinstance(value, list | tuple)
+        return _checked((name, tuple(value) if many else (value,), {}), where)
+    if name in ("column_headings", "texts") or not isinstance(value, Mapping):
+        return _checked((name, (), {_FIRST.get(name, name): value}), where)
+    return _checked((name, (), dict(value)), where)
+
+
+class _Checker(LookSteps):
+    """Runs a step only for its checks."""
+
+    __slots__ = ("made",)
+
+    def _add_look(
+        self, name: str, args: tuple[Any, ...], words: dict[str, Any]
+    ) -> _Checker:
+        self.made = Step(name, args, words)
+        return self
+
+
+def _checked(one: Any, where: str) -> Step:
+    try:
+        name, args, words = one
+        checker = _Checker()
+        getattr(checker, name)(*args, **words)
+    except InputError as error:
+        raise InputError(f"{where}: {error}") from error
+    return checker.made
+
+
+# ---- things that say nothing about themselves -------------------------------
+
+
+def _plain(given: Any) -> Given:
+    from ._report import Report
+
+    if type(given).__module__.split(".")[0] == "great_tables":
+        return from_great_tables(given)
+    if isinstance(given, list | tuple):
+        if not given:
+            raise InputError("Report(): the list is empty.")
+        if all(isinstance(one, Mapping) for one in given):
+            return Source(Frame(from_rows(given)))
+        return Several(tuple(Report(one) for one in given))
+    if isinstance(given, str) and given.lstrip().startswith("<"):
+        raise InputError(
+            "Report(): this text looks like HTML. If it is a table, write "
+            "tr.html(text)."
+        )
+    # A plot of plotnine can be asked for its data too, so plots come first.
+    if _figure.is_plot(given) or not is_frame(given):
+        return _figure.Figure(_figure.as_plot(given))
+    return Source(Frame(given))
+
+
+def _with(held: Given, said: Mapping[str, Any]) -> Given:
+    """With the arguments of ``Report()``, if this kind of thing has them."""
+    if not said:
+        return held
+    if isinstance(held, Source):
+        if wrong := [name for name in said if name in PICTURE]:
+            table = wrong[0] in ("width", "align")
+            more = f" For a table write .page({wrong[0]}=...)." if table else ""
+            raise InputError(f"Report(): {wrong[0]}= is for a picture.{more}")
+        new: dict[str, Any] = {
+            name: names(value, f"Report(): {name}=")
+            if name in ("sections", "pages")
+            else value
+            for name, value in said.items()
+        }
+        held = replace(held, **new)
+        held.check()
+        return held
+    if isinstance(held, _figure.Figure):
+        if wrong := [name for name in said if name in TABLE]:
+            raise InputError(
+                f"Report(): {wrong[0]}= is for a data frame, and this is a picture."
+            )
+        return _figure.sized(held, said)
+    what = "a great_tables table" if isinstance(held, Styled) else "a list of reports"
+    raise InputError(
+        f"Report(): {next(iter(said))}= is for a data frame or a picture, and this is "
+        f"{what}."
+    )
+
+
+def rows_of_page(parts: Sequence[Any]) -> tuple[tuple[Any, ...], ...]:
+    """The parts of ``one_page()``. A list inside the list stands side by side."""
+
+    def is_list(one: Any) -> bool:
+        many = isinstance(one, list | tuple) and not tells(one)
+        return many and not all(isinstance(x, Mapping) for x in one)
+
+    rows = [tuple(one) if is_list(one) else (one,) for one in parts]
+    return tuple(rows) if is_list(parts) else ()

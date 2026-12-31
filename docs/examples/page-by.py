@@ -1,7 +1,7 @@
 """One page for each group
 
-`.split_by()` starts a new page for each value of a column and prints that value above
-the header. `show_n=` gives each section its own number of subjects.
+`pages="sex"` starts a new page for each value of a column and prints that value above
+the column headings. A number in `n=` says first which page it is for.
 """
 
 import pandas as pd
@@ -30,27 +30,30 @@ data = pd.DataFrame(
     ],
 )  # fmt: skip
 
+subjects = {
+    ("F", "Placebo"): 53,
+    ("F", "Drug 50"): 55,
+    ("F", "Drug 100"): 35,
+    ("F", "Total"): 143,
+    ("M", "Placebo"): 33,
+    ("M", "Drug 50"): 41,
+    ("M", "Drug 100"): 37,
+    ("M", "Total"): 111,
+}
+
 report = (
-    tr.Report(
-        data,
-        columns={
-            "stat_label": "Visit\n  Statistic",
+    tr.Report(data, row_labels="stat_label", sections="visit", pages="sex")
+    .title("Table 14.3.5.3", "Systolic Blood Pressure by Sex", "Safety Population")
+    .row_labels("Visit\n  Statistic")
+    .column_headings(
+        {
+            "sex": "Sex",
             "placebo": "Placebo",
             "drug_50": "Drug 50",
             "drug_100": "Drug 100",
             "Total": "Total",
         },
-    )
-    .title("Table 14.3.5.3", "Systolic Blood Pressure by Sex", "Safety Population")
-    .groups("visit")
-    .show_n({}, text="(N={n})")
-    .split_by(
-        "sex",
-        label="Sex: {sex}",
-        show_n={
-            "F": {"placebo": 53, "drug_50": 55, "drug_100": 35, "Total": 143},
-            "M": {"placebo": 33, "drug_50": 41, "drug_100": 37, "Total": 111},
-        },
+        n=subjects,
     )
 )
 

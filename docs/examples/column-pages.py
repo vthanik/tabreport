@@ -1,8 +1,8 @@
 """Choose the columns of each page
 
 A listing with many columns reads better when the columns that belong together are on one
-page. `panels=` takes the columns of each page, and `repeat_columns=` those that are printed
-on all of them. The records are made up for this example.
+page. `column_groups=` takes the columns of each page, and `repeat_columns=` those that are
+printed on all of them. The records are made up for this example.
 """
 
 import pandas as pd
@@ -22,9 +22,10 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
+    tr.Report(data)
+    .title("Listing 16.2.4.1", "Subjects and Treatment", "Safety Population")
+    .column_headings(
+        {
             "subject": "Subject",
             "arm": "Arm",
             "age": "Age\n(years)",
@@ -35,17 +36,18 @@ report = (
             "last": "Last dose",
             "days": "Days on\ntreatment",
             "why": "Reason for\nend of treatment",
-        },
+        }
     )
-    .title("Listing 16.2.4.1", "Subjects and Treatment", "Safety Population")
-    .style(columns="weight", format=".1f")
-    .page(
+    .precision(".1f", columns="weight")
+    .page_breaks(
         repeat_columns=["subject", "arm"],
-        panels=[["age", "sex", "race", "weight"], ["first", "last", "days", "why"]],
-        continuation="(continued)",
-        page_header={"right": "Page {page} of {npages}"},
-        full_width=True,
+        column_groups=[
+            ["age", "sex", "race", "weight"],
+            ["first", "last", "days", "why"],
+        ],
     )
+    .page_header(right="Page {page} of {pages}")
+    .page(width="100%")
 )
 
 report.save(

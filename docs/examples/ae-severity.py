@@ -25,49 +25,34 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
-            "term": "System organ class\n  Preferred term",
-            "placebo_mild": "Mild",
-            "placebo_moderate": "Moderate",
-            "placebo_severe": "Severe",
-            "drug_50_mild": "Mild",
-            "drug_50_moderate": "Moderate",
-            "drug_50_severe": "Severe",
-            "drug_100_mild": "Mild",
-            "drug_100_moderate": "Moderate",
-            "drug_100_severe": "Severe",
-        },
-    )
+    tr.Report(data, row_labels="term", indent="level")
     .title(
         "Table 14.3.1.3",
         "Adverse Events by System Organ Class, Preferred Term and Worst Severity",
         "Safety Population",
     )
-    .style(columns="term", indent_by="level")
-    .style(
-        columns=[
-            "placebo_mild",
-            "placebo_moderate",
-            "placebo_severe",
-            "drug_50_mild",
-            "drug_50_moderate",
-            "drug_50_severe",
-            "drug_100_mild",
-            "drug_100_moderate",
-            "drug_100_severe",
-        ],
-        align="decimal",
-    )
-    .spanners(
+    .row_labels("System organ class\n  Preferred term")
+    .column_headings(
         {
-            "Placebo\nN=86": ["placebo_mild", "placebo_moderate", "placebo_severe"],
-            "Drug 50\nN=96": ["drug_50_mild", "drug_50_moderate", "drug_50_severe"],
-            "Drug 100\nN=72": ["drug_100_mild", "drug_100_moderate", "drug_100_severe"],
-        }
+            "Placebo": {
+                "placebo_mild": "Mild",
+                "placebo_moderate": "Moderate",
+                "placebo_severe": "Severe",
+            },
+            "Drug 50": {
+                "drug_50_mild": "Mild",
+                "drug_50_moderate": "Moderate",
+                "drug_50_severe": "Severe",
+            },
+            "Drug 100": {
+                "drug_100_mild": "Mild",
+                "drug_100_moderate": "Moderate",
+                "drug_100_severe": "Severe",
+            },
+        },
+        n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72},
     )
-    .page(orientation="landscape", font_size=8)
+    .page(fontsize=8)
 )
 
 report.save(

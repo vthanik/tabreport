@@ -1,0 +1,156 @@
+"""The look of a whole table: ``"clinical"``, ``"journal"``, or one of your own."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Any, Literal, NamedTuple
+
+from ._conditions import nearest
+from ._errors import InputError
+from ._look import Steps
+from ._measure import generic, named
+from ._words import step, text
+
+if TYPE_CHECKING:
+    from typing import Self
+
+BASES = ("clinical", "journal")
+
+
+class Step(NamedTuple):
+    """One step, as it was written down."""
+
+    name: str
+    args: tuple[Any, ...]
+    words: dict[str, Any]
+
+
+class Theme(Steps):
+    """Create a look that many tables can use.
+
+    A theme has the steps of a report that say how something looks. What belongs to
+    one table, such as the lines of a title or the rows of ``cells()``, has no place in
+    it.
+
+    Args:
+        base: The theme to start from: ``"clinical"`` or ``"journal"``.
+
+    Raises:
+        ReportError: If there is no theme with this name.
+
+    Examples:
+        >>> import pandas as pd
+        >>> import tabreport as tr
+        >>> age = pd.DataFrame({"stat": ["n", "Mean"], "drug": ["90", "63.3"]})
+        >>> ours = (
+        ...     tr.Theme()
+        ...     .font("Arial", fontsize=8)
+        ...     .title(align="left")
+        ...     .page_header(right="Page {page} of {pages}")
+        ... )
+        >>> report = tr.Report(age, row_labels="stat").theme(ours)
+        >>> report.save("table-1.docx")
+    """
+
+    __slots__ = ("base", "steps")
+
+    def __init__(self, base: Literal["clinical", "journal"] = "clinical") -> None:
+        if base not in BASES:
+            raise InputError(f"Theme(): there is no theme {base!r}. Use {_KNOWN}.")
+        self.base = base
+        self.steps: tuple[Step, ...] = ()
+
+    def _add_look(
+        self, name: str, args: tuple[Any, ...], words: dict[str, Any]
+    ) -> Self:
+        for what, message in _NOT_HERE:
+            if what(name, args, words):
+                raise InputError(f"Theme(): {message}")
+        new = object.__new__(type(self))
+        new.base = self.base
+        new.steps = (*self.steps, Step(name, args, words))
+        return new
+
+    @step
+    def font(self, name: str | None = None, *, fontsize: float | None = None) -> Self:
+        """Set the font of all text.
+
+        Args:
+            name: A font of this computer, by the name that it has in Word. A PDF file
+                holds the font, and a Word file only names it.
+            fontsize: Size of the text in points.
+
+        Returns:
+            A new theme with this font.
+
+        Raises:
+            ReportError: If this computer does not have the font.
+
+        Examples:
+            >>> import tabreport as tr
+            >>> age = tr.data.demographics()
+            >>> ours = tr.Theme("journal").font("Arial", fontsize=8)
+            >>> report = tr.Report(age, row_labels="stat_label", sections="variable")
+            >>> report.theme(ours).save("table-1.pdf")
+        """
+        if name is not None:
+            text(name, "font():")
+            check_font(name)
+        return self
+
+    def __repr__(self) -> str:
+        steps = "".join(f"\n    .{one.name}(...)" for one in self.steps)
+        return f"Theme({self.base!r}){steps}"
+
+
+_KNOWN = '"clinical", "journal" or your own tr.Theme()'
+Rule = Callable[[str, tuple[Any, ...], dict[str, Any]], bool]
+_NOT_HERE: tuple[tuple[Rule, str], ...] = (
+    (
+        lambda name, args, words: name == "title" and bool(args),
+        "the lines of a title belong to one table: tr.Report(data).title(...).",
+    ),
+    (
+        lambda name, args, words: name == "add_footnote" and bool(args),
+        "a footnote belongs to one table: tr.Report(data).add_footnote(...).",
+    ),
+    (
+        lambda name, args, words: "headings" in words or "heading" in words,
+        "headings belong to one table: tr.Report(data).column_headings(...).",
+    ),
+    (
+        lambda name, args, words: name == "column_headings" and "n" in words,
+        "the number of subjects belongs to one table: .column_headings(n=...).",
+    ),
+    (
+        lambda name, args, words: any(
+            word in words
+            for word in (
+                "rows", "columns", "sections", "when", "text", "after",
+                "column_groups", "repeat_columns",
+            )
+        )
+        or isinstance(words.get("place"), dict)
+        or (name == "page_breaks" and not isinstance(words["keep_together"], bool)),
+        "rows and columns belong to one table. Write this step on the report.",
+    ),
+)  # fmt: skip
+
+
+def check_font(name: str) -> None:
+    """Stop at a font that this computer does not have."""
+    from ._formats.pdf_fonts import installed
+
+    if generic(name) or installed(named(name)):
+        return
+    raise InputError(
+        f"font(): this computer has no font {name!r}. Write the name that Word shows, "
+        "or use 'Courier New', 'Arial' or 'Times New Roman', which always work."
+    )
+
+
+def check_theme(theme: Any) -> None:
+    if isinstance(theme, Theme) or theme in BASES:
+        return
+    hint = nearest(theme, BASES) if isinstance(theme, str) else f"Use {_KNOWN}."
+    raise InputError(f"theme(): {theme!r} is not a theme. {hint}")

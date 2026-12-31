@@ -36,7 +36,7 @@ _BORDER = {
     "double": "\\brdrdb",
     "dashdot": "\\brdrdashd",
 }
-_FIELDS = {"page": "PAGE", "npages": "NUMPAGES"}
+_FIELDS = {"page": "PAGE", "pages": "NUMPAGES"}
 _TURN = {90: "\\cltxbtlr", 270: "\\cltxtbrl"}
 _OFF = {"bold": "\\b0", "italic": "\\i0", "strike": "\\strike0"}
 _OFF |= {"underline": "\\ulnone"}
@@ -135,7 +135,7 @@ class _Writer:
     def rows(self) -> list[str]:
         """The titles, the header and the body, or the parts of a page."""
         table, out = self.table, []
-        for line in above(table, continued=True):
+        for line in above(table, table.panel > 0):
             if isinstance(line, Row):
                 out += self.cells(line, header=True)
             else:

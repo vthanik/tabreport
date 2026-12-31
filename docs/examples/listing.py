@@ -21,9 +21,11 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
+    tr.Report(data, sections=["subject", "arm"])
+    .title("Listing 16.2.7.1", "Adverse Events", "Safety Population")
+    .section_headings("column")
+    .column_headings(
+        {
             "subject": "Subject",
             "arm": "Arm",
             "term": "Preferred term",
@@ -31,13 +33,11 @@ report = (
             "end": "End",
             "severity": "Severity",
             "related": "Related",
-        },
+        }
     )
-    .title("Listing 16.2.7.1", "Adverse Events", "Safety Population")
-    .footnote("Sorted by subject and start date.")
-    .style(columns="end", missing="Ongoing")
-    .groups("subject", "arm", display="column")
-    .page(orientation="landscape", full_width=True)
+    .cells(columns="end", when="missing", text="Ongoing")
+    .add_footnote("Sorted by subject and start date.")
+    .page(width="100%")
 )
 
 report.save("listing.pdf", "listing.docx", "listing.rtf", "listing.xlsx", "listing.md")

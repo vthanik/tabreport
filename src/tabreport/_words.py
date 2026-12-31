@@ -1,0 +1,372 @@
+"""Check the words of a step at once, before anything is known about the data."""
+
+from __future__ import annotations
+
+import functools
+import inspect
+import re
+from collections.abc import Callable, Mapping, Sequence
+from typing import Any, TypeVar, cast
+
+from ._colors import as_hex
+from ._conditions import check_when, nearest
+from ._errors import InputError
+
+F = TypeVar("F", bound=Callable[..., Any])
+
+RIGHT = {
+    "title": '.title("Table 1", "Adverse events")',
+    "add_footnote": '.add_footnote("Safety population.")',
+    "page_header": '.page_header(left="Protocol ABC", right="Page {page} of {pages}")',
+    "page_footer": '.page_footer(left="{program}", right="{datetime}")',
+    "column_headings": '.column_headings({"placebo": "Placebo"}, n=safety)',
+    "row_labels": '.row_labels("Preferred term")',
+    "section_headings": '.section_headings("column")',
+    "cells": '.cells(rows="Rash", bold=True)',
+    "borders": '.borders("below headings", linewidth=1)',
+    "blank_lines": '.blank_lines(after="VISIT")',
+    "texts": '.texts({"(continued)": "(cont.)"})',
+    "precision": '.precision(".1f", columns="mean")',
+    "theme": '.theme("journal")',
+    "page": '.page(orientation="portrait", fontsize=8)',
+    "page_breaks": ".page_breaks(keep_together=True)",
+    "font": '.font("Arial", fontsize=8)',
+    "save": '.save("table.docx")',
+}
+"""One right line for each step, for the errors."""
+_THEME = 'the font belongs to the theme: .theme(tr.Theme().font("Arial"))'
+MEANT = {
+    "font_size": "write fontsize=8",
+    "size": "write fontsize=8",
+    "font": _THEME,
+    "font_family": _THEME,
+    "fontfamily": _THEME,
+    "fontweight": "write bold=True",
+    "weight": "write bold=True",
+    "fontstyle": "write italic=True",
+    "colour": "write color=",
+    "fill": "write background=",
+    "bg": "write background=",
+    "hide": "write visible=False",
+    "lw": "write linewidth=",
+    "ls": "write linestyle=",
+    "font_name": _THEME,
+    "titles": 'write .title("Table 1", "Adverse events")',
+    "footnotes": 'write .add_footnote("Safety population.")',
+    "spanners": 'write .column_headings({"Drug": {"drug_mild": "Mild"}})',
+    "groups": "write sections=",
+    "group_by": "write sections=",
+    "split_by": "write pages=",
+    "page_by": "write pages=",
+    "by": "write pages=",
+    "indent_by": 'write tr.Report(data, indent="level")',
+    "rowname_col": "write row_labels=",
+    "groupname_col": "write sections=",
+    "dpi": 'write .save("figure.png", dpi=600)',
+    "missing": 'write .cells(when="missing", text="NE")',
+    "format": 'write .precision(".1f", columns=)',
+    "spanner": "a heading over several columns is a name in columns=",
+    "part": "each part of a table has a step of its own, such as .title(bold=False)",
+}
+"""Words that people know from elsewhere."""
+
+
+WRONG = {
+    "footnote": "add_footnote",
+    "footnotes": "add_footnote",
+    "add_note": "add_footnote",
+    "note": "add_footnote",
+    "add_footnotes": "add_footnote",
+    "header": "column_headings",
+    "columns": "column_headings",
+    "cols": "column_headings",
+    "labels": "column_headings",
+    "show_n": "column_headings",
+    "add_n": "column_headings",
+    "titles": "title",
+    "add_title": "title",
+    "caption": "title",
+    "style": "cells",
+    "format": "precision",
+    "digits": "precision",
+    "fmt": "precision",
+    "border": "borders",
+    "lines": "borders",
+    "footer": "page_footer",
+    "to_docx": "save",
+    "write": "save",
+    "export": "save",
+}
+"""Steps as people write them who know another package, and ours."""
+_OVER = (
+    "a heading over several columns is a dictionary in the dictionary: "
+    '.column_headings({"Drug": {"drug_mild": "Mild"}})'
+)
+SAID = {
+    "spanner": _OVER,
+    "spanners": _OVER,
+    "add_spanner": _OVER,
+    "split_by": 'say it where the report is made: tr.Report(data, pages="SEX")',
+    "page_by": 'say it where the report is made: tr.Report(data, pages="SEX")',
+    "pages": 'say it where the report is made: tr.Report(data, pages="SEX")',
+    "groups": 'say it where the report is made: tr.Report(data, sections="VISIT")',
+    "group_by": 'say it where the report is made: tr.Report(data, sections="VISIT")',
+    "sections": 'say it where the report is made: tr.Report(data, sections="VISIT")',
+    "section": "the label of a page comes by itself from pages=",
+    "font": 'write .theme(tr.Theme().font("Arial"))',
+    "to_gt": "write .to_great_tables()",
+    "gt": "write .to_great_tables()",
+    "add_p": "a report calculates nothing: make the p-values before",
+    "add_comparison": "a report calculates nothing: compare the groups before",
+    "add_overall": "a report calculates nothing: make this column before",
+}
+
+
+class WrongStepError(InputError, AttributeError):
+    """There is no step with this name."""
+
+
+def wrong_step(name: str, known: Sequence[str]) -> WrongStepError:
+    """The error for a step that does not exist. It shows the right line."""
+    if name in SAID:
+        return WrongStepError(f"There is no step .{name}(): {SAID[name]}.")
+    if name in WRONG:
+        return WrongStepError(
+            f"There is no step .{name}(). Write {RIGHT[WRONG[name]]}."
+        )
+    return WrongStepError(f"There is no step .{name}(). {nearest(name, known)}")
+
+
+def known_word(step: str, word: str, words: Sequence[str]) -> InputError:
+    """The error for a word that the step does not have."""
+    if step == "Report" and word == "columns":
+        return InputError(
+            'Report(): there is no columns=, write .column_headings({"placebo": '
+            '"Placebo"}). It names the columns and says which are printed.'
+        )
+    hint = MEANT.get(word)
+    if hint is None or (hint.startswith("write ") and hint[6:].split("=")[0] == word):
+        return InputError(f"{step}(): there is no {word}=. {nearest(word, words)}")
+    return InputError(f"{step}(): there is no {word}=, {hint}.")
+
+
+def _all_known(name: str, said: Mapping[str, Any], words: Sequence[str]) -> None:
+    for word in said:
+        if word not in words:
+            raise known_word(name, word, words)
+
+
+def only_known(name: str) -> Callable[[F], F]:
+    """Stop at a word that the function does not have, and say which one is meant."""
+
+    def wrap(function: F) -> F:
+        words = list(inspect.signature(function).parameters)
+
+        @functools.wraps(function)
+        def call(*args: Any, **said: Any) -> Any:
+            _all_known(name, said, words)
+            return function(*args, **said)
+
+        return cast(F, call)
+
+    return wrap
+
+
+def step(function: F) -> F:
+    """Check the words of a step by their names, and write the step down.
+
+    The body of the function holds only the checks that no other step has.
+    """
+    name = function.__name__
+    named = list(inspect.signature(function).parameters.values())[1:]
+    many = any(one.kind is one.VAR_POSITIONAL for one in named)
+    places = [one.name for one in named if one.kind is one.POSITIONAL_OR_KEYWORD]
+    words = [
+        one.name
+        for one in named
+        if one.kind in (one.POSITIONAL_OR_KEYWORD, one.KEYWORD_ONLY)
+    ]
+    # precision() takes the name of any statistic.
+    free = any(one.kind is one.VAR_KEYWORD for one in named)
+
+    @functools.wraps(function)
+    def call(self: Any, *args: Any, **said: Any) -> Any:
+        if not free:
+            _all_known(name, said, words)
+        if not many:
+            if len(args) > len(places):
+                raise InputError(
+                    f"{name}(): write the names of the words, such as {RIGHT[name]}."
+                )
+            said, args = {**dict(zip(places, args, strict=False)), **said}, ()
+        said = {
+            word: copied(value) for word, value in said.items() if value is not None
+        }
+        args = tuple(map(copied, args))
+        if not args and not said:
+            raise InputError(
+                f"{name}() says nothing. Write, for example, {RIGHT[name]}."
+            )
+        for word, value in said.items():
+            if check := CHECKS.get(f"{name}.{word}") or CHECKS.get(word):
+                check(value, f"{name}(): {word}=")
+        function(self, *args, **said)
+        return self._add_look(name, args, said)
+
+    return cast(F, call)
+
+
+def copied(value: Any) -> Any:
+    """Lists and dictionaries as they are now. A later change does no harm."""
+    if type(value) is dict:
+        return {key: copied(one) for key, one in value.items()}
+    return [copied(one) for one in value] if type(value) is list else value
+
+
+# ---- one check for each word ------------------------------------------------
+
+
+def one_of(*allowed: str) -> Callable[[Any, str], None]:
+    def check(value: Any, where: str) -> None:
+        if value not in allowed:
+            raise InputError(
+                f"{where} must be one of {', '.join(map(repr, allowed))}, "
+                f"not {value!r}."
+            )
+
+    return check
+
+
+def yes_or_no(value: Any, where: str) -> None:
+    if not isinstance(value, bool):
+        raise InputError(f"{where} must be True or False, not {value!r}.")
+
+
+def is_number(value: Any) -> bool:
+    return isinstance(value, int | float) and not isinstance(value, bool)
+
+
+def above_zero(value: Any, where: str) -> None:
+    if not is_number(value) or not 0 < value < float("inf"):
+        raise InputError(f"{where} must be a number above 0, not {value!r}.")
+
+
+def _colour(value: Any, where: str) -> None:
+    try:
+        as_hex(value)
+    except InputError as error:
+        raise InputError(f"{where} {error}") from None
+
+
+def text(value: Any, where: str) -> None:
+    if not isinstance(value, str):
+        raise InputError(f"{where} takes text, not {value!r}.")
+
+
+_WIDTH = re.compile(r"\s*(\d+(?:\.\d+)?|\.\d+)\s*(%|mm|cm|in|pt)\s*")
+_INCHES = {"in": 1.0, "mm": 1 / 25.4, "cm": 1 / 2.54, "pt": 1 / 72}
+
+
+def as_width(value: Any, where: str = "width=") -> float | str:
+    """Inches, or a share of the page such as ``"40%"``."""
+    if is_number(value) and 0 < value < float("inf"):
+        return float(value)
+    found = _WIDTH.fullmatch(value) if isinstance(value, str) else None
+    if not found or not float(found[1]):
+        raise InputError(
+            f"{where} is a number of inches, or text such as '89mm', '3.5in' or "
+            f"'100%', not {value!r}."
+        )
+    size = float(found[1])
+    return f"{size:g}%" if found[2] == "%" else size * _INCHES[found[2]]
+
+
+def names(value: Any, where: str) -> tuple[str, ...]:
+    """One name, or a list of names."""
+    many = (value,) if isinstance(value, str) else value
+    if not isinstance(many, list | tuple) or not many:
+        raise InputError(f"{where} takes a name or a list of names, not {value!r}.")
+    for one in many:
+        if not isinstance(one, str):
+            raise InputError(f"{where} takes names in quotes, not {one!r}.")
+    return tuple(many)
+
+
+def _rows(value: Any, where: str) -> None:
+    if isinstance(value, Mapping):
+        if not value:
+            raise InputError(f'{where} is empty. Write {{"SEX": "F"}}.')
+        names(list(value), where)
+        return
+    if callable(value) or not isinstance(value, str | list | tuple):
+        raise InputError(
+            f'{where} takes the printed text of a row, such as "Rash", or a '
+            f'dictionary, such as {{"SEX": "F"}}, not {type(value).__name__!r}.'
+        )
+    names(value, where)
+
+
+def _when(value: Any, where: str) -> None:
+    check_when(value, where.partition(":")[0])
+
+
+def _together(value: Any, where: str) -> None:
+    if not isinstance(value, bool):
+        names(value, where)
+
+
+def _groups(value: Any, where: str) -> None:
+    good = isinstance(value, list | tuple) and all(
+        isinstance(one, list | tuple) and one for one in value
+    )
+    if not good or not value:
+        raise InputError(
+            f"{where} takes a list of columns for each page: "
+            f'[["placebo", "low"], ["high", "total"]], not {value!r}.'
+        )
+    for one in value:
+        names(one, where)
+
+
+def as_margins(value: Any, where: str) -> tuple[float, float, float, float]:
+    """One number of inches for all sides, or top, right, bottom and left."""
+    four = (value,) * 4 if is_number(value) else value
+    good = isinstance(four, list | tuple) and len(four) == 4
+    if not good or not all(is_number(one) and one >= 0 for one in four):
+        raise InputError(
+            f"{where} is one number of inches, or four: top, right, bottom, left."
+        )
+    top, right, bottom, left = map(float, four)
+    return top, right, bottom, left
+
+
+def _n_text(value: Any, where: str) -> None:
+    text(value, where)
+    rest = value.replace("{{", "").replace("}}", "").replace("{n}", "")
+    if "{n}" not in value or "{" in rest or "}" in rest:
+        raise InputError(f'{where} needs {{n}}, and no other bracket: "(N={{n}})".')
+
+
+SIDES = ("left", "center", "right")
+CHECKS: Mapping[str, Callable[[Any, str], object]] = {
+    **dict.fromkeys(("bold", "italic", "underline", "visible", "wrap"), yes_or_no),
+    "color": _colour,
+    "background": _colour,
+    "fontsize": above_zero,
+    "align": one_of(*SIDES),
+    "cells.align": one_of(*SIDES, "decimal"),
+    "valign": one_of("top", "middle", "bottom"),
+    "width": as_width,
+    "columns": names,
+    "sections": names,
+    "after": names,
+    "rows": _rows,
+    "when": _when,
+    "n_text": _n_text,
+    "size": one_of("letter", "a4"),
+    "orientation": one_of("landscape", "portrait"),
+    "margins": as_margins,
+    "keep_together": _together,
+    "column_groups": _groups,
+    "repeat_columns": names,
+}

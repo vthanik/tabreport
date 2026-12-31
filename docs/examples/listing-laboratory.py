@@ -55,9 +55,12 @@ data.loc[numbers["value"] < numbers["low"], "flag"] = "Low"
 data.loc[numbers["value"] > numbers["high"], "flag"] = "High"
 
 report = (
-    tr.Report(
-        data,
-        columns={
+    tr.Report(data, sections=["subject", "arm"], pages="test")
+    .title("Listing 16.2.8.1", "Laboratory Values", "Safety Population")
+    .section_headings("column")
+    .column_headings(
+        {
+            "test": "",
             "subject": "Subject",
             "arm": "Treatment",
             "visit": "Visit",
@@ -65,17 +68,13 @@ report = (
             "day": "Study\nday",
             "value": "Result",
             "flag": "Flag",
-            "low": "Low",
-            "high": "High",
-        },
+            "Normal range": {"low": "Low", "high": "High"},
+        }
     )
-    .title("Listing 16.2.8.1", "Laboratory Values", "Safety Population")
-    .footnote("Flag: below (Low) or above (High) the normal range.")
-    .spanners({"Normal range": ["low", "high"]})
-    .groups("subject", "arm", display="column", blank_line=True)
-    .split_by("test", label="{test}")
-    .style(columns="flag", bold=True)
-    .page(keep_together="subject", full_width=True)
+    .add_footnote("Flag: below (Low) or above (High) the normal range.")
+    .cells(columns="flag", bold=True)
+    .page_breaks(keep_together=True)
+    .page(width="100%")
 )
 
 report.save(

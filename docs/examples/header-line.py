@@ -1,9 +1,9 @@
-"""One line under the column headers
+"""One line under the column headings
 
-Some companies print a table with a single line, under the column headers.
+Some companies print a table with a single line, under the column headings.
 
 A house style is a function that takes a report and gives it back. Write it once, and
-put it into every table with `.pipe()`. `{page}`, `{npages}`, `{program}` and
+put it into every table with `.pipe()`. `{page}`, `{pages}`, `{program}` and
 `{datetime}` are filled in when the file is made.
 """
 
@@ -13,45 +13,36 @@ data = tr.data.demographics()
 
 
 def one_line(report):
-    """A house style: one line under the column headers and nothing in bold."""
+    """A house style: one line under the column headings and nothing in bold."""
     return (
-        report.page(
-            lines={"top": "none", "bottom": "none"},
-            spacing={"footnote": (1, 0)},
-            page_header={
-                "left": ["Protocol: ABC-123", "Population: Safety"],
-                "right": ["Page {page} of {npages}", "Data as of: 01JAN2026"],
-            },
-            page_footer={"left": "{program} {datetime}"},
+        report.borders("above headings", "below table", visible=False)
+        .title(bold=False)
+        .column_headings(bold=False)
+        .section_headings(bold=False)
+        .page_header(
+            left=["Protocol: ABC-123", "Population: Safety"],
+            right=["Page {page} of {pages}", "Data as of: 01JAN2026"],
         )
-        .style(part="title", bold=False)
-        .style(part="header", bold=False)
-        .style(part="group", bold=False)
+        .page_footer(left="{program} {datetime}")
     )
 
 
 report = (
-    tr.Report(
-        data,
-        columns={
-            "stat_label": "",
-            "placebo": "Placebo",
-            "drug_50": "Drug 50",
-            "drug_100": "Drug 100",
-            "Total": "Total",
-        },
-    )
+    tr.Report(data, row_labels="stat_label", sections="variable")
     .pipe(one_line)
     .title("Table 14.1.12", "Summary of Demographic Characteristics")
-    .footnote(
+    .column_headings(
+        {
+            "placebo": "Placebo",
+            "Active treatment": {"drug_50": "Drug 50", "drug_100": "Drug 100"},
+            "Total": "Total",
+        },
+        n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72, "Total": 254},
+    )
+    .add_footnote(
         "Note: Percentages are based on the number of subjects in each arm.",
         "Note: SD = standard deviation.",
     )
-    .show_n(
-        {"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254}, text="(N={n})"
-    )
-    .spanners({"Active treatment": ["drug_50", "drug_100"]})
-    .groups("variable")
 )
 
 report.save(

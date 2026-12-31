@@ -34,7 +34,6 @@ from ._model import (
 )
 from ._nesting import blanks, continued, parents, words
 from ._picture import drawn
-from ._resolve import together
 from ._settings import Settings
 from ._text import line
 
@@ -145,27 +144,22 @@ def lay_out(source: Styled, says: Settings, screen: bool = False) -> tuple[Table
     if screen:
         return _Sheet(html, says, start).tables([range(html.count)], room, screen)
 
-    # A list of columns is only for a data frame, which `page()` checks.
-    asked = says.panels if isinstance(says.panels, int) else 1
-    count = asked
-    if count == 1:
-        scale = start
-        while True:
-            sheet = _Sheet(html, says, scale)
-            need = sum(sheet.least) / room
-            if need <= 1 + 1e-9:
-                if scale < start:
-                    warn(
-                        f"The table is too wide for the page, so it is "
-                        f"{100 * (1 - scale / start):.0f}% smaller."
-                    )
-                return sheet.tables([range(html.count)], room)
-            if scale <= lowest:
-                break
-            scale = max(lowest, min(scale / need, scale - 0.02 * start))
-        count = 2
+    scale = start
+    while True:
+        sheet = _Sheet(html, says, scale)
+        need = sum(sheet.least) / room
+        if need <= 1 + 1e-9:
+            if scale < start:
+                warn(
+                    f"The table is too wide for the page, so it is "
+                    f"{100 * (1 - scale / start):.0f}% smaller."
+                )
+            return sheet.tables([range(html.count)], room)
+        if scale <= lowest:
+            break
+        scale = max(lowest, min(scale / need, scale - 0.02 * start))
     stub = _stub(html)
-    count = min(count, max(1, html.count - stub))
+    count = min(2, max(1, html.count - stub))
     small = _Sheet(html, says, lowest)
     while count < html.count - stub and not small.fits(small.parts(stub, count), room):
         count += 1
@@ -174,11 +168,10 @@ def lay_out(source: Styled, says: Settings, screen: bool = False) -> tuple[Table
         parts = sheet.parts(stub, count)
         if sheet.fits(parts, room):
             break
-    if asked < 2:
-        warn(
-            f"The table is too wide for the page, so its columns are on {count} pages, "
-            f"with the first on each."
-        )
+    warn(
+        f"The table is too wide for the page, so its columns are on {count} pages, "
+        f"with the first on each."
+    )
     return sheet.tables(parts, room)
 
 
@@ -394,14 +387,14 @@ class _Sheet:
     ) -> tuple[Table, ...]:
         says = self.says
         look = Look(bold=True, align="center")
-        titles = tuple(Line(line(t, "The title"), look) for t in says.titles)
+        titles = tuple(Line(line(t, "title()"), look) for t in says.titles)
         base = Table(
             page=self.page,
             widths=(),
             titles=titles,
             page_header=bands(says.page_header, "page_header", PLAIN),
             page_footer=bands(says.page_footer, "page_footer", PLAIN),
-            continuation=says.continuation,
+            continued=says.continued,
             place=says.place or self.html.place,
         )
         out = []
@@ -410,19 +403,15 @@ class _Sheet:
             made = list(self.rows(part, widths))
             head = tuple(row for tag, row in made if tag == "thead")
             body = [row for tag, row in made if tag == "tbody"]
-            if says.keep_together:
+            if says.blocks is not None:
                 body = self.grouped(body)
             body = self.nested(body)
             foot = [row for tag, row in made if tag == "tfoot"]
             own = Look(align="left", pad_top=2.0, pad_left=0.0, pad_right=0.0)
-            first, last = (
-                [
-                    Row((Cell(line(note, "The footnote"), own, len(part)),), height=0.0)
-                    for note in notes
-                ]
-                for notes in (says.first_notes, (*says.notes, *says.last_notes))
-            )
-            foot = [*first, *foot, *last]
+            foot += [
+                Row((Cell(line(note, "add_footnote()"), own, len(part)),), height=0.0)
+                for note in (*says.notes, *says.last_notes)
+            ]
             body = body or [Row((Cell((), PLAIN, len(part)),), height=0.0)]
             if foot:
                 # Notes are never alone on a page.
@@ -446,9 +435,8 @@ class _Sheet:
         starts = [i for i, row in enumerate(source) if _begins(row)]
         out = list(body)
         for start, stop in pairwise([*starts, len(source)]):
-            kept = together(stop - start, self.says.keep_rows)
-            for i, keep in enumerate(kept, start):
-                out[i] = replace(out[i], keep=keep or out[i].keep)
+            for i in range(start, stop - 1):
+                out[i] = replace(out[i], keep=True)
         return out
 
     def nested(self, body: Sequence[Row]) -> list[Row]:
@@ -459,9 +447,7 @@ class _Sheet:
             named = "gt_group_heading_row" in row.classes and row.cells[0].runs
             new = i if named else None
             group.append(new if _begins(row) or not i else group[-1])
-        more = words(self.says, any(one is not None for one in group))
-        if more is None:
-            return list(body)
+        more = words(self.says)
         above = parents(list(map(_depth, source)), list(map(_begins, source)))
         out = []
         for i, one in enumerate(body):

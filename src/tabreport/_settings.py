@@ -1,17 +1,19 @@
-"""What the steps of a report have said, before any of it is worked out."""
+"""What a report has been told, worked out on its data, before it is laid out."""
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping
-from dataclasses import dataclass, field
+from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import dataclass, field, replace
 from typing import Any, Literal, cast
 
-from ._frame import Mask
+from ._conditions import Mask
 from ._lines import DEFAULT
 from ._model import Align, Border, Page
 
-COLUMN_ONLY = ("width", "wrap", "indent_by", "align_by", "format", "missing")
+COLUMN_ONLY = ("width", "wrap")
 """Settings of `Style` that are for whole columns."""
+AROUND = ("title", "footnote", "page_header", "page_footer")
+"""The parts that a figure has too."""
 
 Part = Literal[
     "body",
@@ -23,22 +25,23 @@ Part = Literal[
     "footnote",
     "page_header",
     "page_footer",
-    "table",
 ]
+Path = tuple[str, ...]
+"""The texts of a heading and of those above it, from the top."""
 
 
 @dataclass(frozen=True, slots=True)
 class Style:
-    """One ``.style()`` step. ``settings`` holds only what the user named."""
+    """How some cells look. ``settings`` holds only what was said."""
 
     settings: Mapping[str, Any]
     columns: tuple[str, ...] | None = None
     rows: Mask | tuple[int, ...] | None = None
-    """For a title or footnote, the numbers of its lines."""
+    """For a title, the numbers of its lines."""
     cells: Mapping[str, Mask] | None = None
     part: Part = "body"
-    labels: tuple[str, ...] = ()
-    """The headings that ``spanner=`` names."""
+    paths: tuple[Path, ...] = ()
+    """The headings over several columns that are meant."""
 
     def hits(self, column: str) -> Mask | bool:
         if self.cells is not None:
@@ -56,15 +59,21 @@ class Note:
     part: Part
     columns: tuple[str, ...] | None = None
     rows: Mask | None = None
-    labels: tuple[str, ...] = ()
+    paths: tuple[Path, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
 class Spanner:
     """A heading over columns, or over other headings."""
 
-    label: str
+    path: Path
     parts: tuple[str | Spanner, ...]
+    n: tuple[str, ...] = ()
+    """The line with the number of subjects, for each page."""
+
+    @property
+    def label(self) -> str:
+        return self.path[-1]
 
     def columns(self) -> Iterator[str]:
         for part in self.parts:
@@ -75,90 +84,90 @@ class Spanner:
 
 
 @dataclass(frozen=True, slots=True)
-class Split:
-    """One section for each value of a column."""
+class Leaf:
+    """The rows that start on a page of their own."""
 
-    column: str
-    label: str
-    show_n: Mapping[Any, Mapping[str, Any]] = field(default_factory=dict)
-    note: str | None = None
-
-
-AROUND = ("title", "footnote", "page_header", "page_footer")
-"""The parts that a figure has too."""
-SPACING = {
-    "title": (1, 1),
-    "header": (0, 0),
-    "body": (0, 0),
-    "section": (1, 1),
-    "footnote": (0, 0),
-}
-"""Empty lines above and below each part, if the user says nothing."""
+    rows: tuple[int, ...]
+    label: str = ""
+    """The line above the column headings, such as ``Sex: F``."""
+    values: Mapping[str, str] = field(default_factory=dict)
+    """The values of the page columns, for ``{SEX}`` in a title or a file name."""
 
 
 @dataclass(frozen=True, slots=True)
 class Settings:
-    """Everything the steps of a report have said so far."""
+    """Everything that the layout must know."""
 
-    columns: tuple[tuple[str, str], ...]
+    columns: tuple[tuple[str, str], ...] = ()
+    """The columns that are printed, from left to right, with their headings."""
+    texts: Mapping[str, list[str]] = field(default_factory=dict)
+    """The printed text of every row, for each column that is printed or a section."""
+    sides: Mapping[str, str] = field(default_factory=dict)
+    """How each column stands if the user says nothing."""
+    n: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+    """The line with the number of subjects of a column, for each page."""
+    spanners: tuple[Spanner, ...] = ()
+    headed: bool = True
+    """Are the headings printed?"""
+    leaves: tuple[Leaf, ...] = (Leaf(()),)
+    indent: tuple[int, ...] | None = None
+    groups: tuple[str, ...] = ()
+    """The section columns, from the outer to the inner one."""
+    in_column: frozenset[str] = frozenset()
+    """Those that print their values in a column of their own."""
+    unseen: frozenset[str] = frozenset()
+    """Those whose values are not printed."""
+    apart: frozenset[int] = frozenset()
+    """The rows of the data with an empty line above them."""
+    blocks: tuple[int, ...] | None = None
+    """For each row, the block that a page break should not divide."""
     titles: tuple[str, ...] = ()
     notes: tuple[str, ...] = ()
-    first_notes: tuple[str, ...] = ()
     last_notes: tuple[str, ...] = ()
-    """Notes below those with a mark."""
-    own_notes: tuple[str, ...] = ()
-    """Notes on a page of their own."""
+    """Notes below those with a mark: the abbreviations."""
     marked: tuple[Note, ...] = ()
-    show_n: Mapping[str, Any] = field(default_factory=dict)
-    show_n_text: str = "N={n}"
-    groups: tuple[str, ...] = ()
-    display: Literal["row", "column", "repeat"] = "row"
-    blank_line: bool | tuple[str, ...] = True
-    """``True``: between all groups. Names: only between the groups of these columns."""
-    spanners: tuple[Spanner, ...] = ()
-    split: Split | None = None
-    section: str | None = None
-    """The section line of a table that is one section."""
     styles: tuple[Style, ...] = ()
     page: Page = field(default_factory=Page)
     basic_fonts: bool = False
     """For RTF: only Arial, Times New Roman and Courier New."""
     page_header: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
     page_footer: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
-    keep_together: tuple[str, ...] | Literal[True] = ()
-    keep_rows: tuple[int, int] | None = None
-    """Rows of a block before and after a page break in it. None: no break in it."""
-    rows_per_page: int | None = None
-    continuation: str = ""
-    repeat_groups: bool | str | None = None
-    """The headings of a group again on the next page, or the words after them. None:
-    if the table has rows for its groups."""
-    view: int | Literal["all"] | None = None
-    """The rows of a page on the screen. None: pages only for a long table."""
-    panels: int | tuple[tuple[str, ...], ...] = 1
-    """How many sets of columns, or the columns of each."""
+    continued: str = "(continued)"
+    panels: tuple[tuple[str, ...], ...] = ()
+    """The columns of each page. Empty: as many as fit."""
     repeat_columns: tuple[str, ...] | None = None
     lines: Mapping[str, Border] = field(default_factory=lambda: DEFAULT)
-    spacing: Mapping[str, tuple[int, int]] = field(default_factory=lambda: SPACING)
-    stripe: tuple[str | None, str | None] = (None, None)
-    full_width: bool = False
+    width: float | str | None = None
+    """Of the table: inches, or a share of the text width such as ``"100%"``."""
     place: Align | None = None
-    row_height: float | None = None
-    decimal_mark: str | None = None
-    footnote_marks: Literal["letters", "numbers", "symbols"] = "letters"
     footnote_place: Literal["page", "table"] = "page"
     """Below what the notes stand. On a screen there is only the table."""
-    empty_text: str = "No data available to report"
+    empty_text: str = "No data"
     numbers: Literal["decimal", "center"] = "decimal"
     """How columns of numbers stand if the user says nothing."""
 
     @property
     def headings(self) -> tuple[str, ...]:
-        """The columns whose values are printed as rows above their group."""
-        return self.groups if self.display == "row" else ()
+        """The sections whose values are printed as rows above their rows."""
+        hidden = self.in_column | self.unseen
+        return tuple(name for name in self.groups if name not in hidden)
 
     @property
     def shown(self) -> list[str]:
         """The columns that are printed, in order."""
-        hidden = {*self.headings, self.split.column if self.split else None}
-        return [name for name, _ in self.columns if name not in hidden]
+        return [name for name, _ in self.columns]
+
+    def on_pages(self, at: Sequence[int]) -> Settings:
+        """Only these pages, with their numbers of subjects."""
+
+        def some(spanner: Spanner) -> Spanner:
+            parts = tuple(p if isinstance(p, str) else some(p) for p in spanner.parts)
+            n = tuple(spanner.n[i] for i in at) if spanner.n else ()
+            return replace(spanner, parts=parts, n=n)
+
+        return replace(
+            self,
+            leaves=tuple(self.leaves[i] for i in at),
+            n={name: tuple(lines[i] for i in at) for name, lines in self.n.items()},
+            spanners=tuple(map(some, self.spanners)),
+        )

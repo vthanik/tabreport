@@ -48,20 +48,17 @@ class Pages:
         return [part for parts in self.tables for part in parts]
 
 
-def pages(tables: Sequence[Table], size: int | None) -> Pages | None:
-    """The pages, or None if the tables are shown whole.
-
-    ``size`` is what the user said. Each table starts a page.
-    """
+def pages(tables: Sequence[Table]) -> Pages | None:
+    """The pages, or None if the tables are shown whole. Each table starts a page."""
     count = sum(row.kind == "body" for table in tables for row in _rows(table))
-    if size is None and count <= LONG:
+    if count <= LONG:
         return None
     name = f"trp{uuid4().hex[:10]}"
     out: list[tuple[Part, ...]] = []
     number, done = 0, 0
     for table in tables:
         parts = []
-        for start, stop, rows in _cut(_rows(table), size or ROWS):
+        for start, stop, rows in _cut(_rows(table), ROWS):
             number += 1
             parts.append(Part(f"{name}-{number}", start, stop, done + 1, done + rows))
             done += rows

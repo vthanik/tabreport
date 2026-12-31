@@ -19,37 +19,26 @@ data = pd.DataFrame(
     ],
 )  # fmt: skip
 
+subjects = {
+    ("Placebo", "< 65 years"): 14,
+    ("Placebo", "≥ 65 years"): 72,
+    ("Drug 50", "< 65 years"): 8,
+    ("Drug 50", "≥ 65 years"): 88,
+    ("Drug 100", "< 65 years"): 11,
+    ("Drug 100", "≥ 65 years"): 61,
+}
+
 report = (
-    tr.Report(
-        data,
-        columns={
-            "category": "Category",
-            "placebo_lt65": "< 65 years\nN=14",
-            "placebo_ge65": "≥ 65 years\nN=72",
-            "drug_50_lt65": "< 65 years\nN=8",
-            "drug_50_ge65": "≥ 65 years\nN=88",
-            "drug_100_lt65": "< 65 years\nN=11",
-            "drug_100_ge65": "≥ 65 years\nN=61",
-        },
-    )
+    tr.Report(data, row_labels="category")
     .title("Table 14.3.1.6", "Adverse Events by Age Group", "Safety Population")
-    .style(
-        columns=[
-            "placebo_lt65",
-            "placebo_ge65",
-            "drug_50_lt65",
-            "drug_50_ge65",
-            "drug_100_lt65",
-            "drug_100_ge65",
-        ],
-        align="decimal",
-    )
-    .spanners(
+    .row_labels("Category")
+    .column_headings(
         {
-            "Placebo": ["placebo_lt65", "placebo_ge65"],
-            "Drug 50": ["drug_50_lt65", "drug_50_ge65"],
-            "Drug 100": ["drug_100_lt65", "drug_100_ge65"],
-        }
+            "Placebo": {"placebo_lt65": "< 65 years", "placebo_ge65": "≥ 65 years"},
+            "Drug 50": {"drug_50_lt65": "< 65 years", "drug_50_ge65": "≥ 65 years"},
+            "Drug 100": {"drug_100_lt65": "< 65 years", "drug_100_ge65": "≥ 65 years"},
+        },
+        n=subjects,
     )
 )
 

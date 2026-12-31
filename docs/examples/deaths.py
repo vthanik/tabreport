@@ -20,20 +20,19 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
-            "row": "Category\n  Cause of death",
+    tr.Report(data, row_labels="row", indent="level")
+    .title("Table 14.3.2.1", "Summary of Deaths", "Safety Population")
+    .row_labels("Category\n  Cause of death")
+    .column_headings(
+        {
             "placebo": "Placebo",
             "drug_50": "Drug 50",
             "drug_100": "Drug 100",
             "Total": "Total",
         },
+        n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72, "Total": 254},
     )
-    .title("Table 14.3.2.1", "Summary of Deaths", "Safety Population")
-    .style(columns="row", indent_by="level")
-    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254})
-    .style(columns=["placebo", "drug_50", "drug_100", "Total"], width=0.9)
+    .cells(columns=["placebo", "drug_50", "drug_100", "Total"], width=0.9)
 )
 
 report.save("deaths.pdf", "deaths.docx", "deaths.rtf", "deaths.xlsx", "deaths.md")

@@ -60,7 +60,7 @@ _BORDER = {
     "dashdot": "dotDash",
 }
 _VALIGN = {"top": "top", "middle": "center", "bottom": "bottom"}
-_FIELDS = {"page": "PAGE", "npages": "NUMPAGES"}
+_FIELDS = {"page": "PAGE", "pages": "NUMPAGES"}
 # Word wants a paragraph after a table. This one is only 1 pt high.
 _THIN = '<w:p><w:pPr><w:spacing w:line="20" w:lineRule="exact"/></w:pPr></w:p>'
 # The order Word asks for inside <w:rPr>.
@@ -262,7 +262,7 @@ class _Writer:
         grid = "".join(f'<w:gridCol w:w="{w}"/>' for w in self.widths)
         rows = [
             self.row(line, header=True) if isinstance(line, Row) else self.title(line)
-            for line in above(table, continued=True)
+            for line in above(table, table.panel > 0)
         ]
         header = (row for row in table.header if row.kind != "section")
         rows += [self.row(row, header=True) for row in header]

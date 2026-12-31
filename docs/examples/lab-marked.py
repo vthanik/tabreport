@@ -3,8 +3,8 @@
 This table lists the limits that matter for liver safety. Each cell gives the subjects
 above the limit and the subjects tested. The numbers come from the public CDISC pilot study.
 
-`display="column"` prints each test once, in its own column, and leaves the repeats
-blank.
+`.section_headings("column")` prints each test once, in its own column, and leaves the
+repeats blank.
 """
 
 import pandas as pd
@@ -26,23 +26,23 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
+    tr.Report(data, row_labels="criterion", sections="test")
+    .title("Table 14.3.4.4", "Marked Laboratory Abnormalities", "Safety Population")
+    .section_headings("column")
+    .row_labels("Limit")
+    .column_headings(
+        {
             "test": "Lab Test",
-            "criterion": "Limit",
             "placebo": "Placebo",
             "drug_50": "Drug 50",
             "drug_100": "Drug 100",
-        },
+        }
     )
-    .title("Table 14.3.4.4", "Marked Laboratory Abnormalities", "Safety Population")
-    .footnote(
+    .add_footnote(
         "Each cell shows subjects above the limit / subjects with a result after baseline.",
         "ULN = upper limit of normal.",
     )
-    .style(columns=["placebo", "drug_50", "drug_100"], align="center", width=0.9)
-    .groups("test", display="column")
+    .cells(columns=["placebo", "drug_50", "drug_100"], align="center", width=0.9)
 )
 
 report.save(

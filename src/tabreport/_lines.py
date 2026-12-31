@@ -1,30 +1,43 @@
-"""Lines of a table: ``"1pt double navy"`` and the sets such as ``"grid"``."""
+"""The lines of a table: ``"below headings"``, and those around single cells."""
 
 from __future__ import annotations
 
-import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from typing import Any
 
 from ._colors import as_hex
+from ._conditions import nearest
 from ._errors import InputError
 from ._model import GREY, Border
 
 OFF = Border(width=0.0)
-"""A line that a style takes away."""
+"""A line that a step takes away."""
 
 STYLES = ("solid", "dashed", "dotted", "double", "dashdot")
-NAMES = (
-    "top",
-    "header",
-    "bottom",
-    "spanner",
-    "rows",
-    "footnote",
-    "left",
-    "right",
-    "columns",
-)
+WHERE: Mapping[str, tuple[str, ...]] = {
+    "above headings": ("top",),
+    "between headings": ("spanner",),
+    "below headings": ("header",),
+    "between rows": ("rows",),
+    "between columns": ("columns",),
+    "below table": ("bottom",),
+    "above footnotes": ("footnote",),
+    "left": ("left",),
+    "right": ("right",),
+    "around": ("top", "bottom", "left", "right"),
+    # The notes stand at the margin, so a line above them would touch no other line.
+    "all": ("top", "header", "bottom", "spanner", "rows", "left", "right", "columns"),
+}
+"""The lines of a whole table, as a user names them."""
+SIDES: Mapping[str, tuple[str, ...]] = {
+    "above": ("border_top",),
+    "below": ("border_bottom",),
+    "left": ("border_left",),
+    "right": ("border_right",),
+    "around": ("border_top", "border_bottom", "border_left", "border_right"),
+}
+"""The lines of some cells."""
 _INK = Border()
 DEFAULT: Mapping[str, Border] = {
     "top": _INK,
@@ -32,65 +45,59 @@ DEFAULT: Mapping[str, Border] = {
     "bottom": _INK,
     "spanner": Border(color=GREY),
 }
-SETS: Mapping[str, Mapping[str, Border]] = {
-    "default": DEFAULT,
-    # The notes stand at the margin, so a line above them would touch no other line.
-    "grid": {name: _INK for name in NAMES if name != "footnote"},
-    "frame": dict.fromkeys(("top", "bottom", "left", "right"), _INK),
-    "none": {},
-}
 
 
-def as_border(value: object, where: str) -> Border:
-    """``"1pt double navy"`` as a border. What is left out stays as usual."""
-    if value is None or value == "none":
+def check_where(where: Sequence[Any], cells: bool) -> None:
+    """``cells``: the lines of some rows or columns, and not of the whole table."""
+    known = SIDES if cells else WHERE
+    for name in where:
+        if name in known:
+            continue
+        if cells and name in WHERE:
+            raise InputError(
+                f"borders(): {name!r} is a line of the whole table. With rows= or "
+                f"columns=, write one of {', '.join(map(repr, SIDES))}."
+            )
+        if not cells and name in SIDES:
+            raise InputError(
+                f"borders(): {name!r} of what? Add rows= or columns=, or name a line "
+                f"of the table: {', '.join(map(repr, WHERE))}."
+            )
+        raise InputError(
+            f"borders(): there is no line {name!r}. {nearest(name, known)}"
+        )
+
+
+def as_border(words: Mapping[str, Any], old: Border | None = None) -> Border:
+    """``old`` with what ``linestyle=``, ``linewidth=`` and ``color=`` say."""
+    if words.get("visible") is False:
         return OFF
-    said: dict[str, Any] = {}
-    key: str
-    found: object
-    for word in value.split() if isinstance(value, str) else ():
-        if re.fullmatch(r"\d+(\.\d+)?pt", word):
-            key, found = "width", float(word[:-2])
-        elif word in STYLES:
-            key, found = "style", word
-        else:
-            try:
-                key, found = "color", as_hex(word)
-            except InputError:
-                raise InputError(
-                    f"{where}= does not know {word!r}. A line has up to three words: "
-                    f"how thick, such as '1pt', what kind ({', '.join(STYLES)}), and a "
-                    f"colour, such as 'navy' or '#1F4E79'."
-                ) from None
-        if key in said:
-            raise InputError(f"{where}= has two of the same kind in {value!r}.")
-        said[key] = found
-    if not said:
-        raise InputError(
-            f"{where}= is text such as '1pt solid navy', or None for no line, "
-            f"not {value!r}."
-        )
-    return Border(**said) if said.get("width") != 0 else OFF
+    out = old or Border()
+    style, width, color = (words.get(n) for n in ("linestyle", "linewidth", "color"))
+    if style is not None:
+        if style not in STYLES:
+            raise InputError(
+                f"borders(): linestyle={style!r} is not known. {nearest(style, STYLES)}"
+            )
+        out = replace(out, style=style)
+    if width is not None:
+        good = isinstance(width, int | float) and not isinstance(width, bool)
+        if not good or not width > 0:
+            raise InputError(
+                "borders(): linewidth= is the width of the line in points, such as "
+                "0.5. To take a line away, write visible=False."
+            )
+        out = replace(out, width=float(width))
+    return out if color is None else replace(out, color=as_hex(color))
 
 
-def as_lines(value: object, old: Mapping[str, Border]) -> Mapping[str, Border]:
-    """A set by its name, or ``old`` with the lines that a dictionary names."""
-    if value is None:
-        return SETS["none"]
-    if isinstance(value, str) and value in SETS:
-        return SETS[value]
-    if not isinstance(value, Mapping):
-        raise InputError(
-            f"page(): lines= is one of {tuple(SETS)}, or a dictionary such as "
-            f"{{'top': '1pt solid black'}}, not {value!r}."
-        )
-    out = dict(old)
-    for name, line in value.items():
-        if name not in NAMES:
-            raise InputError(f"page(): lines= has no {name!r}. Known are {NAMES}.")
-        out[name] = as_border(line, f"page(): lines[{name!r}]")
-    return without_off(out)
-
-
-def without_off(lines: Mapping[str, Border]) -> Mapping[str, Border]:
-    return {name: line for name, line in lines.items() if line != OFF}
+def changed(
+    lines: Mapping[str, Border], where: Sequence[str], words: Mapping[str, Any]
+) -> Mapping[str, Border]:
+    """The lines of a table after ``borders()``. Without a place, all that it has."""
+    names = [key for name in where for key in WHERE[name]] or list(lines)
+    out = dict(lines)
+    for name in names:
+        # A grid has one kind of line everywhere.
+        out[name] = as_border(words, None if "all" in where else lines.get(name))
+    return {name: line for name, line in out.items() if line != OFF}

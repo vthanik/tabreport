@@ -1,0 +1,252 @@
+"""Work the steps of a report out: they become the `Settings` of its layout."""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field, replace
+from typing import Any
+
+from ._bands import as_band
+from ._colors import as_hex
+from ._errors import InputError
+from ._lines import DEFAULT, changed
+from ._measure import named
+from ._model import Border, Page
+from ._settings import Settings, Style
+from ._theme import Step, Theme
+from ._words import as_margins, as_width
+
+LOOK = {
+    "bold": "bold",
+    "italic": "italic",
+    "underline": "underline",
+    "color": "color",
+    "background": "background",
+    "fontsize": "size",
+    "align": "align",
+    "valign": "valign",
+}
+"""The words of a look, and their names in a `Look`."""
+FIXED = ("(continued)", "No data")
+"""Texts of the package itself, which ``texts()`` can change in every table."""
+
+
+@dataclass(slots=True)
+class Around:
+    """What all kinds of reports have: titles, notes, the paper and the theme."""
+
+    says: Settings = field(default_factory=Settings)
+    notes: list[str] = field(default_factory=list)
+    short: dict[str, str] = field(default_factory=dict)
+    """Short forms and their meanings."""
+    hidden: set[str] = field(default_factory=set)
+    blank: bool = True
+    """Do empty lines stand between blocks, if no step says so?"""
+
+    def change(self, **changes: Any) -> None:
+        self.says = replace(self.says, **changes)
+
+    def style(self, part: Any, words: Mapping[str, Any], **where: Any) -> None:
+        """Lay the look that a step says on a part of the table."""
+        if look := look_of(words):
+            self.change(styles=(*self.says.styles, Style(look, part=part, **where)))
+
+    def hide(self, part: str, words: Mapping[str, Any]) -> None:
+        if "visible" in words:
+            (self.hidden.discard if words["visible"] else self.hidden.add)(part)
+
+
+def look_of(words: Mapping[str, Any]) -> dict[str, Any]:
+    out = {LOOK[word]: value for word, value in words.items() if word in LOOK}
+    for name in ("color", "background"):
+        if name in out:
+            out[name] = as_hex(out[name])
+    return out
+
+
+def in_order(steps: Sequence[Step]) -> tuple[str, list[Step], list[Step]]:
+    """The base of the theme, the steps of the theme, and all other steps."""
+    base = "clinical"
+    own: list[Step] = []
+    rest: list[Step] = []
+    for one in steps:
+        if one.name != "theme":
+            rest.append(one)
+            continue
+        theme = one.words["theme"]
+        is_own = isinstance(theme, Theme)
+        base, own = (theme.base, list(theme.steps)) if is_own else (theme, [])
+    return base, own, rest
+
+
+# ---- steps for every kind of report -----------------------------------------
+
+
+def _title(draft: Around, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
+    if args:
+        draft.change(titles=args)
+    draft.style("title", words)
+    draft.hide("title", words)
+
+
+def _add_footnote(
+    draft: Around, args: tuple[Any, ...], words: Mapping[str, Any]
+) -> None:
+    for one in args:
+        if isinstance(one, Mapping):
+            draft.short.update(one)
+        else:
+            draft.notes.append(one)
+    draft.style("footnote", words)
+    draft.hide("footnote", words)
+
+
+def _band(name: Any) -> Callable[[Around, tuple[Any, ...], Mapping[str, Any]], None]:
+    def apply(draft: Around, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
+        sides = {k: words[k] for k in ("left", "center", "right") if k in words}
+        old = getattr(draft.says, name)
+        draft.change(**{name: {**old, **as_band(sides, f"{name}()")}})
+        draft.style(name, words)
+        draft.hide(name, words)
+
+    return apply
+
+
+def _page(draft: Around, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
+    said = {k: words[k] for k in ("size", "orientation") if k in words}
+    if "margins" in words:
+        said["margins"] = as_margins(words["margins"], "page(): margins=")
+    if "fontsize" in words:
+        said |= {"font_size": float(words["fontsize"]), "screen_size": None}
+    page = replace(draft.says.page, **said)
+    if page.available <= 1:
+        raise InputError("page(): these margins leave no room for the table.")
+    draft.change(page=page)
+    if "width" in words:
+        width = as_width(words["width"], "page(): width=")
+        if isinstance(width, float) and width > page.available + 0.005:
+            raise InputError(
+                f"page(): width={words['width']!r} is more than the "
+                f"{page.available:.2f} in between the margins."
+            )
+        draft.change(width=width)
+    if "align" in words:
+        draft.change(place=words["align"])
+
+
+def _font(draft: Around, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
+    said: dict[str, Any] = {}
+    if "name" in words:
+        said |= {"font": named(words["name"]), "screen_font": None}
+    if "fontsize" in words:
+        said |= {"font_size": float(words["fontsize"]), "screen_size": None}
+    draft.change(page=replace(draft.says.page, **said))
+
+
+def _borders(draft: Around, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
+    draft.change(lines=changed(draft.says.lines, args, words))
+
+
+def _own_texts(draft: Around, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
+    """The texts of the package. Those of a table are changed where it is built."""
+    changes = words["changes"]
+    if "(continued)" in changes:
+        draft.change(continued=changes["(continued)"])
+    if "No data" in changes:
+        draft.change(empty_text=changes["No data"])
+
+
+def _keep(draft: Around, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
+    if set(words) != {"keep_together"} or not isinstance(words["keep_together"], bool):
+        raise InputError(
+            "page_breaks(): a great_tables table can only keep its own groups "
+            "together: keep_together=True."
+        )
+    draft.change(blocks=() if words["keep_together"] else None)
+
+
+Apply = Callable[[Any, tuple[Any, ...], Mapping[str, Any]], None]
+EVERY: Mapping[str, Apply] = {
+    "title": _title,
+    "add_footnote": _add_footnote,
+    "page_header": _band("page_header"),
+    "page_footer": _band("page_footer"),
+    "page": _page,
+    "font": _font,
+    "texts": _own_texts,
+}
+"""The steps of every kind of report."""
+LINES: Mapping[str, Apply] = {**EVERY, "borders": _borders}
+"""The steps of a page with several parts."""
+STYLED: Mapping[str, Apply] = {**EVERY, "page_breaks": _keep}
+"""The steps of a ``great_tables`` table, which has its own look."""
+
+
+def journal(draft: Around) -> None:
+    """Start from the look of tables in journal articles."""
+    line = Border(color="#000000")
+    draft.blank = False
+    draft.change(
+        page=replace(
+            Page(),
+            orientation="portrait",
+            font="Times New Roman",
+            font_size=10.0,
+            screen_font=None,
+            screen_size=None,
+        ),
+        lines=dict.fromkeys(DEFAULT, line),
+        numbers="center",
+        styles=(
+            Style({"align": "left", "bold": False}, part="title"),
+            Style({"bold": True}, part="title", rows=(1,)),
+        ),
+    )
+
+
+def finish(draft: Around) -> Settings:
+    """The notes in their order, without the parts that are hidden."""
+    hidden = draft.hidden
+    changes: dict[str, Any] = {
+        "notes": tuple(draft.notes),
+        "last_notes": tuple(_abbreviations(draft.short)),
+    }
+    if "footnote" in hidden:
+        changes |= {"notes": (), "last_notes": (), "marked": ()}
+    if "title" in hidden:
+        changes["titles"] = ()
+    changes |= {name: {} for name in ("page_header", "page_footer") if name in hidden}
+    return replace(draft.says, **changes)
+
+
+def _abbreviations(short: Mapping[str, str]) -> list[str]:
+    """One line from A to Z: ``Abbreviations: CI, confidence interval; SD, ...``."""
+    if not short:
+        return []
+    order = sorted(short, key=lambda name: (name.lower(), name.swapcase()))
+    head = "Abbreviations" if len(order) > 1 else "Abbreviation"
+    texts = "; ".join(f"{name}, {short[name]}" for name in order)
+    return [f"{head}: {texts}.".replace("{", "{{").replace("}", "}}")]
+
+
+def around(
+    steps: Sequence[Step], start: Settings, known: Mapping[str, Apply], what: str
+) -> Settings:
+    """The settings of a report without rows of its own. ``what`` it is, for errors."""
+    base, own, rest = in_order(steps)
+    draft = Around(start)
+    if base == "journal":
+        journal(draft)
+    # A theme is for tables and figures. What a figure does not have is left out.
+    for name, args, words in (*(one for one in own if one.name in known), *rest):
+        if name not in known or (
+            name == "borders" and {"rows", "columns"} & set(words)
+        ):
+            raise InputError(f"{name}() is for a table, and this is {what}.")
+        if name == "add_footnote" and {"rows", "columns"} & set(words):
+            raise InputError(
+                "add_footnote(): rows= and columns= are for a table of a data frame, "
+                f"and this is {what}."
+            )
+        known[name](draft, args, words)
+    return finish(draft)

@@ -9,7 +9,7 @@ import os
 import pickle
 import re
 import sys
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, fields, replace
 from pathlib import Path
 from types import SimpleNamespace
@@ -18,11 +18,12 @@ from typing import Any
 from ._errors import InputError
 from ._formats import row_height
 from ._measure import em
-from ._model import Align, Cell, Image, Line, Look, Page, Piece, Row, Table, VAlign
+from ._model import Align, Cell, Image, Line, Look, Page, Piece, Row, Table
 from ._picture import image_size
 from ._resolve import frame
 from ._settings import Settings
 from ._text import line
+from ._words import as_width, one_of, text
 
 LETTERS = 6.5
 """A figure that shares its page gets no smaller than these letters, in points."""
@@ -32,35 +33,50 @@ _PICTURE = 2 / 3
 
 @dataclass(frozen=True, slots=True)
 class Figure:
-    """What ``figure()`` was told. A plot is drawn only when a file is made."""
+    """A plot or a picture. A plot is drawn only when a file is made."""
 
-    plots: tuple[Any, ...]
-    """Each is a PNG or JPEG file as bytes, or a plot."""
+    plot: Any
+    """A PNG or JPEG file as bytes, or a plot."""
     width: float | None = None
     height: float | None = None
     align: Align = "center"
-    valign: VAlign = "middle"
     dpi: float = 300
     alt: str | None = None
     source: Any = None
-    """The result of another package that the plot came from."""
-    said: tuple[Mapping[str, Any], ...] = ()
-    """What each plot of a list says about itself: titles, footnotes and alt."""
+    """The object of another package that the plot came from."""
 
     @property
     def frame(self) -> Any:
-        """The numbers behind the plot, if the result has them."""
+        """The numbers behind the plot, if the object has them."""
         return getattr(self.source, "frame", None)
 
     def __reduce__(self) -> tuple[Any, ...]:
         """For ``pickle``. A plot that it cannot store becomes a picture."""
-        plots = tuple(
-            p if _can_be_stored(p) else _drawn(p, *_shape(p), self.dpi)
-            for p in self.plots
-        )
+        plot = self.plot
+        if not _can_be_stored(plot):
+            plot = _drawn(plot, *_shape(plot), self.dpi)
         source = None if self.frame is None else SimpleNamespace(frame=self.frame)
         own = {one.name: getattr(self, one.name) for one in fields(self)}
-        return _again, (own | {"plots": plots, "source": source},)
+        return _again, (own | {"plot": plot, "source": source},)
+
+
+def sized(figure: Figure, said: Mapping[str, Any]) -> Figure:
+    """The figure with ``width=``, ``height=``, ``align=`` and ``alt=``."""
+    own = dict(said)
+    for name in ("width", "height"):
+        if name in own:
+            inches = as_width(own[name], f"Report(): {name}=")
+            if isinstance(inches, str):
+                raise InputError(
+                    f"Report(): {name}={own[name]!r} of a picture is in inches, or "
+                    "text such as '89mm'."
+                )
+            own[name] = inches
+    if "align" in own:
+        one_of("left", "center", "right")(own["align"], "Report(): align=")
+    if "alt" in own:
+        text(own["alt"], "Report(): alt=")
+    return replace(figure, **own)
 
 
 def _again(parts: dict[str, Any]) -> Figure:
@@ -75,28 +91,21 @@ def _can_be_stored(plot: Any) -> bool:
     return True
 
 
-def as_plots(plot: Any) -> tuple[Any, ...]:
-    many = plot if isinstance(plot, list | tuple) else [plot]
-    if not many:
-        raise InputError("figure(): the list of plots is empty.")
-    return tuple(map(_as_plot, many))
-
-
 def is_plot(plot: Any) -> bool:
     try:
-        return bool(as_plots(plot))
+        return as_plot(plot) is not None
     except InputError:
         return False
 
 
-def _as_plot(plot: Any) -> Any:
+def as_plot(plot: Any) -> Any:
     if isinstance(plot, str | os.PathLike):
         path = Path(plot).expanduser()
         try:
             data = path.read_bytes()
         except OSError as error:
             why = error.strerror or error
-            raise InputError(f"figure(): cannot read {str(path)!r}: {why}.") from error
+            raise InputError(f"Report(): cannot read {str(path)!r}: {why}.") from error
         return _as_picture(data, repr(path.name))
     if isinstance(plot, bytes | bytearray):
         return _as_picture(bytes(plot), "the picture")
@@ -108,15 +117,16 @@ def _as_plot(plot: Any) -> Any:
         if module is not None and isinstance(one, module.Figure):
             return one
     raise InputError(
-        "figure() needs a matplotlib figure, a plotnine plot, or a PNG or JPEG file, "
-        f"not {type(plot).__name__!r}. For another kind of plot, give the bytes of a "
-        "PNG file."
+        f"Report() cannot read {type(plot).__name__!r}. It takes a data frame of "
+        "pandas, Polars or PyArrow, a list of dictionaries, a great_tables table, a "
+        "matplotlib or plotnine figure, the name or the bytes of a PNG or JPEG file, "
+        "or a list of these."
     )
 
 
 def _as_picture(data: bytes, name: str) -> bytes:
     if image_size(data) is None:
-        raise InputError(f"figure(): {name} is not a PNG or JPEG file.")
+        raise InputError(f"Report(): {name} is not a PNG or JPEG file.")
     return data
 
 
@@ -134,40 +144,30 @@ def _is_plotnine(plot: Any) -> bool:
     )
 
 
-def lay_out(figure: Figure, says: Settings) -> tuple[Table, ...]:
-    """One finished table for each plot, with the plot as its only cell."""
-    out = []
-    for number, plot in enumerate(figure.plots, 1):
-        said = figure.said[number - 1] if figure.said else {}
-        own = says.titles or said.get("titles", ())
-        titles = [line(text, "The title") for text in own]
-        own = (
-            *says.first_notes, *said.get("footnotes", ()), *says.notes,
-            *said.get("last_footnotes", ()), *says.last_notes,
-        )  # fmt: skip
-        around = frame(says, titles, [line(text, "The footnote") for text in own])
-        wide, high = room(around)
-        if high < 36:
-            raise InputError(
-                "The titles and footnotes leave no room for the figure. Use smaller "
-                "margins, a smaller font or fewer lines."
-            )
-        alt = said.get("alt") if figure.alt is None else figure.alt
-        if alt is None:
-            alt = " ".join("".join(p.text for p in text) for text in titles)
-        size = _size(figure, plot, wide / 72, high / 72)
-        image = picture(figure, size, size, alt, number)
-        out.append(
-            replace(around, widths=(wide / 72,), body=(cell(figure, image, high),))
+def lay_out(figure: Figure, says: Settings) -> Table:
+    """A finished table with the plot as its only cell."""
+    titles = [line(text, "title()") for text in says.titles]
+    notes = [line(text, "add_footnote()") for text in (*says.notes, *says.last_notes)]
+    around = frame(says, titles, notes)
+    wide, high = room(around)
+    if high < 36:
+        raise InputError(
+            "The titles and footnotes leave no room for the figure. Use smaller "
+            "margins, a smaller font or fewer lines."
         )
-    return tuple(out)
+    alt = figure.alt
+    if alt is None:
+        alt = " ".join("".join(p.text for p in text) for text in titles)
+    size = most(figure, wide / 72, high / 72)
+    image = picture(figure, size, size, alt)
+    return replace(around, widths=(wide / 72,), body=(cell(figure, image, high),))
 
 
 def cell(figure: Figure, image: Image, high: float) -> Row:
     """The row that holds the plot, ``high`` points high."""
     look = Look(
         align=figure.align,
-        valign=figure.valign,
+        valign="middle",
         pad_top=0,
         pad_bottom=0,
         pad_left=0,
@@ -189,24 +189,20 @@ Size = tuple[float, float]
 """Width and height in inches."""
 
 
-def picture(
-    figure: Figure, size: Size, canvas: Size, alt: str, number: int = 1
-) -> Image:
+def picture(figure: Figure, size: Size, canvas: Size, alt: str) -> Image:
     """The plot drawn on ``canvas``, and printed in this size."""
-    part = size[0] / canvas[0]
-    plot = figure.plots[number - 1]
+    part, plot = size[0] / canvas[0], figure.plot
     try:
         data = _drawn(plot, *canvas, figure.dpi * part)
     except Exception as error:
-        which = f"plot {number}" if len(figure.plots) > 1 else "the plot"
-        raise InputError(f"figure(): {which} cannot be drawn: {error}") from error
+        raise InputError(f"The plot cannot be drawn: {error}") from error
     lines = None if isinstance(plot, bytes) else functools.partial(_with, plot, *canvas)
     return Image(data, size[0] * 72, size[1] * 72, alt, lines)
 
 
 def most(figure: Figure, wide: float, high: float) -> Size:
     """The size in this room. A size that is said stays, or is an error."""
-    return _size(figure, figure.plots[0], wide, high)
+    return _size(figure, figure.plot, wide, high)
 
 
 def canvas(figure: Figure, size: Size) -> Size:
@@ -215,7 +211,7 @@ def canvas(figure: Figure, size: Size) -> Size:
     It is not drawn smaller than it was made: there its letters would run into each
     other. So it gets smaller as a picture does, with all that is in it.
     """
-    plot = figure.plots[0]
+    plot = figure.plot
     if isinstance(plot, bytes) or _is_drawing(plot) or figure.width or figure.height:
         return size
     own = _shape(plot)
@@ -223,7 +219,7 @@ def canvas(figure: Figure, size: Size) -> Size:
 
 
 def draws_itself(figure: Figure | None) -> bool:
-    return figure is not None and _is_drawing(figure.plots[0])
+    return figure is not None and _is_drawing(figure.plot)
 
 
 def least(figure: Figure, size: Size, width: float | None = None) -> Size:
@@ -233,11 +229,11 @@ def least(figure: Figure, size: Size, width: float | None = None) -> Size:
     """
     if figure.width or figure.height:
         return size
-    if _is_drawing(figure.plots[0]):
-        wide, high = figure.plots[0].least(width and min(width, size[0]))
+    if _is_drawing(figure.plot):
+        wide, high = figure.plot.least(width and min(width, size[0]))
         return min(wide, size[0]), min(high, size[1])
     width, height = canvas(figure, size)
-    letters = _letters(figure.plots[0])
+    letters = _letters(figure.plot)
     part = _PICTURE if letters is None else min(1.0, LETTERS / letters)
     return width * part, height * part
 
@@ -252,7 +248,7 @@ def _letters(plot: Any) -> float | None:
         made = plot.draw() if _is_plotnine(plot) else plot
         made.draw_without_rendering()  # Only then has an axis its numbers.
     except Exception as error:
-        raise InputError(f"figure(): the plot cannot be drawn: {error}") from error
+        raise InputError(f"The plot cannot be drawn: {error}") from error
     sizes = [
         float(text.get_fontsize())
         for text in made.findobj(Text)
@@ -328,7 +324,7 @@ def _size(figure: Figure, plot: Any, wide: float, high: float) -> tuple[float, f
         height = width / ratio
     if width > wide + 0.005 or height > high + 0.005:
         raise InputError(
-            f"figure(): a plot of {width:.2f} x {height:.2f} in does not fit. This "
+            f"Report(): a picture of {width:.2f} x {height:.2f} in does not fit. This "
             f"page has room for {wide:.2f} x {high:.2f} in. Without width= and "
             "height=, the plot is made as large as fits."
         )
@@ -396,19 +392,6 @@ def close(figure: Figure) -> None:
     """Else a notebook shows a matplotlib figure once more below the cell."""
     pyplot = sys.modules.get("matplotlib.pyplot")
     if pyplot is not None:
-        for plot in figure.plots:
-            if not (isinstance(plot, bytes) or _is_plotnine(plot) or _is_drawing(plot)):
-                pyplot.close(plot)
-
-
-def checked(value: Any, name: str) -> None:
-    good = isinstance(value, int | float) and not isinstance(value, bool)
-    if not good or not (0 < value < math.inf):
-        raise InputError(f"figure(): {name}= must be a number above 0.")
-
-
-def one_of(value: Any, allowed: Sequence[str], name: str) -> None:
-    if value not in allowed:
-        raise InputError(
-            f"figure(): {name}= must be one of {tuple(allowed)}, not {value!r}."
-        )
+        plot = figure.plot
+        if not (isinstance(plot, bytes) or _is_plotnine(plot) or _is_drawing(plot)):
+            pyplot.close(plot)

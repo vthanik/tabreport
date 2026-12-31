@@ -10,8 +10,6 @@ from ._model import Line, Look, Piece, Text
 from ._settings import Note, Settings, Spanner
 from ._text import line
 
-_SYMBOLS = "*\u2020\u2021\u00a7\u00b6\u2016"
-
 Place = tuple[tuple[int, ...], tuple[Hashable, ...]]
 """Where a place stands in reading order, and its name."""
 
@@ -63,13 +61,13 @@ def find_marks(
         if places:
             found.append((min(at for at, _ in places), note, places))
         else:
-            warn(f"footnote(): {note.text!r} marks nothing, so it is left out.")
+            warn(f"add_footnote(): {note.text!r} marks nothing, so it is left out.")
     found.sort(key=lambda one: one[0])
     known = {} if known is None else known
     for _, note, places in found:
         mark = known.get(note.text)
         if mark is None:
-            mark = known[note.text] = _mark(len(known), says.footnote_marks)
+            mark = known[note.text] = _mark(len(known))
             text = line(note.text, "The footnote")
             out.notes.append(Line((*_start(mark), *text), look))
         for _, name in places:
@@ -84,11 +82,8 @@ def _start(mark: str) -> Text:
     return Piece(mark, script="super"), Piece(" ")
 
 
-def _mark(number: int, kind: str) -> str:
-    if kind == "numbers":
-        return str(number + 1)
-    if kind == "symbols":
-        return _SYMBOLS[number % len(_SYMBOLS)] * (number // len(_SYMBOLS) + 1)
+def _mark(number: int) -> str:
+    """a, b, ..., z, aa, ab."""
     out = ""
     number += 1
     while number:
@@ -104,19 +99,11 @@ def _places(
     levels: Sequence[Sequence[tuple[Spanner | None, tuple[str, ...]]]],
     body: Body,
 ) -> Iterator[Place]:
-    """Title, header from the top, then the rows with their headings."""
-    if note.part == "title":
-        if says.titles:
-            yield (0,), ("title",)
-    elif note.part in ("header", "spanner"):
+    """The headings from the top, then the rows with the names of their sections."""
+    if note.part in ("header", "spanner"):
         yield from _in_header(note, shown, levels)
     else:
         for number, (start, stop) in enumerate(body.sections):
-            if note.part == "section":
-                named = says.split or says.section
-                if named and start < stop and _hit(note, body.order[start]):
-                    yield (2, number), ("section", number)
-                continue
             for i in range(start, stop):
                 if _hit(note, body.order[i]):
                     yield from _in_row(note, says, shown, body, number, i)
@@ -131,10 +118,8 @@ def _in_header(
         for spanner, columns in level:
             if spanner is None:
                 continue
-            whole = note.columns is None or set(columns) <= set(note.columns)
-            if spanner.label in note.labels and whole:
-                name = ("spanner", spanner.label, *spanner.columns())
-                yield (1, depth, shown.index(columns[0])), name
+            if spanner.path in note.paths:
+                yield (1, depth, shown.index(columns[0])), ("spanner", *spanner.path)
     if note.part == "header":
         for i, column in enumerate(shown):
             if note.columns is None or column in note.columns:

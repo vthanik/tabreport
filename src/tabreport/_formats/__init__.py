@@ -88,23 +88,23 @@ def turned(look: Look) -> Look:
 def above(table: Table, continued: bool = False) -> list[Line | Row]:
     """Everything over the column headers. An empty line has no text.
 
-    With ``continued``, the first title says that the table goes on.
+    With ``continued``, the label of the page says that the table goes on.
     """
     blank = Line(())
     gaps = table.gaps
-    titles = list(table.titles)
-    if continued and table.panel and table.continuation:
-        more = Piece(table.continuation)
-        if titles:
-            text = (*titles[0].text, Piece(" "), more)
-            titles[0] = replace(titles[0], text=joined(text))
-        else:
-            titles = [Line((more,), Look(bold=True, align="center"))]
     out: list[Line | Row] = []
-    if titles:
-        out = [*[blank] * gaps.title_above, *titles, *[blank] * gaps.title_below]
+    if table.titles:
+        out = [
+            *[blank] * gaps.title_above,
+            *table.titles,
+            *[blank] * gaps.title_below,
+        ]
     for row in table.header:
         if row.kind == "section":
+            if continued and table.continued:
+                (cell,) = row.cells
+                text = joined((*cell.text, Piece(" " + table.continued)))
+                row = replace(row, cells=(replace(cell, text=text),))
             out += [*[blank] * gaps.section_above, row, *[blank] * gaps.section_below]
     return out
 

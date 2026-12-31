@@ -23,23 +23,23 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
-            "stat_label": "Subjects with",
-            "placebo": "Placebo",
-            "drug_50": "Drug 50",
-            "drug_100": "Drug 100",
-            "Total": "Total",
-        },
-    )
+    tr.Report(data, row_labels="stat_label")
     .title(
         "Table 14.3.1.1",
         "Overview of Treatment-Emergent Adverse Events",
         "Safety Population",
     )
-    .footnote("TEAE = treatment-emergent adverse event.")
-    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254})
+    .row_labels("Subjects with")
+    .column_headings(
+        {
+            "placebo": "Placebo",
+            "drug_50": "Drug 50",
+            "drug_100": "Drug 100",
+            "Total": "Total",
+        },
+        n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72, "Total": 254},
+    )
+    .add_footnote("TEAE = treatment-emergent adverse event.")
 )
 
 report.save(

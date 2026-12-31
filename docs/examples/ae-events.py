@@ -24,43 +24,22 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
-            "term": "System organ class\n  Preferred term",
-            "placebo_n": "n (%)",
-            "placebo_e": "E",
-            "drug_50_n": "n (%)",
-            "drug_50_e": "E",
-            "drug_100_n": "n (%)",
-            "drug_100_e": "E",
-        },
-    )
+    tr.Report(data, row_labels="term", indent="level")
     .title(
         "Table 14.3.1.4",
         "Subjects with Adverse Events and Number of Events",
         "Safety Population",
     )
-    .footnote("n = subjects with at least one event. E = number of events.")
-    .style(columns="term", indent_by="level")
-    .style(
-        columns=[
-            "placebo_n",
-            "placebo_e",
-            "drug_50_n",
-            "drug_50_e",
-            "drug_100_n",
-            "drug_100_e",
-        ],
-        align="decimal",
-    )
-    .spanners(
+    .row_labels("System organ class\n  Preferred term")
+    .column_headings(
         {
-            "Placebo\nN=86": ["placebo_n", "placebo_e"],
-            "Drug 50\nN=96": ["drug_50_n", "drug_50_e"],
-            "Drug 100\nN=72": ["drug_100_n", "drug_100_e"],
-        }
+            "Placebo": {"placebo_n": "n (%)", "placebo_e": "E"},
+            "Drug 50": {"drug_50_n": "n (%)", "drug_50_e": "E"},
+            "Drug 100": {"drug_100_n": "n (%)", "drug_100_e": "E"},
+        },
+        n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72},
     )
+    .add_footnote("n = subjects with at least one event. E = number of events.")
 )
 
 report.save(

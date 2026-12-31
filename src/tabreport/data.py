@@ -5,12 +5,11 @@ from __future__ import annotations
 import csv
 import io
 from importlib.resources import files
-from importlib.util import find_spec
 from typing import TYPE_CHECKING, Any
 
 import narwhals as nw
 
-from ._errors import InputError
+from ._frame import a_library
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -30,10 +29,7 @@ def _read(name: str, whole: tuple[str, ...] = ()) -> Any:
     columns: dict[str, list[Any]] = {
         key: [int(r[key]) if key in whole else r[key] for r in rows] for key in rows[0]
     }
-    for library in ("pandas", "polars", "pyarrow"):
-        if find_spec(library):
-            return nw.from_dict(columns, backend=library).to_native()
-    raise InputError("The example tables need pandas or Polars. Install one of them.")
+    return nw.from_dict(columns, backend=a_library()).to_native()
 
 
 def demographics() -> pd.DataFrame | pl.DataFrame:

@@ -21,20 +21,19 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
-            "row": "Category\n  Deviation",
+    tr.Report(data, row_labels="row", sections="type")
+    .title("Table 14.1.3", "Major Protocol Deviations", "Safety Population")
+    .row_labels("Category\n  Deviation")
+    .column_headings(
+        {
             "placebo": "Placebo",
             "drug_50": "Drug 50",
             "drug_100": "Drug 100",
             "Total": "Total",
         },
+        n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72, "Total": 254},
     )
-    .title("Table 14.1.3", "Major Protocol Deviations", "Safety Population")
-    .footnote("A subject can be counted in more than one row.")
-    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254})
-    .groups("type")
+    .add_footnote("A subject can be counted in more than one row.")
 )
 
 report.save(

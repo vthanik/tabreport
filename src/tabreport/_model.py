@@ -15,7 +15,7 @@ Align = Literal["left", "center", "right"]
 VAlign = Literal["top", "middle", "bottom"]
 Kind = Literal["body", "group", "blank", "spanner", "section", "title", "figure"]
 Script = Literal["super", "sub"]
-Field = Literal["page", "npages"]
+Field = Literal["page", "pages"]
 
 BESIDE = 0.25
 """Inches between two parts beside each other."""
@@ -247,8 +247,10 @@ class Table:
     gaps: Gaps = field(default_factory=Gaps)
     indent: float = field(default=12.0)
     """Points for one level of indent."""
-    continuation: str = ""
-    """Printed on every page on which this table goes on."""
+    continued: str = ""
+    """Stands behind the label of the page where this table goes on."""
+    sheet: str = ""
+    """The value of the page columns, for the name of a sheet in Excel."""
     place: Align = "center"
     """Where the table stands between the margins."""
     panel: int = 0

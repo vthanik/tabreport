@@ -1,0 +1,987 @@
+"""Work the steps of a table out on its data frame."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field, replace
+from itertools import product
+from typing import Any
+
+from . import _counts
+from ._build import EVERY, FIXED, Around, finish, in_order, journal, look_of
+from ._conditions import Mask, Stats, cell_hits, nearest, picked, rows_of
+from ._errors import InputError
+from ._frame import Frame, as_texts
+from ._lines import SIDES, as_border, changed
+from ._nesting import blanks
+from ._numbers import formatted, printed_again
+from ._settings import Leaf, Note, Path, Settings, Style
+from ._theme import Step
+from ._words import as_width
+
+MISSING = "Missing"
+"""The name of a page whose value is missing. It is the last one."""
+
+
+@dataclass(frozen=True, slots=True)
+class Source:
+    """A data frame, and what each of its columns is for."""
+
+    frame: Frame
+    row_labels: str | None = None
+    indent: str | None = None
+    sections: tuple[str, ...] = ()
+    pages: tuple[str, ...] = ()
+    numbers: tuple[Mapping[str, Stats], ...] | None = None
+    """For each row, the numbers behind its cells, by column."""
+
+    def check(self) -> None:
+        """Stop at a column that does not exist or has two uses."""
+        used: dict[str, str] = {}
+        for word in ("row_labels", "indent", "sections", "pages"):
+            held = getattr(self, word)
+            for name in (held,) if isinstance(held, str) else held or ():
+                self.frame.check(name, f"Report(): {word}=")
+                if name in used:
+                    raise InputError(
+                        f"Report(): the column {name!r} cannot be in {used[name]}= and "
+                        f"in {word}=."
+                    )
+                used[name] = word
+        if self.indent and self.indent not in self.frame.numeric and self.frame.height:
+            raise InputError(
+                f"Report(): indent={self.indent!r} must be a column of whole numbers: "
+                "0 for no indent, 1 for one level."
+            )
+        if self.numbers is not None and len(self.numbers) != self.frame.height:
+            raise InputError(
+                f"Report(): numbers has {len(self.numbers)} rows, and the data have "
+                f"{self.frame.height}."
+            )
+
+
+@dataclass(slots=True)
+class Draft(Around):
+    """A table while its steps are worked out."""
+
+    source: Source = field(kw_only=True)
+    labels: dict[str, str] = field(default_factory=dict)
+    """The headings that were said, by column. Also those of pages and sections."""
+    paths: dict[str, Path] = field(default_factory=dict)
+    """The headings above a column, from the top."""
+    order: list[str] | None = None
+    """The columns that are printed, if a dictionary said so."""
+    in_column: set[str] = field(default_factory=set)
+    unseen: set[str] = field(default_factory=set)
+    texts: dict[str, list[str]] = field(default_factory=dict)
+    gone_rows: list[bool] = field(default_factory=list)
+    gone_columns: set[str] = field(default_factory=set)
+    counts: list[_counts.Counts] = field(default_factory=list)
+    n_text: str = "(N={n})"
+    after: tuple[str, ...] | None = None
+    together: bool | tuple[str, ...] = False
+    column_groups: list[list[str]] | None = None
+    repeat: list[str] | None = None
+
+    @property
+    def frame(self) -> Frame:
+        return self.source.frame
+
+    # ---- columns ------------------------------------------------------------
+
+    @property
+    def printed(self) -> list[str]:
+        """The columns that are printed, from left to right."""
+        source = self.source
+        aside = [n for n in source.sections if n in self.in_column]
+        host = [source.row_labels] if source.row_labels else []
+        other = {*source.sections, *source.pages, *host}
+        rest = self.order
+        if rest is None:
+            rest = [n for n in self.frame.names if n != source.indent]
+        return [
+            name
+            for name in (*aside, *host, *(n for n in rest if n not in other))
+            if name not in self.gone_columns
+        ]
+
+    @property
+    def host(self) -> str:
+        """The column that names the rows."""
+        aside = self.in_column
+        return next((n for n in self.printed if n not in aside), self.printed[0])
+
+    @property
+    def values(self) -> list[str]:
+        """The columns with the numbers: neither row labels nor sections."""
+        host = self.source.row_labels
+        return [n for n in self.printed if n != host and n not in self.in_column]
+
+    def label(self, name: str) -> str:
+        """The heading of a column."""
+        if name in self.labels:
+            return self.labels[name]
+        own = self.frame.labels.get(name)
+        return own or ("" if name == self.source.row_labels else name)
+
+    def named(self, name: str, step: str) -> tuple[list[str], list[Path]]:
+        """The columns of a name or a heading, and the headings of several columns."""
+        shown = self.printed
+        if name in shown:
+            return [name], []
+        paths = {p[: i + 1] for p in self.paths.values() for i in range(len(p))}
+        headings = {one for path in paths for one in path}
+        labels = {self.label(one): one for one in shown}
+        known = [*shown, *labels, *headings]
+        found = picked(name, known)
+        if found is None:
+            if name in self.frame.names:
+                raise InputError(
+                    f"{step}: the column {name!r} is not printed. "
+                    f"{nearest(name, known)}"
+                )
+            raise InputError(
+                f"{step}: there is no column or heading {name!r}. "
+                f"{nearest(name, known)}"
+            )
+        over = sorted(path for path in paths if path[-1] == found)
+        if over:
+            under = [
+                one
+                for one in shown
+                if any(self.paths.get(one, ())[: len(p)] == p for p in over)
+            ]
+            return under, over
+        return [n for n in shown if found in (n, self.label(n))], []
+
+    def columns(self, words: Mapping[str, Any], step: str) -> list[str] | None:
+        """The columns that ``columns=`` means. None if it was not said."""
+        if "columns" not in words:
+            return None
+        said = words["columns"]
+        out: dict[str, None] = {}
+        for name in (said,) if isinstance(said, str) else said:
+            out |= dict.fromkeys(self.named(name, step)[0])
+        return list(out)
+
+    # ---- rows ---------------------------------------------------------------
+
+    def rows(self, wanted: Any, step: str) -> Mask:
+        """The rows that ``rows=`` means."""
+        if isinstance(wanted, Mapping):
+            mask = [True] * self.frame.height
+            for name, one in wanted.items():
+                values = self.frame.columns[self.frame.check(name, f"{step}: rows=")]
+                hits = rows_of(name, values, one, step)
+                mask = [a and b for a, b in zip(mask, hits, strict=True)]
+            if not any(mask) and self.frame.height:
+                raise InputError(f"{step}: rows={dict(wanted)!r} matches no row.")
+            return tuple(mask)
+        out = [False] * self.frame.height
+        for name in (wanted,) if isinstance(wanted, str) else wanted:
+            hits = self.by_text(name, step)[0]
+            out = [a or b for a, b in zip(out, hits, strict=True)]
+        return tuple(out)
+
+    def by_text(self, name: str, step: str) -> tuple[list[bool], str | None]:
+        """The rows with this printed text, and the section if it is a heading."""
+        texts = [text.strip() for text in self.texts[self.host]]
+        sections = {n: self.texts[n] for n in self.source.sections}
+        known = dict.fromkeys(texts)
+        known |= dict.fromkeys(t.strip() for own in sections.values() for t in own)
+        found = picked(name.strip(), [one for one in known if one])
+        if found is None and not self.frame.height:
+            return [], None
+        if found is None:
+            raise InputError(
+                f"{step}: there is no row {name!r}. "
+                f"{nearest(name, [one for one in known if one])}"
+            )
+        if found in texts:
+            return [text == found for text in texts], None
+        section = next(n for n, own in sections.items() if found in map(str.strip, own))
+        return [text.strip() == found for text in self.texts[section]], section
+
+    def stats(self, name: str) -> list[Stats | None]:
+        rows = self.source.numbers
+        if rows is None:
+            return [None] * self.frame.height
+        return [row.get(name) for row in rows]
+
+
+# ---- the steps --------------------------------------------------------------
+# Those that say which columns and rows there are come first.
+
+
+def _headings(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
+    if "headings" not in words:
+        return
+    new: dict[str, tuple[str | None, Path]] = {}
+    _flat(draft, words["headings"], (), new)
+    source = draft.source
+    for name, (label, path) in new.items():
+        if label is not None:
+            draft.labels[name] = label
+        if name in (*source.pages, *source.sections) and path:
+            raise InputError(
+                f"column_headings(): {name!r} is a page or a section, so no other "
+                f"heading can stand above it, and {path[-1]!r} does."
+            )
+        if path:
+            draft.paths[name] = path
+    if draft.order is None:
+        draft.order = list(new)
+    else:
+        draft.order += [name for name in new if name not in draft.order]
+
+
+def _flat(
+    draft: Draft,
+    headings: Mapping[str, Any],
+    above: Path,
+    out: dict[str, tuple[str | None, Path]],
+) -> None:
+    """Each column with its heading and the headings above it."""
+    for name, under in headings.items():
+        if isinstance(under, Mapping):
+            _flat(draft, under, (*above, name), out)
+            continue
+        many = isinstance(under, list | tuple)
+        for column in under if many else (name,):
+            draft.frame.check(column, "column_headings()")
+            if column in out:
+                raise InputError(
+                    f"column_headings(): the column {column!r} is named twice."
+                )
+            out[column] = (None, (*above, name)) if many else (under, above)
+
+
+def _row_label(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
+    if "heading" in words:
+        draft.labels[draft.host] = words["heading"]
+
+
+def _places(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
+    sections = draft.source.sections
+    if not sections:
+        raise InputError(
+            "section_headings(): this table has no sections. Name their column first: "
+            'tr.Report(data, sections="VISIT").'
+        )
+    place = words.get("place")
+    if isinstance(place, str):
+        place = dict.fromkeys(sections, place)
+    for name, where in (place or {}).items():
+        if name not in sections:
+            raise InputError(
+                f"section_headings(): {name!r} is not a section. "
+                f"{nearest(name, sections)}"
+            )
+        (draft.in_column.add if where == "column" else draft.in_column.discard)(name)
+    seen = [name not in draft.in_column for name in sections]
+    if seen != sorted(seen, reverse=True):
+        inner = sections[len(seen) - 1 - seen[::-1].index(True)]
+        outer = sections[seen.index(False)]
+        raise InputError(
+            f"section_headings(): {outer!r} stands in a column, so {inner!r} inside it "
+            f'cannot stand in a row. Write {{"{outer}": "row", "{inner}": "column"}}, '
+            'or "column" for both.'
+        )
+
+
+def _precision(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
+    step = "precision()"
+    rows = draft.rows(words["rows"], step) if "rows" in words else None
+    named = _formatted(draft, words, step)
+    own = {k: v for k, v in words.items() if k not in ("format", "rows", "columns")}
+    if "format" in words:
+        names = named or [n for n in draft.values if n in draft.frame.numeric]
+        if not names:
+            raise InputError(
+                f"{step}: this table has no column of numbers. Its cells are finished "
+                "text, so change them where they are made."
+            )
+        for name in names:
+            old, values = draft.texts[name], draft.frame.columns[name]
+            new = formatted(values, name, words["format"], name in draft.frame.numeric)
+            draft.texts[name] = _where(rows, new, old)
+    if own:
+        if draft.source.numbers is None:
+            raise InputError(
+                f"{step}: this data frame does not say which numbers are behind its "
+                f"cells, so {next(iter(own))}= is not known. For a column of numbers, "
+                'write .precision(".1f", columns=...).'
+            )
+        names = named or draft.values
+        known = {k for name in names for one in draft.stats(name) for k in one or ()}
+        for statistic in own:
+            if statistic not in known:
+                raise InputError(
+                    f"{step}: no cell has the statistic {statistic!r}. "
+                    f"{nearest(statistic, sorted(known))}"
+                )
+        for name in names:
+            old = draft.texts[name]
+            new = printed_again(old, draft.stats(name), own)
+            draft.texts[name] = _where(rows, new, old)
+
+
+def _formatted(draft: Draft, words: Mapping[str, Any], step: str) -> list[str] | None:
+    """The columns of ``columns=``. A page or a section can have a format too."""
+    said = words.get("columns")
+    if said is None:
+        return None
+    aside = (*draft.source.sections, *draft.source.pages)
+    out: dict[str, None] = {}
+    for name in (said,) if isinstance(said, str) else said:
+        found = [name] if name in aside else draft.named(name, step)[0]
+        out |= dict.fromkeys(found)
+    return list(out)
+
+
+def _where(rows: Mask | None, new: Sequence[str], old: Sequence[str]) -> list[str]:
+    if rows is None:
+        return list(new)
+    return [n if hit else o for hit, n, o in zip(rows, new, old, strict=True)]
+
+
+def _cells(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
+    step = "cells()"
+    rows = draft.rows(words["rows"], step) if "rows" in words else None
+    named = draft.columns(words, step)
+    masks = _hit(draft, words.get("when"), rows, named, step)
+    whole = "when" not in words and rows is None
+    if "visible" in words:
+        _show(draft, words["visible"], rows, named, masks if "when" in words else None)
+    if "text" in words:
+        for name, mask in masks.items():
+            _replace(draft, name, mask, words["text"])
+    look = look_of(words)
+    for name in ("width", "wrap"):
+        if name in words:
+            look[name] = as_width(words[name]) if name == "width" else words[name]
+    if look and whole:
+        names = None if named is None else tuple(named)
+        draft.change(styles=(*draft.says.styles, Style(look, names)))
+    elif look:
+        draft.change(styles=(*draft.says.styles, Style(look, cells=masks)))
+
+
+def _hit(
+    draft: Draft, when: Any, rows: Mask | None, named: list[str] | None, step: str
+) -> dict[str, Mask]:
+    """The cells that a step means, for each column."""
+    if when is None:
+        every = rows or (True,) * draft.frame.height
+        return dict.fromkeys(draft.printed if named is None else named, every)
+    names = draft.values if named is None else named
+    if isinstance(when, Mapping):
+        _check_statistics(draft, when, names, step)
+    out = {}
+    for name in names:
+        values, stats = draft.frame.columns[name], draft.stats(name)
+        hits = cell_hits(when, draft.texts[name], values, stats, step)
+        if rows is not None:
+            hits = tuple(a and b for a, b in zip(hits, rows, strict=True))
+        out[name] = hits
+    return out
+
+
+def _check_statistics(
+    draft: Draft, when: Mapping[str, Any], names: Sequence[str], step: str
+) -> None:
+    if not draft.frame.height:
+        return
+    known = {k for name in names for one in draft.stats(name) for k in one or ()}
+    for statistic in when:
+        if draft.source.numbers is None:
+            raise InputError(
+                f"{step}: this data frame does not say which numbers are behind its "
+                f"cells, so {statistic!r} is not known. Put the number in a column of "
+                f"its own and choose the rows by it: rows={{{statistic!r}: ...}}."
+            )
+        if statistic not in known:
+            raise InputError(
+                f"{step}: no cell has the statistic {statistic!r}. "
+                f"{nearest(statistic, sorted(known))}"
+            )
+
+
+def _show(
+    draft: Draft,
+    visible: bool,
+    rows: Mask | None,
+    named: list[str] | None,
+    masks: Mapping[str, Mask] | None,
+) -> None:
+    """Hide rows, columns or the text of single cells, or show them again."""
+    if masks is None and named is None and rows is not None:
+        for i, hit in enumerate(rows):
+            draft.gone_rows[i] = not visible if hit else draft.gone_rows[i]
+    elif masks is None and rows is None and named is not None:
+        draft.gone_columns |= set() if visible else set(named)
+    elif not visible:
+        if masks is None:
+            if rows is None or named is None:
+                raise InputError(
+                    "cells(visible=False) would hide the whole table. Say what: "
+                    "rows= or columns=."
+                )
+            masks = dict.fromkeys(named, rows)
+        for name, mask in masks.items():
+            _replace(draft, name, mask, "")
+    if not draft.printed:
+        raise InputError("cells(visible=False): no column is left to print.")
+
+
+def _replace(draft: Draft, name: str, mask: Mask, text: str) -> None:
+    old = draft.texts[name]
+    draft.texts[name] = [text if m else o for m, o in zip(mask, old, strict=True)]
+
+
+def _borders(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
+    if "rows" not in words and "columns" not in words:
+        draft.change(lines=changed(draft.says.lines, args, words))
+        return
+    step = "borders()"
+    rows = draft.rows(words["rows"], step) if "rows" in words else None
+    named = draft.columns(words, step)
+    names = draft.printed if named is None else named
+    line = as_border(words)
+    ends = _ends(draft)
+    for side in (one for name in args for one in SIDES[name]):
+        columns, mask = names, rows or (True,) * draft.frame.height
+        if named is None and side == "border_left":
+            columns = names[:1]
+        elif named is None and side == "border_right":
+            columns = names[-1:]
+        elif rows is None and side in ends:
+            mask = ends[side]
+        style = Style({side: line}, cells=dict.fromkeys(columns, mask))
+        draft.change(styles=(*draft.says.styles, style))
+
+
+def _ends(draft: Draft) -> dict[str, Mask]:
+    """The first and the last row of each page."""
+    first, last = set(), set()
+    for leaf in _leaves(draft):
+        first |= set(leaf.rows[:1])
+        last |= set(leaf.rows[-1:])
+    every = range(draft.frame.height)
+    return {
+        "border_top": tuple(i in first for i in every),
+        "border_bottom": tuple(i in last for i in every),
+    }
+
+
+def _add_footnote(
+    draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]
+) -> None:
+    if "rows" not in words and "columns" not in words:
+        EVERY["add_footnote"](draft, args, words)
+        return
+    step = "add_footnote()"
+    if any(isinstance(one, Mapping) for one in args):
+        raise InputError(
+            f"{step}: short forms stand in one line below the table and have no mark. "
+            "Write them without rows= and columns=."
+        )
+    notes = [Note(text, *place) for text in args for place in _marked(draft, words)]
+    draft.change(marked=(*draft.says.marked, *notes))
+    look = {k: v for k, v in words.items() if k not in ("rows", "columns")}
+    EVERY["add_footnote"](draft, (), look)
+
+
+def _marked(draft: Draft, words: Mapping[str, Any]) -> list[tuple[Any, ...]]:
+    """The places that get the mark: the arguments of `Note` after the text."""
+    step = "add_footnote()"
+    if "rows" not in words:
+        said = words["columns"]
+        out: list[tuple[Any, ...]] = []
+        for name in (said,) if isinstance(said, str) else said:
+            columns, paths = draft.named(name, step)
+            if paths:
+                out.append(("spanner", None, None, tuple(paths)))
+            else:
+                out.append(("header", tuple(columns)))
+        return out
+    named = draft.columns(words, step)
+    wanted = words["rows"]
+    if named is not None:
+        return [("body", tuple(named), draft.rows(wanted, step))]
+    if isinstance(wanted, Mapping):
+        rows = draft.rows(wanted, step)
+        inner = [n for n in draft.source.sections if n in wanted]
+        if len(inner) == len(wanted) and inner[-1] not in draft.in_column:
+            return [("group", (inner[-1],), rows)]
+        return [("body", (draft.host,), rows)]
+    out = []
+    for name in (wanted,) if isinstance(wanted, str) else wanted:
+        mask, section = draft.by_text(name, step)
+        if section is None or section in draft.in_column:
+            out.append(("body", (section or draft.host,), tuple(mask)))
+        else:
+            out.append(("group", (section,), tuple(mask)))
+    return out
+
+
+def _heading_look(
+    draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]
+) -> None:
+    step = "column_headings()"
+    named: list[str] | None = None
+    paths: list[Path] = []
+    if "columns" in words:
+        named, said = [], words["columns"]
+        for name in (said,) if isinstance(said, str) else said:
+            columns, over = draft.named(name, step)
+            paths += over
+            # The name of a heading over columns does not mean those below it.
+            named += [] if over else columns
+    if "n_text" in words:
+        draft.n_text = words["n_text"]
+    if "n" in words:
+        draft.counts.append(_counts.Counts(words["n"], _counted(draft, words)))
+    if look := look_of(words):
+        if named is None or named:
+            where = None if named is None else tuple(named)
+            draft.change(styles=(*draft.says.styles, Style(look, where, part="header")))
+        if paths:
+            style = Style(look, part="spanner", paths=tuple(paths))
+            draft.change(styles=(*draft.says.styles, style))
+    if "visible" in words:
+        if named is not None:
+            raise InputError(
+                f"{step}: visible= hides all headings. To print one column without a "
+                'heading, name it: {"placebo": ""}.'
+            )
+        draft.hide("header", words)
+
+
+def _counted(draft: Draft, words: Mapping[str, Any]) -> frozenset[str] | None:
+    """The columns whose headings a call names. None for all of them."""
+    out: set[str] = set(draft.columns(words, "column_headings()") or ())
+    if "headings" in words:
+        new: dict[str, tuple[str | None, Path]] = {}
+        _flat(draft, words["headings"], (), new)
+        out |= set(new)
+    aside = {draft.source.row_labels, *draft.source.sections, *draft.source.pages}
+    out -= {one for one in aside if one}
+    return frozenset(out) if out else None
+
+
+def _row_look(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
+    look = look_of(words)
+    if "width" in words:
+        look["width"] = as_width(words["width"], "row_labels(): width=")
+    if "wrap" in words:
+        look["wrap"] = words["wrap"]
+    if look:
+        draft.change(styles=(*draft.says.styles, Style(look, (draft.host,))))
+
+
+def _section_look(
+    draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]
+) -> None:
+    sections, step = draft.source.sections, "section_headings()"
+    said = words.get("sections")
+    places: list[tuple[str, Mask | None]] = [(name, None) for name in sections]
+    if said is not None:
+        places = []
+        for name in (said,) if isinstance(said, str) else said:
+            if name in sections:
+                places.append((name, None))
+                continue
+            texts = [t.strip() for n in sections for t in draft.texts[n]]
+            if name.strip() not in texts and draft.frame.height:
+                known = [*sections, *dict.fromkeys(texts)]
+                raise InputError(
+                    f"{step}: there is no section {name!r}. {nearest(name, known)}"
+                )
+            for section in sections:
+                mask = tuple(t.strip() == name.strip() for t in draft.texts[section])
+                if any(mask):
+                    places.append((section, mask))
+    if "visible" in words:
+        if any(mask for _, mask in places):
+            raise InputError(f"{step}: visible= is for a column of the sections.")
+        names = {name for name, _ in places}
+        draft.unseen = (
+            draft.unseen - names if words["visible"] else draft.unseen | names
+        )
+    look = look_of(words)
+    for name, where in places if look else ():
+        if name in draft.in_column:
+            style = Style(look, (name,), where)
+        else:
+            style = Style(look, (name,), where, part="group")
+        draft.change(styles=(*draft.says.styles, style))
+
+
+def _blank_lines(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
+    if "after" in words:
+        said = words["after"]
+        names = (said,) if isinstance(said, str) else tuple(said)
+        draft.after = tuple(
+            draft.frame.check(n, "blank_lines(): after=") for n in names
+        )
+    if "visible" in words:
+        draft.blank = words["visible"]
+        draft.after = draft.after if "after" in words else None
+
+
+def _texts(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
+    EVERY["texts"](draft, args, words)
+    changes = {k: v for k, v in words["changes"].items() if k not in FIXED}
+    for old, new in changes.items():
+        found = False
+        for name in {*draft.printed, *draft.source.sections, *draft.source.pages}:
+            own = draft.texts[name]
+            hits = [text.strip() == old.strip() for text in own]
+            if any(hits):
+                found = True
+                draft.texts[name] = [
+                    text.replace(text.strip(), new) if hit and text.strip() else text
+                    for text, hit in zip(own, hits, strict=True)
+                ]
+            if draft.label(name) == old:
+                found = True
+                draft.labels[name] = new
+        for name, path in draft.paths.items():
+            if old in path:
+                found = True
+                draft.paths[name] = tuple(new if one == old else one for one in path)
+        if not found and draft.frame.height:
+            known = [draft.label(n) for n in draft.printed]
+            known += [one for path in draft.paths.values() for one in path]
+            known += [t.strip() for n in draft.printed for t in draft.texts[n]]
+            some = [one for one in dict.fromkeys((*FIXED, *known)) if one]
+            raise InputError(
+                f"texts(): no cell or heading is {old!r}. {nearest(old, some)}"
+            )
+
+
+def _page_breaks(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
+    step = "page_breaks()"
+    if "keep_together" in words:
+        said = words["keep_together"]
+        if not isinstance(said, bool):
+            names = (said,) if isinstance(said, str) else said
+            said = tuple(draft.frame.check(n, f"{step}: keep_together=") for n in names)
+        draft.together = said
+    if "column_groups" in words:
+        draft.column_groups = [
+            draft.columns({"columns": names}, step) or []
+            for names in words["column_groups"]
+        ]
+    if "repeat_columns" in words:
+        draft.repeat = draft.columns({"columns": words["repeat_columns"]}, step)
+
+
+Apply = Callable[[Any, tuple[Any, ...], Mapping[str, Any]], None]
+THEN: Mapping[str, Apply] = {
+    **EVERY,
+    "column_headings": _heading_look,
+    "row_labels": _row_look,
+    "section_headings": _section_look,
+    "add_footnote": _add_footnote,
+    "borders": _borders,
+    "blank_lines": _blank_lines,
+    "page_breaks": _page_breaks,
+}
+"""The steps that come after the cells have their texts."""
+
+
+# ---- all of them ------------------------------------------------------------
+
+
+def settings(source: Source, steps: Sequence[Step]) -> Settings:
+    """Everything that the layout must know about this table."""
+    base, own, rest = in_order(steps)
+    draft = Draft(source=source)
+    draft.gone_rows = [False] * source.frame.height
+    if base == "journal":
+        journal(draft)
+    own = [one for one in own if one.name != "section_headings" or source.sections]
+    ordered = [*own, *rest]
+
+    def run(known: Mapping[str, Apply]) -> None:
+        for name, args, words in ordered:
+            if name in known:
+                known[name](draft, args, words)
+
+    run({"column_headings": _headings, "section_headings": _places})
+    run({"row_labels": _row_label})
+    if draft.order is not None and not draft.printed:
+        raise InputError("column_headings() names no column that can be printed.")
+    for name in source.frame.names:
+        draft.texts[name] = as_texts(source.frame.columns[name], name)
+    if base == "journal":
+        _p_values(draft)
+    run({"precision": _precision})
+    # A new text wins over the decimals, wherever the two steps stand.
+    run({"cells": _cells})
+    run({"texts": _texts})
+    run(THEN)
+    if draft.together is True and not source.sections and not any(_depths(draft)):
+        if any(name == "page_breaks" for name, _, _ in rest) and source.frame.height:
+            raise InputError(
+                "page_breaks(): keep_together=True is for sections and indented rows, "
+                "and this table has neither. Name a column: "
+                'keep_together="subject".'
+            )
+        draft.together = False
+    return _finished(draft)
+
+
+def _p_values(draft: Draft) -> None:
+    """P-values as journals print them, where the table knows them."""
+    from ._numbers import journal_p
+
+    names = ("p", "p-value", "p_value", "p value")
+    for name in draft.values if draft.source.numbers is not None else ():
+        stats = draft.stats(name)
+        said = {k for one in stats for k in one or () if k in names}
+        if said:
+            new = printed_again(
+                draft.texts[name], stats, dict.fromkeys(said, journal_p)
+            )
+            draft.texts[name] = new
+
+
+def _finished(draft: Draft) -> Settings:
+    source, says = draft.source, finish(draft)
+    leaves = _leaves(draft)
+    printed = draft.printed
+    _check_labels(draft)
+    headed = "header" not in draft.hidden
+    spanners, n = _counts.headings(draft, leaves)
+    titled = [text for text in says.titles]
+    out = replace(
+        says,
+        columns=tuple((name, draft.label(name)) for name in printed),
+        texts={n: draft.texts[n] for n in (*printed, *source.sections)},
+        sides={name: _side(draft, name, n) for name in printed},
+        n=n if headed else {},
+        spanners=spanners if headed else (),
+        headed=headed,
+        leaves=tuple(_labelled(draft, leaf, titled) for leaf in leaves),
+        indent=_indent(draft),
+        groups=source.sections,
+        in_column=frozenset(draft.in_column),
+        unseen=frozenset(draft.unseen - draft.in_column),
+        apart=_apart(draft, leaves),
+        blocks=_blocks(draft, leaves),
+    )
+    return _divided(draft, out)
+
+
+def _check_labels(draft: Draft) -> None:
+    """A heading for a section that prints its names in rows would never be seen."""
+    for name in draft.source.sections:
+        if name in draft.labels and name not in draft.in_column:
+            raise InputError(
+                f"column_headings(): {name!r} is a section whose names stand in rows, "
+                "so its heading is not printed. For a column of its own, add "
+                '.section_headings("column").'
+            )
+
+
+def _divided(draft: Draft, says: Settings) -> Settings:
+    printed = draft.printed
+    repeat = draft.repeat
+    if repeat is None:
+        aside = [name for name in printed if name in draft.in_column]
+        repeat = [*aside, draft.host]
+    groups: list[tuple[str, ...]] = []
+    if draft.column_groups is not None:
+        named = [name for names in draft.column_groups for name in names]
+        twice = [n for n in named if named.count(n) > 1 and n not in repeat]
+        lost = [n for n in printed if n not in named and n not in repeat]
+        if twice or lost:
+            what = "names {!r} twice" if twice else "leaves out {!r}"
+            raise InputError(
+                f"page_breaks(): column_groups= {what.format((twice or lost)[0])}. "
+                "Each column stands on one page. To print it on every page, write "
+                "repeat_columns=."
+            )
+        groups = [
+            tuple(n for n in names if n not in repeat) for names in draft.column_groups
+        ]
+    return replace(
+        says,
+        repeat_columns=tuple(repeat),
+        panels=tuple(names for names in groups if names),
+    )
+
+
+# ---- pages ------------------------------------------------------------------
+
+
+def _leaves(draft: Draft) -> list[Leaf]:
+    """The rows of each page value. The first page column changes slowest."""
+    rows = [i for i, gone in enumerate(draft.gone_rows) if not gone]
+    pages = draft.source.pages
+    if not pages or not rows:
+        return [Leaf(tuple(rows))]
+    own = {name: _page_values(draft, name) for name in pages}
+    found: dict[tuple[str, ...], list[int]] = {}
+    for i in rows:
+        found.setdefault(tuple(own[name][i] for name in pages), []).append(i)
+    ranks = []
+    for name in pages:
+        seen = dict.fromkeys(own[name][i] for i in rows)
+        ranks.append(sorted(seen, key=lambda text: text == MISSING))
+    return [
+        Leaf(tuple(found[key]), "", dict(zip(pages, key, strict=True)))
+        for key in product(*ranks)
+        if key in found
+    ]
+
+
+def _page_values(draft: Draft, name: str) -> list[str]:
+    return [text if text.strip() else MISSING for text in draft.texts[name]]
+
+
+_FIELD = re.compile(r"\{\{|\{([^{}]*)\}")
+
+
+def _labelled(draft: Draft, leaf: Leaf, titles: Sequence[str]) -> Leaf:
+    """With the label of the page. What the title names is not said twice."""
+    said = {m[1] for text in titles for m in _FIELD.finditer(text) if m[1]}
+    parts = [
+        f"{draft.label(name)}: {value}" if draft.label(name) else value
+        for name, value in leaf.values.items()
+        if name not in said
+    ]
+    return replace(leaf, label=", ".join(parts))
+
+
+# ---- blocks -----------------------------------------------------------------
+
+
+def _indent(draft: Draft) -> tuple[int, ...] | None:
+    name = draft.source.indent
+    if name is None:
+        return None
+    return tuple(max(0, int(v or 0)) for v in draft.frame.columns[name])
+
+
+def _depths(draft: Draft) -> list[int]:
+    """How deep each row label stands: its indent, and the spaces before it."""
+    if draft.source.row_labels is None:
+        return [0] * draft.frame.height
+    indent = _indent(draft) or (0,) * draft.frame.height
+    texts = draft.texts[draft.host]
+    return [2 * i + blanks(text) for i, text in zip(indent, texts, strict=True)]
+
+
+def _changes(draft: Draft, names: Sequence[str], rows: Sequence[int]) -> list[int]:
+    """The number of the block of each row. One ends where a value changes."""
+    keys = [tuple(draft.texts[name][i] for name in names) for i in rows]
+    out = [0] * len(rows)
+    for k in range(1, len(rows)):
+        out[k] = out[k - 1] + (keys[k] != keys[k - 1])
+    return out
+
+
+def _parts(draft: Draft, depths: Sequence[int], rows: Sequence[int]) -> list[int]:
+    """The number of the block of each row: a section, or indented rows in it."""
+    sections = _changes(draft, draft.source.sections, rows)
+    found: dict[int, set[int]] = {}
+    for i, section in zip(rows, sections, strict=True):
+        found.setdefault(section, set()).add(depths[i])
+    out = [0] * len(rows)
+    for k in range(1, len(rows)):
+        section = sections[k]
+        own = found[section]
+        inside = len(own) > 1 and depths[rows[k]] == min(own)
+        out[k] = out[k - 1] + (section != sections[k - 1] or inside)
+    return out
+
+
+def _apart(draft: Draft, leaves: Sequence[Leaf]) -> frozenset[int]:
+    """The rows with an empty line above them."""
+    if draft.after is not None:
+        outer = _outer(draft, draft.after)
+        parts = [(leaf.rows, _changes(draft, outer, leaf.rows)) for leaf in leaves]
+        return frozenset(_starts(parts, every=True))
+    if not draft.blank:
+        return frozenset()
+    depths = _depths(draft)
+    parts = [(leaf.rows, _parts(draft, depths, leaf.rows)) for leaf in leaves]
+    return frozenset(_starts(parts))
+
+
+def _outer(draft: Draft, names: Sequence[str]) -> list[str]:
+    """The columns, with the sections that they stand in."""
+    sections = list(draft.source.sections)
+    last = max((sections.index(n) for n in names if n in sections), default=-1)
+    return [*sections[: last + 1], *(n for n in names if n not in sections)]
+
+
+def _starts(
+    parts: Sequence[tuple[Sequence[int], Sequence[int]]], every: bool = False
+) -> set[int]:
+    """The first row of each block but the first.
+
+    Between two blocks of one row each no empty line is needed.
+    """
+    out = set()
+    for rows, blocks in parts:
+        size = {number: blocks.count(number) for number in set(blocks)}
+        for k in range(1, len(rows)):
+            old, new = blocks[k - 1], blocks[k]
+            if old != new and (every or size[old] > 1 or size[new] > 1):
+                out.add(rows[k])
+    return out
+
+
+def _blocks(draft: Draft, leaves: Sequence[Leaf]) -> tuple[int, ...] | None:
+    """The block of each row that a page break should not divide.
+
+    A row that others are indented under never stands alone at the end of a page, so
+    without ``keep_together=`` it makes a block with the first of them.
+    """
+    depths = _depths(draft)
+    if not draft.together and not any(depths):
+        return None
+    out = [0] * draft.frame.height
+    for leaf in leaves:
+        if draft.together is True:
+            numbers = _parts(draft, depths, leaf.rows)
+        elif draft.together:
+            numbers = _changes(draft, _outer(draft, draft.together), leaf.rows)
+        else:
+            numbers = [0] * len(leaf.rows)
+            for k in range(1, len(numbers)):
+                deeper = depths[leaf.rows[k]] > depths[leaf.rows[k - 1]]
+                numbers[k] = numbers[k - 1] + (not deeper)
+        for i, number in zip(leaf.rows, numbers, strict=True):
+            out[i] = number
+    return tuple(out)
+
+
+# ---- how columns stand ------------------------------------------------------
+
+_LIKE_NUMBERS = re.compile(
+    r"[<>\u2264\u2265~]?\s*[(\[]?\s*[-+\u2212]?\s*(\d|\.\d).*", re.DOTALL
+)
+_DATE = re.compile(r"\d{4}-\d\d.*|\d{1,2}[A-Za-z]{3}\d{4}.*", re.DOTALL)
+_NO_NUMBER = ("NE", "NR", "NC", "NA", "ND", "-", "--", "\u2013", "\u2014")
+
+
+def _side(draft: Draft, name: str, n: Mapping[str, Any]) -> str:
+    """How a column stands if no step says it."""
+    if name in draft.frame.numeric and name not in n:
+        return draft.says.numbers
+    if name in n:
+        return "auto"
+    if draft.source.row_labels is None or name not in draft.values:
+        return "left"
+    texts = [t.strip() for t in draft.texts[name] if t.strip()]
+    numbers = [t for t in texts if t not in _NO_NUMBER]
+    if not numbers or not all(map(_LIKE_NUMBERS.fullmatch, numbers)):
+        return "left"
+    return "left" if any(map(_DATE.fullmatch, numbers)) else "auto"

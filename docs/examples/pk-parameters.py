@@ -1,7 +1,7 @@
 """Pharmacokinetic parameters
 
-A PK table has one block for each parameter. `format=tr.markdown` prints the text
-between two `~` as a subscript. The numbers are made up for this example.
+A PK table has one block for each parameter. `tr.markdown` prints the text between two
+`~` as a subscript. The numbers are made up for this example.
 """
 
 import pandas as pd
@@ -24,23 +24,19 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
-            "stat": "Parameter (unit)\n  Statistic",
-            "drug_50": "Drug 50",
-            "drug_100": "Drug 100",
-        },
-    )
+    tr.Report(data, row_labels="stat", sections="parameter")
     .title(
         "Table 14.4.1",
         "Summary of Pharmacokinetic Parameters",
         "Pharmacokinetic Population",
     )
-    .footnote("CV% = geometric coefficient of variation.")
-    .show_n({"drug_50": 24, "drug_100": 23})
-    .groups("parameter")
-    .style(columns="parameter", format=tr.markdown)
+    .row_labels("Parameter (unit)\n  Statistic")
+    .column_headings(
+        {"drug_50": "Drug 50", "drug_100": "Drug 100"},
+        n={"Drug 50": 24, "Drug 100": 23},
+    )
+    .precision(tr.markdown, columns="parameter")
+    .add_footnote("CV% = geometric coefficient of variation.")
 )
 
 report.save(

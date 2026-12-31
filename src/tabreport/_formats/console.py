@@ -10,7 +10,7 @@ from .._model import Cell, Line, Row, Table, Text
 WIDEST = 40
 """Longer texts in a cell go on in the next line."""
 LONG, SOME = 60, 25
-"""A longer table shows this many rows, if ``.view()`` says nothing."""
+"""A longer table shows this many rows."""
 _SMALL = dict(
     zip(
         "0123456789abcdefghijklmnoprstuvwxyz*+-",
@@ -20,19 +20,19 @@ _SMALL = dict(
 )
 
 
-def render(tables: Sequence[Table], rows: int | str | None) -> str:
+def render(tables: Sequence[Table], some: bool = True) -> str:
     """All sections below each other. Titles and notes stand once if they are equal."""
     out: list[str] = []
     for i, table in enumerate(tables):
         if table.strips:
-            inside = render(table.every[1:], rows).splitlines()
+            inside = render(table.every[1:], some).splitlines()
             width = max(map(len, inside), default=0)
             out += [*_lines(table.titles, width), *inside]
             out += _lines(table.notes, max(width, 70), "left")
             continue
         before = tables[i - 1] if i else None
         after = tables[i + 1] if i + 1 < len(tables) else None
-        grid = _grid(table, rows)
+        grid = _grid(table, some)
         width = max(map(len, grid), default=0)
         if before is None or before.titles != table.titles:
             out += _lines(table.titles, width)
@@ -46,17 +46,16 @@ def render(tables: Sequence[Table], rows: int | str | None) -> str:
 def _lines(lines: Sequence[Line], width: int, align: str = "center") -> list[str]:
     out = []
     for line in lines:
-        for part in _plain(line.text).split("\n"):
+        for part in plain(line.text).split("\n"):
             for one in textwrap.wrap(part, max(width, WIDEST)) or [""]:
                 out.append(_put(one, width, line.look.align or align))
     return out
 
 
-def _grid(table: Table, rows: int | str | None) -> list[str]:
+def _grid(table: Table, some: bool) -> list[str]:
     # What great_tables has below the table is a row too.
     end = len(table.body) - table.foot
-    most = rows or (SOME if end > LONG else end)
-    body = table.body[: end if most == "all" else min(end, int(most))]
+    body = table.body[: SOME if some and end > LONG else end]
     names = [r for r in table.header if r.kind in ("section", "title")]
     heads = [r for r in table.header if r.kind not in ("section", "title", "blank")]
     width = _widths([*heads, *body], len(table.widths))
@@ -75,7 +74,7 @@ def _grid(table: Table, rows: int | str | None) -> list[str]:
         out += [""] if row.kind == "blank" else _row(row, width)
     out.append(rule)
     if left := end - len(body):
-        out.append(f'… and {left} more rows. .view(rows="all") shows all of them.')
+        out.append(f"… and {left} more rows. A file from .save() holds all of them.")
     for row in table.body[end:]:
         out += [line for cell in row.cells for line in _split(cell)]
     return out
@@ -131,7 +130,7 @@ def _split(cell: Cell) -> list[str]:
     most = WIDEST if cell.columns == 1 else 10**6
     lines = [
         one
-        for part in _plain(cell.text).split("\n")
+        for part in plain(cell.text).split("\n")
         # Spaces that line up the numbers do not break.
         for one in (textwrap.wrap(part, most) if len(part) > most else [part])
     ]
@@ -150,7 +149,7 @@ def _center(text: str, room: int) -> str:
     return (" " * ((room - len(text)) // 2) + text).ljust(room)
 
 
-def _plain(text: Text) -> str:
+def plain(text: Text) -> str:
     return "".join(
         "[picture]"
         if piece.image

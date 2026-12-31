@@ -1,22 +1,19 @@
-"""The column headers: headings over columns, and the labels under them."""
+"""The column headings: headings over columns, and the labels under them."""
 
 from __future__ import annotations
 
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
-from difflib import get_close_matches
 from itertools import groupby
 
 from ._errors import InputError
-from ._looks import covers, laid, lined, side_pads
+from ._looks import laid, lined
 from ._marks import Marks
 from ._model import Border, Cell, Look, Row, Text
 from ._settings import Settings, Spanner
-from ._text import pieces
+from ._text import Markdown, pieces
 
 BASE = Look(bold=True, align="center", valign="bottom", pad_top=3.0, pad_bottom=3.0)
-
-_HIGH = ("pad_top", "pad_bottom")
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,19 +26,6 @@ class Heading:
     spanner: Spanner | None = None
 
 
-def check_spanners(says: Settings, shown: Sequence[str]) -> None:
-    """Stop at headings that cannot be printed, and at names of no heading."""
-    _side_by_side(says.spanners, shown)
-    known = {spanner.label for spanner in every(says.spanners)}
-    asked = [(label, "style()") for s in says.styles for label in s.labels]
-    asked += [(label, "footnote()") for n in says.marked for label in n.labels]
-    for label, step in asked:
-        if label not in known:
-            near = get_close_matches(label, known, 1, 0.5)
-            hint = f" Did you mean {near[0]!r}?" if near else ""
-            raise InputError(f"{step}: no spanner has the text {label!r}.{hint}")
-
-
 def every(spanners: Sequence[str | Spanner]) -> Iterator[Spanner]:
     for spanner in spanners:
         if isinstance(spanner, Spanner):
@@ -49,14 +33,16 @@ def every(spanners: Sequence[str | Spanner]) -> Iterator[Spanner]:
             yield from every(spanner.parts)
 
 
-def _side_by_side(spanners: Sequence[Spanner], shown: Sequence[str]) -> None:
+def side_by_side(spanners: Sequence[Spanner], shown: Sequence[str]) -> None:
+    """Stop at a heading with a column of another one between its columns."""
     for spanner in every(spanners):
         at = sorted(shown.index(name) for name in spanner.columns() if name in shown)
         if at and at[-1] - at[0] >= len(at):
             between = [shown[i] for i in range(at[0], at[-1]) if i not in at]
             raise InputError(
-                f"spanners(): the columns under {spanner.label!r} do not stand side by "
-                f"side. {between[0]!r} is between them. Change the order in columns=."
+                f"column_headings(): the columns under {spanner.label!r} do not stand "
+                f"side by side. {between[0]!r} is between them. Name the columns in "
+                "one call, in the order in which they are printed."
             )
 
 
@@ -82,46 +68,48 @@ def levels(
     return out
 
 
-def headings(says: Settings, names: Sequence[str], marks: Marks) -> list[list[Heading]]:
+def headings(
+    says: Settings, names: Sequence[str], marks: Marks, at: int
+) -> list[list[Heading]]:
+    """``at``: the page, which can have numbers of subjects of its own."""
     out = []
     for level in levels(says, names):
         cells = []
         for spanner, columns in level:
-            text = pieces(spanner.label, "spanners()") if spanner else ()
+            text: Text = ()
             if spanner:
-                text = marks.add(text, "spanner", spanner.label, *spanner.columns())
-            cells.append(Heading(text, columns, _look(says, spanner, columns), spanner))
+                label = with_n(spanner.label, spanner.n[at] if spanner.n else "")
+                text = pieces(label, "column_headings()")
+                text = marks.add(text, "spanner", *spanner.path)
+            cells.append(Heading(text, columns, _look(says, spanner), spanner))
         out.append(cells)
     return out
 
 
-def _look(says: Settings, spanner: Spanner | None, columns: tuple[str, ...]) -> Look:
-    look = laid(BASE, side_pads(says))
+def with_n(label: str, n: str) -> str:
+    """A heading with the line of the number of subjects below it."""
+    if not n:
+        return label
+    out = f"{label}\n{n}" if label else n
+    return Markdown(out) if isinstance(label, Markdown) else out
+
+
+def _look(says: Settings, spanner: Spanner | None) -> Look:
+    look = BASE
     for style in says.styles:
-        named = style.part == "spanner" and spanner and spanner.label in style.labels
-        if (named or style.part == "header") and covers(style, columns):
-            look = laid(look, _own(style.part, style.columns, style.settings))
+        named = style.part == "spanner" and spanner and spanner.path in style.paths
+        if named or (style.part == "header" and style.columns is None):
+            look = laid(look, style.settings)
     return look
 
 
 def label_look(says: Settings, name: str, side: str) -> Look:
     """The look of the label of one column."""
-    look = laid(BASE, {"align": side, **side_pads(says)})
+    look = laid(BASE, {"align": side})
     for style in says.styles:
-        if style.part == "header" and covers(style, (name,)):
-            look = laid(look, _own(style.part, style.columns, style.settings))
+        if style.part == "header" and style.hits(name):
+            look = laid(look, style.settings)
     return look
-
-
-def _own(
-    part: str, columns: object, said: Mapping[str, object]
-) -> Mapping[str, object]:
-    """Lines above and below the header as a whole are lines of the table."""
-    # A padding that is taken back is that of a header, not that of the body.
-    said = {k: BASE.pad_top if v is None and k in _HIGH else v for k, v in said.items()}
-    if part != "header" or columns is not None:
-        return said
-    return {k: v for k, v in said.items() if k not in ("border_top", "border_bottom")}
 
 
 def rows(

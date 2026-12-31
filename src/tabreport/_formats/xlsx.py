@@ -42,27 +42,29 @@ _LONG = 30
 """Rows. The headers of a longer table stay in view."""
 
 
-def render(sheets: Sequence[Sequence[Table]]) -> bytes:
-    """``sheets``: the tables that stand below each other, for each sheet."""
+def render(tables: Sequence[Table]) -> bytes:
+    """Each table on a sheet of its own."""
     import xlsxwriter
 
     out = io.BytesIO()
     book = xlsxwriter.Workbook(out, {"in_memory": True})
     # A fixed date, so that the same table gives the same file.
     made = datetime(1980, 1, 1)
-    book.set_properties({"title": sheets[0][0].name, "created": made})
+    book.set_properties({"title": tables[0].name, "created": made})
     formats: dict[object, Any] = {}
     names: set[str] = {"history"}
-    for tables in sheets:
-        _Sheet(book, formats, book.add_worksheet(_name(tables[0], names)), tables)
+    for table in tables:
+        _Sheet(book, formats, book.add_worksheet(_name(table, names)), table)
     book.close()
     return out.getvalue()
 
 
 def _name(table: Table, taken: set[str]) -> str:
-    """The first title, as far as Excel takes it."""
+    """The value of its pages, or the first title, as far as Excel takes it."""
     figure = any(row.kind == "figure" for row in table.body)
-    said = " ".join(re.sub(r"[\[\]:*?/\\\x00-\x1f]", " ", table.name).split())
+    said = " ".join(
+        re.sub(r"[\[\]:*?/\\\x00-\x1f]", " ", table.sheet or table.name).split()
+    )
     said = said.strip("' ") or ("Figure" if figure else "Table")
     count = 1
     while True:
@@ -80,36 +82,27 @@ def _name(table: Table, taken: set[str]) -> str:
 
 class _Sheet:
     def __init__(
-        self, book: Any, formats: dict[object, Any], sheet: Any, tables: Sequence[Table]
+        self, book: Any, formats: dict[object, Any], sheet: Any, table: Table
     ) -> None:
         self.book, self.formats, self.sheet = book, formats, sheet
-        self.table = tables[0]
+        self.table = table
         self.at = 0
         """The next row."""
         for i, width in enumerate(self.table.widths):
             sheet.set_column_pixels(i, i, min(_WIDEST, round(width * 96)))
-        starts = []
-        for i, table in enumerate(tables):
-            self.table = table
-            starts.append(self.at)
-            before = tables[i - 1] if i else None
-            after = tables[i + 1] if i + 1 < len(tables) else None
-            head = self.rows([*_head(table, before)])
-            self.rows(table.body)
-            if after is None or after.notes != table.notes:
-                blank = [Line(())] * table.gaps.notes_above if table.notes else []
-                self.rows([_as_row(x, table) for x in [*blank, *table.notes]])
-        self.paper(tables[0], sum(tables[0].widths))
-        if len(tables) > 1:
-            sheet.set_h_pagebreaks(starts[1:])
-        elif head:
+        head = self.rows([*_head(table)])
+        self.rows(table.body)
+        blank = [Line(())] * table.gaps.notes_above if table.notes else []
+        self.rows([_as_row(x, table) for x in [*blank, *table.notes]])
+        self.paper(table)
+        if head:
             sheet.repeat_rows(0, head - 1)
-            if len(self.table.body) > _LONG:
+            if len(table.body) > _LONG:
                 sheet.freeze_panes(head, 0)
         # A text such as "001" is meant as text.
         sheet.ignore_errors({"number_stored_as_text": f"A1:XFD{max(1, self.at)}"})
 
-    def paper(self, table: Table, width: float) -> None:
+    def paper(self, table: Table) -> None:
         page, sheet = table.page, self.sheet
         sheet.hide_gridlines(2)
         if page.orientation == "landscape":
@@ -118,10 +111,7 @@ class _Sheet:
         top, right, bottom, left = page.margins
         sheet.set_margins(left, right, top, bottom)
         sheet.center_horizontally()
-        if len({id(t) for t in (table, self.table)}) == 1:
-            sheet.fit_to_pages(1, 0)
-        else:  # Excel keeps no page break of ours if it fits the width itself.
-            sheet.set_print_scale(max(10, min(100, int(95 * page.available / width))))
+        sheet.fit_to_pages(1, 0)
         for put, bands in (
             (sheet.set_header, table.page_header),
             (sheet.set_footer, table.page_footer),
@@ -336,15 +326,11 @@ def _as_row(line: Line | Row, table: Table) -> Row:
     return Row((Cell(line.text, line.look, len(table.widths)),))
 
 
-def _head(table: Table, before: Table | None) -> Iterator[Row]:
-    """All above the body. A title that stands above the first section is enough."""
-    if before and before.titles == table.titles:
-        table = replace(table, titles=())
+def _head(table: Table) -> Iterator[Row]:
+    """All above the body."""
     rows = [_as_row(line, table) for line in above(table)]
-    while before is None and rows and not rows[0].cells[0].text:
+    while rows and not rows[0].cells[0].text:
         rows.pop(0)
-    if before and (not rows or rows[0].cells[0].text):
-        yield _as_row(Line(()), table)
     yield from rows
     yield from (row for row in table.header if row.kind != "section")
 
@@ -400,7 +386,7 @@ def _edge(bands: Sequence[Band], font: str, size: float) -> str:
     """The page header or footer in the words of Excel."""
 
     def text(part: Text) -> str:
-        codes = {"page": "&P", "npages": "&N"}
+        codes = {"page": "&P", "pages": "&N"}
         return "".join(
             codes[p.field] if p.field else p.text.replace("&", "&&") for p in part
         )

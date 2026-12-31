@@ -1,0 +1,181 @@
+"""Hand the printed table to ``great_tables``, to go on with it there."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator, Sequence
+from dataclasses import replace
+from html import escape
+from typing import TYPE_CHECKING, Any
+
+import narwhals as nw
+
+from ._errors import InputError, warn
+from ._formats.console import plain
+from ._model import Look, Row, Table
+from ._resolve import resolve
+from ._settings import Settings, Spanner
+
+if TYPE_CHECKING:
+    from great_tables import GT
+
+    from ._ready import Ready
+
+GROUP = "section"
+"""The column with the names of pages and sections."""
+
+
+def convert(one: Ready) -> GT:
+    """The printed values, their headings, sections, titles, notes and colours."""
+    try:
+        from great_tables import GT, loc
+    except ImportError as error:
+        raise InputError(
+            "to_great_tables() needs the package great_tables: "
+            "pip install great_tables."
+        ) from error
+    assert one.data is not None
+    says = _kept(one.says)
+    tables = resolve(one.data, says, lined_up=False, fitted=False, divides=False)
+    names, stub = says.shown, None
+    if not says.in_column and len(names) > 1:
+        stub = names[0]
+    rows = list(_rows(tables, says))
+    columns = {
+        name: [plain(row.cells[i].text) for _, row in rows]
+        for i, name in enumerate(names)
+    }
+    group = GROUP
+    while group in columns:
+        group += "_"
+    grouped = any(label for label, _ in rows)
+    if grouped:
+        columns[group] = [label for label, _ in rows]
+    schema = dict.fromkeys(columns, nw.String())
+    library = nw.get_native_namespace(one.data.frame)
+    frame = nw.from_dict(columns, schema, backend=library).to_native()
+    out = GT(frame, rowname_col=stub, groupname_col=group if grouped else None)
+    out = _headed(out, tables[0], says, names, stub)
+    for (look, indent), cells in _alike([row for _, row in rows], names).items():
+        for name, at in cells.items():
+            where = loc.stub(rows=at) if name == stub else loc.body(name, rows=at)
+            out = out.tab_style(_styles(look, indent), where)
+    return out
+
+
+def _kept(says: Settings) -> Settings:
+    """Without what has no place there. A warning names it."""
+    lost = []
+    if says.page_header or says.page_footer:
+        lost.append("page header and footer")
+    counts = [says.n[name] for name in says.n]
+    counts += [one.n for one in _every(says.spanners)]
+    if any(len(set(lines)) > 1 for lines in counts):
+        lost.append("the numbers of subjects, which differ between the pages")
+        says = replace(says, n={}, spanners=tuple(map(_without_n, says.spanners)))
+    if says.panels:
+        lost.append("the columns of each page")
+    if lost:
+        warn(f"A great_tables table has no place for: {'; '.join(lost)}.")
+    return replace(says, page_header={}, page_footer={}, panels=())
+
+
+def _every(spanners: Sequence[str | Spanner]) -> Iterator[Spanner]:
+    for one in spanners:
+        if isinstance(one, Spanner):
+            yield one
+            yield from _every(one.parts)
+
+
+def _without_n(one: Spanner) -> Spanner:
+    parts = tuple(p if isinstance(p, str) else _without_n(p) for p in one.parts)
+    return replace(one, parts=parts, n=())
+
+
+def _rows(tables: Sequence[Table], says: Settings) -> Iterator[tuple[str, Row]]:
+    """The rows of the data, each with the names of its page and its sections."""
+    for table in tables:
+        page = [plain(r.cells[0].text) for r in table.header if r.kind == "section"]
+        within: list[str] = []
+        for row in table.body:
+            if row.kind == "group":
+                level = row.cells[0].indent
+                within = [*within[:level], plain(row.cells[0].text)]
+            elif row.kind == "body" and len(row.cells) == len(says.shown):
+                yield ", ".join([*page, *within]), row
+
+
+def _headed(
+    out: GT, table: Table, says: Settings, names: Sequence[str], stub: str | None
+) -> GT:
+    """With titles, headings and notes."""
+    from great_tables import html
+
+    def lines(text: str) -> Any:
+        return html(escape(text).replace("\n", "<br>"))
+
+    titles = [plain(line.text) for line in table.titles]
+    if titles:
+        rest = lines("\n".join(titles[1:])) if titles[1:] else None
+        out = out.tab_header(lines(titles[0]), rest)
+    for note in table.notes:
+        out = out.tab_source_note(plain(note.text))
+    if not says.headed:
+        return out.tab_options(column_labels_hidden=True)
+    labels = table.header[-1].cells
+    for name, cell in zip(names, labels, strict=True):
+        if name == stub:
+            out = out.tab_stubhead(lines(plain(cell.text)))
+            continue
+        out = out.cols_label({name: lines(plain(cell.text))})
+        align = cell.look.align
+        out = out.cols_align(align if align in ("center", "right") else "left", name)
+    levels = [row for row in table.header if row.kind == "spanner"]
+    for level, row in enumerate(reversed(levels)):
+        at = 0
+        for cell in row.cells:
+            under = list(names[at : at + cell.columns])
+            at += cell.columns
+            if text := plain(cell.text):
+                name = f"{level}-{at}"
+                out = out.tab_spanner(lines(text), under, level=level, id=name)
+    return out
+
+
+def _alike(
+    rows: Sequence[Row], names: Sequence[str]
+) -> dict[tuple[Look, int], dict[str, list[int]]]:
+    """The cells of each look that is not the usual one, by column."""
+    out: dict[tuple[Look, int], dict[str, list[int]]] = {}
+    for i, row in enumerate(rows):
+        for name, cell in zip(names, row.cells, strict=True):
+            own = cell.look
+            look = Look(
+                bold=own.bold or None,
+                italic=own.italic or None,
+                underline=own.underline or None,
+                color=own.color,
+                background=own.background,
+            )
+            if look != Look() or cell.indent:
+                out.setdefault((look, cell.indent), {}).setdefault(name, []).append(i)
+    return out
+
+
+def _styles(look: Look, indent: int) -> list[Any]:
+    from great_tables import style
+
+    said: dict[str, Any] = {}
+    if look.bold:
+        said["weight"] = "bold"
+    if look.italic:
+        said["style"] = "italic"
+    if look.underline:
+        said["decorate"] = "underline"
+    if look.color:
+        said["color"] = look.color
+    out: list[Any] = [style.text(**said)] if said else []
+    if look.background:
+        out.append(style.fill(look.background))
+    if indent:
+        out.append(style.css(f"padding-left: {indent}.5em;"))
+    return out

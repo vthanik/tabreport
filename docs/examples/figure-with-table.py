@@ -24,14 +24,12 @@ axes.set_ylabel("Mean diastolic blood pressure (mmHg)")
 axes.spines[["top", "right"]].set_visible(False)
 axes.legend(frameon=False)
 
-figure = tr.figure(plot).footnote("Symbols: means at each visit.")
+figure = tr.Report(plot).add_footnote("Symbols: means at each visit.")
 table = (
-    tr.Report(data, columns={"stat_label": "Visit\n  Statistic", **arms})
-    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
-    .groups("visit")
-    .footnote(
-        "Abbreviations: n, number of subjects with a value; SD, standard deviation."
-    )
+    tr.Report(data, row_labels="stat_label", sections="visit")
+    .row_labels("Visit\n  Statistic")
+    .column_headings(arms, n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72})
+    .add_footnote({"n": "number of subjects with a value", "SD": "standard deviation"})
 )
 
 report = (
@@ -39,10 +37,8 @@ report = (
     .title(
         "Figure 14.3.5.2", "Mean Diastolic Blood Pressure by Visit", "Safety Population"
     )
-    .page(
-        orientation="portrait",
-        page_header={"right": "Page {page} of {npages}"},
-    )
+    .page(orientation="portrait")
+    .page_header(right="Page {page} of {pages}")
 )
 
 report.save(

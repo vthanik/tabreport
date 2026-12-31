@@ -12,12 +12,11 @@ from .._errors import InputError
 from .._model import Table
 from .pdf import render as pdf
 
-DPI = 300
-LONGEST = 100 * DPI
+LONGEST = 30000
 """Pixels. A longer or wider picture is a file that few programs open."""
 
 
-def render(tables: Sequence[Table]) -> bytes:
+def render(tables: Sequence[Table], dpi: float) -> bytes:
     """The pages below each other, each without the white paper around it."""
     try:
         import pypdfium2
@@ -28,18 +27,18 @@ def render(tables: Sequence[Table]) -> bytes:
     document = pypdfium2.PdfDocument(pdf(tables))
     try:
         pages = [
-            _drawn(page)
+            _drawn(page, dpi)
             for page in (document[i] for i in range(min(len(document), 200)))
         ]
         more = len(document) > len(pages)
     finally:
         document.close()
-    gap = DPI // 10
+    gap = round(dpi / 10)
     size = max(p.width for p in pages), sum(p.height + gap for p in pages) + gap
     if size[0] > LONGEST:
         raise InputError(
-            "The table is too wide for a picture. Show fewer columns, or put them "
-            "below each other: .page(panels=2)."
+            "The table is too wide for a picture. Take fewer dots per inch, dpi=150, "
+            "or show fewer columns."
         )
     if more or size[1] > LONGEST:
         raise InputError(
@@ -52,11 +51,11 @@ def render(tables: Sequence[Table]) -> bytes:
         whole.paste(page, (gap, top))
         top += page.height + gap
     out = io.BytesIO()
-    whole.save(out, "PNG", dpi=(DPI, DPI), optimize=True)
+    whole.save(out, "PNG", dpi=(dpi, dpi), optimize=True)
     return out.getvalue()
 
 
-def _drawn(page: Any) -> Image.Image:
+def _drawn(page: Any, dpi: float) -> Image.Image:
     """The page without its white edges.
 
     A small picture finds them first: a whole page of this length has 400 MB.
@@ -70,7 +69,7 @@ def _drawn(page: Any) -> Image.Image:
         max(0, width - 4 * right - 8),
         max(0, 4 * top - 8),
     )
-    image: Image.Image = page.render(scale=DPI / 72, crop=edges).to_pil()
+    image: Image.Image = page.render(scale=dpi / 72, crop=edges).to_pil()
     image = image.convert("RGB")
     return image.crop(_ink(image))
 

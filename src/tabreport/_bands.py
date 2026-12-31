@@ -13,31 +13,20 @@ from ._errors import InputError
 from ._model import Band, Field, Look
 from ._text import line
 
-SLOTS = ("left", "center", "right")
-FIELDS: tuple[Field, ...] = ("page", "npages")
+FIELDS: tuple[Field, ...] = ("page", "pages")
 NAMES = ("program", "program_path", "datetime")
 
 
-def as_band(
-    value: Any, old: Mapping[str, tuple[str, ...]], where: str
-) -> Mapping[str, tuple[str, ...]]:
-    """What ``page_header=`` says, laid on what an earlier step said."""
-    if not isinstance(value, Mapping):
-        raise InputError(
-            f"page(): {where}= needs a dictionary: {{'right': 'Page {{page}}'}}."
-        )
-    out = dict(old) if value else {}
-    for slot, text in value.items():
-        if slot not in SLOTS:
-            raise InputError(f"page(): {where}= has no {slot!r}. Known are {SLOTS}.")
-        lines = [] if text is None else [text]
-        if isinstance(text, Sequence) and not isinstance(text, str):
-            lines = list(text)
-        out[slot] = tuple(lines)
-        for one in lines:
+def as_band(sides: Mapping[str, Any], where: str) -> dict[str, tuple[str, ...]]:
+    """The lines of each side that a step names."""
+    out = {}
+    for slot, text in sides.items():
+        many = isinstance(text, Sequence) and not isinstance(text, str)
+        out[slot] = tuple(text) if many else (text,)
+        for one in out[slot]:
             if not isinstance(one, str):
-                raise InputError(f"page(): {where}= takes text, not {one!r}.")
-            line(one, f"page(): {where}=", dict.fromkeys(NAMES, ""), FIELDS)
+                raise InputError(f"{where}: {slot}= takes text, not {one!r}.")
+            line(one, f"{where}: {slot}=", dict.fromkeys(NAMES, ""), FIELDS)
     return out
 
 
@@ -49,7 +38,7 @@ def bands(
         return ()
     known = _known()
     sides = {
-        slot: [line(text, f"page(): {where}=", known, FIELDS) for text in lines]
+        slot: [line(text, f"{where}()", known, FIELDS) for text in lines]
         for slot, lines in said.items()
     }
     count = max(len(lines) for lines in sides.values())

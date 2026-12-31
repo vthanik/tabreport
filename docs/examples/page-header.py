@@ -1,7 +1,7 @@
 """Page header and footer
 
 The protocol, the page number and the name of the program belong at the edges of the
-page. `{page}` and `{npages}` are filled in on each page.
+page. `{page}` and `{pages}` are filled in on each page.
 """
 
 import pandas as pd
@@ -23,26 +23,21 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
-            "stat_label": "Subjects with",
+    tr.Report(data, row_labels="stat_label")
+    .title("Table 14.3.1.8", "Overview of Adverse Events", "Safety Population")
+    .row_labels("Subjects with")
+    .column_headings(
+        {
             "placebo": "Placebo",
             "drug_50": "Drug 50",
             "drug_100": "Drug 100",
             "Total": "Total",
-        },
+        }
     )
-    .title("Table 14.3.1.8", "Overview of Adverse Events", "Safety Population")
-    .style(columns=["placebo", "drug_50", "drug_100", "Total"], align="decimal")
-    .page(
-        page_header={
-            "left": "Protocol: ABC-123",
-            "center": "Draft",
-            "right": "Page {page} of {npages}",
-        },
-        page_footer={"left": "Program: t_ae.R", "right": "Data cut: 15JAN2026"},
+    .page_header(
+        left="Protocol: ABC-123", center="Draft", right="Page {page} of {pages}"
     )
+    .page_footer(left="Program: t_ae.R", right="Data cut: 15JAN2026")
 )
 
 report.save(

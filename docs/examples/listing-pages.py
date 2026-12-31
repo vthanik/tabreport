@@ -1,11 +1,9 @@
-"""A listing with a set number of rows on each page
+"""A listing that keeps each subject together
 
-`rows_per_page=` starts a new page after so many records, so the pages of the Word file
-break at the same place as those of the PDF. With `keep_together="subject"`, a page ends
-only after the last record of a subject: a subject that does not fit moves to the next page
-as a whole.
+With `keep_together=True`, a page ends only after the last record of a subject: a subject
+that does not fit moves to the next page as a whole.
 
-The titles, the column headers and the footnotes are on every page. The records are made up
+The titles, the column headings and the footnotes are on every page. The records are made up
 for this example.
 """
 
@@ -32,25 +30,21 @@ data = pd.DataFrame(
 )
 
 report = (
-    tr.Report(
-        data,
-        columns={
+    tr.Report(data, sections=["subject", "arm"])
+    .title("Listing 16.2.7.2", "Adverse Events by Subject", "Safety Population")
+    .section_headings("column")
+    .column_headings(
+        {
             "subject": "Subject",
             "arm": "Arm",
             "term": "Preferred term",
             "day": "Study day",
             "severity": "Severity",
-        },
+        }
     )
-    .title("Listing 16.2.7.2", "Adverse Events by Subject", "Safety Population")
-    .groups("subject", "arm", display="column")
-    .page(
-        rows_per_page=22,
-        keep_together="subject",
-        continuation="(continued)",
-        page_header={"left": "Study ABC-123", "right": "Page {page} of {npages}"},
-        full_width=True,
-    )
+    .page_header(left="Study ABC-123", right="Page {page} of {pages}")
+    .page_breaks(keep_together=True)
+    .page(width="100%")
 )
 
 report.save(

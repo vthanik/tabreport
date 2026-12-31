@@ -20,12 +20,12 @@ from ._settings import AROUND, Settings
 from ._text import line, merge
 
 if TYPE_CHECKING:
-    from ._report import Report
+    from ._ready import Ready
 
-Parts = tuple[tuple["Report", ...], ...]
+Parts = tuple[tuple["Ready", ...], ...]
 """From top to bottom, and in each of them from left to right."""
 
-_USUAL = Settings(columns=())
+_USUAL = Settings()
 _SHORT = ("Abbreviations:", "Abbreviation:")
 """For several and for one."""
 _LINE = 1.15
@@ -37,7 +37,7 @@ _PAD = 0.5
 class _Part:
     """A part on its way to its place."""
 
-    report: Report
+    report: Ready
     number: int
     tables: tuple[Table, ...] = ()
     """Empty for a figure, until it has its size."""
@@ -50,7 +50,7 @@ class _Part:
 
     @property
     def figure(self) -> _figure.Figure | None:
-        return self.report._figure
+        return self.report.figure
 
     def at(self, width: float, size: _figure.Size) -> float:
         """How high it is, in points, with a figure of ``size`` or as wide as fits."""
@@ -58,9 +58,9 @@ class _Part:
         return self.high + size[1] * part * 72
 
 
-def settings(parts: Parts) -> Settings:
-    """What the parts say about the page. The first that says something counts."""
-    every = [one._says for row in parts for one in row]
+def settings(own: Settings, parts: Parts) -> Settings:
+    """What the page says, and else its parts. The first that says something counts."""
+    every = [own, *(one.says for row in parts for one in row)]
 
     def first(get: Callable[[Settings], Any]) -> Any:
         usual = get(_USUAL)
@@ -72,18 +72,12 @@ def settings(parts: Parts) -> Settings:
     page = {one.name: first(attrgetter(f"page.{one.name}")) for one in fields(Page)}
     for name in ("font", "size"):  # What was set counts, also if it is the usual one.
         on_screen, on_paper = f"screen_{name}", name if name == "font" else "font_size"
-        if own := [s.page for s in every if getattr(s.page, on_screen) is None]:
-            page |= {on_paper: getattr(own[0], on_paper), on_screen: None}
-    more = (
-        "page_header",
-        "page_footer",
-        "lines",
-        "spacing",
-        "footnote_marks",
-        "footnote_place",
-    )
+        if some := [s.page for s in every if getattr(s.page, on_screen) is None]:
+            page |= {on_paper: getattr(some[0], on_paper), on_screen: None}
+    more = ("page_header", "page_footer", "lines")
     said = {name: first(attrgetter(name)) for name in more}
-    return replace(_USUAL, page=Page(**page), styles=first(around), **said)
+    look = own.styles or first(around)
+    return replace(own, page=Page(**page), styles=look, **said)
 
 
 def lay_out(
@@ -104,16 +98,20 @@ def lay_out(
     every = [part for row in rows for part in row]
     middle: list[str | Text] = []
     for part in every:
-        middle += part.report._says.notes
+        middle += part.report.says.notes
         if part.figure:
-            _single(part, len(part.figure.plots), fitted)
             continue
         part.tables = _tables(part, says, known, fitted, says.page)
-        _single(part, len(part.tables), fitted)
+        if fitted and len(part.tables) > 1:
+            raise InputError(
+                f"one_page(): part {part.number} has {len(part.tables)} pages of its "
+                "own, because of pages= or column_groups=. Give a part that has one "
+                f"page, {ALONE}."
+            )
         # Those with a mark. The others have been taken out of it.
         middle += [one.text for made in part.tables for one in made.notes]
         part.tables = tuple(replace(made, notes=()) for made in part.tables)
-    notes = _notes([part.report._says for part in every], middle, says)
+    notes = _notes([part.report.says for part in every], middle, says)
     around = frame(says, _titles(says), notes)
     wide, high = _figure.room(around)
     for part in every:
@@ -133,22 +131,11 @@ def lay_out(
     return replace(around, widths=(wide / 72,), strips=tuple(strips))
 
 
-def _single(part: _Part, count: int, fitted: bool) -> None:
-    if count > 1 and fitted:
-        plots = "it holds several plots"
-        rows = "of split_by(), panels= or rows_per_page="
-        raise InputError(
-            f"one_page(): part {part.number} has {count} pages of its own, because "
-            f"{plots if part.figure else rows}. Give a part that has one page, "
-            f"{ALONE}."
-        )
-
-
 def _tables(
     part: _Part, says: Settings, known: dict[str, str], fitted: bool, page: Page
 ) -> tuple[Table, ...]:
     """A table without what the page has: its paper, header, footer and notes."""
-    own = part.report._says
+    own = part.report.says
     if fitted:
         font = page.font if own.page.screen_font else own.page.font
         size = page.font_size if own.page.screen_size else own.page.font_size
@@ -159,13 +146,10 @@ def _tables(
         page_header={},
         page_footer={},
         notes=(),
-        first_notes=(),
         last_notes=(),
-        own_notes=(),
-        continuation="",
-        footnote_marks=says.footnote_marks,
+        continued="",
     )
-    tables = part.report._tables(own, known, fitted)
+    tables = part.report.tables(own, known, fitted)
     return tuple(
         replace(made, gaps=replace(made.gaps, title_above=0)) for made in tables
     )
@@ -175,23 +159,21 @@ def _tables(
 
 
 def _titles(says: Settings) -> list[Text]:
-    return [line(text, "The title") for text in says.titles]
+    return [line(text, "title()") for text in says.titles]
 
 
 def _notes(
     every: Sequence[Settings], middle: Sequence[str | Text], says: Settings
 ) -> list[Text]:
     """The notes of all parts and of the page, each of them once."""
-    texts: list[str | Text] = [*says.first_notes]
-    texts += [text for one in every for text in one.first_notes]
-    texts += [*middle, *says.notes]
+    texts: list[str | Text] = [*middle, *says.notes]
     texts += [text for one in every for text in one.last_notes]
     texts += says.last_notes
     once = dict.fromkeys(texts)
     short = [t for t in once if isinstance(t, str) and t.startswith(_SHORT)]
     rest = [t for t in once if t not in short]
     return [
-        line(text, "The footnote") if isinstance(text, str) else text
+        line(text, "add_footnote()") if isinstance(text, str) else text
         for text in (*rest, *_joined(short))
     ]
 
@@ -276,7 +258,7 @@ def _check_width(
         raise InputError(
             f"one_page(): the parts are too wide: they need {needs:.2f} in, and the "
             f"page has {wide:.2f} in. {_least(figures)}Use a smaller font, "
-            ".page(font_size=8), smaller margins or fewer columns. Parts beside each "
+            ".page(fontsize=8), smaller margins or fewer columns. Parts beside each "
             "other can also stand below each other: tr.one_page([a, b])."
         )
 
@@ -336,7 +318,7 @@ def _least(figures: Iterable[_figure.Size]) -> str:
     return (
         f"A figure needs at least {sizes}: smaller, its letters are under "
         f"{_figure.LETTERS} pt. Draw the plot in a smaller size, or choose the size "
-        "yourself: tr.figure(plot, width=4, height=2). "
+        "yourself: tr.Report(plot, width=4, height=2). "
     )
 
 
@@ -460,7 +442,7 @@ def _strip(
     """The tables of one row, each with its place on the paper."""
     if not fitted:
         return tuple(
-            made for part in row for made in part.tables or _plots(part, says, drawn)
+            made for part in row for made in part.tables or (_named(part, says, drawn),)
         )
     single = len(row) == 1
     if not single:
@@ -493,7 +475,7 @@ def _strip(
 
 def _around(part: _Part, says: Settings) -> Table:
     """The titles of a figure, as wide as its place."""
-    own = part.report._says
+    own = part.report.says
     around = frame(
         replace(own, page=says.page, page_header={}, page_footer={}), _titles(own)
     )
@@ -513,21 +495,18 @@ def _image(part: _Part, says: Settings) -> Image:
 
 
 def _alt(part: _Part, says: Settings) -> str:
-    figure, titles = part.figure, part.report._says.titles or says.titles
+    figure, titles = part.figure, part.report.says.titles or says.titles
     if figure is not None and figure.alt is not None:
         return figure.alt
-    texts = [line(text, "The title") for text in titles]
+    texts = [line(text, "title()") for text in titles]
     return " ".join("".join(piece.text for piece in text) for text in texts)
 
 
-def _plots(part: _Part, says: Settings, drawn: bool) -> Iterator[Table]:
-    """The plots of a figure for a text without pages."""
+def _named(part: _Part, says: Settings, drawn: bool) -> Table:
+    """A figure for a text without pages. Without ``drawn`` it is only named."""
     assert part.figure is not None
+    image = Image(b"", *part.most, _alt(part, says))
+    if drawn:
+        image = _figure.picture(part.figure, part.most, part.most, image.alt)
     around = _around(part, says)
-    for number, _ in enumerate(part.figure.plots, 1):
-        image = Image(b"", *part.most, _alt(part, says))
-        if drawn:
-            size = part.most
-            image = _figure.picture(part.figure, size, size, image.alt, number)
-        body = (_figure.cell(part.figure, image, 0.0),)
-        yield replace(around, body=body)
+    return replace(around, body=(_figure.cell(part.figure, image, 0.0),))

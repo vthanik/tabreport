@@ -44,22 +44,21 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
+    tr.Report(data, sections="subject")
+    .title("Listing 16.2.5.1", "Drug Concentrations in Plasma", "Low Dose")
+    .section_headings("column")
+    .column_headings(
+        {
             "subject": "Subject",
             "taken": "Sample taken",
-            "planned": "Planned",
-            "actual": "Actual",
+            "Hours after the dose": {"planned": "Planned", "actual": "Actual"},
             "value": "Concentration\n(ug/mL)",
-        },
+        }
     )
-    .title("Listing 16.2.5.1", "Drug Concentrations in Plasma", "Low Dose")
-    .footnote("BLQ, below the limit of quantification (0.01 ug/mL).")
-    .spanners({"Hours after the dose": ["planned", "actual"]})
-    .groups("subject", display="column", blank_line=True)
-    .style(columns="value", format="#.3g", missing="BLQ")
-    .page(keep_together="subject")
+    .precision("#.3g", columns="value")
+    .cells(columns="value", when="missing", text="BLQ")
+    .add_footnote("BLQ, below the limit of quantification (0.01 ug/mL).")
+    .page_breaks(keep_together=True)
 )
 
 report.save(

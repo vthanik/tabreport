@@ -27,43 +27,21 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
-            "stat": "Visit\n  Statistic",
-            "placebo_value": "Value",
-            "placebo_change": "Change",
-            "drug_50_value": "Value",
-            "drug_50_change": "Change",
-            "drug_100_value": "Value",
-            "drug_100_change": "Change",
-        },
-    )
+    tr.Report(data, row_labels="stat", sections="visit")
     .title(
         "Table 14.3.4.1",
         "Alanine Aminotransferase (U/L): Value and Change from Baseline",
         "Safety Population",
     )
-    .style(
-        columns=[
-            "placebo_value",
-            "placebo_change",
-            "drug_50_value",
-            "drug_50_change",
-            "drug_100_value",
-            "drug_100_change",
-        ],
-        align="decimal",
-    )
-    .spanners(
+    .row_labels("Visit\n  Statistic")
+    .column_headings(
         {
-            "Placebo\nN=86": ["placebo_value", "placebo_change"],
-            "Drug 50\nN=96": ["drug_50_value", "drug_50_change"],
-            "Drug 100\nN=72": ["drug_100_value", "drug_100_change"],
-        }
+            "Placebo": {"placebo_value": "Value", "placebo_change": "Change"},
+            "Drug 50": {"drug_50_value": "Value", "drug_50_change": "Change"},
+            "Drug 100": {"drug_100_value": "Value", "drug_100_change": "Change"},
+        },
+        n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72},
     )
-    .groups("visit")
-    .page(orientation="landscape")
 )
 
 report.save(

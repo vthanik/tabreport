@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from typing import Any
 
-from ._errors import InputError
-from ._lines import OFF, without_off
+from ._lines import OFF
 from ._model import Border, Look
 from ._settings import COLUMN_ONLY, Part, Settings, Style
 
@@ -18,20 +17,6 @@ def laid(look: Look, said: Mapping[str, Any]) -> Look:
     """``look`` with what a style says."""
     own = {name: value for name, value in said.items() if name not in COLUMN_ONLY}
     return replace(look, **own) if own else look
-
-
-def side_pads(says: Settings) -> dict[str, float | None]:
-    """The space at the sides of the whole body.
-
-    The labels and headings have it too, so that they stay above their columns.
-    """
-    out: dict[str, float | None] = {}
-    for style in says.styles:
-        if style.part == "body" and style.hits("") is True:
-            for name in ("pad_left", "pad_right"):
-                if name in style.settings:
-                    out[name] = style.settings[name]
-    return out
 
 
 def lined(look: Look, **lines: Border | None) -> Look:
@@ -45,26 +30,10 @@ def lined(look: Look, **lines: Border | None) -> Look:
     return replace(look, **changes) if changes else look
 
 
-def table_lines(says: Settings) -> Mapping[str, Border]:
-    """The lines of ``page(lines=)``, changed by the styles of table and header."""
-    out = dict(says.lines)
+def part_look(says: Settings, part: Part, base: Look) -> Look:
+    """The look of a part that has no columns."""
     for style in says.styles:
-        sides: Iterable[tuple[str, str]] = ()
-        if style.part == "table":
-            sides = zip(SIDES, SIDES, strict=True)
-        elif style.part == "header" and style.columns is None:
-            sides = (("top", "top"), ("bottom", "header"))
-        for side, name in sides:
-            if (line := style.settings.get(f"border_{side}")) is not None:
-                out[name] = line
-    return without_off(out)
-
-
-def part_look(says: Settings, part: Part, base: Look, row: int | None = None) -> Look:
-    """The look of a part that has no columns. ``row`` is a row of the data."""
-    for style in says.styles:
-        picked = style.rows is None or (row is not None and style.rows[row])
-        if style.part == part and picked:
+        if style.part == part and style.rows is None:
             base = laid(base, style.settings)
     return base
 
@@ -75,11 +44,8 @@ def line_looks(says: Settings, part: Part, base: Look, count: int) -> list[Look]
     for style in says.styles:
         if style.part == part:
             for number in style.rows or range(1, count + 1):
-                if not count:  # no title yet, as in a style for all reports
-                    break
-                if number > count:
-                    raise InputError(f"style(): the {part} has no line {number}.")
-                out[number - 1] = laid(out[number - 1], style.settings)
+                if number <= count:
+                    out[number - 1] = laid(out[number - 1], style.settings)
     return out
 
 

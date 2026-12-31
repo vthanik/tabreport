@@ -104,7 +104,7 @@ def _table(
     columns = "".join(f'<col style="width:{width:.3f}in">' for width in _widths(table))
     lines = [
         Line(row.cells[0].text, row.cells[0].look) if isinstance(row, Row) else row
-        for row in above(table, continued=True)
+        for row in above(table, table.panel > 0)
     ]
     if table.gaps.title_above and lines:
         del lines[: table.gaps.title_above if table.titles else 0]

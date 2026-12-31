@@ -1,6 +1,6 @@
 """Model estimates
 
-Model results usually arrive as numbers, not text. `format=` turns them into text when
+Model results usually arrive as numbers, not text. `.precision()` turns them into text when
 the table is made, so the data stays numeric. It takes a number format or a function.
 """
 
@@ -19,25 +19,20 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
-            "model": "Model",
-            "estimate": "Estimate",
-            "lower_ci": "Lower",
-            "upper_ci": "Upper",
-            "p_value": "p-value",
-        },
-    )
+    tr.Report(data, row_labels="model")
     .title("Table 14.2.3", "Treatment Difference by Model", "Full Analysis Set")
-    .footnote("CI = confidence interval. NE = not estimable.")
-    .style(columns=["estimate", "lower_ci", "upper_ci"], format=".2f", missing="NE")
-    .style(
-        columns="p_value",
-        format=lambda p: "<0.001" if p < 0.001 else f"{p:.3f}",
-        align="decimal",
+    .row_labels("Model")
+    .column_headings(
+        {
+            "estimate": "Estimate",
+            "95% CI": {"lower_ci": "Lower", "upper_ci": "Upper"},
+            "p_value": "p-value",
+        }
     )
-    .spanners({"95% CI": ["lower_ci", "upper_ci"]})
+    .precision(".2f")
+    .precision(lambda p: "<0.001" if p < 0.001 else f"{p:.3f}", columns="p_value")
+    .cells(when="missing", text="NE")
+    .add_footnote("CI = confidence interval. NE = not estimable.")
 )
 
 report.save(

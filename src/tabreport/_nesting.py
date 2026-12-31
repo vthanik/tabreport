@@ -10,20 +10,10 @@ from ._model import Look, Piece, Row, Text
 from ._settings import Settings
 from ._text import pieces
 
-CONTINUED = "(continued)"
 
-
-def words(says: Settings, grouped: bool) -> Text | None:
-    """What stands after a heading that is printed again. None: it is not.
-
-    If nothing is said, only a table with rows for its groups has it: whether an
-    indent alone means a group, only the user knows.
-    """
-    said = says.repeat_groups
-    if said is False or (said is None and not grouped):
-        return None
-    text = said if isinstance(said, str) else CONTINUED
-    return pieces(text, "page(): repeat_groups=") if text else ()
+def words(says: Settings) -> Text:
+    """What stands after a heading that is printed again."""
+    return pieces(says.continued, "texts()") if says.continued else ()
 
 
 def parents(

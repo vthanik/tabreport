@@ -16,7 +16,6 @@ from .._model import (
     Image,
     Line,
     Look,
-    Piece,
     Row,
     Script,
     Table,
@@ -136,26 +135,16 @@ def lay_out(table: Table) -> Layout:
     # As high as its text, as in Word: the pages end at the same rows.
     least = _band(Row((Cell((), Look()),)), (0.0, 72.0), table, 0.0).height
     edges = [0.0, *(edge / 20 for edge in table.edges)]
-    lines = above(table)
-    if table.continuation and not lines:
-        lines = [Line(())]
-
     space = max(
         (c.look.pad_top or 0.0 for r in table.body[:1] for c in r.cells), default=0
     )
 
     def head(goes_on: bool) -> tuple[Band, ...]:
-        rows = list(lines)
-        if goes_on and table.continuation:
-            if isinstance(rows[-1], Row) or rows[-1].text:
-                rows.append(Line(()))
-            look = Look(italic=True, align="left")
-            rows[-1] = Line((Piece(table.continuation),), look)
         done = [
             row
             if isinstance(row, Row)
             else Row((Cell(row.text, row.look, len(table.widths)),))
-            for row in rows
+            for row in above(table, goes_on)
         ]
         done += [row for row in table.header if row.kind != "section"]
         bands = _ruled(_spans([_band(row, edges, table, least) for row in done]))
@@ -219,7 +208,7 @@ def page_edge(
     table: Table, edge: Sequence[Edge], page: int = 9999, pages: int = 9999
 ) -> tuple[Band, ...]:
     """The page header or footer of one page."""
-    numbers = {"page": str(page), "npages": str(pages)}
+    numbers = {"page": str(page), "pages": str(pages)}
     width = table.page.twips[0] / 20 - sum(table.page.margin_twips[1::2]) / 20
     out = []
     for band in edge:

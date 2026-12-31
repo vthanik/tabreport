@@ -23,12 +23,12 @@ axes.spines[["top", "right"]].set_visible(False)
 axes.legend(frameon=False)
 
 report = (
-    tr.figure(plot)
+    tr.Report(plot)
     .title(
         "Figure 14.3.5.1", "Mean Diastolic Blood Pressure by Visit", "Safety Population"
     )
-    .footnote("The means are those of the vital signs table.")
-    .page(page_header={"right": "Page {page} of {npages}"})
+    .add_footnote("The means are those of the vital signs table.")
+    .page_header(right="Page {page} of {pages}")
 )
 
 report.save("figure.pdf", "figure.docx", "figure.rtf", "figure.xlsx", "figure.md")

@@ -28,22 +28,17 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
-            "stat_label": "Response",
-            "placebo": "Placebo",
-            "drug_50": "Drug 50",
-            "drug_100": "Drug 100",
-        },
-    )
+    tr.Report(data, row_labels="stat_label", sections="group_label")
     .title(
         "Table 14.2.1",
         "Best Overall Response and Response Rates",
         "Efficacy Evaluable Population",
     )
-    .show_n({"placebo": 86, "drug_50": 84, "drug_100": 84})
-    .groups("group_label")
+    .row_labels("Response")
+    .column_headings(
+        {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"},
+        n={"Placebo": 86, "Drug 50": 84, "Drug 100": 84},
+    )
 )
 
 report.save(

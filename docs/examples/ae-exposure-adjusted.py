@@ -22,45 +22,23 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
-            "term": "System organ class\n  Preferred term",
-            "placebo_n": "n",
-            "placebo_rate": "Rate",
-            "drug_50_n": "n",
-            "drug_50_rate": "Rate",
-            "drug_100_n": "n",
-            "drug_100_rate": "Rate",
-        },
-    )
+    tr.Report(data, row_labels="term", indent="level")
     .title(
         "Table 14.3.1.5",
         "Exposure-Adjusted Rates of Adverse Events",
         "Safety Population",
     )
-    .footnote(
+    .row_labels("System organ class\n  Preferred term")
+    .column_headings(
+        {
+            "Placebo\nN=86, PY=34.8": {"placebo_n": "n", "placebo_rate": "Rate"},
+            "Drug 50\nN=96, PY=22.6": {"drug_50_n": "n", "drug_50_rate": "Rate"},
+            "Drug 100\nN=72, PY=22.1": {"drug_100_n": "n", "drug_100_rate": "Rate"},
+        }
+    )
+    .add_footnote(
         "PY = patient-years of exposure.",
         "Rate = 100 x subjects with the event / patient-years.",
-    )
-    .style(columns="term", indent_by="level")
-    .style(
-        columns=[
-            "placebo_n",
-            "placebo_rate",
-            "drug_50_n",
-            "drug_50_rate",
-            "drug_100_n",
-            "drug_100_rate",
-        ],
-        align="decimal",
-    )
-    .spanners(
-        {
-            "Placebo\nN=86, PY=34.8": ["placebo_n", "placebo_rate"],
-            "Drug 50\nN=96, PY=22.6": ["drug_50_n", "drug_50_rate"],
-            "Drug 100\nN=72, PY=22.1": ["drug_100_n", "drug_100_rate"],
-        }
     )
 )
 

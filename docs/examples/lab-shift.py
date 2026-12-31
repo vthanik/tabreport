@@ -21,38 +21,23 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
-            "base": "Lab Test\n  Baseline",
-            "p_low": "Low",
-            "p_norm": "Normal",
-            "p_high": "High",
-            "d_low": "Low",
-            "d_norm": "Normal",
-            "d_high": "High",
-        },
-    )
+    tr.Report(data, row_labels="base", sections="param")
     .title(
         "Table 14.3.4.2",
         "Laboratory Shift from Baseline to Worst Value after Baseline",
         "Safety Population",
     )
-    .footnote(
+    .row_labels("Lab Test\n  Baseline")
+    .column_headings(
+        {
+            "Placebo (N=86)": {"p_low": "Low", "p_norm": "Normal", "p_high": "High"},
+            "Drug 100 (N=72)": {"d_low": "Low", "d_norm": "Normal", "d_high": "High"},
+        }
+    )
+    .add_footnote(
         "Low, Normal and High refer to the normal range of the laboratory.",
         "Percentages are based on the subjects in the same baseline category.",
     )
-    .style(
-        columns=["p_low", "p_norm", "p_high", "d_low", "d_norm", "d_high"],
-        align="decimal",
-    )
-    .spanners(
-        {
-            "Placebo (N=86)": ["p_low", "p_norm", "p_high"],
-            "Drug 100 (N=72)": ["d_low", "d_norm", "d_high"],
-        }
-    )
-    .groups("param")
 )
 
 report.save(

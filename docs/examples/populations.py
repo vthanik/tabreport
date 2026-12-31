@@ -25,21 +25,19 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
-            "row": "Population\n  Reason for exclusion",
+    tr.Report(data, row_labels="row", indent="level")
+    .title("Table 14.1.4", "Analysis Populations", "All Randomised Subjects")
+    .row_labels("Population\n  Reason for exclusion")
+    .column_headings(
+        {
             "placebo": "Placebo",
             "drug_50": "Drug 50",
             "drug_100": "Drug 100",
             "Total": "Total",
-        },
+        }
     )
-    .title("Table 14.1.4", "Analysis Populations", "All Randomised Subjects")
-    .footnote("Percentages are based on the number of randomised subjects.")
-    .style(columns="row", indent_by="level")
-    .style(columns=["placebo", "drug_50", "drug_100", "Total"], align="decimal")
-    .style(rows={"level": 0}, bold=True)
+    .cells(rows={"level": 0}, bold=True)
+    .add_footnote("Percentages are based on the number of randomised subjects.")
 )
 
 report.save(
