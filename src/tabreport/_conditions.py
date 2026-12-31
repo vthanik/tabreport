@@ -66,7 +66,7 @@ def rows_of(name: str, values: Sequence[Any], wanted: Any, step: str) -> list[bo
         if found := _CONDITION.fullmatch(wanted):
             return _compared(name, values, found[1], found[2], step)
     many = isinstance(wanted, list | tuple | set | frozenset)
-    options = list(wanted) if many else [wanted]
+    options = [_as_held(one, values) for one in (wanted if many else [wanted])]
     for one in options:
         if values and one is not None and not any(_same(one, v) for v in values):
             known = dict.fromkeys(str(v) for v in values if not is_missing(v))
@@ -75,6 +75,18 @@ def rows_of(name: str, values: Sequence[Any], wanted: Any, step: str) -> list[bo
                 f"{nearest(one, known)}"
             )
     return [any(_same(one, value) for one in options) for value in values]
+
+
+def _as_held(one: Any, values: Sequence[Any]) -> Any:
+    """``"0"`` as the number 0, if the column holds numbers."""
+    if not isinstance(one, str) or any(isinstance(v, str) for v in values):
+        return one
+    return next((v for v in values if is_number(v) and as_said(v) == one.strip()), one)
+
+
+def as_said(value: Any) -> str:
+    """A number as somebody would write it: 1 and not 1.0."""
+    return str(int(value)) if float(value).is_integer() else str(value)
 
 
 def _same(one: Any, value: Any) -> bool:
@@ -194,10 +206,14 @@ def is_number(value: Any) -> bool:
         return False
 
 
+COUNTS = ("n", "events")
+"""The statistics that count subjects or events."""
+
+
 def _is_zero(text: str, value: Any, stats: Stats | None) -> bool:
     """Is it a count of nobody? A smallest value of 0 is a measurement, not a count."""
     if stats is not None:
-        count = next((stats[name] for name in ("n", "events") if name in stats), None)
+        count = next((stats[name] for name in COUNTS if name in stats), None)
         return is_number(count) and float(count) == 0  # type: ignore[arg-type]
     if is_number(value):
         return float(value) == 0

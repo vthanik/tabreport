@@ -51,6 +51,11 @@ def check_where(where: Sequence[Any], cells: bool) -> None:
     """``cells``: the lines of some rows or columns, and not of the whole table."""
     known = SIDES if cells else WHERE
     for name in where:
+        if not isinstance(name, str):
+            raise InputError(
+                f"borders(): there is no line {name!r}. Write the names one after "
+                'another: .borders("above", "below").'
+            )
         if name in known:
             continue
         if cells and name in WHERE:

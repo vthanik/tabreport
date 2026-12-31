@@ -14,7 +14,7 @@ import narwhals as nw
 from ._errors import InputError
 from ._frame import as_text, plain
 from ._html_table import HtmlCell, HtmlTable
-from ._model import Cell, Table
+from ._model import Cell, Row, Table
 
 KINDS = ("csv", "parquet", "json")
 
@@ -28,27 +28,35 @@ class Values:
 
 
 def of_tables(tables: Sequence[Table]) -> Values:
-    """Of one table, or of its sections. The line of a section becomes a row."""
-    heads, rows = [], []
-    for table in tables:
-        above = [row for row in table.header if row.kind != "section"]
-        heads.append([_across(row.cells) for row in above])
-        sections = [row for row in table.header if row.kind == "section"]
-        for row in (*sections, *table.body):
-            if row.kind != "blank":
-                rows.append(
-                    [
-                        text
-                        for cell in row.cells
-                        for text in (cell.plain, *[""] * (cell.columns - 1))
-                    ]
-                )
-    # The number of subjects can be another one in each section.
+    """Of one table, or of its pages. The label of a page becomes a row.
+
+    What only this page has in its headings, such as its number of subjects, stands in
+    this row too.
+    """
+    heads = [
+        [_across(row.cells) for row in table.header if row.kind != "section"]
+        for table in tables
+    ]
     labels = [
         [_shared(texts) for texts in zip(*level, strict=True)]
         for level in zip(*heads, strict=True)
     ]
+    rows = []
+    for table, head in zip(tables, heads, strict=True):
+        own = _own(head, labels)
+        sections = [_one(row) for row in table.header if row.kind == "section"]
+        if sections and any(own):
+            sections[0] = [a or b for a, b in zip(sections[0], own, strict=True)]
+        rows += sections
+        rows += [_one(row) for row in table.body if row.kind != "blank"]
     return _values(labels, rows)
+
+
+def _one(row: Row) -> list[str]:
+    """The text of each column. That of a wide cell stands in its first one."""
+    return [
+        text for cell in row.cells for text in (cell.plain, *[""] * (cell.columns - 1))
+    ]
 
 
 def _across(cells: Iterable[Cell]) -> list[str]:
@@ -62,6 +70,21 @@ def _shared(texts: Sequence[str]) -> str:
     first = texts[0].split("\n")
     both = [line for line in first if all(line in lines for lines in others)]
     return "\n".join(both or first)
+
+
+def _own(head: Sequence[Sequence[str]], labels: Sequence[Sequence[str]]) -> list[str]:
+    """For each column, the lines of its headings that not every page has."""
+    levels = [
+        [
+            [line for line in text.split("\n") if line not in label.split("\n")]
+            for text, label in zip(texts, names, strict=True)
+        ]
+        for texts, names in zip(head, labels, strict=True)
+    ]
+    return [
+        " ".join(line for lines in column for line in lines)
+        for column in zip(*levels, strict=True)
+    ]
 
 
 def of_html(table: HtmlTable) -> Values:

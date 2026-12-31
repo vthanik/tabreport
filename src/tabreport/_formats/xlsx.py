@@ -90,7 +90,10 @@ class _Sheet:
         """The next row."""
         for i, width in enumerate(self.table.widths):
             sheet.set_column_pixels(i, i, min(_WIDEST, round(width * 96)))
+        self.heading = True
+        """A heading such as 2026 is text."""
         head = self.rows([*_head(table)])
+        self.heading = False
         self.rows(table.body)
         blank = [Line(())] * table.gaps.notes_above if table.notes else []
         self.rows([_as_row(x, table) for x in [*blank, *table.notes]])
@@ -193,7 +196,7 @@ class _Sheet:
         column = 0
         for cell, wide in self.placed(row):
             if cell.rows:
-                self.cell(cell, wide, column, row.kind == "body")
+                self.cell(cell, wide, column, row.kind == "body" and not self.heading)
             column += cell.columns
         self.at += 1
 

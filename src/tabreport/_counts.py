@@ -269,6 +269,7 @@ def _from_keys(
 ) -> tuple[Find, set[tuple[str, ...]]]:
     """How to find a number, and the keys that were found."""
     labels = [_label(draft, node) for node in _all_nodes(every)]
+    is_page = _page_check(leaves)
     printed = {tuple(leaf.values.values()) for leaf in leaves}
     used: set[tuple[str, ...]] = set()
 
@@ -284,11 +285,19 @@ def _from_keys(
         page = tuple(leaf.values.values())
         first = _page_then(draft, leaf)
         for at in (page,) if first in printed else (page, first):
-            for end in ends(node):
-                for key in numbers:
-                    if key[len(at) :] == end and _is_page(key, at):
-                        used.add(key)
-                        return numbers[key]
+            own = ends(node)
+            fits = [k for k in numbers if k[len(at) :] in own and is_page(k, at)]
+            if fits:
+                # A key that says the page wins over one that says "all".
+                key = min(
+                    fits,
+                    key=lambda k: (
+                        sum(a != b for a, b in zip(k, at, strict=False)),
+                        own.index(k[len(at) :]),
+                    ),
+                )
+                used.update(k for k in fits if k[len(at) :] == key[len(at) :])
+                return numbers[key]
         for key in numbers:
             if page and key in ends(node):
                 raise InputError(
@@ -303,9 +312,17 @@ def _from_keys(
     return find, used
 
 
-def _is_page(key: tuple[str, ...], page: tuple[str, ...]) -> bool:
-    """Does a key start with this page? It can say "all"."""
-    return all(a in (b, EVERY_PAGE) for a, b in zip(key, page, strict=False))
+def _page_check(
+    leaves: Sequence[Leaf],
+) -> Callable[[tuple[str, ...], tuple[str, ...]], bool]:
+    """Does a key start with this page? It can say "all", if no page is called so."""
+    held = {value for leaf in leaves for value in leaf.values.values()}
+    every = None if EVERY_PAGE in held else EVERY_PAGE
+
+    def check(key: tuple[str, ...], page: tuple[str, ...]) -> bool:
+        return all(a in (b, every) for a, b in zip(key, page, strict=False))
+
+    return check
 
 
 def _page_then(draft: Draft, leaf: Leaf) -> tuple[str, ...]:
@@ -327,7 +344,7 @@ def _check_used(
     """Stop at a number that no heading has, unless ``cells()`` hides its heading."""
     pages = len(draft.source.pages)
     for key in numbers:
-        if key in used or _is_hidden(draft, then, key):
+        if key in used or _is_hidden(draft, then, key, _page_check(leaves)):
             continue
         known = [" / ".join(_path(draft, node)) for node in _all_nodes(every)]
         name = key if len(key) > 1 else key[0]
@@ -338,7 +355,12 @@ def _check_used(
         )
 
 
-def _is_hidden(draft: Draft, then: Names, key: tuple[str, ...]) -> bool:
+def _is_hidden(
+    draft: Draft,
+    then: Names,
+    key: tuple[str, ...],
+    is_page: Callable[[tuple[str, ...], tuple[str, ...]], bool],
+) -> bool:
     """Is it the number of a page or a column that ``cells(visible=False)`` hides?"""
     pages = draft.source.pages
     if pages:
@@ -346,7 +368,7 @@ def _is_hidden(draft: Draft, then: Names, key: tuple[str, ...]) -> bool:
         for i, hidden in enumerate(draft.gone_rows):
             now = tuple(draft.texts[name][i].strip() or "Missing" for name in pages)
             first = _page_then(draft, Leaf((i,), values=dict.fromkeys(pages, "")))
-            if _is_page(key, now) or _is_page(key, first):
+            if is_page(key, now) or is_page(key, first):
                 gone.append(hidden)
         if all(gone):  # No such page at all is an error, and a hidden one is not.
             return bool(gone)
@@ -366,6 +388,8 @@ def _from_table(
     """The rows of a table of counts. Its last column holds the numbers."""
     if type(n).__module__.split(".")[0] == "pandas" and hasattr(n, "to_frame"):
         n = n.reset_index(name="__count")
+    elif getattr(getattr(n, "index", None), "names", [None]) != [None]:
+        n = n.reset_index()  # The groups of groupby(...).agg(...).
     try:
         frame = nw.from_native(n, eager_only=True)
     except TypeError:

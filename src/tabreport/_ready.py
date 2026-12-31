@@ -171,7 +171,9 @@ class Ready:
             values = _values.of_html(self.styled.table)
             return _values.as_frame(values, self.styled.library)
         assert self.data is not None
-        says = replace(self.says, marked=(), panels=())
+        # Also a page that the title names, because nobody sees the title here.
+        leaves = tuple(replace(one, label=one.whole) for one in self.says.leaves)
+        says = replace(self.says, marked=(), panels=(), leaves=leaves)
         values = _values.of_tables(resolve(self.data, says, False, False))
         if not any(leaf.rows for leaf in says.leaves):
             values = replace(values, rows=[])  # Else the words that say so.

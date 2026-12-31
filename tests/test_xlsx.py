@@ -263,7 +263,8 @@ def test_a_sheet_says_what_the_table_says(name: str) -> None:
     frame = frame.to_pandas() if hasattr(frame, "to_pandas") else frame
     for values in frame.to_numpy().tolist():
         row = ["".join(v.split()) for v in values if v]
-        row = [v for v in row if v]
+        # The sheet has the numbers of subjects of a page in its header.
+        row = [v for v in row if v and not v.startswith("(N=")]
         assert not row or row in here, row
 
 

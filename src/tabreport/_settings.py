@@ -92,6 +92,8 @@ class Leaf:
     """The line above the column headings, such as ``Sex: F``."""
     values: Mapping[str, str] = field(default_factory=dict)
     """The values of the page columns, for ``{SEX}`` in a title or a file name."""
+    whole: str = ""
+    """The label with every page column, also those that the title names."""
 
 
 @dataclass(frozen=True, slots=True)

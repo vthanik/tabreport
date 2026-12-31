@@ -120,7 +120,10 @@ def test_the_frame_has_the_rows_of_the_word_file(name):
         return [row[0].strip()] + [""] * (len(row) - 1) if merged else row
 
     want = iter(words(map(cells, docx_rows(raw.getvalue()))))
-    got = words(report.frame.to_numpy().tolist())
+    # The row of a page also has its numbers of subjects, which Word has in the header.
+    rows = report.frame.to_numpy().tolist()
+    rows = [r[:1] + [""] * (len(r) - 1) if "(N=" in str(r[1:]) else r for r in rows]
+    got = words(rows)
     if not report._ready()[0].says.marked:
         assert all(row in want for row in got)
     assert got or name == "no-data"

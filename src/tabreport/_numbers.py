@@ -7,7 +7,7 @@ from collections.abc import Callable, Mapping, Sequence
 from decimal import ROUND_HALF_UP, Context, Decimal, localcontext
 from typing import Any
 
-from ._conditions import Stats, is_number
+from ._conditions import COUNTS, Stats, is_number
 from ._errors import InputError
 from ._frame import as_text
 from ._text import Markdown
@@ -32,13 +32,15 @@ class _Exact:
 
     def __format__(self, spec: str) -> str:
         exact, kind = _decimal(self.value), spec[-1:].lower()
-        if kind in ("f", "e", "%"):
+        digits = re.search(r"\.(\d+)", spec)
+        if kind in ("f", "%"):
             with localcontext(rounding=ROUND_HALF_UP):
                 return format(exact, spec)
-        if kind != "g":
+        if kind not in ("g", "e") and not (digits and kind.isdigit()):
             return format(self.value, spec)
-        digits = re.search(r"\.(\d+)", spec)
-        most = Context(int(digits[1]) if digits else 6, ROUND_HALF_UP)
+        # "e" counts the digits after the point, and the others count all of them.
+        count = (int(digits[1]) if digits else 6) + (kind == "e")
+        most = Context(max(1, count), ROUND_HALF_UP)
         # A float, because "g" leaves the zeros of a Decimal: 5.0.
         return format(float(most.plus(exact)), spec)
 
@@ -51,7 +53,7 @@ def as_said(value: Any, wanted: Format) -> str:
     exact = _Exact(value)
     out = wanted.format(exact) if "{" in wanted else format(exact, wanted)
     # Not "-0.0" for a small number below 0.
-    return re.sub(r"-(?=0(?:\.0*)?(?![\d.]))", "", out)
+    return re.sub(r"-(?=0+(?:\.0*)?(?![\d.]))", "", out)
 
 
 def formatted(
@@ -102,19 +104,34 @@ def printed_again(
 
 def _again(text: str, own: Stats, wanted: Mapping[str, Format]) -> str:
     """Find each number of the cell by its value, and print it again."""
-    names = [name for name, value in own.items() if is_number(value)]
-    free = list(names)
+    tokens = list(_TOKEN.finditer(text))
+    fits = [
+        (*_distance(token[0], name, value), at, name)
+        for at, token in enumerate(tokens)
+        for name, value in own.items()
+        if is_number(value) and _is_rounded(token[0], value)
+    ]
+    # The best fit first: 13.2 is the 13.2 of "13 (13.2)", and not the 13.
+    names: dict[int, str] = {}
+    order = list(own)
+    for *_, at, name in sorted(fits, key=lambda one: (*one[:3], order.index(one[3]))):
+        if at not in names and name not in names.values():
+            names[at] = name
     out, end = [], 0
-    for token in _TOKEN.finditer(text):
-        name = next((n for n in free if _is_rounded(token[0], own[n])), None)
-        if name is None:
-            continue
-        free.remove(name)
+    for at, token in enumerate(tokens):
+        name = names.get(at, "")
         if name in wanted:
             out += [text[end : token.start()], as_said(own[name], wanted[name])]
             end = token.end()
     made = "".join([*out, text[end:]])
     return type(text)(made) if isinstance(text, Markdown) else made
+
+
+def _distance(token: str, name: str, value: Any) -> tuple[Decimal, bool]:
+    """How far the printed number is from this one. A count has no decimals."""
+    shown = Decimal(token.replace(",", "").replace("\u2212", "-").strip("<>"))
+    count = name in COUNTS or isinstance(value, int)
+    return abs(shown - _decimal(value)), count == ("." in token)
 
 
 def _is_rounded(token: str, value: Any) -> bool:

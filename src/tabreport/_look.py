@@ -552,7 +552,8 @@ class Steps:
                 heading Mild below Placebo.
             when: The cells by their own number: ``">=160"``, or ``{"percent": ">=20"}``
                 for a cell with several numbers. ``"zero"`` is a count of nobody,
-                ``"missing"`` an empty cell and ``"not missing"`` the others.
+                ``"missing"`` an empty cell and ``"not missing"`` the others. It looks
+                at the value in the data, not at the rounded or changed text.
             text: Print this text instead.
             bold: Whether the text is bold.
             italic: Whether the text is italic.
@@ -728,7 +729,8 @@ class Steps:
             changes: The printed text and the new one. The text can be a whole cell, a
                 row label, a heading or a footnote, ``"(continued)"`` for a table that
                 goes on on the next page, or ``"No data"`` for a table without rows.
-                An empty text takes a footnote away.
+                An empty text takes a footnote away. All changes of one call are made at
+                the same time, so two texts can change places.
 
         Returns:
             A new report with the new texts.
@@ -1019,6 +1021,8 @@ class LookSteps(Steps):
             ─────────────────────────────────
             Safety population.
         """
+        if not callable(function):
+            raise InputError(f"pipe() takes a function, not {function!r}.")
         out = function(self, *args, **words)
         if out is None:
             name = getattr(function, "__name__", "the function")
@@ -1045,10 +1049,11 @@ class LookSteps(Steps):
                 the folder must exist. A ``.png`` file is one picture of the whole table
                 and needs the package ``pypdfium2``.
             data: ``True`` also saves the printed values as a CSV file beside each
-                file, for checking the table. If the table knows the numbers behind its
-                cells, they are saved too, in a file that ends in ``-numbers.csv``. A
-                name such as ``"table.parquet"`` saves the printed values there. It ends
-                in ``.csv``, ``.parquet`` or ``.json``.
+                file, for checking the table. With pages, the row of each page has its
+                label and its numbers of subjects. If the table knows the numbers behind
+                its cells, they are saved too, in a file that ends in ``-numbers.csv``.
+                A name such as ``"table.parquet"`` saves the printed values there. It
+                ends in ``.csv``, ``.parquet`` or ``.json``.
             dpi: Dots per inch of figures, and of a ``.png`` file. Default: ``300``.
             format: The format of a file object such as ``io.BytesIO()``, which has no
                 name.

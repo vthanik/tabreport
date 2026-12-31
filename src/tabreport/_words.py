@@ -160,7 +160,7 @@ def only_known(name: str) -> Callable[[F], F]:
     """Stop at a word that the function does not have, and say which one is meant."""
 
     def wrap(function: F) -> F:
-        words = list(inspect.signature(function).parameters)
+        words = [w for w in inspect.signature(function).parameters if w != "self"]
 
         @functools.wraps(function)
         def call(*args: Any, **said: Any) -> Any:

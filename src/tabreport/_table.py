@@ -49,6 +49,10 @@ class Source:
         used: dict[str, str] = {}
         for word in ("row_labels", "indent", "sections", "pages"):
             held = getattr(self, word)
+            if word in ("row_labels", "indent") and not isinstance(held, str | None):
+                raise InputError(
+                    f"Report(): {word}= is the name of one column, not {held!r}."
+                )
             for name in (held,) if isinstance(held, str) else held or ():
                 self.frame.check(name, f"Report(): {word}=")
                 if name in used:
@@ -57,7 +61,7 @@ class Source:
                         f"in {word}=."
                     )
                 used[name] = word
-        if self.indent and self.indent not in self.frame.numeric and self.frame.height:
+        if self.indent and not self._good_indent(self.indent):
             raise InputError(
                 f"Report(): indent={self.indent!r} must be a column of whole numbers: "
                 "0 for no indent, 1 for one level."
@@ -70,6 +74,12 @@ class Source:
         for name in self.labels:
             self.frame.check(name, "Report(): labels")
         self._check_section_cells()
+
+    def _good_indent(self, name: str) -> bool:
+        if name not in self.frame.numeric:
+            return not self.frame.height
+        values = self.frame.columns[name]
+        return all(v is None or (v >= 0 and float(v).is_integer()) for v in values)
 
     def _check_section_cells(self) -> None:
         where = "Report(): section_cells"
@@ -99,6 +109,12 @@ class Draft(Around):
     """The headings above a column, from the top."""
     order: list[str] | None = None
     """The columns that are printed, if a dictionary said so."""
+    renamed: list[Mapping[str, str]] = field(default_factory=list)
+    """What each ``texts()`` changes."""
+    met: list[set[str]] = field(default_factory=list)
+    """The texts of each ``texts()`` that a heading or a note has."""
+    texts_done: int = 0
+    """How many of them the cells already have."""
     said_notes: list[str] = field(default_factory=list)
     """The footnotes as they were written, before ``texts()`` changed them."""
     in_column: set[str] = field(default_factory=set)
@@ -161,9 +177,14 @@ class Draft(Around):
             "" if name == self.source.row_labels else name
         )
 
-    def named(self, name: str, step: str) -> tuple[list[str], list[Path]]:
-        """The columns of a name or a heading, and the headings of several columns."""
-        shown = self.printed
+    def named(
+        self, name: str, step: str, hidden: bool = False
+    ) -> tuple[list[str], list[Path]]:
+        """The columns of a name or a heading, and the headings of several columns.
+
+        With ``hidden``, also the columns that ``cells()`` hides.
+        """
+        shown = self.wanted if hidden else self.printed
         if name in shown:
             return [name], []
         paths = {p[: i + 1] for p in self.paths.values() for i in range(len(p))}
@@ -175,6 +196,11 @@ class Draft(Around):
             every = [one for p in (*whole.values(), *paths) for one in _short(p)]
             found = picked(name, list(dict.fromkeys(every)))
         if found is None:
+            after = name
+            for new in self.renamed:
+                after = new.get(after, after)
+            if after != name:
+                return self.named(after, step, hidden)
             known = list(dict.fromkeys(one.split("\n")[0] for one in known if one))
             if name in self.frame.names:
                 raise InputError(
@@ -202,7 +228,7 @@ class Draft(Around):
         said = words["columns"]
         out: dict[str, None] = {}
         for name in (said,) if isinstance(said, str) else said:
-            out |= dict.fromkeys(self.named(name, step)[0])
+            out |= dict.fromkeys(self.named(name, step, bool(words.get("visible")))[0])
         return list(out)
 
     # ---- rows ---------------------------------------------------------------
@@ -225,19 +251,40 @@ class Draft(Around):
         return tuple(out)
 
     def by_text(self, name: str, step: str) -> tuple[list[bool], str | None]:
-        """The rows with this printed text, and the section if it is a heading."""
+        """The rows with this printed text, and the section if it is a heading.
+
+        ``texts()`` can change a text: a step can use the new one and the old one.
+        """
+        for one in self.also(name) if self.renamed else ():
+            hits, section = self._by_text(one)
+            if any(hits):
+                return hits, section
+        hits, section = self._by_text(name)
+        if any(hits) or not self.frame.height:
+            return hits, section
+        every = [self.texts[n] for n in (self.host, *self.source.sections)]
+        known = dict.fromkeys(t.strip() for own in every for t in own if t.strip())
+        raise InputError(f"{step}: there is no row {name!r}. {nearest(name, known)}")
+
+    def also(self, name: str) -> list[str]:
+        """What a text is called now, if it had this name before or gets it later."""
+        done, later = self.renamed[: self.texts_done], self.renamed[self.texts_done :]
+        before = {name.strip()}
+        for new in reversed(later):
+            before |= {old for old, one in new.items() if one.strip() in before}
+        after = name.strip()
+        for new in done:
+            after = new.get(after, after)
+        return [one for one in (*before, after) if one != name.strip()]
+
+    def _by_text(self, name: str) -> tuple[list[bool], str | None]:
         texts = [text.strip() for text in self.texts[self.host]]
         sections = {n: self.texts[n] for n in self.source.sections}
         known = dict.fromkeys(texts)
         known |= dict.fromkeys(t.strip() for own in sections.values() for t in own)
         found = picked(name.strip(), [one for one in known if one])
-        if found is None and not self.frame.height:
-            return [], None
         if found is None:
-            raise InputError(
-                f"{step}: there is no row {name!r}. "
-                f"{nearest(name, [one for one in known if one])}"
-            )
+            return [False] * self.frame.height, None
         if found in texts:
             return [text == found for text in texts], None
         section = next(n for n, own in sections.items() if found in map(str.strip, own))
@@ -436,7 +483,7 @@ def _hit(
     out = {}
     for name in names:
         values, stats = draft.frame.columns[name], draft.stats(name)
-        hits = cell_hits(when, draft.texts[name], values, stats, step)
+        hits = cell_hits(when, as_texts(values, name), values, stats, step)
         if rows is not None:
             hits = tuple(a and b for a, b in zip(hits, rows, strict=True))
         out[name] = hits
@@ -475,7 +522,10 @@ def _show(
         for i, hit in enumerate(rows):
             draft.gone_rows[i] = not visible if hit else draft.gone_rows[i]
     elif masks is None and rows is None and named is not None:
-        draft.gone_columns |= set() if visible else set(named)
+        if visible:
+            draft.gone_columns -= set(named)
+        else:
+            draft.gone_columns |= set(named)
     elif not visible:
         if masks is None:
             if rows is None or named is None:
@@ -687,36 +737,51 @@ def _blank_lines(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) 
         draft.after = draft.after if "after" in words else None
 
 
+def _texts_of_headings(
+    draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]
+) -> None:
+    """The headings get their new texts first, so every other step knows them."""
+    new = words["changes"]
+    draft.renamed.append({k.strip(): v for k, v in new.items() if k not in FIXED})
+    known = {*draft.frame.names, *draft.printed}
+    labels = {name: draft.label(name) for name in known}
+    parts = {one for path in draft.paths.values() for one in path}
+    draft.met.append({*labels.values(), *parts, *draft.said_notes} & set(new))
+    draft.labels |= {n: new[old] for n, old in labels.items() if old in new}
+    draft.paths = {
+        name: tuple(new.get(one, one) for one in path)
+        for name, path in draft.paths.items()
+    }
+
+
 def _texts(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
     EVERY["texts"](draft, args, words)
-    changes = {k: v for k, v in words["changes"].items() if k not in FIXED}
-    for old, new in changes.items():
-        found = old in draft.said_notes
-        for name in {*draft.printed, *draft.source.sections, *draft.source.pages}:
-            own = draft.texts[name]
-            hits = [text.strip() == old.strip() for text in own]
-            if any(hits):
-                found = True
-                draft.texts[name] = [
-                    text.replace(text.strip(), new) if hit and text.strip() else text
-                    for text, hit in zip(own, hits, strict=True)
-                ]
-            if draft.label(name) == old:
-                found = True
-                draft.labels[name] = new
-        for name, path in draft.paths.items():
-            if old in path:
-                found = True
-                draft.paths[name] = tuple(new if one == old else one for one in path)
-        if not found and draft.frame.height:
-            known = [draft.label(n) for n in draft.printed]
-            known += [one for path in draft.paths.values() for one in path]
-            known += [t.strip() for n in draft.printed for t in draft.texts[n]]
-            known += draft.said_notes
-            some = [one for one in dict.fromkeys((*FIXED, *known)) if one]
+    new, met = draft.renamed[draft.texts_done], draft.met[draft.texts_done]
+    draft.texts_done += 1
+    names = {*draft.printed, *draft.source.sections, *draft.source.pages}
+    known = {t.strip() for name in names for t in draft.texts[name]}
+    for old in new:
+        if old not in met and old not in known and draft.frame.height:
+            some = [draft.label(n) for n in draft.printed]
+            some += [one for path in draft.paths.values() for one in path]
+            some += [t.strip() for n in draft.printed for t in draft.texts[n]]
+            some += draft.said_notes
+            some = [one for one in dict.fromkeys((*FIXED, *some)) if one]
             raise InputError(
                 f"texts(): no cell, heading or note is {old!r}. {nearest(old, some)}"
             )
+    for name in names:
+        draft.texts[name] = _renamed(draft.texts[name], new)
+
+
+def _renamed(texts: Sequence[str], new: Mapping[str, str]) -> list[str]:
+    """All changes at the same time, so a swap is a swap."""
+    return [
+        text.replace(text.strip(), new[text.strip()])
+        if text.strip() and text.strip() in new
+        else text
+        for text in texts
+    ]
 
 
 def _page_breaks(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
@@ -783,7 +848,7 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
             else "Report(): no column is left to print. Every column is in sections=, "
             "pages= or indent=."
         )
-    run({"row_labels": _row_label})
+    run({"row_labels": _row_label, "texts": _texts_of_headings})
     for name in source.frame.names:
         draft.texts[name] = as_texts(source.frame.columns[name], name)
     if base == "journal":
@@ -951,7 +1016,9 @@ def _leaves(draft: Draft) -> list[Leaf]:
     """The rows of each page value. The first page column changes slowest."""
     rows = [i for i, gone in enumerate(draft.gone_rows) if not gone]
     pages = draft.source.pages
-    if not pages or not rows:
+    if not rows:
+        return [Leaf((), values=dict.fromkeys(pages, ""))]
+    if not pages:
         return [Leaf(tuple(rows))]
     own = {name: _page_values(draft, name) for name in pages}
     found: dict[tuple[str, ...], list[int]] = {}
@@ -969,7 +1036,18 @@ def _leaves(draft: Draft) -> list[Leaf]:
 
 
 def _page_values(draft: Draft, name: str) -> list[str]:
-    return [text if text.strip() else MISSING for text in draft.texts[name]]
+    """The name of the page of each row. Two pages never get the same name."""
+    texts = [text.strip() or MISSING for text in draft.texts[name]]
+    before = as_texts(draft.frame.columns[name], name)
+    was: dict[str, str] = {}
+    for text, old in zip(texts, before, strict=True):
+        old = old.strip() or MISSING
+        if was.setdefault(text, old) != old:
+            raise InputError(
+                f"The pages {was[text]!r} and {old!r} would both be called {text!r}. "
+                "Give each page a name of its own."
+            )
+    return texts
 
 
 _FIELD = re.compile(r"\{\{|\{([^{}]*)\}")
@@ -978,12 +1056,13 @@ _FIELD = re.compile(r"\{\{|\{([^{}]*)\}")
 def _labelled(draft: Draft, leaf: Leaf, titles: Sequence[str]) -> Leaf:
     """With the label of the page. What the title names is not said twice."""
     said = {m[1] for text in titles for m in _FIELD.finditer(text) if m[1]}
-    parts = [
-        f"{draft.label(name)}: {value}" if draft.label(name) else value
+    parts = {
+        name: f"{draft.label(name)}: {value}" if draft.label(name) else value
         for name, value in leaf.values.items()
-        if name not in said
-    ]
-    return replace(leaf, label=", ".join(parts))
+        if value
+    }
+    label = ", ".join(one for name, one in parts.items() if name not in said)
+    return replace(leaf, label=label, whole=", ".join(parts.values()))
 
 
 # ---- blocks -----------------------------------------------------------------

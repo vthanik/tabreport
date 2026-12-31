@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime as dt
 import math
 from collections.abc import Mapping, Sequence
+from decimal import Decimal
 from importlib.util import find_spec
 from typing import Any
 
@@ -50,7 +51,9 @@ class Frame:
                 # Else 0.1 prints with the digits that a double adds.
                 values = [None if v is None else float(f"{v:.7g}") for v in values]
             self.columns[name] = values
-            if series.dtype.is_numeric():
+            found = [v for v in values if v is not None]
+            exact = bool(found) and all(isinstance(v, Decimal) for v in found)
+            if series.dtype.is_numeric() or exact:
                 self.numeric.add(name)
 
     def check(self, name: object, where: str) -> str:
@@ -71,6 +74,17 @@ def is_frame(data: Any) -> bool:
     except TypeError:
         return hasattr(type(data), "__arrow_c_stream__")
     return True
+
+
+def check_one(data: Any) -> None:
+    """Stop at a single column of pandas or Polars."""
+    try:
+        name = nw.from_native(data, series_only=True).name
+    except TypeError:
+        return
+    raise InputError(
+        f"Report(): this is one column. Write df[[{name!r}]] to print it as a table."
+    )
 
 
 def _as_narwhals(data: Any) -> nw.DataFrame[Any]:
@@ -168,6 +182,15 @@ def as_texts(values: Sequence[Any], name: str) -> list[str]:
     ]
 
 
+def _without_exponent(text: str) -> str:
+    """0.00001 and not 1e-05. Only a number with very many zeros keeps it."""
+    most = 21
+    number = Decimal(text) if "e" in text else None
+    if number is None or not number.is_finite() or abs(number.adjusted()) > most:
+        return text
+    return format(number, "f")
+
+
 def as_text(value: Any, name: str) -> str:
     """A value as text. Numbers have up to 15 digits, as in R."""
     if value is None:
@@ -175,7 +198,9 @@ def as_text(value: Any, name: str) -> str:
     if isinstance(value, float):
         if value.is_integer() and abs(value) <= 2**53:
             return str(int(value))
-        return f"{value:.15g}"
+        return _without_exponent(f"{value:.15g}")
+    if isinstance(value, Decimal):
+        return format(value, "f")
     if isinstance(value, str):
         done = clean(value, f"column {name!r}")
         return Markdown(done) if isinstance(value, Markdown) else done

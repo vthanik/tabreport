@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any, Protocol
 from . import _figure
 from ._conditions import nearest
 from ._errors import InputError
-from ._frame import Frame, from_rows, is_frame
+from ._frame import Frame, check_one, from_rows, is_frame
 from ._great_tables import Styled, from_great_tables
 from ._look import LookSteps
 from ._table import Source
@@ -174,6 +174,9 @@ def _plain(given: Any) -> Given:
             "Report(): this text looks like HTML. If it is a table, write "
             "tr.html(text)."
         )
+    check_one(given)
+    if isinstance(given, str) and "\0" in given:
+        raise InputError("Report(): the name of a file cannot hold a null character.")
     # A plot of plotnine can be asked for its data too, so plots come first.
     if _figure.is_plot(given) or not is_frame(given):
         return _figure.Figure(_figure.as_plot(given))

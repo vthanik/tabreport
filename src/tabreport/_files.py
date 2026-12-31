@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import os
 import re
 import tempfile
@@ -67,7 +68,14 @@ _FIELD = re.compile(r"\{([^{}]*)\}")
 
 def _jobs(file: File, format: str | None, reports: Sequence[Ready]) -> list[_Job]:
     """One file, or one for each value of the page columns in its name."""
+    if format is not None and not isinstance(format, str):
+        raise InputError(f"save(): format={format!r} is not text such as 'pdf'.")
     if not isinstance(file, str | os.PathLike):
+        if isinstance(file, io.TextIOBase):
+            raise InputError(
+                "save() writes bytes, and this target takes text. Use io.BytesIO() or "
+                "open(name, 'wb')."
+            )
         if format is None:
             raise InputError("To write to memory, name the format: format='pdf'.")
         return [_Job(file, _kind("." + format), reports)]
