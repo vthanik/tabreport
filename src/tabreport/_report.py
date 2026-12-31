@@ -89,6 +89,14 @@ class Report(LookSteps):
         ... )
         >>> report = tr.Report(events, row_labels="term", indent="level")
         >>> report.column_headings({"placebo": "Placebo"}).title("Table 1")
+                Table 1
+        ───────────────────────
+                        Placebo
+        ───────────────────────
+        Nervous system  8 (9.3)
+          Headache      7 (8.1)
+          Dizziness     2 (2.3)
+        ───────────────────────
     """
 
     __slots__ = ("_given", "_made", "_steps")
@@ -218,6 +226,9 @@ class Report(LookSteps):
             >>> import tabreport as tr
             >>> age = pd.DataFrame({"stat": ["n", "Mean"], "drug": ["90", "63.3"]})
             >>> tr.Report(age, row_labels="stat").frame
+                     drug
+            0     n    90
+            1  Mean  63.3
         """
         ready = self._ready()
         if len(ready) > 1:
@@ -382,6 +393,22 @@ def one_page(parts: Sequence[Any]) -> Report:
         ...     [tr.Report(age).title("Age"), tr.Report(sex).title("Sex")]
         ... )
         >>> page.title("Table 1").save("table-1.pdf")
+          Table 1
+           Age
+        ──────────
+        stat  drug
+        ──────────
+        n     90
+        Mean  63.3
+        ──────────
+        <BLANKLINE>
+            Sex
+        ───────────
+        sex    drug
+        ───────────
+        Women  50
+        Men    40
+        ───────────
     """
     rows = rows_of_page(parts)
     if not rows or not all(rows):
@@ -419,6 +446,11 @@ def html(text: str) -> Report:
         >>> text = "<table><tr><th>n</th></tr><tr><td>90</td></tr></table>"
         >>> report = tr.html(text).title("Table 1")
         >>> report.save("table-1.docx")
+        Table 1
+        ──
+        n
+        90
+        ──
     """
     if not isinstance(text, str):
         raise InputError(f"html() takes HTML as text, not {type(text).__name__!r}.")

@@ -59,12 +59,10 @@ def markdown(text: str) -> Markdown:
         ...         "placebo": ["61.1 (8.9)", "61.0"],
         ...     }
         ... )
-        >>> columns = {"stat": "", "drug": "Drug", "placebo": "Placebo"}
-        >>> columns["placebo"] = tr.markdown("Placebo^a^")
-        >>> report = tr.Report(age, columns=columns)
-        >>> report.save("table-1.pdf")
+        >>> columns = {"drug": "Drug", "placebo": tr.markdown("Placebo^a^")}
+        >>> tr.Report(age, row_labels="stat").column_headings(columns)
         ─────────────────────────────────
-                   Drug        Placeboᵃ
+                      Drug      Placeboᵃ
         ─────────────────────────────────
         Mean (SD)  63.3 (9.1)  61.1 (8.9)
         Median     64.0        61.0

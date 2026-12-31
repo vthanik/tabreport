@@ -86,6 +86,14 @@ class Steps:
             ... )
             >>> report = tr.Report(age, row_labels="stat")
             >>> report.title("Table 1", "Age of the subjects")
+                         Table 1
+                   Age of the subjects
+            ─────────────────────────────────
+                          drug      placebo
+            ─────────────────────────────────
+            Mean (SD)  63.3 (9.1)  61.1 (8.9)
+            Median     64.0        61.0
+            ─────────────────────────────────
         """
         for line in lines:
             text(line, "title():")
@@ -149,6 +157,15 @@ class Steps:
             >>> report.add_footnote("Safety population.").add_footnote(
             ...     "At the first visit.", rows="Median"
             ... ).add_footnote({"SD": "standard deviation"})
+            ─────────────────────────────────
+                          drug      placebo
+            ─────────────────────────────────
+            Mean (SD)  63.3 (9.1)  61.1 (8.9)
+            Medianᵃ    64.0        61.0
+            ─────────────────────────────────
+            Safety population.
+            ᵃ At the first visit.
+            Abbreviation: SD, standard deviation.
         """
         for line in lines:
             if isinstance(line, Mapping):
@@ -219,6 +236,12 @@ class Steps:
             ...     left="Protocol ABC", right="Page {page} of {pages}"
             ... )
             >>> report.save("table-1.docx")
+            ─────────────────────────────────
+                          drug      placebo
+            ─────────────────────────────────
+            Mean (SD)  63.3 (9.1)  61.1 (8.9)
+            Median     64.0        61.0
+            ─────────────────────────────────
         """
         _check_band("page_header()", left, center, right)
         return self
@@ -275,6 +298,12 @@ class Steps:
             >>> report = tr.Report(age, row_labels="stat")
             >>> report = report.page_footer(left="{program}", right="{datetime}")
             >>> report.save("table-1.docx")
+            ─────────────────────────────────
+                          drug      placebo
+            ─────────────────────────────────
+            Mean (SD)  63.3 (9.1)  61.1 (8.9)
+            Median     64.0        61.0
+            ─────────────────────────────────
         """
         _check_band("page_footer()", left, center, right)
         return self
@@ -348,6 +377,13 @@ class Steps:
             ...     {"drug": "Drug A", "placebo": "Placebo"},
             ...     n={"Drug A": 90, "Placebo": 88},
             ... )
+            ─────────────────────────────────
+                         Drug A     Placebo
+                         (N=90)      (N=88)
+            ─────────────────────────────────
+            Mean (SD)  63.3 (9.1)  61.1 (8.9)
+            Median     64.0        61.0
+            ─────────────────────────────────
         """
         if headings is not None:
             _check_headings(headings)
@@ -405,6 +441,12 @@ class Steps:
             ... )
             >>> report = tr.Report(age, row_labels="stat")
             >>> report.row_labels("Age (years)")
+            ───────────────────────────────────
+            Age (years)     drug      placebo
+            ───────────────────────────────────
+            Mean (SD)    63.3 (9.1)  61.1 (8.9)
+            Median       64.0        61.0
+            ───────────────────────────────────
         """
         if heading is not None:
             text(heading, "row_labels(): heading=")
@@ -461,6 +503,15 @@ class Steps:
             ... )
             >>> report = tr.Report(pressure, row_labels="stat", sections="visit")
             >>> report.section_headings("column")
+            ─────────────────────
+            visit           drug
+            ─────────────────────
+            Baseline  n      90
+                      Mean  141.2
+            <BLANKLINE>
+            Week 8    n      81
+                      Mean  138.0
+            ─────────────────────
         """
         for one in place.values() if isinstance(place, Mapping) else (place,):
             if one not in ("row", "column", None):
@@ -533,6 +584,12 @@ class Steps:
             ... )
             >>> report = tr.Report(age, row_labels="stat")
             >>> report.cells(rows="Median", columns="drug", text="NE", bold=True)
+            ─────────────────────────────────
+                          drug      placebo
+            ─────────────────────────────────
+            Mean (SD)  63.3 (9.1)  61.1 (8.9)
+            Median     NE          61.0
+            ─────────────────────────────────
         """
         said = {"width": width, "wrap": wrap}
         for name in BY_COLUMN:
@@ -599,6 +656,12 @@ class Steps:
             >>> report = tr.Report(age, row_labels="stat")
             >>> report = report.borders("below headings", linestyle="double")
             >>> report.borders("below", rows="Mean (SD)", linestyle="dotted")
+            ─────────────────────────────────
+                          drug      placebo
+            ─────────────────────────────────
+            Mean (SD)  63.3 (9.1)  61.1 (8.9)
+            Median     64.0        61.0
+            ─────────────────────────────────
         """
         some = rows is not None or columns is not None
         check_where(where, some)
@@ -642,6 +705,16 @@ class Steps:
             ... )
             >>> report = tr.Report(pressure, row_labels="stat", sections="visit")
             >>> report.blank_lines(visible=False)
+            ─────────────
+                    drug
+            ─────────────
+            Baseline
+              n      90
+              Mean  141.2
+            Week 8
+              n      81
+              Mean  138.0
+            ─────────────
         """
         return self
 
@@ -672,6 +745,12 @@ class Steps:
             ... )
             >>> report = tr.Report(age, row_labels="stat")
             >>> report.texts({"Mean (SD)": "Mean and standard deviation"})
+            ───────────────────────────────────────────────────
+                                            drug      placebo
+            ───────────────────────────────────────────────────
+            Mean and standard deviation  63.3 (9.1)  61.1 (8.9)
+            Median                       64.0        61.0
+            ───────────────────────────────────────────────────
         """
         if not isinstance(changes, Mapping) or not changes:
             raise InputError(
@@ -721,7 +800,14 @@ class Steps:
             ...     }
             ... )
             >>> report = tr.Report(estimates, row_labels="model")
-            >>> report.precision(".2f")
+            >>> report = report.precision(".2f", columns="estimate")
+            >>> report.precision(".3f", columns="p")
+            ───────────────────────
+                    estimate    p
+            ───────────────────────
+            ANCOVA   -2.31    0.004
+            MMRM     -2.46    0.006
+            ───────────────────────
         """
         if format is None and not statistics:
             raise InputError(
@@ -776,6 +862,12 @@ class Steps:
             >>> report = tr.Report(age, row_labels="stat")
             >>> report = report.page(size="a4", orientation="portrait", fontsize=10)
             >>> report.save("table-1.pdf")
+            ─────────────────────────────────
+                          drug      placebo
+            ─────────────────────────────────
+            Mean (SD)  63.3 (9.1)  61.1 (8.9)
+            Median     64.0        61.0
+            ─────────────────────────────────
         """
         return self
 
@@ -821,6 +913,12 @@ class Steps:
             >>> report = tr.Report(age, row_labels="stat")
             >>> report = report.page_breaks(column_groups=[["drug"], ["placebo"]])
             >>> report.save("table-1.pdf")
+            ─────────────────────────────────
+                          drug      placebo
+            ─────────────────────────────────
+            Mean (SD)  63.3 (9.1)  61.1 (8.9)
+            Median     64.0        61.0
+            ─────────────────────────────────
         """
         return self
 
@@ -868,6 +966,14 @@ class LookSteps(Steps):
             >>> report = tr.Report(age, row_labels="stat")
             >>> report = report.title("Table 1", "Age").theme("journal")
             >>> report.save("table-1.docx")
+            Table 1
+            Age
+            ─────────────────────────────────
+                          drug      placebo
+            ─────────────────────────────────
+            Mean (SD)  63.3 (9.1)  61.1 (8.9)
+            Median        64.0        61.0
+            ─────────────────────────────────
         """
         from ._theme import check_theme
 
@@ -900,8 +1006,15 @@ class LookSteps(Steps):
             ... )
             >>> report = tr.Report(age, row_labels="stat")
             >>> def our_style(report, population):
-            ...     return report.add_footnote(population).borders("bottom")
+            ...     return report.add_footnote(population).borders("around")
             >>> report.pipe(our_style, "Safety population.")
+            ─────────────────────────────────
+                          drug      placebo
+            ─────────────────────────────────
+            Mean (SD)  63.3 (9.1)  61.1 (8.9)
+            Median     64.0        61.0
+            ─────────────────────────────────
+            Safety population.
         """
         out = function(self, *args, **words)
         if out is None:
@@ -956,6 +1069,14 @@ class LookSteps(Steps):
             ... )
             >>> report = tr.Report(age, row_labels="stat")
             >>> report.title("Table 1", "Age").save("table-1.docx", "table-1.xlsx")
+                         Table 1
+                           Age
+            ─────────────────────────────────
+                          drug      placebo
+            ─────────────────────────────────
+            Mean (SD)  63.3 (9.1)  61.1 (8.9)
+            Median     64.0        61.0
+            ─────────────────────────────────
         """
         from ._report import Report
 

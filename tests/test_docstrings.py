@@ -11,12 +11,13 @@ import tabreport as tr
 
 PUBLIC = {n: v for n, v in vars(tr).items() if n in tr.__all__ and callable(v)}
 ALL = {
-    **{n: v for n, v in PUBLIC.items() if not n.startswith("ReportE")},
-    **{f"Report.{n}": v for n, v in vars(tr.Report).items() if n[0] != "_"},
+    **{n: v for n, v in PUBLIC.items() if n not in ("ReportError", "ReportWarning")},
+    **{f"Report.{n}": getattr(tr.Report, n) for n in dir(tr.Report) if n[0] != "_"},
+    "Theme.font": tr.Theme.font,
 }
 
 
-@pytest.mark.parametrize("name", [n for n in ALL if n != "ReportWarning"])
+@pytest.mark.parametrize("name", ALL)
 def test_the_example_in_the_help_runs(name, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     what = getattr(ALL[name], "fget", ALL[name])

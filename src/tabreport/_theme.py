@@ -50,6 +50,12 @@ class Theme(Steps):
         ... )
         >>> report = tr.Report(age, row_labels="stat").theme(ours)
         >>> report.save("table-1.docx")
+        ──────────
+              drug
+        ──────────
+        n     90
+        Mean  63.3
+        ──────────
     """
 
     __slots__ = ("base", "steps")
@@ -87,11 +93,17 @@ class Theme(Steps):
             ReportError: If this computer does not have the font.
 
         Examples:
+            >>> import pandas as pd
             >>> import tabreport as tr
-            >>> age = tr.data.demographics()
+            >>> age = pd.DataFrame({"stat": ["n", "Mean"], "drug": ["90", "63.3"]})
             >>> ours = tr.Theme("journal").font("Arial", fontsize=8)
-            >>> report = tr.Report(age, row_labels="stat_label", sections="variable")
-            >>> report.theme(ours).save("table-1.pdf")
+            >>> tr.Report(age, row_labels="stat").theme(ours).save("table-1.pdf")
+            ──────────
+                  drug
+            ──────────
+            n      90
+            Mean  63.3
+            ──────────
         """
         if name is not None:
             text(name, "font():")
