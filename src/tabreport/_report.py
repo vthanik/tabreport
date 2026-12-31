@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import os
 import re
 import tempfile
@@ -9,7 +10,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import replace
 from itertools import chain
 from pathlib import Path
-from typing import IO, TYPE_CHECKING, Any, Literal, cast, get_args
+from typing import IO, TYPE_CHECKING, Any, Literal, TypeVar, cast, get_args
 
 import narwhals as nw
 
@@ -49,6 +50,25 @@ if TYPE_CHECKING:
     from plotnine import ggplot
 
     from ._direct import SupportsReport
+
+
+F = TypeVar("F", bound=Callable[..., Any])
+
+
+def _words_only(function: F) -> F:
+    """People give ``.style()`` the look of a figure, or the name of a style."""
+
+    @functools.wraps(function)
+    def call(self: Report, *args: Any, **words: Any) -> Report:
+        if args:
+            raise InputError(
+                'style(): write the names, for example .style(columns="n", bold=True). '
+                "It is for tables. The look of a figure belongs to the figure itself: "
+                "plot.theme(...)."
+            )
+        return cast(Report, function(self, **words))
+
+    return cast(F, call)
 
 
 _SIDES = ("top", "bottom", "left", "right")
@@ -604,6 +624,7 @@ class Report:
         new = self._with(groups=columns, display=display, blank_line=blank)
         return new._checked("groups()")
 
+    @_words_only
     def style(
         self,
         *,

@@ -697,3 +697,11 @@ def test_show_n_asks_for_the_number_of_each_column(counts):
     report = tr.Report(pd.DataFrame({"a": [1]}))
     with pytest.raises(tr.ReportError, match="number for each column"):
         report.show_n(counts)
+
+
+@pytest.mark.parametrize("given", ["dark", {"font_size": 8}, object()])
+def test_a_style_without_a_name_says_what_to_write(given: object) -> None:
+    """People give the theme of a figure here."""
+    report = tr.Report(pl.DataFrame({"n": [1]}))
+    with pytest.raises(tr.ReportError, match=r"columns=.*plot\.theme"):
+        report.style(given)  # type: ignore[misc]

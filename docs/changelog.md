@@ -9,6 +9,8 @@ What is new in the version that you install from GitHub. The newest change is at
   as a map with many points, stays a picture with 300 dots per inch.
 - **A plot of another package can draw itself in the size of the page**, so its letters keep their size also beside a
   table. The figures of `tabsummary` do.
+- **`.style("dark")` says what to write.** `.style()` needs the names of its settings, and the look of a figure belongs to
+  the figure.
 - **A table in Excel.** `.save("table-1.xlsx")` writes the whole table on one sheet, with its titles, headings,
   lines, colours and notes. A single number is a number for Excel and looks as it was printed. `tr.save([a, b],
   "all.xlsx")` makes one sheet for each report. It needs the package `xlsxwriter`.
