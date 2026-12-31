@@ -413,3 +413,68 @@ def test_a_wrong_name_is_an_error_beside_a_hidden_column_too():
     report = flat().column_headings(BOTH, n={"Placebo": 86, "Drug": 96, "Drugg": 1})
     with pytest.raises(tr.ReportError, match="'Drugg'"):
         pages(report.cells(columns="Drug", visible=False))
+
+
+# ---- the treatment on the pages
+
+
+class Trial:
+    """Subject data: they count a treatment, and nothing else."""
+
+    def __counts__(self, columns):
+        known = {"Placebo": 86, "Drug": 96}
+        return known[columns.get("by", columns["arm"])]
+
+
+def of_grades(**words):
+    data = pd.DataFrame(
+        {
+            "arm": ["Drug", "Placebo"],
+            "term": ["Rash", "Rash"],
+            "one": ["7", "2"],
+            "two": ["1", "0"],
+        }
+    )
+    return tr.Report(data, row_labels="term", pages="arm").column_headings(
+        {"one": "Grade 1", "two": "Grade 2"}, **words
+    )
+
+
+def labels_of(report):
+    return [x.strip() for x in str(report).splitlines() if "N=" in x or "arm:" in x]
+
+
+SIZES = pd.Series([96, 86], pd.Index(["Drug", "Placebo"], name="arm"))
+
+
+@pytest.mark.parametrize("n", [Trial(), {"Placebo": 86, "Drug": 96}, SIZES])
+def test_n_of_a_page_stands_behind_its_label(n):
+    assert labels_of(of_grades(n=n)) == ["arm: Drug (N=96)", "arm: Placebo (N=86)"]
+
+
+def test_n_of_a_page_stands_alone_if_the_title_names_the_page():
+    report = of_grades(n=Trial()).title("Events, {arm}")
+    assert labels_of(report) == ["N=96", "N=86"]
+
+
+def test_n_of_a_page_can_be_hidden_and_has_a_text_of_its_own():
+    report = of_grades(n=Trial())
+    assert labels_of(report.column_headings(n=False)) == ["arm: Drug", "arm: Placebo"]
+    text = report.column_headings(n_text="{n} subjects")
+    assert labels_of(text) == ["arm: Drug 96 subjects", "arm: Placebo 86 subjects"]
+
+
+def test_a_page_without_its_number_stops():
+    with pytest.raises(tr.ReportError, match="no number for the page 'Placebo'"):
+        str(of_grades(n={"Drug": 96}))
+    with pytest.raises(tr.ReportError, match="'Placbo', and there is no such page"):
+        str(of_grades(n={"Drug": 96, "Placebo": 86, "Placbo": 86}))
+
+
+def test_two_page_columns_and_all():
+    data = pd.DataFrame(
+        {"arm": ["Drug", "Drug"], "sex": ["F", "M"], "term": "Rash", "one": ["7", "2"]}
+    )
+    report = tr.Report(data, row_labels="term", pages=["arm", "sex"])
+    own = report.column_headings(n={("Drug", "F"): 40, ("Drug", "all"): 96})
+    assert labels_of(own) == ["arm: Drug, sex: F (N=40)", "arm: Drug, sex: M (N=96)"]

@@ -343,6 +343,8 @@ class Steps:
                 - ``{"Placebo": 86, "Drug": 96}``: your own numbers. With pages, write
                   the page first: ``{("F", "Placebo"): 53}``, or ``("all", "Placebo")``
                   for the same number on every page.
+                - With the treatment on the pages, N stands behind the label of the
+                  page: ``{"Placebo": 86, "Drug": 96}`` names the pages then.
                 - A table of counts, such as ``adsl.groupby("TRT01A").size()``.
                 - ``False``: no numbers.
             n_text: The text with the number. Default: ``"(N={n})"``.

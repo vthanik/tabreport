@@ -57,16 +57,24 @@ Find = Callable[[Node, Leaf], Any]
 
 def headings(
     draft: Draft, leaves: Sequence[Leaf]
-) -> tuple[tuple[Spanner, ...], dict[str, tuple[str, ...]]]:
-    """The headings over columns, and the numbers below the headings of columns."""
+) -> tuple[tuple[Spanner, ...], dict[str, tuple[str, ...]], tuple[str, ...]]:
+    """The headings over columns, and the numbers below the headings of columns.
+
+    If the treatment is on the pages, the numbers are those of the pages instead.
+    """
     every = _tree(draft.printed, draft.paths, ())
     found: dict[Node, tuple[str, ...]] = {}
+    of_pages: tuple[str, ...] = ()
     for one in draft.counts:
         scope = set(draft.values) if one.columns is None else set(one.columns)
         for node in _covered(every, scope):
             for old in _with_all_under(node):
                 found.pop(old, None)
+        of_pages = ()
         if one.n is False or (not leaves[0].rows and draft.source.pages):
+            continue
+        if own := _of_pages(draft, one, every, leaves):
+            of_pages = tuple(draft.n_text.format(n=as_text(n, "n=")) for n in own)
             continue
         find, check = _reader(draft, one, every, leaves)
         for node in _covered(every, scope):
@@ -78,7 +86,62 @@ def headings(
         for node, numbers in found.items()
     }
     spanners = tuple(_with_n(one, texts) for one in every if isinstance(one, Spanner))
-    return spanners, {k: v for k, v in texts.items() if isinstance(k, str)}
+    return spanners, {k: v for k, v in texts.items() if isinstance(k, str)}, of_pages
+
+
+def _of_pages(
+    draft: Draft, one: Counts, every: Sequence[Node], leaves: Sequence[Leaf]
+) -> tuple[int, ...]:
+    """The number of each page, if ``n=`` counts pages and not headings."""
+    pages, n = draft.source.pages, one.n
+    if not pages:
+        return ()
+    if hasattr(type(n), "__counts__"):
+        found = [_count_page(draft, n, leaf) for leaf in leaves]
+        return () if None in found else tuple(map(_whole, found))
+    raw = n if isinstance(n, Mapping) else _from_table(draft, n, every)
+    numbers = {_as_key(k): v for k, v in raw.items()}
+    is_page = _page_check(leaves)
+    names = {
+        (name,) for node in _all_nodes(every) for name in (_label(draft, node), node)
+    }
+    ways = [{tuple(leaf.values.values()), _page_then(draft, leaf)} for leaf in leaves]
+    if any(len(key) != len(pages) or key in names for key in numbers) or not any(
+        is_page(key, page) for key in numbers for own in ways for page in own
+    ):
+        return ()
+    out, used = [], set()
+    for own in ways:
+        fits = [key for key in numbers if any(is_page(key, page) for page in own)]
+        if not fits:
+            first = next(iter(own))
+            raise InputError(
+                f"{WHERE} has no number for the page "
+                f"{first if len(first) > 1 else first[0]!r}."
+            )
+        used |= {*fits}
+        out.append(_whole(numbers[min(fits, key=lambda key: key not in own)]))
+    if (more := [key for key in numbers if key not in used]) and not any(
+        draft.gone_rows
+    ):
+        known = [", ".join(leaf.values.values()) for leaf in leaves]
+        raise InputError(
+            f"{WHERE} has a number for {', '.join(more[0])!r}, and there is no such "
+            f"page. {nearest(', '.join(more[0]), known)}"
+        )
+    return tuple(out)
+
+
+def _count_page(draft: Draft, n: SupportsCounts, leaf: Leaf) -> int | None:
+    """The subjects of a page, if one of its values is a treatment."""
+    page = {name: draft.frame.columns[name][leaf.rows[0]] for name in leaf.values}
+    for value in page.values():
+        try:
+            n.__counts__({"by": value, **page})
+            return n.__counts__(page)
+        except (KeyError, ValueError):
+            continue
+    return None
 
 
 def _tree(
@@ -407,7 +470,11 @@ def _from_table(
             )
     rest = [name for name in names[:-1] if name not in pages]
     deepest = max((len(p) + 1 for p in draft.paths.values()), default=1)
-    if not 1 <= len(rest) <= deepest or not frame[names[-1]].dtype.is_numeric():
+    if (
+        not (rest or pages)
+        or len(rest) > deepest
+        or not frame[names[-1]].dtype.is_numeric()
+    ):
         raise InputError(
             f"{WHERE} got a table with the columns {', '.join(map(repr, names[:6]))}"
             f"{', ...' if len(names) > 6 else ''}. It needs one row for each group of "

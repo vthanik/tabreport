@@ -893,7 +893,7 @@ def _finished(draft: Draft) -> Settings:
     beside = _section_cells(draft, leaves)
     named = _named(draft, leaves, beside)
     alone = _alone(draft, leaves, named, beside)
-    spanners, n = _counts.headings(draft, leaves)
+    spanners, n, of_pages = _counts.headings(draft, leaves)
     titled = [text for text in says.titles]
     out = replace(
         says,
@@ -904,7 +904,10 @@ def _finished(draft: Draft) -> Settings:
         n=n if headed else {},
         spanners=spanners if headed else (),
         headed=headed,
-        leaves=tuple(_labelled(draft, leaf, titled) for leaf in leaves),
+        leaves=tuple(
+            _labelled(draft, leaf, titled, size)
+            for leaf, size in zip(leaves, of_pages or [""] * len(leaves), strict=True)
+        ),
         indent=_indent(draft),
         groups=source.sections,
         in_column=frozenset(draft.in_column),
@@ -1053,8 +1056,12 @@ def _page_values(draft: Draft, name: str) -> list[str]:
 _FIELD = re.compile(r"\{\{|\{([^{}]*)\}")
 
 
-def _labelled(draft: Draft, leaf: Leaf, titles: Sequence[str]) -> Leaf:
-    """With the label of the page. What the title names is not said twice."""
+def _labelled(draft: Draft, leaf: Leaf, titles: Sequence[str], size: str) -> Leaf:
+    """With the label of the page. What the title names is not said twice.
+
+    ``size``: the number of subjects of the page, ``"(N=86)"``. Alone it needs no
+    brackets.
+    """
     said = {m[1] for text in titles for m in _FIELD.finditer(text) if m[1]}
     parts = {
         name: f"{draft.label(name)}: {value}" if draft.label(name) else value
@@ -1062,6 +1069,9 @@ def _labelled(draft: Draft, leaf: Leaf, titles: Sequence[str]) -> Leaf:
         if value
     }
     label = ", ".join(one for name, one in parts.items() if name not in said)
+    if size and not label and size[0] + size[-1] == "()":
+        size = size[1:-1]
+    label = " ".join(filter(None, (label, *size.split())))
     return replace(leaf, label=label, whole=", ".join(parts.values()))
 
 
