@@ -1,6 +1,16 @@
 """What a report prints, for the tests."""
 
 
+class Told:
+    """An object of another package that says itself how it is printed."""
+
+    def __init__(self, data, **words):
+        self.said = {"data": data, **words}
+
+    def __tabreport__(self):
+        return self.said
+
+
 def pages(report):
     """The finished tables of a file, one for each start of a page."""
     return [table for one in report._ready() for table in one.pages()]

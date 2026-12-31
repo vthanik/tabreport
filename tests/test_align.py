@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 import same
-from seen import pages, table_of
+from seen import Told, pages, table_of
 
 import tabreport as tr
 from tabreport._align import NBSP, align
@@ -79,15 +79,10 @@ def test_no_gap_stands_before_a_closing_bracket():
         assert "_)" not in text and "_%" not in text and "_]" not in text
 
 
-class Told:
+def told(data, kinds, **words):
     """A table of another package that knows the numbers behind its cells."""
-
-    def __init__(self, data, kinds, **words):
-        numbers = [{"x": dict.fromkeys(kind.split(), 1.0)} for kind in kinds]
-        self.said = {"data": data, "row_labels": "label", "numbers": numbers, **words}
-
-    def __tabreport__(self):
-        return self.said
+    numbers = [{"x": dict.fromkeys(kind.split(), 1.0)} for kind in kinds]
+    return Told(data, row_labels="label", numbers=numbers, **words)
 
 
 KINDS = ["n missing", "mean sd", "median", "min max"] * 2
@@ -108,7 +103,7 @@ def statistics():
 def test_cells_with_the_same_statistics_line_up_together():
     # Without the numbers, the longest cells of the whole column decide.
     assert cells(tr.Report(statistics(), row_labels="label"))[0] == "_86__ (_0)___"
-    assert cells(tr.Report(Told(statistics(), KINDS))) == [
+    assert cells(tr.Report(told(statistics(), KINDS))) == [
         *("_86 (0)______", "_75.2 (_8.59)", "_76.0________", "_52__ - _89__"),
         *("__9 (1)______", "162.8 (12.77)", "_60.6________", "134.0 - 186.2"),
     ]
@@ -116,14 +111,14 @@ def test_cells_with_the_same_statistics_line_up_together():
 
 def test_cells_with_the_same_statistics_line_up_in_all_sections():
     data = statistics().assign(g=list("aaaabbbb"))
-    report = tr.Report(Told(data, KINDS, sections="g"))
+    report = tr.Report(told(data, KINDS, sections="g"))
     assert cells(report)[1] == "_75.2 (_8.59)"
     assert cells(report)[5] == "162.8 (12.77)"
 
 
 def test_the_order_of_the_rows_does_not_matter():
     data = statistics().assign(s=list("aabbaabb"))
-    report = tr.Report(Told(data, KINDS, pages="s"))
+    report = tr.Report(told(data, KINDS, pages="s"))
     assert [len(t.body) for t in pages(report)] == [4, 4]
     assert cells(report) == [
         "_86 (0)______",
@@ -135,7 +130,7 @@ def test_the_order_of_the_rows_does_not_matter():
 
 def test_a_row_without_numbers_is_a_kind_of_its_own():
     kinds = ["", *KINDS[1:4], "", *KINDS[5:]]
-    assert cells(tr.Report(Told(statistics(), kinds)))[0] == "_86 (0)______"
+    assert cells(tr.Report(told(statistics(), kinds)))[0] == "_86 (0)______"
 
 
 @pytest.mark.parametrize(
@@ -205,7 +200,7 @@ def test_other_kinds_of_rows_stay_apart_in_all_sections():
     texts = ["86 (0)", "8 (12.5)", "72 (1)", "2 (2.5)"]
     data = pd.DataFrame({"g": list("aabb"), "label": list("abcd"), "x": texts})
     kinds = ["n missing", "n percent"] * 2
-    out = cells(tr.Report(Told(data, kinds, sections="g")))
+    out = cells(tr.Report(told(data, kinds, sections="g")))
     assert [text.strip("_") for text in out] == [
         *("86 (0)", "8 (12.5)", "72 (1)", "2 (_2.5)")
     ]

@@ -928,7 +928,7 @@ class LookSteps(Steps):
                 each value of the page column ``SEX``. Existing files are replaced, and
                 the folder must exist. A ``.png`` file is one picture of the whole table
                 and needs the package ``pypdfium2``.
-            data: ``True`` also saves the printed values as a CSV file beside the first
+            data: ``True`` also saves the printed values as a CSV file beside each
                 file, for checking the table. If the table knows the numbers behind its
                 cells, they are saved too, in a file that ends in ``-numbers.csv``. A
                 name such as ``"table.parquet"`` saves the printed values there. It ends

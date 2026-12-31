@@ -1,6 +1,7 @@
 import io
 from dataclasses import replace
 
+import matplotlib.pyplot as plt
 import pytest
 
 from tabreport import Report, _align, _marks, _resolve, _table
@@ -18,6 +19,14 @@ def made():
         return out.getvalue()
 
     return make
+
+
+@pytest.fixture
+def plot():
+    figure, axes = plt.subplots(figsize=(4, 2))
+    axes.plot([1, 3, 2])
+    yield figure
+    plt.close(figure)
 
 
 @pytest.fixture

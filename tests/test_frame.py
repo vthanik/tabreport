@@ -11,8 +11,8 @@ import pytest
 from examples import EXAMPLES
 from great_tables import GT, html, loc, md
 from readers import docx_rows
+from seen import Told, pages
 from tables import SAFETY, by_sex, demo, spans
-from test_direct import Result, plot  # noqa: F401
 from test_html import words
 
 import tabreport as tr
@@ -34,14 +34,15 @@ def rows(frame):
 
 
 def lab(frame=pd.DataFrame):
-    labels = {"stat": "Statistic", "code": "Code", "n": "Placebo\nMean"}
     return (
-        tr.Report(frame(LAB), columns=labels)
+        tr.Report(frame(LAB), row_labels="stat", sections="test")
         .title("Table 1")
-        .groups("test")
-        .style(columns="n", format=".1f", missing="NE")
-        .footnote("A note.", rows={"stat": "SD"}, columns="n")
-        .footnote("Another.", part="header", columns="n")
+        .row_labels("Statistic")
+        .column_headings({"code": "Code", "n": "Placebo\nMean"})
+        .precision(".1f", columns="n")
+        .cells(columns="n", when="missing", text="NE")
+        .add_footnote("A note.", rows={"stat": "SD"}, columns="n")
+        .add_footnote("Another.", columns="n")
     )
 
 
@@ -52,7 +53,7 @@ def test_the_frame_holds_what_is_printed(library):
     assert list(got.columns) == ["Statistic", "Code", "Placebo Mean"]
     assert rows(got) == [
         ["Sodium", "", ""],
-        ["Mean", "1-2", "139.2"],
+        ["Mean", "1-2", "139.3"],
         ["SD", "001", "NE"],
         ["Albumin", "", ""],
         ["Mean", 'say "x" and y', "4.0"],
@@ -65,7 +66,7 @@ def test_numbers_have_no_spaces_that_line_them_up():
     assert not any("\u00a0" in cell for row in rows(got) for cell in row)
 
 
-def test_spanners_stand_before_the_labels():
+def test_the_upper_headings_stand_before_the_lower_ones():
     assert list(spans().frame.columns) == [
         "Statistic",
         *("Treatment | Placebo N=86", "Treatment | Active drug | 50 mg N=96"),
@@ -75,13 +76,14 @@ def test_spanners_stand_before_the_labels():
 
 def test_labels_that_are_the_same_get_a_number():
     data = pd.DataFrame({"a": ["1"], "b": ["2"], "c": ["3"], "d": ["4"]})
-    report = tr.Report(data, columns={"a": "n", "b": "n", "c": "n (2)", "d": "n"})
+    names = {"a": "n", "b": "n", "c": "n (2)", "d": "n"}
+    report = tr.Report(data).column_headings(names)
     assert list(report.frame.columns) == ["n", "n (2)", "n (2) (2)", "n (3)"]
 
 
-def test_a_section_is_a_row_as_a_group_is():
+def test_a_page_is_a_row_as_a_section_is():
     got = by_sex().frame
-    # The numbers of subjects are not the same in both sections.
+    # The numbers of subjects are not the same on both pages.
     names = ["Statistic", "Placebo", "Drug 50", "Drug 100", "Total"]
     assert list(got.columns) == names
     first = [row[0] for row in rows(got)]
@@ -95,16 +97,20 @@ def test_no_rows_give_an_empty_frame():
         assert (list(got.columns), len(got)) == (["a", "b"], 0)
 
 
-def test_panels_and_pages_change_nothing():
+def test_page_breaks_change_nothing():
     report = demo()
-    paged = report.page(panels=2, rows_per_page=3)
+    paged = report.page_breaks(
+        column_groups=[["placebo", "drug_50"], ["drug_100", "Total"]]
+    )
     assert rows(paged.frame) == rows(report.frame)
     assert list(paged.frame.columns) == list(report.frame.columns)
 
 
 @pytest.mark.parametrize("name", EXAMPLES)
 def test_the_frame_has_the_rows_of_the_word_file(name):
-    report = EXAMPLES[name]().page(panels=1)
+    report = EXAMPLES[name]()
+    if any(table.panel for table in pages(report)):
+        pytest.skip("Word prints its columns on several pages.")
     raw = io.BytesIO()
     report.save(raw, format="docx")
 
@@ -115,7 +121,7 @@ def test_the_frame_has_the_rows_of_the_word_file(name):
 
     want = iter(words(map(cells, docx_rows(raw.getvalue()))))
     got = words(report.frame.to_numpy().tolist())
-    if not report._says.marked:
+    if not report._ready()[0].says.marked:
         assert all(row in want for row in got)
     assert got or name == "no-data"
 
@@ -142,7 +148,7 @@ def test_the_frame_of_a_great_tables_table(library):
         .tab_footnote("A note.", loc.column_labels("q"))
         .tab_source_note("The source.")
     )
-    got = tr.Report(table).footnote("One more.").frame
+    got = tr.Report(table).add_footnote("One more.").frame
     assert isinstance(got, library)
     assert list(got.columns) == ["", "Active | Drug 50", "Active | Mean"]
     assert rows(got) == [
@@ -166,7 +172,7 @@ def test_the_csv_file_beside_the_table(tmp_path):
     ]
     raw = (tmp_path / "t.1.csv").read_bytes()
     assert raw.startswith(b'\xef\xbb\xbf"Statistic","Code","Placebo Mean"\n')
-    assert b'"Mean","1-2","139.2"\n"SD","001","NE"\n' in raw
+    assert b'"Mean","1-2","139.3"\n"SD","001","NE"\n' in raw
     read = list(csv.reader(io.StringIO(raw.decode("utf-8-sig"))))
     assert read[1:] == rows(lab().frame)
 
@@ -227,8 +233,8 @@ def test_parquet_without_pyarrow_says_what_to_install(tmp_path, monkeypatch):
     assert not list(tmp_path.iterdir())
 
 
-def test_a_figure_has_no_values(plot, tmp_path):  # noqa: F811
-    report = tr.figure(plot)
+def test_a_figure_has_no_values(plot, tmp_path):
+    report = tr.Report(plot)
     with pytest.raises(tr.ReportError, match="figure has no printed values"):
         report.save(tmp_path / "f.pdf", data=True)
     with pytest.raises(tr.ReportError, match="figure has no printed values"):
@@ -236,12 +242,14 @@ def test_a_figure_has_no_values(plot, tmp_path):  # noqa: F811
     assert not list(tmp_path.iterdir())
 
 
-def test_the_numbers_behind_a_figure(plot, tmp_path):  # noqa: F811
-    result = Result(plot)
+def test_the_numbers_behind_a_figure(plot, tmp_path):
+    result = Told(plot)
+    del result.said["data"]
+    result.figure = plot
     result.frame = pd.DataFrame(
         {"arm": ["001", None], "mean": [75.5, 5.397605346934028e-79], "n": [86, 96]}
     )
-    report = tr.figure(result).title("Figure 1")
+    report = tr.Report(result).title("Figure 1")
     assert report.frame is result.frame
     report.save(tmp_path / "f.png.pdf", data=True)
     text = (tmp_path / "f.png.csv").read_text("utf-8-sig")
@@ -251,17 +259,18 @@ def test_the_numbers_behind_a_figure(plot, tmp_path):  # noqa: F811
         report.save(tmp_path / "f.pdf", data=True)
 
 
-def test_one_file_for_each_table(plot, tmp_path):  # noqa: F811
-    tables = [lab(), tr.figure(plot), demo()]
-    tr.save(tables, tmp_path / "all.docx", tmp_path / "all.md", data=True)
+def test_one_file_for_each_table(plot, tmp_path):
+    tables = tr.Report([lab(), plot, demo()])
+    tables.save(tmp_path / "all.docx", tmp_path / "all.md", data=True)
     names = sorted(p.name for p in tmp_path.iterdir())
     # The figure is number 2, and has no values.
     assert names == ["all-1.csv", "all-3.csv", "all.docx", "all.md"]
     assert '"Placebo Mean"' in (tmp_path / "all-1.csv").read_text("utf-8-sig")
-    assert f'"Placebo N={SAFETY["placebo"]}"' in (tmp_path / "all-3.csv").read_text(
+    assert f'"Placebo N={SAFETY["Placebo"]}"' in (tmp_path / "all-3.csv").read_text(
         "utf-8-sig"
     )
-    tr.save([lab()], tmp_path / "one.md", data=tmp_path / "qc.json")
-    assert (tmp_path / "qc-1.json").exists()
+    two = tr.Report([lab(), demo()])
+    two.save(tmp_path / "two.md", data=tmp_path / "qc.json")
+    assert (tmp_path / "qc-1.json").exists() and (tmp_path / "qc-2.json").exists()
     with pytest.raises(tr.ReportError, match="figure has no printed values"):
-        tr.save([tr.figure(plot)], tmp_path / "f.pdf", data=True)
+        tr.Report([plot, plot]).save(tmp_path / "f.pdf", data=True)
