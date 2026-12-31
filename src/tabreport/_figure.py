@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import functools
 import io
 import math
 import os
 import pickle
 import re
 import sys
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, fields, replace
 from pathlib import Path
 from types import SimpleNamespace
@@ -99,7 +100,7 @@ def _as_plot(plot: Any) -> Any:
         return _as_picture(data, repr(path.name))
     if isinstance(plot, bytes | bytearray):
         return _as_picture(bytes(plot), "the picture")
-    if _is_plotnine(plot):
+    if _is_plotnine(plot) or _is_drawing(plot):
         return plot
     # The parts of a matplotlib figure, and the grids of seaborn, know their figure.
     module = sys.modules.get("matplotlib.figure")
@@ -117,6 +118,11 @@ def _as_picture(data: bytes, name: str) -> bytes:
     if image_size(data) is None:
         raise InputError(f"figure(): {name} is not a PNG or JPEG file.")
     return data
+
+
+def _is_drawing(plot: Any) -> bool:
+    """A `Drawing` of another package, which draws itself in the size it gets."""
+    return all(hasattr(type(plot), name) for name in ("fit", "least", "draw"))
 
 
 def _is_plotnine(plot: Any) -> bool:
@@ -149,7 +155,7 @@ def lay_out(figure: Figure, says: Settings) -> tuple[Table, ...]:
         alt = said.get("alt") if figure.alt is None else figure.alt
         if alt is None:
             alt = " ".join("".join(p.text for p in text) for text in titles)
-        size = _size(figure, _shape(plot), wide / 72, high / 72)
+        size = _size(figure, plot, wide / 72, high / 72)
         image = picture(figure, size, size, alt, number)
         out.append(
             replace(around, widths=(wide / 72,), body=(cell(figure, image, high),))
@@ -188,17 +194,19 @@ def picture(
 ) -> Image:
     """The plot drawn on ``canvas``, and printed in this size."""
     part = size[0] / canvas[0]
+    plot = figure.plots[number - 1]
     try:
-        data = _drawn(figure.plots[number - 1], *canvas, figure.dpi * part)
+        data = _drawn(plot, *canvas, figure.dpi * part)
     except Exception as error:
         which = f"plot {number}" if len(figure.plots) > 1 else "the plot"
         raise InputError(f"figure(): {which} cannot be drawn: {error}") from error
-    return Image(data, size[0] * 72, size[1] * 72, alt)
+    lines = None if isinstance(plot, bytes) else functools.partial(_with, plot, *canvas)
+    return Image(data, size[0] * 72, size[1] * 72, alt, lines)
 
 
 def most(figure: Figure, wide: float, high: float) -> Size:
     """The size in this room. A size that is said stays, or is an error."""
-    return _size(figure, _shape(figure.plots[0]), wide, high)
+    return _size(figure, figure.plots[0], wide, high)
 
 
 def canvas(figure: Figure, size: Size) -> Size:
@@ -208,16 +216,26 @@ def canvas(figure: Figure, size: Size) -> Size:
     other. So it gets smaller as a picture does, with all that is in it.
     """
     plot = figure.plots[0]
-    if isinstance(plot, bytes) or figure.width or figure.height:
+    if isinstance(plot, bytes) or _is_drawing(plot) or figure.width or figure.height:
         return size
     own = _shape(plot)
     return own if own[0] < size[0] else size
 
 
-def least(figure: Figure, size: Size) -> Size:
-    """The smallest size in which the letters can still be read."""
+def draws_itself(figure: Figure | None) -> bool:
+    return figure is not None and _is_drawing(figure.plots[0])
+
+
+def least(figure: Figure, size: Size, width: float | None = None) -> Size:
+    """The smallest size in which the letters can still be read.
+
+    A drawing with a ``width`` keeps it, and gets only lower.
+    """
     if figure.width or figure.height:
         return size
+    if _is_drawing(figure.plots[0]):
+        wide, high = figure.plots[0].least(width and min(width, size[0]))
+        return min(wide, size[0]), min(high, size[1])
     width, height = canvas(figure, size)
     letters = _letters(figure.plots[0])
     part = _PICTURE if letters is None else min(1.0, LETTERS / letters)
@@ -294,12 +312,13 @@ def _height(one: Line, page: Page, room: float) -> float:
     return count * row_height(size)
 
 
-def _size(
-    figure: Figure, shape: tuple[float, float], wide: float, high: float
-) -> tuple[float, float]:
+def _size(figure: Figure, plot: Any, wide: float, high: float) -> tuple[float, float]:
     """Width and height in inches. What is not said follows from the shape."""
-    ratio = shape[0] / shape[1]
     width, height = figure.width, figure.height
+    shape = _shape(plot, width or wide, height or high)
+    if _is_drawing(plot) and height is None and width is None:
+        width, height = shape
+    ratio = shape[0] / shape[1]
     if width is None and height is None:
         width = min(wide, high * ratio)
     if width is None:
@@ -316,8 +335,11 @@ def _size(
     return width, height
 
 
-def _shape(plot: Any) -> tuple[float, float]:
-    """Width and height in any unit."""
+def _shape(plot: Any, wide: float = 9.0, high: float = 6.0) -> tuple[float, float]:
+    """Width and height in any unit. ``wide`` and ``high``: the room in inches."""
+    if _is_drawing(plot):
+        width, height = plot.fit(wide, high)
+        return float(width), float(height)
     if isinstance(plot, bytes):
         size = image_size(plot)
         assert size is not None
@@ -343,15 +365,31 @@ def _drawn(plot: Any, width: float, height: float, dpi: float) -> bytes:
         return out.getvalue()
     from matplotlib import rc_context
 
+    # Notebooks cut the empty edges off, and the size would not be the one asked.
+    with rc_context({"savefig.bbox": None}):
+        _with(plot, width, height, lambda one: one.savefig(out, format="png", dpi=dpi))
+    return out.getvalue()
+
+
+def _with(plot: Any, width: float, height: float, use: Callable[[Any], None]) -> None:
+    """Call ``use`` with the plot as a matplotlib figure of this size."""
+    if _is_drawing(plot):
+        use(plot.draw(width, height))
+        return
+    if _is_plotnine(plot):
+        theme: Any = sys.modules["plotnine"].theme
+        made = (plot + theme(figure_size=(width, height))).draw()
+        try:
+            use(made)
+        finally:
+            sys.modules["matplotlib.pyplot"].close(made)
+        return
     own = tuple(plot.get_size_inches())
     plot.set_size_inches(width, height, forward=False)
     try:
-        # Notebooks cut the empty edges off, and the size would not be the one asked.
-        with rc_context({"savefig.bbox": None}):
-            plot.savefig(out, format="png", dpi=dpi)
+        use(plot)
     finally:
         plot.set_size_inches(own, forward=False)
-    return out.getvalue()
 
 
 def close(figure: Figure) -> None:
@@ -359,7 +397,7 @@ def close(figure: Figure) -> None:
     pyplot = sys.modules.get("matplotlib.pyplot")
     if pyplot is not None:
         for plot in figure.plots:
-            if not isinstance(plot, bytes) and not _is_plotnine(plot):
+            if not (isinstance(plot, bytes) or _is_plotnine(plot) or _is_drawing(plot)):
                 pyplot.close(plot)
 
 

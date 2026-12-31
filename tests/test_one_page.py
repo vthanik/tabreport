@@ -25,6 +25,12 @@ KINDS = ("pdf", "docx", "rtf", "html", "md")
 PAGED = ("pdf", "docx", "rtf")
 
 
+@pytest.fixture(autouse=True)
+def _plots_as_pictures(monkeypatch):
+    """A picture in a PDF has a size that can be read. test_drawing.py has the lines."""
+    monkeypatch.setattr("tabreport._formats.pdf_plot.MOST", -1)
+
+
 @pytest.fixture
 def plot():
     made, axes = plt.subplots(figsize=(7, 3.5))
@@ -268,8 +274,9 @@ def drawn_texts(monkeypatch, report, made):
         seen.append((self.get_size_inches()[0], said["dpi"]))
         return save(self, out, **said)
 
-    monkeypatch.setattr(Figure, "savefig", spy)
-    raw = made(report, "pdf")
+    with monkeypatch.context() as patch:
+        patch.setattr(Figure, "savefig", spy)
+        raw = made(report, "pdf")
     [(inches, dpi)] = seen
     # 10 pt letters, drawn on so many inches, and printed on so many.
     return 10 * size(raw)[0] / inches, dpi * inches / size(raw)[0]
@@ -281,7 +288,6 @@ def test_its_letters_are_never_smaller_than_six_and_a_half(plot, made, monkeypat
         report = tr.one_page([tr.figure(plot), table(rows)]).page(**page)
         letters, dpi = drawn_texts(monkeypatch, report, made)
         assert 6.5 <= round(letters, 2) <= 10 and dpi == pytest.approx(300, abs=1)
-        monkeypatch.undo()
     assert letters < 9
     with pytest.raises(tr.ReportError, match=r"under 6\.5 pt"):
         made(tr.one_page([tr.figure(plot), table(35)]).page(**page), "pdf")

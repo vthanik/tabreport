@@ -14,6 +14,22 @@ class SupportsReport(Protocol):
     def __tabreport__(self) -> Any: ...
 
 
+class Drawing(Protocol):
+    """A plot of another package that draws itself in the size that the page has.
+
+    Its letters keep their size, so it is not made smaller as a picture is.
+    """
+
+    def fit(self, width: float, height: float) -> tuple[float, float]:
+        """The size it takes in a room of this size. All in inches."""
+
+    def least(self, width: float | None = None) -> tuple[float, float]:
+        """The smallest size with room for all its texts, at any width or at one."""
+
+    def draw(self, width: float, height: float) -> Any:
+        """A matplotlib figure of exactly this size."""
+
+
 def _is_texts(value: Any) -> bool:
     return isinstance(value, list | tuple) and all(isinstance(v, str) for v in value)
 

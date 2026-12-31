@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import io
 import unicodedata
 from collections.abc import Sequence
@@ -12,7 +13,7 @@ from reportlab.pdfgen.canvas import Canvas
 
 from .._errors import warn
 from .._measure import SCRIPT_SIZE
-from .._model import Border, Table
+from .._model import Border, Image, Table
 from . import turned
 from .pdf_fonts import face
 from .pdf_layout import (
@@ -201,6 +202,23 @@ class _Pen:
             at += line.height
         canvas.restoreState()
 
+    def image(self, image: Image, x: float, y: float) -> None:
+        """A plot as lines and letters. A picture, or a plot of too much, as it is."""
+        if image.plot is not None:
+            from . import pdf_plot
+
+            draw = functools.partial(
+                pdf_plot.draw, self.canvas, x=x, y=y, width=image.width,
+                height=image.height,
+            )  # fmt: skip
+            try:
+                image.plot(draw)
+                return
+            except pdf_plot.TooMuch:
+                pass
+        picture = ImageReader(io.BytesIO(image.data))
+        self.canvas.drawImage(picture, x, y, image.width, image.height, mask="auto")
+
     def line(self, line: TextLine, x: float, y: float) -> None:
         canvas = self.canvas
         for span in line.spans:
@@ -209,8 +227,7 @@ class _Pen:
             if span.image:
                 high = span.image.height
                 low = y + MIDDLE * size - high / 2
-                picture = ImageReader(io.BytesIO(span.image.data))
-                canvas.drawImage(picture, x, low, span.image.width, high, mask="auto")
+                self.image(span.image, x, low)
                 x += span.width
                 continue
             if span.look.background:

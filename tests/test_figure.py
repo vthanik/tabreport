@@ -118,7 +118,10 @@ def test_word_has_the_picture_where_r_has_it(made, name, size_as_in_r):
 # ---- plots ------------------------------------------------------------------
 
 
-def test_a_plot_is_as_large_as_fits_and_keeps_its_shape(made, plot, points):
+def test_a_plot_is_as_large_as_fits_and_keeps_its_shape(
+    made, plot, points, monkeypatch
+):
+    monkeypatch.setattr("tabreport._formats.pdf_plot.MOST", -1)  # as a picture
     several = points | (points + p9.theme(figure_size=(4, 3.5)))
     for one, ratio in (
         (plot, 2),

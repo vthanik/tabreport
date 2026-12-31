@@ -7,8 +7,9 @@ widths in inches.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
-from typing import Literal
+from typing import Any, Literal
 
 Align = Literal["left", "center", "right"]
 VAlign = Literal["top", "middle", "bottom"]
@@ -72,6 +73,10 @@ class Image:
     width: float
     height: float
     alt: str = ""
+    plot: Callable[[Callable[[Any], None]], None] | None = field(
+        default=None, repr=False, compare=False
+    )
+    """Calls a function with the matplotlib figure in its size, for a PDF."""
 
     @property
     def kind(self) -> Literal["png", "jpeg"]:

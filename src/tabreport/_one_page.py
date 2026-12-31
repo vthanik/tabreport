@@ -301,10 +301,12 @@ def _size(rows: Sequence[Sequence[_Part]], room: float, says: Settings) -> None:
     if sum(want) > room:
         for part in (part for row in rows for part in row):
             if part.figure and part.least == part.most:
-                part.least = _figure.least(part.figure, part.most)
+                part.least = _figure.least(part.figure, part.most, part.width)
     need = [max(p.at(p.width, p.least) for p in row) for row in rows]
     if sum(need) > room + 1e-6:
         figures = [part.least for row in rows for part in row if part.figure]
+        if any(_figure.draws_itself(p.figure) for row in rows for p in row):
+            raise too_high(sum(need) - room, _texts(figures))
         raise too_high(sum(need) - room, _least(figures))
     more = sum(want) - sum(need)
     share = min(1.0, (room - sum(need)) / more) if more > 0 else 0.0
@@ -313,8 +315,17 @@ def _size(rows: Sequence[Sequence[_Part]], room: float, says: Settings) -> None:
         for part in row:
             if part.figure:
                 wide, tall = part.most
+                if _figure.draws_itself(part.figure):  # its letters keep their size
+                    size = min(wide, part.width), min(tall, (free - part.high) / 72)
+                    part.least, part.most = part.most, size
+                    continue
                 scale = min(1.0, part.width / wide, (free - part.high) / 72 / tall)
                 part.least, part.most = part.most, (wide * scale, tall * scale)
+
+
+def _texts(figures: Iterable[_figure.Size]) -> str:
+    sizes = " and ".join(f"{w:.1f} x {h:.1f} in" for w, h in figures)
+    return f"The texts of a figure need at least {sizes}. "
 
 
 def _least(figures: Iterable[_figure.Size]) -> str:
@@ -494,7 +505,8 @@ def _image(part: _Part, says: Settings) -> Image:
     """The plot in its size. ``least`` holds the most that it could have."""
     figure, size = part.figure, part.most
     assert figure is not None
-    canvas = _figure.canvas(figure, part.least)
+    own = _figure.draws_itself(figure)
+    canvas = size if own else _figure.canvas(figure, part.least)
     return _figure.picture(
         figure, size, canvas if canvas[0] > size[0] else size, _alt(part, says)
     )
