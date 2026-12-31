@@ -20,10 +20,7 @@ DATA = pd.DataFrame({"Name": ["Age", "Weight"], "Drug": ["61.3 (9.1)", "70.2 (8.
 
 def raw(report: Any) -> bytes:
     out = io.BytesIO()
-    if isinstance(report, list):
-        tr.save(report, out, format="xlsx")
-    else:
-        report.save(out, format="xlsx")
+    report.save(out, format="xlsx")
     return out.getvalue()
 
 
@@ -51,7 +48,9 @@ def find(sheet: Any, value: Any) -> Any:
 
 
 def test_titles_headers_rows_and_notes_stand_below_each_other(tmp_path: Path) -> None:
-    report = tr.Report(DATA).title("Table 1", "Baseline").footnote("SD in brackets.")
+    report = (
+        tr.Report(DATA).title("Table 1", "Baseline").add_footnote("SD in brackets.")
+    )
     report.save(tmp_path / "t.xlsx")
     one = openpyxl.load_workbook(tmp_path / "t.xlsx").active
     assert texts(one) == [
@@ -71,7 +70,7 @@ def test_a_lone_number_is_a_number_and_looks_as_printed() -> None:
     data = pd.DataFrame(
         {"What": ["a", "b", "c", "d"], "v": ["175.0", "8", "-1.25", "0"]}
     )
-    one = sheet(tr.Report(data).style(columns=["v"], align="decimal"))
+    one = sheet(tr.Report(data).cells(columns=["v"], align="decimal"))
     cells = {c.value: c for c in one["B"] if isinstance(c.value, int | float)}
     assert sorted(cells) == [-1.25, 0, 8, 175]
     assert "0.0" in cells[175].number_format
@@ -95,7 +94,9 @@ def test_everything_else_stays_text(text: str) -> None:
 
 def test_a_heading_over_several_columns_is_one_cell_with_a_line_below() -> None:
     data = pd.DataFrame({"x": ["a"], "p": ["1"], "q": ["2"], "r": ["3"], "s": ["4"]})
-    one = sheet(tr.Report(data).spanners({"Active": ["q", "r", "s"]}))
+    one = sheet(
+        tr.Report(data).column_headings({"x": "x", "p": "p", "Active": ["q", "r", "s"]})
+    )
     head = find(one, "Active")
     assert f"C{head.row}:E{head.row}" in map(str, one.merged_cells.ranges)
     for column in "CDE":
@@ -104,12 +105,13 @@ def test_a_heading_over_several_columns_is_one_cell_with_a_line_below() -> None:
 
 def test_groups_are_indented_and_columns_keep_their_width() -> None:
     demo = tr.data.demographics()
-    names = {"stat_label": "Statistic", "placebo": "Placebo", "drug_50": "Drug 50"}
-    report = tr.Report(demo, columns=names).groups("variable")
+    names = {"placebo": "Placebo", "drug_50": "Drug 50"}
+    report = tr.Report(demo, row_labels="stat_label", sections="variable")
+    report = report.column_headings(names)
     one = sheet(report)
     group, inner = one["A2"], one["A3"]
     assert (inner.alignment.indent, group.alignment.indent) == (1, 0)
-    widths = report._sheets()[0].widths
+    widths = report._ready()[0].sheets()[0].widths
     for letter, inches in zip("ABC", widths, strict=True):
         shown = one.column_dimensions[letter].width  # digits of 7 pixels
         assert shown * 7 == pytest.approx(inches * 96, abs=6)
@@ -117,7 +119,9 @@ def test_groups_are_indented_and_columns_keep_their_width() -> None:
 
 def test_marks_and_other_looks_stay_inside_a_cell() -> None:
     label = tr.markdown("m^2^ and **bold**")
-    rich = sheet(tr.Report(DATA, columns={"Name": "x", "Drug": label}))["B1"].value
+    rich = sheet(tr.Report(DATA).column_headings({"Name": "x", "Drug": label}))[
+        "B1"
+    ].value
     assert str(rich) == "m2 and bold"
     marked = next(run for run in rich if getattr(run, "text", "") == "2")
     assert marked.font.vertAlign == "superscript"
@@ -126,7 +130,7 @@ def test_marks_and_other_looks_stay_inside_a_cell() -> None:
 
 def test_long_text_is_wrapped_and_its_row_is_high_enough() -> None:
     note = "This note is much longer than the table is wide. " * 4
-    one = sheet(tr.Report(DATA).footnote(note.strip()))
+    one = sheet(tr.Report(DATA).add_footnote(note.strip()))
     cell = find(one, note.strip())
     assert cell.alignment.wrap_text
     assert one.row_dimensions[cell.row].height > 3 * 12
@@ -136,8 +140,8 @@ def test_long_text_is_wrapped_and_its_row_is_high_enough() -> None:
 def test_colours_and_fonts() -> None:
     report = (
         tr.Report(DATA)
-        .page(font="Arial", font_size=8)
-        .style(columns=["Drug"], color="#AA0000", background="#EEEEEE", bold=True)
+        .theme(tr.Theme().font("Arial", fontsize=8))
+        .cells(columns=["Drug"], color="#AA0000", background="#EEEEEE", bold=True)
     )
     cell = sheet(report)["B2"]
     assert (cell.font.name, cell.font.sz, cell.font.b) == ("Arial", 8, True)
@@ -147,10 +151,8 @@ def test_colours_and_fonts() -> None:
 def test_paper_and_page_header_are_those_of_the_report() -> None:
     report = tr.Report(DATA).title("Table 1")
     one = sheet(
-        report.page(
-            size="a4",
-            orientation="portrait",
-            page_header={"left": "A & B", "right": "Page {page} of {npages}"},
+        report.page(size="a4", orientation="portrait").page_header(
+            left="A & B", right="Page {page} of {pages}"
         )
     )
     assert one.page_setup.orientation == "portrait" and one.page_setup.paperSize == 9
@@ -162,23 +164,35 @@ def test_paper_and_page_header_are_those_of_the_report() -> None:
 
 def test_a_long_or_wide_table_is_one_table() -> None:
     data = pd.DataFrame({f"Column {i}": ["1"] * 200 for i in range(30)})
-    one = sheet(tr.Report(data).page(rows_per_page=20, panels=3))
+    one = sheet(tr.Report(data))
     assert (one.max_row, one.max_column) == (201, 30)
     assert one.freeze_panes == "A2"
 
 
-def test_sections_stand_below_each_other_with_the_title_once() -> None:
-    data = pd.DataFrame({"sex": ["F", "F", "M"], "x": ["a", "b", "c"]})
-    report = tr.Report(data).split_by("sex").title("Table 1").footnote("Note.")
-    one = sheet(report)
-    said = [row[0] for row in texts(one)]
-    assert said.count("Table 1") == said.count("Note.") == 1
-    assert said.count("x") == 2 and said[-1] == "Note."
+def test_each_value_of_a_page_column_has_a_sheet() -> None:
+    long = "A very long name of a parameter (unit)"
+    data = pd.DataFrame({"sex": ["F", "F", long], "x": ["a", "b", "c"]})
+    report = tr.Report(data, pages="sex").title("Table 1", "Sex: {sex}")
+    made = book(report.add_footnote("Note."))
+    assert made.sheetnames == ["F", "A very long name of a parameter"]
+    assert [texts(one) for one in made] == [
+        [["Table 1"], ["Sex: F"], ["x"], ["a"], ["b"], ["Note."]],
+        [["Table 1"], [f"Sex: {long}"], ["x"], ["c"], ["Note."]],
+    ]
+
+
+def test_two_long_values_have_sheets_of_their_own() -> None:
+    values = ["A very long name of a parameter, unit 1", "A very long name of a param"]
+    values += ["A very long name of a parameter, unit 2", "a VERY long name of a param"]
+    data = pd.DataFrame({"p": values, "x": list("abcd")})
+    made = book(tr.Report(data, pages="p"))
+    assert len({name.lower() for name in made.sheetnames}) == 4
+    assert [texts(one)[-1] for one in made] == [["a"], ["b"], ["c"], ["d"]]
 
 
 def test_several_reports_are_several_sheets_with_names_that_excel_takes() -> None:
     titles = ["Table 1/2: [a]", "table 1 2 a", "History", "A very long title " * 5, "'"]
-    names = book([tr.Report(DATA).title(t) for t in titles]).sheetnames
+    names = book(tr.Report([tr.Report(DATA).title(t) for t in titles])).sheetnames
     assert len({name.lower() for name in names}) == 5
     for name in names:
         assert 0 < len(name) <= 31 and not set(name) & set("[]:*?/\\")
@@ -189,7 +203,7 @@ def test_several_reports_are_several_sheets_with_names_that_excel_takes() -> Non
 def test_a_figure_and_a_page_with_parts() -> None:
     drawn, axes = plt.subplots(figsize=(4, 7))
     axes.plot([1, 2])
-    figure = tr.figure(drawn).title("Figure 1").page(orientation="portrait")
+    figure = tr.Report(drawn).title("Figure 1").page(orientation="portrait")
     one = sheet(figure)
     (picture,) = one._images
     start, end = picture.anchor._from, picture.anchor.to
@@ -197,7 +211,7 @@ def test_a_figure_and_a_page_with_parts() -> None:
     high = sum(one.row_dimensions[i].height for i in between)
     high += (end.rowOff - start.rowOff) / 12700
     # As high as on paper, though no row of Excel is higher than 409 points.
-    image = figure._sheets()[0].body[0].cells[0].text[0].image
+    image = figure._ready()[0].sheets()[0].body[0].cells[0].text[0].image
     assert image is not None and image.height > 409
     assert high == pytest.approx(image.height, abs=3)
     assert max(row.height or 0 for row in one.row_dimensions.values()) <= 409
@@ -242,7 +256,8 @@ def printed(cell: Any) -> str:
 @pytest.mark.parametrize("name", [n for n in EXAMPLES if n != "footnotes-symbols"])
 def test_a_sheet_says_what_the_table_says(name: str) -> None:
     report = EXAMPLES[name]()
-    rows = [[printed(c) for c in row if printed(c)] for row in sheet(report).rows]
+    every = [row for one in book(report) for row in one.rows]
+    rows = [[printed(c) for c in row if printed(c)] for row in every]
     here = iter([row for row in rows if row])
     frame = report.frame
     frame = frame.to_pandas() if hasattr(frame, "to_pandas") else frame
@@ -254,6 +269,6 @@ def test_a_sheet_says_what_the_table_says(name: str) -> None:
 
 def test_a_cell_with_only_spaces_is_empty() -> None:
     data = pd.DataFrame({"x": ["a", "b"], "v": ["\u00a0\u00a0 ", "12 (3.4)"]})
-    one = sheet(tr.Report(data).style(columns=["v"], background="#EEEEEE"))
+    one = sheet(tr.Report(data).cells(columns=["v"], background="#EEEEEE"))
     assert one["B2"].value is None and one["B3"].value == "12 (3.4)"
     assert one["B2"].fill.fgColor.rgb == "FFEEEEEE"
