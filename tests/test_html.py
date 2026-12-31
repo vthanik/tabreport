@@ -22,14 +22,15 @@ def words(rows):
 
 @pytest.mark.parametrize("name", EXAMPLES)
 def test_the_view_has_the_rows_of_the_word_file(name):
-    report = EXAMPLES[name]().page(panels=1)
+    report = EXAMPLES[name]()
     raw = io.BytesIO()
     report.save(raw, format="docx")
     want = words(docx_rows(raw.getvalue()))
     got = words(html_rows(report._repr_html_()))
     # Titles and notes stand apart from the rows, and Word has the notes elsewhere.
-    lines = len(report._says.titles)
-    if report._says.split is None:
+    says = report._ready()[0].says
+    lines = len(says.titles)
+    if len(says.leaves) == 1 and len(says.panels) < 2:
         want = want[lines + 2 :] if lines else want
         assert got[: len(want)] == want
     else:
@@ -46,9 +47,17 @@ def test_text_is_never_markup():
 def test_the_look_stands_in_the_cells():
     view = (
         tr.Report(SMALL)
-        .style(rows={"b": 1}, columns="a", color="red", border_left="1pt double navy")
-        .style(columns="b", bold=True)
-        .style(rows={"b": 2}, columns="a", underline=True, italic=True)
+        .cells(rows={"b": 1}, columns="a", color="red")
+        .borders(
+            "left",
+            rows={"b": 1},
+            columns="a",
+            linestyle="double",
+            linewidth=1,
+            color="navy",
+        )
+        .cells(columns="b", bold=True)
+        .cells(rows={"b": 2}, columns="a", underline=True, italic=True)
         ._repr_html_()
     )
     cells = [a["style"] for t, a in html_read(view).tags if t == "td"]
@@ -63,10 +72,10 @@ def test_pieces_of_a_text_and_the_line_over_the_notes():
     data = pd.DataFrame({"a": ["[site](https://example.org) and **bold** x^2^"]})
     report = (
         tr.Report(data)
-        .style(columns="a", format=tr.markdown)
-        .footnote("One.", "Two.")
-        .page(lines={"footnote": "1pt solid navy"}, spacing={"footnote": (1, 0)})
-        .page(font="Arial")
+        .precision(tr.markdown, columns="a")
+        .add_footnote("One.", "Two.")
+        .borders("above footnotes", linewidth=1, color="navy")
+        .theme(tr.Theme().font("Arial"))
     )
     view = report._repr_html_()
     assert '<a href="https://example.org">site</a>' in view
@@ -80,25 +89,24 @@ def test_pieces_of_a_text_and_the_line_over_the_notes():
 def test_a_link_in_a_word_table_for_quarto(quarto):
     quarto("docx")
     data = pd.DataFrame({"a": ["[site](https://example.org)"]})
-    report = tr.Report(data).style(columns="a", format=tr.markdown)
+    report = tr.Report(data).precision(tr.markdown, columns="a")
     assert 'HYPERLINK "https://example.org"' in report._repr_markdown_()
 
 
-def test_panels_are_below_each_other_on_a_screen():
-    report = demo().page(panels=2, continuation="(more)")
-    view = report._repr_html_()
-    assert view.count("<table") == 2 and view.count("(more)") == 1
+def test_groups_of_columns_are_below_each_other_on_a_screen():
+    report = demo().page_breaks(
+        column_groups=[["placebo", "drug_50"], ["drug_100", "Total"]]
+    )
+    assert report._repr_html_().count("<table") == 2
     assert by_sex()._repr_html_().count("<table") == 2
 
 
-def test_a_wide_table_in_panels_is_not_too_wide_for_a_screen(tmp_path):
+def test_a_wide_table_is_one_table_on_a_screen(tmp_path):
     data = pd.DataFrame({"a": ["x"], **{f"c{i}": ["100 (100.0)"] for i in range(15)}})
-    report = tr.Report(data).page(panels=3)
+    report = tr.Report(data, row_labels="a")
     # A warning is an error in these tests.
-    assert report._repr_html_().count("<table") == 3
+    assert report._repr_html_().count("<table") == 1
     report.save(tmp_path / "t.html", tmp_path / "t.md", data=True)
-    with pytest.warns(tr.ReportWarning, match="wider than the page"):
-        report.page(panels=1)._repr_html_()
 
 
 def test_a_line_beside_a_column_takes_no_room_of_the_text():
@@ -107,7 +115,7 @@ def test_a_line_beside_a_column_takes_no_room_of_the_text():
         return [float(width) * 72 for width in found]
 
     plain = tr.Report(pd.DataFrame({"a": ["x"], "b": ["217 (85.4)"], "c": ["y"]}))
-    thick = plain.style(columns="b", border_left="1pt double navy")
+    thick = plain.borders("left", columns="b", linestyle="double", linewidth=1)
     # A double line is three times as wide, and half of it stands in each column.
     more = [b - a for a, b in zip(widths(plain), widths(thick), strict=True)]
     assert more == pytest.approx([1.5, 1.5, 0], abs=0.1)
@@ -140,7 +148,7 @@ def test_quarto_leaves_our_table_alone_on_the_web(quarto, target):
 
 def test_quarto_gets_a_word_table_for_word(quarto):
     quarto("docx")
-    report = demo().style(columns="placebo", color="navy")
+    report = demo().cells(columns="placebo", color="navy")
     assert report._repr_html_() is None
     block = report._repr_markdown_()
     assert block.startswith("```{=openxml}\n<w:tbl>") and block.endswith("\n```")
@@ -178,7 +186,7 @@ def test_lines_under_two_headings_do_not_touch():
         assert "border-bottom" not in look
         assert inside.startswith('<div style="border-bottom:0.75pt solid')
     # With lines between the columns, the line goes from one to the next.
-    grid = re.search(r"<thead.*?</tr>", report.page(lines="grid")._repr_html_())[0]
+    grid = re.search(r"<thead.*?</tr>", report.borders("all")._repr_html_())[0]
     assert "<div" not in grid
 
 
@@ -208,7 +216,7 @@ def test_the_view_shows_no_scrollbar_and_stands_in_the_middle():
 def test_a_notebook_with_a_style_of_its_own_changes_no_heading():
     # marimo gives headings the colour of its page, which is white in dark mode, and
     # makes a table a block, which then stands on the left.
-    report = tr.Report(SMALL).style(part="header", columns="b", color="navy")
+    report = tr.Report(SMALL).column_headings(columns="b", color="navy")
     tags = html_read(report._repr_html_()).tags
     (table,) = [a["style"] for t, a in tags if t == "table"]
     assert table.startswith("display:table;") and "margin:0 auto;" in table
