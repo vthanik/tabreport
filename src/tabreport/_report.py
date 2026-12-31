@@ -858,7 +858,7 @@ class Report:
         if (depth := said.get("indent_by")) is not None:
             self._data.check(depth, "style()")
             if depth not in self._data.numeric:
-                raise InputError(f"style(): column {depth!r} must hold numbers.")
+                raise InputError(f"style(): column {depth!r} must be numeric.")
         if (kinds := said.get("align_by")) is not None:
             self._data.check(kinds, "style()")
         width = said.get("width")

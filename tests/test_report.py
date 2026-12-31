@@ -368,7 +368,7 @@ def test_the_later_style_wins_and_none_changes_nothing():
         ({"width": "4"}, "width="),
         ({"width": "0%"}, "width="),
         ({"width": -1}, "width="),
-        ({"indent_by": "a"}, "must hold numbers"),
+        ({"indent_by": "a"}, "must be numeric"),
         ({"rows": {"a": "x"}, "width": 1}, "whole columns"),
         ({"cells": lambda df: df == 1, "format": ".1f"}, "whole columns"),
         ({"columns": "zz", "bold": True}, "no column 'zz'"),
