@@ -25,7 +25,8 @@ class SupportsReport(Protocol):
 
     ``__tabreport__()`` returns a dictionary. Its keys are the arguments of ``Report``
     and the names of its steps, such as ``{"data": frame, "row_labels": "term",
-    "title": ["Table 2"]}``.
+    "title": ["Table 2"]}``. There are three more: ``"numbers"`` behind the cells,
+    ``"section_cells"`` beside the names of sections, and ``"labels"`` of columns.
     """
 
     def __tabreport__(self) -> Mapping[str, Any]: ...
@@ -51,6 +52,8 @@ Read = tuple[Given, tuple[Step, ...]]
 TABLE = ("row_labels", "indent", "sections", "pages")
 PICTURE = ("width", "height", "align", "alt")
 """The arguments of ``Report()``."""
+FRAME = ("numbers", "section_cells", "labels")
+"""What only an object of another package can say about its data frame."""
 
 
 def read(given: Any, words: Mapping[str, Any]) -> Read:
@@ -82,21 +85,24 @@ def _told(given: Any, said: Mapping[str, Any]) -> Read:
     told = dict(out)
     data = told.pop("data", given)
     own = {k: told.pop(k) for k in (*TABLE, *PICTURE) if k in told}
-    numbers, steps = told.pop("numbers", None), told.pop("steps", ())
+    more = {k: told.pop(k) for k in FRAME if told.get(k) is not None}
+    steps = told.pop("steps", ())
     # An object that says something about itself can still be the thing to draw.
     alone = data is given
     held, first = (_plain(data), ()) if alone else read(data, {})
     if isinstance(held, _figure.Figure):
         held = replace(held, source=given)
     held = _with(held, {**own, **said})
-    if numbers is not None:
-        if not isinstance(held, Source):
-            raise InputError(f"{where}: numbers are only for a data frame.")
-        held = replace(held, numbers=tuple(numbers))
+    if isinstance(held, Source):
+        if "numbers" in more:
+            more["numbers"] = tuple(more["numbers"])
+        held = replace(held, told=True, **more)
         held.check()
-    more = [_as_step(name, value, where) for name, value in told.items()]
-    more += [_checked(one, where) for one in steps]
-    return held, (*first, *more)
+    elif more:
+        raise InputError(f"{where}: {next(iter(more))} are only for a data frame.")
+    new = [_as_step(name, value, where) for name, value in told.items()]
+    new += [_checked(one, where) for one in steps]
+    return held, (*first, *new)
 
 
 _LINES = ("title", "add_footnote", "borders")
@@ -117,7 +123,7 @@ def _as_step(name: str, value: Any, where: str) -> Step:
         known = [one for one in dir(LookSteps) if one[0] != "_"]
         raise InputError(
             f"{where} has the key {name!r}, which is no argument and no step of "
-            f"Report. {nearest(name, [*TABLE, *PICTURE, *known])}"
+            f"Report. {nearest(name, [*TABLE, *PICTURE, *FRAME, *known])}"
         )
     if name in _LINES:
         many = isinstance(value, list | tuple)
@@ -183,12 +189,11 @@ def _with(held: Given, said: Mapping[str, Any]) -> Given:
             table = wrong[0] in ("width", "align")
             more = f" For a table write .page({wrong[0]}=...)." if table else ""
             raise InputError(f"Report(): {wrong[0]}= is for a picture.{more}")
-        new: dict[str, Any] = {
-            name: names(value, f"Report(): {name}=")
-            if name in ("sections", "pages")
-            else value
-            for name, value in said.items()
-        }
+        new = dict(said)
+        for name in ("sections", "pages"):
+            if name in said:  # An empty list means none.
+                one = said[name]
+                new[name] = () if one in ([], ()) else names(one, f"Report(): {name}=")
         held = replace(held, **new)
         held.check()
         return held

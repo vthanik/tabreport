@@ -73,7 +73,8 @@ report.column_headings(
 ```
 
 A heading without a number is an error, and so is a number whose heading does not exist. Nothing is left out in
-silence.
+silence. If you give a heading a new name later, it keeps its number, and a column that `.cells(visible=False)` hides needs
+none.
 
 !!! warning "What no program can see"
 
@@ -108,6 +109,10 @@ age = pd.DataFrame(
     .column_headings(columns="Study 1", color="seagreen")
 )
 ```
+
+For one column below it, write the whole way: `columns="Study 1 > Active"`. `columns="Active"` means both of them. If a
+heading has several lines, its first line is enough: `"Mild"` finds `"Mild\nn (%)"`. This is the same in every step that has
+`columns=`.
 
 ## The heading above the row labels
 

@@ -33,10 +33,19 @@ class SupportsCounts(Protocol):
 
 
 @dataclass(frozen=True, slots=True)
+class Names:
+    """What the headings were called at the time of a step."""
+
+    labels: Mapping[str, str]
+    paths: Mapping[str, Path]
+
+
+@dataclass(frozen=True, slots=True)
 class Counts:
     """One ``n=``, and the columns whose headings the call named."""
 
     n: Any
+    then: Names
     columns: frozenset[str] | None = None
 
 
@@ -59,11 +68,11 @@ def headings(
                 found.pop(old, None)
         if one.n is False or (not leaves[0].rows and draft.source.pages):
             continue
-        find, unused = _reader(draft, one.n, every)
+        find, check = _reader(draft, one, every, leaves)
         for node in _covered(every, scope):
             if _label(draft, node).strip():  # Else it is the column of the row labels.
                 found |= _numbers(node, find, leaves)
-        unused(leaves)
+        check()
     texts = {
         node: tuple(draft.n_text.format(n=as_text(n, "n=")) for n in numbers)
         for node, numbers in found.items()
@@ -153,14 +162,64 @@ def _whole(value: Any) -> int:
 
 
 def _reader(
-    draft: Draft, n: Any, every: Sequence[Node]
-) -> tuple[Find, Callable[[Sequence[Leaf]], None]]:
+    draft: Draft, one: Counts, every: Sequence[Node], leaves: Sequence[Leaf]
+) -> tuple[Find, Callable[[], None]]:
     """How to find a number, and a check for numbers that nobody asked for."""
+    n, before = one.n, _before(draft, one.then, every)
     if hasattr(type(n), "__counts__"):
-        return _from_object(draft, n), lambda leaves: None
+        return _from_object(draft, n, before), lambda: None
     if isinstance(n, Mapping):
-        return _from_keys(draft, {_as_key(k): v for k, v in n.items()}, every, True)
-    return _from_keys(draft, _from_table(draft, n, every), every, False)
+        numbers = {_as_key(k): v for k, v in n.items()}
+        find, used = _from_keys(draft, numbers, every, leaves, before)
+        return find, lambda: _check_used(draft, one.then, numbers, used, every, leaves)
+    return _from_keys(draft, _from_table(draft, n, every), every, leaves, before)[
+        0
+    ], lambda: None
+
+
+def _all_nodes(nodes: Sequence[Node]) -> list[Node]:
+    return [node for top in nodes for node in _with_all_under(top)]
+
+
+def _path(draft: Draft, node: Node) -> Path:
+    """A heading with those above it."""
+    if isinstance(node, Spanner):
+        return node.path
+    return (*draft.paths.get(node, ()), draft.label(node))
+
+
+def _path_then(draft: Draft, then: Names, node: Node) -> Path:
+    if isinstance(node, Spanner):
+        return node.path
+    label = then.labels.get(node) or draft.label(node, said=False)
+    return (*then.paths.get(node, ()), label)
+
+
+def _before(
+    draft: Draft, then: Names, every: Sequence[Node]
+) -> Callable[[Node], list[Path]]:
+    """What a heading was called at the time of ``n=``: its paths, the highest first.
+
+    A name that another heading has now is that one's.
+    """
+    old = _all_nodes(_tree(draft.printed, then.paths, ()))
+    taken = {_path(draft, node): node for node in _all_nodes(every)}
+
+    def paths(node: Node) -> list[Path]:
+        same = [
+            one
+            for one in old
+            if one == node
+            or (
+                isinstance(one, Spanner)
+                and isinstance(node, Spanner)
+                and _columns(one) == _columns(node)
+            )
+        ]
+        found = [_path_then(draft, then, one) for one in same]
+        return [path for path in found if taken.get(path, node) == node]
+
+    return paths
 
 
 _ESCAPE = (
@@ -173,13 +232,17 @@ def _label(draft: Draft, node: Node) -> str:
     return draft.label(node) if isinstance(node, str) else node.label
 
 
-def _from_object(draft: Draft, n: SupportsCounts) -> Find:
+def _from_object(
+    draft: Draft, n: SupportsCounts, before: Callable[[Node], list[Path]]
+) -> Find:
     def find(node: Node, leaf: Leaf) -> int:
         pages = {name: draft.frame.columns[name][leaf.rows[0]] for name in leaf.values}
         label = _label(draft, node)
         why: Exception | None = None
         # The heading can be a nicer name for the value that the column is called.
-        for text in dict.fromkeys((label, *_columns(node)[: isinstance(node, str)])):
+        others = [path[-1] for path in before(node)]
+        others += [node] if isinstance(node, str) else []
+        for text in dict.fromkeys((label, *others)):
             try:
                 return n.__counts__({"by": text, **pages})
             except (KeyError, ValueError) as error:
@@ -201,30 +264,31 @@ def _from_keys(
     draft: Draft,
     numbers: Mapping[tuple[str, ...], Any],
     every: Sequence[Node],
-    strict: bool,
-) -> tuple[Find, Callable[[Sequence[Leaf]], None]]:
-    """``strict``: a key that fits no heading is an error."""
-    pages = draft.source.pages
-    nodes = [node for top in every for node in _with_all_under(top)]
-    labels = [_label(draft, node) for node in nodes]
+    leaves: Sequence[Leaf],
+    before: Callable[[Node], list[Path]],
+) -> tuple[Find, set[tuple[str, ...]]]:
+    """How to find a number, and the keys that were found."""
+    labels = [_label(draft, node) for node in _all_nodes(every)]
+    printed = {tuple(leaf.values.values()) for leaf in leaves}
     used: set[tuple[str, ...]] = set()
 
     def ends(node: Node) -> list[tuple[str, ...]]:
-        """The ways to write this heading in a key."""
-        label = _label(draft, node)
-        path = node.path if isinstance(node, Spanner) else draft.paths.get(node, ())
-        whole = path if isinstance(node, Spanner) else (*path, label)
+        """The ways to write this heading in a key: as it is called now, or was."""
+        label, old = _label(draft, node), before(node)
         short = [(label,)] if labels.count(label) == 1 else []
-        return [whole, *short, *([(node,)] if isinstance(node, str) else [])]
+        name = [(node,)] if isinstance(node, str) else []
+        shorter = [path[-1:] for path in old if path[-1] not in labels]
+        return [_path(draft, node), *short, *name, *old, *shorter]
 
     def find(node: Node, leaf: Leaf) -> Any:
         page = tuple(leaf.values.values())
-        for key in numbers:
-            start, end = key[: len(page)], key[len(page) :]
-            fits = all(a in (b, EVERY_PAGE) for a, b in zip(start, page, strict=False))
-            if fits and end in ends(node):
-                used.add(key)
-                return numbers[key]
+        first = _page_then(draft, leaf)
+        for at in (page,) if first in printed else (page, first):
+            for end in ends(node):
+                for key in numbers:
+                    if key[len(at) :] == end and _is_page(key, at):
+                        used.add(key)
+                        return numbers[key]
         for key in numbers:
             if page and key in ends(node):
                 raise InputError(
@@ -232,22 +296,68 @@ def _from_keys(
                     f"{(*page, *key)!r}, or {(*(EVERY_PAGE for _ in page), *key)!r} "
                     "for the same number on every page."
                 )
-        wanted = (*page, *ends(node)[0])
+        wanted = (*page, *_path(draft, node))
         name = wanted if len(wanted) > 1 else wanted[0]
         raise LookupError(f"{WHERE} has no number for {name!r}. {_ESCAPE}")
 
-    def unused(leaves: Sequence[Leaf]) -> None:
-        for key in numbers if strict else ():
-            if key not in used:
-                known = [" / ".join(one) for node in nodes for one in ends(node)[:1]]
-                name = key if len(key) > 1 else key[0]
-                where = f"on the {len(leaves)} pages of this table " if pages else ""
-                raise InputError(
-                    f"{WHERE} has a number for {name!r}, and no heading {where}is "
-                    f"called so. {nearest(key[-1], known)}"
-                )
+    return find, used
 
-    return find, unused
+
+def _is_page(key: tuple[str, ...], page: tuple[str, ...]) -> bool:
+    """Does a key start with this page? It can say "all"."""
+    return all(a in (b, EVERY_PAGE) for a, b in zip(key, page, strict=False))
+
+
+def _page_then(draft: Draft, leaf: Leaf) -> tuple[str, ...]:
+    """The values of a page as the data have them, before any step."""
+    if not leaf.rows:
+        return tuple(leaf.values.values())
+    values = [draft.frame.columns[name][leaf.rows[0]] for name in leaf.values]
+    return tuple("Missing" if is_missing(v) else as_text(v, "n=") for v in values)
+
+
+def _check_used(
+    draft: Draft,
+    then: Names,
+    numbers: Mapping[tuple[str, ...], Any],
+    used: set[tuple[str, ...]],
+    every: Sequence[Node],
+    leaves: Sequence[Leaf],
+) -> None:
+    """Stop at a number that no heading has, unless ``cells()`` hides its heading."""
+    pages = len(draft.source.pages)
+    for key in numbers:
+        if key in used or _is_hidden(draft, then, key):
+            continue
+        known = [" / ".join(_path(draft, node)) for node in _all_nodes(every)]
+        name = key if len(key) > 1 else key[0]
+        where = f"on the {len(leaves)} pages of this table " if pages else ""
+        raise InputError(
+            f"{WHERE} has a number for {name!r}, and no heading {where}is "
+            f"called so. {nearest(key[-1], known)}"
+        )
+
+
+def _is_hidden(draft: Draft, then: Names, key: tuple[str, ...]) -> bool:
+    """Is it the number of a page or a column that ``cells(visible=False)`` hides?"""
+    pages = draft.source.pages
+    if pages:
+        gone = []
+        for i, hidden in enumerate(draft.gone_rows):
+            now = tuple(draft.texts[name][i].strip() or "Missing" for name in pages)
+            first = _page_then(draft, Leaf((i,), values=dict.fromkeys(pages, "")))
+            if _is_page(key, now) or _is_page(key, first):
+                gone.append(hidden)
+        if all(gone):  # No such page at all is an error, and a hidden one is not.
+            return bool(gone)
+    printed, end = set(draft.printed), key[len(pages) :]
+    for paths in (draft.paths, then.paths):
+        for node in _all_nodes(_tree(draft.wanted, paths, ())):
+            path = _path(draft, node), _path_then(draft, then, node)
+            ends = (*path, *(one[-1:] for one in path), (node,))
+            if end in ends and not printed & set(_columns(node)):
+                return True
+    return False
 
 
 def _from_table(

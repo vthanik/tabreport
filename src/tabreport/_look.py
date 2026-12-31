@@ -547,7 +547,9 @@ class Steps:
             rows: The rows: the printed row label, the text of a section, or a condition
                 on any column of the data: ``{"level": 0}``, ``{"day": ">=2"}``. Several
                 conditions must all hold. ``None`` means missing.
-            columns: The columns, by their name or their heading.
+            columns: The columns, by their name or their heading. Of a heading with
+                several lines the first one is enough. ``"Placebo > Mild"`` is the
+                heading Mild below Placebo.
             when: The cells by their own number: ``">=160"``, or ``{"percent": ">=20"}``
                 for a cell with several numbers. ``"zero"`` is a count of nobody,
                 ``"missing"`` an empty cell and ``"not missing"`` the others.

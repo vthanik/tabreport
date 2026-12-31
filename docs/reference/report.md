@@ -117,6 +117,13 @@ tr.Report(SexTable()).cells(when={"percent": ">=50"}, bold=True)
   is the dictionary of the headings.
 - `"numbers"` is not needed. It holds the numbers behind the cells: for each row a dictionary with the columns, and in it
   the statistics. Then `when={"percent": ...}` and `.precision(percent=".0f")` work.
+- `"section_cells"` is not needed. It holds texts for the row with the name of a section, such as its number of subjects:
+  `{"visit": {"placebo": ["(N=53)", "(N=53)"]}}`. The first name is the column of the sections, the second one the column
+  in which the text stands. The list has one text for each row of the data, and all rows of a section have the same one. If the
+  section stands in a column of its own, the text stands below its name. This works if all columns have the same text; else
+  tabreport stops and asks for sections in rows.
+- `"labels"` is not needed. It holds headings by column, also for `pages=` and `sections=`: `{"sex": "Sex"}` prints "Sex: F"
+  above a page.
 - What the user writes comes after your steps: `.title()` replaces your title, and `.add_footnote()` adds one.
 
 !!! note "Not final"

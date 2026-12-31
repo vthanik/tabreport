@@ -1,12 +1,15 @@
 """The agreement with other packages: ``__tabreport__()`` and the steps they borrow."""
 
 import io
+import re
 
 import pandas as pd
 import polars as pl
 import pytest
 from great_tables import GT
-from seen import Told, headings, labels, notes, pages, texts, titles
+from openpyxl import load_workbook
+from readers import docx_rows, html_rows, pdf_lines, rtf_rows
+from seen import Told, headings, labels, notes, pages, table_of, texts, titles
 
 import tabreport as tr
 from tabreport._look import LookSteps
@@ -278,3 +281,261 @@ def test_it_prints_and_saves_as_a_report_does(tmp_path):
     assert (tmp_path / "t.rtf").read_bytes() == out.getvalue()
     assert type(table.to_great_tables()).__name__ == "GT"
     assert table.pipe(lambda t, x: t.title(x), "Two").looks[-1][1] == ("Two",)
+
+
+# ---- what a table with sections says about them -------------------------------
+
+VISITS = pd.DataFrame(
+    {
+        "sex": ["F", "F", "F", "M"],
+        "visit": ["Week 4", "Week 4", "Week 8", "Week 4"],
+        "stat": ["n", "Mean", "n", "n"],
+        "p": ["50", "1.5", "48", "30"],
+        "d": ["52", "2.5", "49", "31"],
+    }
+)
+WEEKS = {"p": ["(N=53)"] * 2 + ["", "(N=33)"], "d": ["(N=55)"] * 2 + ["", "(N=41)"]}
+
+
+def load(raw):
+    return load_workbook(io.BytesIO(raw)).worksheets[0].iter_rows()
+
+
+def visits(data=VISITS, cells=WEEKS, sections=("visit",), **said):
+    said = {"row_labels": "stat", "pages": ["sex"], "sections": list(sections)} | said
+    return tr.Report(Told(data, section_cells={"visit": cells}, **said))
+
+
+def rows(table):
+    return [[cell.plain.strip() for cell in row.cells] for row in table.body]
+
+
+def test_the_heading_of_a_section_shows_its_numbers_of_subjects():
+    first, second = pages(visits())
+    assert rows(first) == [
+        ["Week 4", "(N=53)", "(N=55)"],
+        ["n", "50", "52"],
+        ["Mean", "1.5", "2.5"],
+        [""],
+        ["Week 8"],
+        ["n", "48", "49"],
+    ]
+    assert rows(second)[0] == ["Week 4", "(N=33)", "(N=41)"]
+    heading = first.body[0]
+    assert heading.kind == "group"
+    assert [cell.look.align for cell in heading.cells] == ["left", "center", "center"]
+    assert all(cell.look.bold for cell in heading.cells)
+    # Without any text there, the name still has the whole width.
+    assert [cell.columns for cell in first.body[4].cells] == [3]
+
+
+def test_a_heading_that_goes_on_leaves_its_numbers_out():
+    mean = pages(visits())[0].body[2]
+    assert [[c.plain for c in row.cells] for row in mean.under] == [
+        ["Week 4 (continued)"]
+    ]
+
+
+def test_a_section_of_one_row_keeps_its_numbers():
+    data = pd.DataFrame({"visit": ["Week 4"], "stat": ["Week 4"], "p": ["50"]})
+    without = tr.Report(data, row_labels="stat", sections="visit")
+    assert rows(table_of(without)) == [["Week 4", "50"]]
+    report = visits(data, {"p": ["(N=53)"]}, pages=[])
+    assert rows(table_of(report)) == [["Week 4", "(N=53)"], ["Week 4", "50"]]
+
+
+def test_a_section_without_a_name_keeps_its_numbers():
+    cells = {"p": ["(N=33)"], "d": ["(N=41)"]}
+    report = visits(VISITS.tail(1).assign(visit=""), cells)
+    assert rows(table_of(report)) == [["", "(N=33)", "(N=41)"], ["n", "30", "31"]]
+
+
+def test_the_look_of_the_heading_is_also_that_of_its_numbers():
+    report = visits().section_headings(color="red", align="right")
+    heading = table_of(report).body[0]
+    assert {cell.look.color for cell in heading.cells} == {"#FF0000"}
+    assert [cell.look.align for cell in heading.cells] == ["right", "center", "center"]
+
+
+def test_the_numbers_of_a_section_stay_on_one_line():
+    data = VISITS.assign(p="1", d="2")
+    long = {name: ["(N=1234567890)"] * 4 for name in ("p", "d")}
+    table = table_of(visits(data, long).row_labels(width=5.5))
+    points = table.widths[1] * 72 - 2 * table.page.pad_side
+    assert points >= 14 * 9 * 0.6  # 14 letters of Courier New in 9 pt.
+
+
+def test_the_name_of_a_section_reaches_to_the_first_number():
+    data = VISITS.assign(soc="Skin")
+    cells = {name: ["(N=9)"] * 4 for name in ("p", "d")}
+    report = tr.Report(
+        Told(
+            data,
+            row_labels="stat",
+            pages=["sex"],
+            sections=["soc", "visit"],
+            section_cells={"soc": cells},
+            section_headings={"place": {"soc": "row", "visit": "column"}},
+        )
+    )
+    heading = table_of(report).body[0]
+    got = [(cell.plain, cell.columns) for cell in heading.cells]
+    assert got == [("Skin", 2), ("(N=9)", 1), ("(N=9)", 1)]
+    # In a data frame each number stands in the column that it belongs to.
+    assert list(report.frame.iloc[1]) == ["Skin", "", "(N=9)", "(N=9)"]
+
+
+def test_name_and_number_share_a_cell_if_the_page_has_no_row_labels():
+    groups = [["stat", "p"], ["d"]]
+    report = visits().page_breaks(column_groups=groups, repeat_columns=[])
+    left = next(one for one in pages(report) if len(one.widths) == 2)
+    right = next(one for one in pages(report) if len(one.widths) == 1)
+    assert rows(left)[0] == ["Week 4", "(N=53)"]
+    assert rows(right)[0] == ["Week 4 (N=55)"]
+    assert [row.cells[0].plain for row in right.body[2].under] == ["Week 4 (continued)"]
+
+
+def test_a_section_in_a_column_has_its_number_below_the_name():
+    same = {"p": WEEKS["p"], "d": WEEKS["p"]}
+    report = visits(cells=same, section_headings="column")
+    first, second = pages(report)
+    assert rows(first)[0] == ["Week 4\n(N=53)", "n", "50", "52"]
+    assert rows(first)[1][0] == "" and rows(first)[3][0] == "Week 8"
+    assert rows(second)[0][0] == "Week 4\n(N=33)"
+    with pytest.raises(
+        tr.ReportError, match=r"(?s)'Week 4'.*'\(N=53\)'.*'\(N=55\)'.*\"row\""
+    ):
+        pages(visits().section_headings("column"))
+
+
+@pytest.mark.parametrize(
+    ("said", "message"),
+    [
+        ({"soc": WEEKS}, "section_cells.*'soc'.*sections="),
+        ({"visit": {"placebo": [""] * 4}}, "section_cells.*'placebo'"),
+        ({"visit": {"p": ["(N=53)"]}}, "'p' has 1 text.*4 rows"),
+        ({"visit": {"p": ["(N=53)", "", "", ""]}}, "'Week 4'.*'p'.*same text"),
+    ],
+)
+def test_numbers_of_sections_that_have_no_place(said, message):
+    with pytest.raises(tr.ReportError, match=message):
+        pages(
+            tr.Report(
+                Told(VISITS, row_labels="stat", sections=["visit"], section_cells=said)
+            )
+        )
+
+
+@pytest.mark.parametrize(
+    ("kind", "read"),
+    [
+        ("html", lambda raw: html_rows(raw.decode())),
+        ("rtf", rtf_rows),
+        ("docx", docx_rows),
+        ("pdf", lambda raw: [[" ".join(line)] for line in pdf_lines(raw)]),
+        ("xlsx", lambda raw: [[c.value for c in r] for r in load(raw)]),
+        ("md", lambda raw: [[raw.decode()]]),
+    ],
+)
+def test_every_file_shows_the_numbers_of_a_section(kind, read, made):
+    found = [" ".join(str(one) for one in row) for row in read(made(visits(), kind))]
+    text = "\n".join(re.sub(r"[\s\u00a0\u2007|*]+", " ", one) for one in found)
+    assert "Week 4 (N=53) (N=55)" in text
+    assert kind == "xlsx" or "Week 4 (N=33) (N=41)" in text
+
+
+def test_great_tables_has_no_place_for_the_numbers_of_a_section():
+    with pytest.warns(tr.ReportWarning, match="numbers of subjects of the sections"):
+        visits().to_great_tables()
+
+
+def test_an_empty_list_means_no_pages_and_no_sections():
+    report = tr.Report(Told(DATA, row_labels="sex", pages=[], sections=()))
+    assert labels(report) == [] and texts(report)[0] == ["F", "53", "61.6"]
+    assert labels(tr.Report(visits(cells={}), pages=[])) == []
+
+
+# ---- the names of pages and sections ------------------------------------------
+
+
+def test_the_names_of_pages_and_sections():
+    names = {"sex": "Sex", "visit": "Visit"}
+    report = visits(cells={}, labels=names)
+    assert labels(report) == ["Sex: F", "Sex: M"]
+    assert headings(report) == [["", "p", "d"]]
+    assert headings(report.section_headings("column")) == [["Visit", "", "p", "d"]]
+    mine = report.column_headings({"sex": "Women or men", "p": "P", "d": "D"})
+    assert labels(mine)[0] == "Women or men: F"
+    with pytest.raises(tr.ReportError, match=r"labels.*'seks'.*'sex'"):
+        visits(labels={"seks": "Sex"})
+
+
+def test_no_line_about_columns_that_are_not_printed():
+    data = VISITS.assign(order=1)
+    names = {"p": "Placebo", "d": "Drug"}
+    own = tr.Report(data, row_labels="stat", sections="visit", pages="sex")
+    assert "Columns not shown: order" in repr(own.column_headings(names))
+    report = visits(data, {}, column_headings=names)
+    assert "not shown" not in repr(report)
+    # They can still say which rows are meant.
+    assert texts(report.cells(rows={"order": 1}, text="x"))[1][1] == "x"
+
+
+# ---- headings with several lines ----------------------------------------------
+
+GRADES = {
+    "Placebo": {"a": "Mild\nn (%)", "b": "Severe\nn (%)"},
+    "Drug": {"c": "Mild\nn (%)", "d": "Severe\nn (%)"},
+}
+
+
+def grades():
+    data = pd.DataFrame({"row": ["Rash"], "a": ["1"], "b": ["2"], "c": ["3"]})
+    data = data.assign(d="4")
+    return tr.Report(Told(data, row_labels="row", column_headings=GRADES))
+
+
+@pytest.mark.parametrize(
+    ("name", "wanted"),
+    [
+        ("Mild", [1, 0, 1, 0]),
+        ("mild", [1, 0, 1, 0]),
+        ("Mild\nn (%)", [1, 0, 1, 0]),
+        ("Placebo > Mild", [1, 0, 0, 0]),
+        ("Placebo > Mild\nn (%)", [1, 0, 0, 0]),
+        ("Drug", [0, 0, 1, 1]),
+    ],
+)
+def test_a_heading_is_found_by_its_first_line_and_by_its_path(name, wanted):
+    assert bold(grades().cells(columns=name, bold=True)) == [wanted]
+
+
+def test_every_step_finds_a_heading_by_its_first_line():
+    head = table_of(grades().column_headings(columns="Drug > Severe", italic=True))
+    assert [bool(c.look.italic) for c in head.header[-1].cells] == [0, 0, 0, 0, 1]
+    noted = table_of(grades().add_footnote("One.", columns="Placebo > Severe"))
+    assert [c.plain for c in noted.header[-1].cells][2] == "Severe\nn (%)a"
+    lines = table_of(grades().borders("left", columns="Drug > Mild"))
+    assert [bool(c.look.border_left) for c in lines.body[0].cells] == [0, 0, 0, 1, 0]
+    groups = [["Placebo > Mild", "Drug > Mild"], ["Severe"]]
+    parts = pages(grades().page_breaks(column_groups=groups))
+    assert [rows(part)[0] for part in parts] == [["Rash", "1", "3"], ["Rash", "2", "4"]]
+
+
+def test_the_whole_heading_comes_before_its_first_line():
+    data = pd.DataFrame({"row": ["Rash"], "a": ["1"], "b": ["2"]})
+    report = tr.Report(data, row_labels="row")
+    report = report.column_headings({"a": "Mild", "b": "Mild\nn (%)"})
+    assert bold(report.cells(columns="Mild", bold=True)) == [[1, 0]]
+
+
+def test_a_path_can_name_a_heading_over_columns():
+    weeks = {"Week 4": {"Placebo": {"a": "Mild\nn"}, "Drug": {"b": "Mild\nn"}}}
+    weeks["Week 8"] = {"Placebo": {"c": "Mild\nn"}, "Drug": {"d": "Mild\nn"}}
+    report = grades().column_headings(weeks)
+    assert bold(report.cells(columns="Week 8 > Placebo", bold=True)) == [[0, 0, 1, 0]]
+    assert bold(report.cells(columns="Placebo > Mild", bold=True)) == [[1, 0, 1, 0]]
+    head = table_of(report.column_headings(columns="Week 8 > Placebo", italic=True))
+    assert [bool(c.look.italic) for c in head.header[1].cells] == [0, 0, 0, 1, 0]
+    with pytest.raises(tr.ReportError, match="no column or heading 'Week 9 > Drug'"):
+        pages(report.cells(columns="Week 9 > Drug", bold=True))

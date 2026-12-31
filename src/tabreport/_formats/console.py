@@ -89,7 +89,7 @@ def _widths(rows: Sequence[Row], count: int) -> list[int]:
             for cell in row.cells:
                 end = at + cell.columns
                 # The heading of a group may be longer than the table.
-                if (cell.columns > 1) == wide and not (wide and row.kind == "group"):
+                if (cell.columns > 1) == wide and (not wide or len(row.cells) > 1):
                     need = max(map(len, _split(cell)))
                     room = sum(width[at:end]) + 2 * (cell.columns - 1)
                     width[end - 1] += max(0, need - room)

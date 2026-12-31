@@ -119,6 +119,10 @@ class Settings:
     """Those that print their values in a column of their own."""
     unseen: frozenset[str] = frozenset()
     """Those whose values are not printed."""
+    section_cells: Mapping[str, Mapping[str, Sequence[str]]] = field(
+        default_factory=dict
+    )
+    """For a section, the texts beside its names, by the column that they stand in."""
     apart: frozenset[int] = frozenset()
     """The rows of the data with an empty line above them."""
     blocks: tuple[int, ...] | None = None

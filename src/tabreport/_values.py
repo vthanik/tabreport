@@ -31,14 +31,18 @@ def of_tables(tables: Sequence[Table]) -> Values:
     """Of one table, or of its sections. The line of a section becomes a row."""
     heads, rows = [], []
     for table in tables:
-        count = len(table.widths)
         above = [row for row in table.header if row.kind != "section"]
         heads.append([_across(row.cells) for row in above])
         sections = [row for row in table.header if row.kind == "section"]
         for row in (*sections, *table.body):
             if row.kind != "blank":
-                texts = [cell.plain for cell in row.cells]
-                rows.append(texts + [""] * (count - len(texts)))
+                rows.append(
+                    [
+                        text
+                        for cell in row.cells
+                        for text in (cell.plain, *[""] * (cell.columns - 1))
+                    ]
+                )
     # The number of subjects can be another one in each section.
     labels = [
         [_shared(texts) for texts in zip(*level, strict=True)]

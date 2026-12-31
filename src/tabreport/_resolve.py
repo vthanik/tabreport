@@ -63,6 +63,8 @@ from ._nesting import blanks, continued, parents, words
 from ._settings import Settings, Spanner
 from ._text import Markdown, line, pieces
 
+HEADING = Look(bold=True, align="left")
+"""The heading of a section."""
 INDENT = "  "
 """One level of indent, as text of the base font."""
 FEWEST, MOST = 2, 4
@@ -94,6 +96,8 @@ class _Column:
     broken: bool
     """The label has line breaks of its own, which say how wide it is."""
     head: Look
+    above: list[tuple[str, Look]] = field(default_factory=list)
+    """Texts that stand in this column in the headings of sections."""
     room: float = 0
     """How wide its lined up numbers are, as in `Cell`."""
 
@@ -493,6 +497,9 @@ def _rows(
     names = {}
     for column in columns:
         if column.name in says.in_column:
+            below = says.section_cells.get(column.name, {}).get(column.name, ())
+            for i, row in enumerate(order if below else ()):
+                column.texts[i] = "\n".join(filter(None, (column.texts[i], below[row])))
             names[column.name] = column.texts
             pairs = zip(column.texts, starts[column.name], strict=True)
             column.texts = [text if start else "" for text, start in pairs]
@@ -503,20 +510,41 @@ def _rows(
         size = Counter(_numbered(starts[says.headings[0]]))
         for i, number in enumerate(_numbered(starts[says.headings[0]])):
             text, own_label = above[0][i], host.texts[i].strip()
+            if any(_beside(says, columns, says.headings[0], order[i])):
+                continue  # The numbers of the section need a row of their own.
             if size[number] == 1 and text.strip() in (own_label or text.strip(), ""):
                 flat[i] = bool(text.strip())
                 host.texts[i] = text if flat[i] else host.texts[i]
     heads = [
         [
-            start and bool(text.strip()) and not alone
-            for start, text, alone in zip(starts[name], own, flat, strict=True)
+            starts[name][i]
+            and not flat[i]
+            and bool(own[i].strip() or any(_beside(says, columns, name, order[i])))
+            for i in range(height)
         ]
         for name, own in zip(says.headings, above, strict=True)
     ]
+    for name, own, printed in zip(says.headings, above, heads, strict=True):
+        for i in (i for i, start in enumerate(printed) if start):
+            beside = _beside(says, columns, name, order[i])
+            look = _group_look(says, HEADING, name, order[i])
+            for column, text in zip(columns, beside, strict=True):
+                if text:
+                    column.above.append((text, look))
+            if any(beside) and columns[0] is host:
+                host.above.append((own[i], look))
     for i in range(height):
         if not flat[i]:
             columns[0].indent[i] += sum(bool(own[i].strip()) for own in above)
     return _Rows(above, heads, run, flat, keep, _above(host, begins), names)
+
+
+def _beside(
+    says: Settings, columns: Sequence[_Column], section: str, row: int
+) -> list[str]:
+    """The text that each column has beside the name of a section."""
+    cells = says.section_cells.get(section, {})
+    return [cells[c.name][row] if c.name in cells else "" for c in columns]
 
 
 def _numbered(starts: Sequence[bool]) -> list[int]:
@@ -675,6 +703,9 @@ def _sizes(columns: Sequence[_Column], page: Page, marks: Marks) -> _Sizes:
             plain += marks.text("body", column.name, i)
             own = by_font.setdefault((*_font(look, page), _pads(look, page)), set())
             own.add(NBSP * len(INDENT) * depth + plain)
+        for text, look in column.above:
+            own = by_font.setdefault((*_font(look, page), _pads(look, page)), set())
+            own.add(_plain(pieces(text, "")))
         head = _label_width(
             [_plain(label) for label in column.labels], column.head, page
         )
@@ -887,7 +918,6 @@ def _body(
             finished[key] = done
         return done
 
-    heading = Look(bold=True, align="left")
     kept: list[Look] = []  # Their id() is a key, so they must stay alive.
     grouped = any(style.part == "group" for style in says.styles)
     named = bool(found.starts) or host.own_indent
@@ -951,6 +981,29 @@ def _body(
                 again[k] = continued(row, more, at)
         return tuple(again[k] for k in found.above[i])
 
+    def heading_of(
+        i: int, level: int, text: Text, alone: bool = False
+    ) -> tuple[Cell, ...]:
+        """The name of a section, and beside it the texts that belong to it."""
+        name = says.headings[level]
+        look = _group_look(says, HEADING, name, order[i])
+        depth = sum(bool(own[i].strip()) for own in found.texts[:level])
+        said = [] if alone else _beside(says, columns, name, order[i])
+        beside = [pieces(one, "") for one in said]
+        wide = next((k for k, one in enumerate(beside) if one), count)
+        if wide == 0:  # No column for the name: both in one cell.
+            text, wide = (*text, Piece(" "), *beside[0]) if text else beside[0], 1
+        end = right if wide == count else None
+        cells = [Cell(text, lined(look, left=left, right=end), wide, depth)]
+        for k in range(wide, count):
+            own = lined(
+                replace(look, align="center"),
+                left=between,
+                right=right if k == count - 1 else None,
+            )
+            cells.append(Cell(beside[k], own))
+        return tuple(cells)
+
     out: list[Row] = []
     for i in range(part.start, part.stop):
         if i > part.start and found.run[i] != found.run[i - 1]:
@@ -961,13 +1014,11 @@ def _body(
                 name = says.headings[level]
                 text = pieces(found.texts[level][i], f"column {name!r}")
                 text = marks.add(text, "group", level, i)
-                look = _group_look(says, heading, name, order[i])
-                look = lined(look, left=left, right=right)
-                depth = sum(bool(own[i].strip()) for own in found.texts[:level])
-                cell = Cell(text, look, count, depth)
-                row = Row((cell,), "group", True, under=under(i, level))
+                cells = heading_of(i, level, text)
+                row = Row(cells, "group", True, under=under(i, level))
                 if more is not None:
-                    open_[level] = continued(row, more)
+                    row_ = replace(row, cells=heading_of(i, level, text, alone=True))
+                    open_[level] = continued(row_, more)
                 out.append(row)
         over = rows_above(i)
         if i == part.start:

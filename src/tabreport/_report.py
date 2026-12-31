@@ -153,7 +153,8 @@ class Report(LookSteps):
         if isinstance(given, Source):
             says = settings(given, steps)
             used = {*says.shown, *given.sections, *given.pages, given.indent}
-            unused = tuple(name for name in given.frame.names if name not in used)
+            names = () if given.told else given.frame.names
+            unused = tuple(name for name in names if name not in used)
             return [Ready(says, given.frame, numbers=given.numbers, unused=unused)]
         if isinstance(given, Styled):
             start = Settings(page=given.page)

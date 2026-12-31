@@ -311,3 +311,59 @@ def test_no_rows_and_a_number():
     empty = pd.DataFrame({"stat": [], "p": [], "d": []})
     report = tr.Report(empty, row_labels="stat").column_headings(BOTH, n=Counted())
     assert numbers(report) == [["Placebo\n(N=3)", "Drug\n(N=4)"]]
+
+
+# ---- steps after n= ----------------------------------------------------------
+
+SEXES = {
+    ("F", "Placebo"): 2,
+    ("F", "Drug"): 1,
+    ("M", "Placebo"): 1,
+    ("M", "Drug"): 3,
+}
+
+
+def test_a_new_name_keeps_the_number():
+    report = paged("SEX").column_headings(BOTH, n=SEXES)
+    want = [["PBO\n(N=2)", "Drug\n(N=1)"], ["PBO\n(N=1)", "Drug\n(N=3)"]]
+    assert numbers(report.texts({"Placebo": "PBO"})) == want
+    assert numbers(report.column_headings({"p": "PBO"})) == want
+    assert numbers(report.texts({"F": "Women", "Placebo": "PBO"})) == want
+    asked = paged("SEX").column_headings(BOTH, n=Counted())
+    assert numbers(asked.texts({"F": "Women", "Placebo": "PBO"})) == want
+
+
+def test_a_new_name_keeps_the_number_over_several_columns():
+    report = severity(n={"Placebo": 86, "Drug": 96}).texts({"Placebo": "PBO"})
+    assert numbers(report)[0][:2] == ["PBO\n(N=86)", "Drug\n(N=96)"]
+    both = {"New arm": {"d1": "Mild", "d2": "Severe"}}
+    report = severity(n={"Placebo": 86, "Drug": 96}).column_headings(both)
+    assert numbers(report)[0][:2] == ["Placebo\n(N=86)", "New arm\n(N=96)"]
+
+
+def test_a_heading_has_the_number_of_the_name_that_it_shows():
+    report = flat().column_headings(BOTH, n={"Placebo": 86, "Drug": 96})
+    changed = report.column_headings({"p": "Drug", "d": "Placebo"})
+    assert numbers(changed) == [["Drug\n(N=96)", "Placebo\n(N=86)"]]
+    # Its number belongs to the other column now, so this one has none.
+    with pytest.raises(tr.ReportError, match="no number for 'Other'"):
+        pages(report.column_headings({"p": "Other", "d": "Placebo"}))
+
+
+def test_a_column_or_a_page_that_is_hidden_needs_no_number():
+    report = paged("SEX").column_headings(BOTH, n=SEXES)
+    assert numbers(report.cells(columns="Drug", visible=False)) == [
+        ["Placebo\n(N=2)"],
+        ["Placebo\n(N=1)"],
+    ]
+    assert numbers(report.cells(rows={"SEX": "M"}, visible=False)) == [
+        ["Placebo\n(N=2)", "Drug\n(N=1)"]
+    ]
+    some = severity(n={"Placebo": 86, "Drug": 96})
+    assert numbers(some.cells(columns="Drug", visible=False))[0][:1] == [
+        "Placebo\n(N=86)"
+    ]
+    # A number that no heading has is still an error.
+    wrong = paged("SEX").column_headings(BOTH, n={**SEXES, ("X", "Drug"): 1})
+    with pytest.raises(tr.ReportError, match=r"\('X', 'Drug'\)"):
+        pages(wrong.cells(columns="Drug", visible=False))
