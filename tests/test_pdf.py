@@ -12,6 +12,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from readers import pdf_lines, pdf_words, plain
+from seen import table_of, titles
 from tables import TABLES, demo
 
 import tabreport as tr
@@ -20,13 +21,8 @@ from tabreport._formats.pdf import render
 from tabreport._formats.pdf_layout import lay_out
 from tabreport._measure import generic
 from tabreport._model import Border, Cell, Look, Page, Piece, Row, Table
-from tabreport._resolve import resolve
 
 pytestmark = pytest.mark.filterwarnings("ignore:The font Arial has no")
-
-
-def table_of(report):
-    return resolve(report._data, report._says)[0]
 
 
 def long_report(rows=200, group=7):
@@ -38,17 +34,18 @@ def long_report(rows=200, group=7):
         }
     )
     return (
-        tr.Report(data, columns={"x": "Label", "n": "Value"})
+        tr.Report(data, row_labels="x", sections="g")
+        .row_labels("Label")
+        .column_headings({"n": "Value"})
         .title("Long table", "Second line")
-        .groups("g")
-        .footnote("The note.")
+        .add_footnote("The note.")
     )
 
 
 @pytest.mark.parametrize("name", TABLES)
 def test_page_size_fonts_and_margins(name, made):
     report = TABLES[name]()
-    page = report._says.page
+    page = report._ready()[0].says.page
     raw = made(report, "pdf")
     with pdfplumber.open(io.BytesIO(raw)) as file:
         for sheet in file.pages:
@@ -160,9 +157,8 @@ def test_a_cell_as_wide_as_its_text_stays_on_one_line():
     ]
     for font in ("Courier New", "Arial", "Times New Roman"):
         for size in (7, 9.5, 10, 12):
-            report = tr.Report(pd.DataFrame({"x": texts})).page(
-                font=font, font_size=size
-            )
+            report = tr.Report(pd.DataFrame({"x": texts}))
+            report = report.theme(tr.Theme().font(font, fontsize=size))
             for page in lay_out(table_of(report)).pages:
                 for band in page:
                     assert [len(box.lines) for box in band.boxes] == [1], font
@@ -184,7 +180,7 @@ def test_same_file_each_time_also_from_threads(made):
 
 def test_a_pdf_of_several_tables_has_a_bookmark_for_each(made, tmp_path):
     def marks(*reports):
-        tr.save(list(reports), tmp_path / "all.pdf")
+        tr.Report(list(reports)).save(tmp_path / "all.pdf")
         with pdfplumber.open(tmp_path / "all.pdf") as pdf:
             view = pdf.doc.catalog.get("PageMode")
             refs = [page.page_obj.pageid for page in pdf.pages]
@@ -206,7 +202,7 @@ def test_a_pdf_of_several_tables_has_a_bookmark_for_each(made, tmp_path):
         "UseOutlines",
         [
             ("Long table, Second line", 1),
-            (", ".join(demo()._says.titles), pages + 1),
+            (", ".join(titles(demo())), pages + 1),
             (f"Page {pages + 2}", pages + 2),
         ],
     )
@@ -236,13 +232,15 @@ def test_a_computer_with_only_a_free_font_makes_the_same_pdf(
     monkeypatch, made, tmp_path, font, free
 ):
     kind = generic(font)[1]
-    want = made(demo().page(font=font), "pdf")
+    report = demo().theme(tr.Theme().font(font))
+    want = made(report, "pdf")
     ends = ("Regular", "Bold", "Italic", "BoldItalic")
     for (file, _), end in zip(pdf_fonts._find(kind), ends, strict=True):
         shutil.copy(file, tmp_path / f"{free}-{end}.ttf")
     monkeypatch.setattr(pdf_fonts, "_FACES", {})
     monkeypatch.setattr(pdf_fonts, "_folders", lambda: iter([tmp_path]))
-    assert made(demo().page(font=font), "pdf") == want
+    again = demo().theme(tr.Theme().font(font))
+    assert made(again, "pdf") == want
 
 
 def test_a_letter_the_font_lacks_is_named(made):
@@ -256,9 +254,9 @@ def test_centred_and_right_text_stands_where_it_should(made):
     data = pd.DataFrame({"l": ["x"], "c": ["x"], "r": ["x"]})
     report = (
         tr.Report(data)
-        .style(width=2)
-        .style(columns="c", align="center")
-        .style(columns="r", align="right")
+        .cells(width=2)
+        .cells(columns="c", align="center")
+        .cells(columns="r", align="right")
     )
     (words,) = pdf_words(made(report, "pdf"))
     left = (792 - 3 * 144) / 2

@@ -14,6 +14,7 @@ import pytest
 import readers
 from docx.oxml.ns import qn
 from great_tables import GT, GTI, html, loc, md, style
+from seen import pages
 
 import tabreport as tr
 from tabreport._great_tables import from_html, lay_out
@@ -51,7 +52,7 @@ def plain(data=SALES, **options):
 
 def saved(report):
     """The finished tables that every file is written from."""
-    return report._paged(report._says)
+    return pages(report)
 
 
 def finished(table):
@@ -224,10 +225,10 @@ def test_the_files_hold_every_word(sales, made):
 def test_a_page_of_a_long_table_repeats_title_and_header(made):
     data = pd.DataFrame({"n": range(100)})
     report = tr.Report(GT(data).tab_header("Many numbers").tab_source_note("The end"))
-    pages = readers.pdf_lines(made(report, "pdf"))
-    assert len(pages) > 2
-    assert all(page[:2] == ["Many numbers", "n"] for page in pages)
-    assert [page[-1] == "The end" for page in pages] == [False] * (len(pages) - 1) + [
+    found = readers.pdf_lines(made(report, "pdf"))
+    assert len(found) > 2
+    assert all(page[:2] == ["Many numbers", "n"] for page in found)
+    assert [page[-1] == "The end" for page in found] == [False] * (len(found) - 1) + [
         True
     ]
     # The note is never alone.
@@ -308,27 +309,22 @@ def test_a_table_in_a_notebook(sales):
 # ---- our own steps ----------------------------------------------------------
 
 
-def test_our_notes_above_and_below_those_of_the_table(sales, made):
-    report = tr.Report(sales.tab_source_note("Theirs.")).footnote("Ours.")
-    report = report.footnote("Last.", position="last")
-    report = report.footnote("Source: x", position="first")
+def test_our_notes_stand_below_those_of_the_table(sales, made):
+    report = tr.Report(sales.tab_source_note("Theirs.")).add_footnote("Ours.")
+    report = report.add_footnote({"SD": "deviation"})
     lines = readers.pdf_lines(made(report, "pdf"))[0]
-    names = {"Source: x", "Theirs.", "Ours.", "Last."}
-    found = [one for one in lines if one in names]
-    assert found == ["Source: x", "Theirs.", "Ours.", "Last."]
+    want = ["Theirs.", "Ours.", "Abbreviation: SD, deviation."]
+    assert [one for one in lines if one in want] == want
 
 
 def test_our_title_notes_and_page(sales, made):
     report = (
         tr.Report(sales)
         .title("Table 1")
-        .footnote("Our **own** note.")
-        .page(
-            orientation="portrait",
-            font="Times New Roman",
-            font_size=9,
-            page_footer={"right": "Page {page} of {npages}"},
-        )
+        .add_footnote("Our **own** note.")
+        .page(orientation="portrait", fontsize=9)
+        .theme(tr.Theme().font("Times New Roman"))
+        .page_footer(right="Page {page} of {pages}")
     )
     table = saved(report)[0]
     assert (table.page.font, table.page.font_size) == ("Times New Roman", 9)
@@ -351,23 +347,28 @@ def test_a_look_can_be_used_twice(sales):
 
 
 STEPS = {
-    "columns=": lambda t: tr.Report(t, columns={"units": "Units"}),
-    "show_n()": lambda t: tr.Report(t).show_n({"units": 3}),
-    "groups()": lambda t: tr.Report(t).groups("area"),
-    "style()": lambda t: tr.Report(t).style(columns="units", bold=True),
-    "spanners()": lambda t: tr.Report(t).spanners({"A": ["units"]}),
-    "split_by()": lambda t: tr.Report(t).split_by("area"),
-    "section()": lambda t: tr.Report(t).section("Area: North"),
-    "footnote() with a place": lambda t: tr.Report(t).footnote("a", columns="units"),
-    "page(stripe=)": lambda t: tr.Report(t).page(stripe="gray"),
+    "column_headings": lambda r: r.column_headings({"units": "Units"}),
+    "row_labels": lambda r: r.row_labels("Product"),
+    "section_headings": lambda r: r.section_headings(bold=False),
+    "cells": lambda r: r.cells(columns="units", bold=True),
+    "precision": lambda r: r.precision(".1f"),
+    "borders": lambda r: r.borders("all"),
+    "blank_lines": lambda r: r.blank_lines(visible=False),
+    "add_footnote": lambda r: r.add_footnote("a", columns="units"),
+    "page_breaks": lambda r: r.page_breaks(column_groups=[["units"], ["revenue"]]),
 }
 
 
 @pytest.mark.parametrize("step", STEPS)
 def test_a_step_for_data_frames_says_what_to_do(sales, step):
-    with pytest.raises(tr.ReportError, match="great_tables") as error:
-        STEPS[step](sales)
-    assert step in str(error.value)
+    with pytest.raises(tr.ReportError, match=rf"{step}\(\).* great_tables table"):
+        saved(STEPS[step](tr.Report(sales)))
+
+
+@pytest.mark.parametrize("word", ["row_labels", "indent", "sections", "pages"])
+def test_a_column_has_no_use_in_a_great_tables_table(sales, word):
+    with pytest.raises(tr.ReportError, match=f"{word}="):
+        tr.Report(sales, **{word: "area"})
 
 
 def test_what_the_report_says_about_itself(sales):
@@ -403,19 +404,12 @@ def test_a_much_wider_table_goes_on_more_pages():
     assert tables[0].page.font_size >= 8
 
 
-def test_pages_that_are_asked_for_give_no_warning():
-    with warnings.catch_warnings():
-        warnings.simplefilter("error")
-        tables = saved(tr.Report(wide(4)).page(panels=2))
-    assert [len(t.widths) for t in tables] == [3, 3]
-    assert tables[0].page.font_size == 12
-
-
 def test_a_header_over_split_columns_is_on_each_page():
-    table = wide(4).tab_spanner("All", ["c0", "c1", "c2", "c3"])
-    tables = saved(tr.Report(table).page(panels=2))
+    table = wide(30).tab_spanner("All", [f"c{i}" for i in range(30)])
+    with pytest.warns(tr.ReportWarning, match="on 3 pages"):
+        tables = saved(tr.Report(table))
     spans = [[(c.plain, c.columns) for c in t.header[0].cells] for t in tables]
-    assert spans == [[("", 1), ("All", 2)]] * 2
+    assert spans == [[("", 1), ("All", len(t.widths) - 1)] for t in tables]
 
 
 def test_widths_that_are_set():
@@ -494,9 +488,9 @@ def _grouped(sizes, **options):
 @pytest.mark.parametrize("beside", [False, True])
 def test_groups_stay_whole_on_a_page(beside):
     table = _grouped([8] * 9, row_group_as_column=beside)
-    page = {"orientation": "landscape", "font_size": 10}
-    whole = tr.Report(table).page(keep_together=True, **page)
-    body = whole._paged(whole._says)[0].body
+    loose = tr.Report(table).page(orientation="landscape", fontsize=10)
+    whole = loose.page_breaks(keep_together=True)
+    body = saved(whole)[0].body
     size = 8 if beside else 9  # with its heading
     free = [i for i, row in enumerate(body, 1) if not row.keep]
     assert free[:9] == [size * k for k in range(1, 10)]
@@ -509,21 +503,11 @@ def test_groups_stay_whole_on_a_page(beside):
         found = re.findall(r"\b(\d)\.\d\b", text)
         assert {found.count(g) for g in found} <= {8}
     # Without it, the first page is full and ends inside a group.
-    loose = tr.Report(table).page(**page)
-    rows = loose._paged(loose._says)[0].body
+    rows = saved(loose)[0].body
     if not beside:
         assert not any(row.keep for row in rows[1:8])
 
 
-def test_a_page_can_end_inside_a_long_group_if_you_say_so():
-    report = tr.Report(_grouped([8, 8])).page(
-        keep_together=True, keep_rows={"before": 3, "after": 2}
-    )
-    body = report._paged(report._says)[0].body
-    # The heading counts as the first of the three.
-    assert [row.keep for row in body[:9]] == [True] * 2 + [False] * 5 + [True, False]
-
-
 def test_a_great_tables_table_keeps_its_own_groups_only():
     with pytest.raises(tr.ReportError, match="keep_together=True"):
-        tr.Report(_grouped([2])).page(keep_together="g")
+        saved(tr.Report(_grouped([2])).page_breaks(keep_together="g"))

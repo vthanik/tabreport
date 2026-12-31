@@ -7,6 +7,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 from markdown_it import MarkdownIt
+from seen import whole
 
 import tabreport as tr
 from tabreport._formats.md import _TAGS, _marked, _start, _text
@@ -25,7 +26,7 @@ def small(**columns):
 
 
 def test_a_table_is_plain_text_with_bars(made):
-    report = small().title("Table 1").footnote("A note.")
+    report = small().title("Table 1").add_footnote("A note.")
     assert lines(report, made) == [
         "",
         "# Table 1",
@@ -46,9 +47,11 @@ def test_the_ending_md_is_known(tmp_path):
 
 
 def test_numbers_are_lined_up_by_characters_in_any_font(made):
-    data = {"n": ["5 (1.2)", "217 (85.4)"]}
-    report = small(**data).style(columns="n", align="decimal")
-    assert made(report.page(font="Arial"), "md") == made(report, "md")
+    data = pd.DataFrame({"a": ["x", "y"], "n": ["5 (1.2)", "217 (85.4)"]})
+    report = tr.Report(data, row_labels="a")
+    assert "| x | \u00a0\u00a05 (\u00a01.2) |" in made(report, "md").decode("utf-8")
+    arial = report.theme(tr.Theme().font("Arial"))
+    assert made(arial, "md") == made(report, "md")
 
 
 def test_signs_in_the_data_stay_signs(made):
@@ -83,7 +86,7 @@ def test_blanks_stay(made):
     ["# Percent", "> 3 x ULN", "- no", "+ yes", "1. one", "2) two", "---", "- - -"],
 )
 def test_a_note_that_starts_with_a_sign_is_not_a_heading_or_list(note, made):
-    text = made(small().footnote(note), "md").decode("utf-8")
+    text = made(small().add_footnote(note), "md").decode("utf-8")
     last = READER.parse(text)[-3:]
     assert [t.type for t in last] == ["paragraph_open", "inline", "paragraph_close"]
     assert "".join(c.content for c in last[1].children) == note
@@ -98,20 +101,22 @@ def test_sections_are_one_table_with_their_own_counts(made):
     data = pd.DataFrame(
         {"sex": ["F", "M"], "stat": ["n", "n"], "p": ["5", "6"], "q": ["7", "8"]}
     )
+    n = {("F", "p"): 53, ("F", "q"): 1053, ("M", "p"): 33, ("M", "q"): 1033}
     report = (
-        tr.Report(data, columns={"stat": "Statistic", "p": "Placebo", "q": "Drug"})
+        tr.Report(data, row_labels="stat", pages="sex")
         .title("T")
-        .split_by("sex", label="Sex: {sex}", show_n={"F": {"p": 53}, "M": {"p": 33}})
-        .style(columns=["p", "q"], align="left")
+        .row_labels("Statistic")
+        .column_headings({"sex": "Sex", "p": "Placebo", "q": "Drug"}, n=n)
+        .cells(columns=["p", "q"], align="left")
     )
     assert lines(report, made)[3:] == [
         "| Statistic | Placebo | Drug |",
         "| :--- | :--- | :--- |",
         "**Sex: F**",
-        "|  | N=53 |  |",
+        "|  | (N=53) | (N=1053) |",
         "| n | 5 | 7 |",
         "**Sex: M**",
-        "|  | N=33 |  |",
+        "|  | (N=33) | (N=1033) |",
         "| n | 6 | 8 |",
     ]
 
@@ -119,12 +124,12 @@ def test_sections_are_one_table_with_their_own_counts(made):
 def test_several_tables_of_one_report_stay_apart():
     from tabreport._formats.md import render
 
-    table = small()._whole()[0]
+    table = whole(small())[0]
     assert render([table, table]).decode("utf-8").count("\n\n----\n\n| a | b |\n") == 1
 
 
 def test_a_table_without_rows_says_so(made):
-    none = tr.Report(pd.DataFrame({"a": [], "b": []})).page(empty_text="Nobody.")
+    none = tr.Report(pd.DataFrame({"a": [], "b": []})).texts({"No data": "Nobody."})
     assert lines(none, made)[-2:] == ["", '<div align="center">Nobody.</div>']
 
 
