@@ -493,3 +493,16 @@ def test_the_level_of_an_interval_stays_beside_ci():
     report = small(ratio=["1.07 (1.01, 1.14)"]).column_headings({"ratio": label})
     found = [line.replace("\u00a0", " ") for line in lines_of(report, "ratio")]
     assert found == ["Mean ratio", "(90% CI)"]
+
+
+def test_texts_change_a_note_or_take_it_away():
+    report = small(a=["1"]).add_footnote("Each subject counts once.", "Second.")
+    new = {"Each subject counts once.": "Each injection counts once."}
+
+    def notes(one):
+        return ["".join(p.text for p in line.text) for line in table_of(one).notes]
+
+    assert notes(report.texts(new)) == ["Each injection counts once.", "Second."]
+    assert notes(report.texts({"Second.": ""})) == ["Each subject counts once."]
+    with pytest.raises(tr.ReportError, match="no cell, heading or note"):
+        table_of(report.texts({"Third.": "x"}))

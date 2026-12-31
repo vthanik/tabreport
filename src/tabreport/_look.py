@@ -726,8 +726,9 @@ class Steps:
 
         Args:
             changes: The printed text and the new one. The text can be a whole cell, a
-                row label or a heading, ``"(continued)"`` for a table that goes on on
-                the next page, or ``"No data"`` for a table without rows.
+                row label, a heading or a footnote, ``"(continued)"`` for a table that
+                goes on on the next page, or ``"No data"`` for a table without rows.
+                An empty text takes a footnote away.
 
         Returns:
             A new report with the new texts.

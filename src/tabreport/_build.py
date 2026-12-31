@@ -76,7 +76,23 @@ def in_order(steps: Sequence[Step]) -> tuple[str, list[Step], list[Step]]:
         theme = one.words["theme"]
         is_own = isinstance(theme, Theme)
         base, own = (theme.base, list(theme.steps)) if is_own else (theme, [])
-    return base, own, rest
+    return base, own, _with_new_notes(rest)
+
+
+def _with_new_notes(steps: Sequence[Step]) -> list[Step]:
+    """``texts()`` changes the notes of the steps before it. "" takes one away."""
+    out: list[Step] = []
+    for step in steps:
+        if step.name == "texts":
+            new = step.words["changes"]
+            for i, one in enumerate(out):
+                if one.name == "add_footnote":
+                    args = [
+                        new.get(x, x) if isinstance(x, str) else x for x in one.args
+                    ]
+                    out[i] = one._replace(args=tuple(x for x in args if x != ""))
+        out.append(step)
+    return out
 
 
 # ---- steps for every kind of report -----------------------------------------

@@ -99,6 +99,8 @@ class Draft(Around):
     """The headings above a column, from the top."""
     order: list[str] | None = None
     """The columns that are printed, if a dictionary said so."""
+    said_notes: list[str] = field(default_factory=list)
+    """The footnotes as they were written, before ``texts()`` changed them."""
     in_column: set[str] = field(default_factory=set)
     unseen: set[str] = field(default_factory=set)
     texts: dict[str, list[str]] = field(default_factory=dict)
@@ -689,7 +691,7 @@ def _texts(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> Non
     EVERY["texts"](draft, args, words)
     changes = {k: v for k, v in words["changes"].items() if k not in FIXED}
     for old, new in changes.items():
-        found = False
+        found = old in draft.said_notes
         for name in {*draft.printed, *draft.source.sections, *draft.source.pages}:
             own = draft.texts[name]
             hits = [text.strip() == old.strip() for text in own]
@@ -710,9 +712,10 @@ def _texts(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> Non
             known = [draft.label(n) for n in draft.printed]
             known += [one for path in draft.paths.values() for one in path]
             known += [t.strip() for n in draft.printed for t in draft.texts[n]]
+            known += draft.said_notes
             some = [one for one in dict.fromkeys((*FIXED, *known)) if one]
             raise InputError(
-                f"texts(): no cell or heading is {old!r}. {nearest(old, some)}"
+                f"texts(): no cell, heading or note is {old!r}. {nearest(old, some)}"
             )
 
 
@@ -754,6 +757,13 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
     """Everything that the layout must know about this table."""
     base, own, rest = in_order(steps)
     draft = Draft(source=source)
+    draft.said_notes = [
+        note
+        for one in steps
+        if one.name == "add_footnote"
+        for note in one.args
+        if isinstance(note, str)
+    ]
     draft.gone_rows = [False] * source.frame.height
     if base == "journal":
         journal(draft)
