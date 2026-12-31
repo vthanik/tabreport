@@ -4,6 +4,9 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **A picture shows all columns of a wide table.** A table wider than the page was cut at the edge of the paper.
+- **A note that starts with a long word, such as a web address, does not hang.** With `hanging=True`, its other
+  lines had room for one letter only.
 - **A table as a picture.** `.save("table-1.png")` writes the whole table as one picture with 300 dots per inch,
   without the paper around it. It needs the package `pypdfium2`.
 - **The second line of a note starts under its text** with `.style(part="footnote", hanging=True)`. The mark, or a

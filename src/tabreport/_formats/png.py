@@ -14,7 +14,7 @@ from .pdf import render as pdf
 
 DPI = 300
 LONGEST = 100 * DPI
-"""Pixels. A longer picture is a file that few programs open."""
+"""Pixels. A longer or wider picture is a file that few programs open."""
 
 
 def render(tables: Sequence[Table]) -> bytes:
@@ -36,6 +36,11 @@ def render(tables: Sequence[Table]) -> bytes:
         document.close()
     gap = DPI // 10
     size = max(p.width for p in pages), sum(p.height + gap for p in pages) + gap
+    if size[0] > LONGEST:
+        raise InputError(
+            "The table is too wide for a picture. Show fewer columns, or put them "
+            "below each other: .page(panels=2)."
+        )
     if more or size[1] > LONGEST:
         raise InputError(
             "The table is too long for a picture. Save it as a .pdf file, or show "

@@ -1250,7 +1250,8 @@ class Report:
         if self._figure is None and not self._parts:
             paper = says.page.twips[0] / 1440, LONGEST
             says = replace(says, page=replace(says.page, paper=paper))
-        return tuple(map(_figure.as_high_as_needed, self._paged(says)))
+        tables = self._paged(says, grows=True)
+        return tuple(_figure.as_high_as_needed(_wide_paper(one)) for one in tables)
 
     @property
     def _own_notes(self) -> tuple[str, ...]:
@@ -1268,7 +1269,8 @@ class Report:
             says = replace(says, rows_per_page=None, panels=1)
         return resolve(self._data, says, fitted=fitted, known=known)
 
-    def _paged(self, says: Settings) -> tuple[Table, ...]:
+    def _paged(self, says: Settings, grows: bool = False) -> tuple[Table, ...]:
+        """``grows``: a wide table may be wider than the page."""
         tables: tuple[Table, ...]
         if self._parts:
             says = replace(says, own_notes=self._own_notes)
@@ -1278,7 +1280,7 @@ class Report:
         elif self._styled is not None:
             tables = lay_out(self._styled, says)
         else:
-            tables = resolve(self._data, says)
+            tables = resolve(self._data, says, grows=grows)
         more = (notes_page(says, tables[-1]),) if says.own_notes else ()
         if says.footnote_place == "table":
             tables = tuple(map(notes_below, tables))
@@ -1707,6 +1709,16 @@ def _save(
         for path, number, frame in values
     ]
     _write([*((target, made[kind]) for target, kind in targets), *written])
+
+
+def _wide_paper(table: Table) -> Table:
+    """A picture ends where the table ends, so its paper can be as wide as that."""
+    page, need = table.page, sum(table.widths)
+    if need <= page.available:
+        return table
+    wide, high = (size / 1440 for size in page.twips)
+    paper = wide + need - page.available, high
+    return replace(table, page=replace(page, paper=paper))
 
 
 def _every(reports: Sequence[Report]) -> list[Report]:

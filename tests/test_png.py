@@ -69,6 +69,35 @@ def test_panels_stand_below_each_other() -> None:
     assert two.width < whole.width and two.height > 1.5 * whole.height
 
 
+def test_a_wide_table_is_not_cut_at_the_edge_of_the_paper(
+    recwarn: pytest.WarningsRecorder,
+) -> None:
+    def columns(count: int, **page: Any) -> Image.Image:
+        names = [f"A rather long heading {i}" for i in range(count)]
+        data = pd.DataFrame({name: ["1234567 (12.3)"] for name in names})
+        return picture(tr.Report(data).page(**page).style(align="decimal"))
+
+    one, wide = columns(1), columns(25)
+    frame = 60  # the white edges
+    assert wide.width - frame == pytest.approx(25 * (one.width - frame), rel=0.05)
+    left, _, right, _ = ink(wide)
+    assert 15 <= left <= 45 and 15 <= wide.width - right <= 45
+    assert 0.5 < columns(25, panels=2).width / wide.width < 0.6
+    assert not recwarn.list  # a picture has no paper that it could be too wide for
+
+
+def test_widths_in_percent_can_be_wider_than_the_paper() -> None:
+    data = pd.DataFrame({name: ["1"] for name in "abc"})
+    image = picture(tr.Report(data).style(columns=list("abc"), width="40%"))
+    assert image.width == pytest.approx(1.2 * 9 * 300 + 60, abs=20)
+
+
+def test_a_picture_that_is_too_wide_says_so() -> None:
+    data = pd.DataFrame({f"Column number {i}": ["1234567 (12.3)"] for i in range(200)})
+    with pytest.raises(tr.ReportError, match=r"too wide for a picture.*columns"):
+        picture(tr.Report(data))
+
+
 def test_a_plot_and_several_reports() -> None:
     drawn, axes = plt.subplots(figsize=(4, 2))
     axes.plot([1, 2])

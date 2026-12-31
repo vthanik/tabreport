@@ -35,8 +35,10 @@ report.save("table-1.png")
 - The picture has 300 dots per inch, and the letters are as large as in the PDF.
 - The notes stand directly below the table. A long table is one long picture. The page header, the page
   footer and page numbers are left out.
+- A table that is wider than the page is one wide picture.
 - Sections with a page of their own stand below each other.
-- A picture can be 100 inches (2.5 m) high. A longer table is an error: use a PDF for it, or fewer rows.
+- A picture can be 100 inches (2.5 m) high and wide. A longer table is an error: use a PDF for it, or fewer
+  rows. For a wider one, show fewer columns.
 
 ## The printed values, to check the table
 
