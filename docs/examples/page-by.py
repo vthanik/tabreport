@@ -54,4 +54,4 @@ report = (
     )
 )
 
-report.save("page-by.pdf", "page-by.docx", "page-by.rtf", "page-by.md")
+report.save("page-by.pdf", "page-by.docx", "page-by.rtf", "page-by.xlsx", "page-by.md")

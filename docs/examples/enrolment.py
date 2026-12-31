@@ -37,4 +37,6 @@ report = (
     .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254})
 )
 
-report.save("enrolment.pdf", "enrolment.docx", "enrolment.rtf", "enrolment.md")
+report.save(
+    "enrolment.pdf", "enrolment.docx", "enrolment.rtf", "enrolment.xlsx", "enrolment.md"
+)

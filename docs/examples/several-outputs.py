@@ -35,5 +35,6 @@ tr.save(
     "several-outputs.pdf",
     "several-outputs.docx",
     "several-outputs.rtf",
+    "several-outputs.xlsx",
     "several-outputs.md",
 )

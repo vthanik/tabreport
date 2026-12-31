@@ -22,7 +22,7 @@
 ## tabreport: tables and figures on real pages
 
 tabreport turns a data frame into pages for a clinical study report or a journal article. You write one
-chain of steps and save it as PDF, Word and RTF. Key features are:
+chain of steps and save it as PDF, Word, RTF and Excel. Key features are:
 
 - **Real pages**: titles, column headers and notes on every page, and groups of rows that stay together
 - **Many formats**: `.pdf`, `.docx`, `.rtf`, `.xlsx`, `.html`, `.md` and `.png` from the same report
@@ -64,7 +64,7 @@ report = (
     .groups("variable")
     .footnote("SD = standard deviation.")
 )
-report.save("demographics.pdf", "demographics.docx", "demographics.rtf")
+report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demographics.xlsx")
 ```
 
 <img src="https://vthanik.github.io/tabreport/readme/demographics.png" width="760" alt="A page with the title Table 14.1.1, Demographics, Safety Population. Below it are the columns Placebo, Drug 50 and Drug 100 with N=86, N=96 and N=72, and the groups age, sex and race with indented rows.">

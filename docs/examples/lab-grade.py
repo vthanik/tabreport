@@ -43,4 +43,6 @@ report = (
     .style(rows={"grade": "Any grade ≥ 1"}, bold=True)
 )
 
-report.save("lab-grade.pdf", "lab-grade.docx", "lab-grade.rtf", "lab-grade.md")
+report.save(
+    "lab-grade.pdf", "lab-grade.docx", "lab-grade.rtf", "lab-grade.xlsx", "lab-grade.md"
+)

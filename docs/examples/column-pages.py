@@ -49,5 +49,9 @@ report = (
 )
 
 report.save(
-    "column-pages.pdf", "column-pages.docx", "column-pages.rtf", "column-pages.md"
+    "column-pages.pdf",
+    "column-pages.docx",
+    "column-pages.rtf",
+    "column-pages.xlsx",
+    "column-pages.md",
 )

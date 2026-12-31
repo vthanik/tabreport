@@ -19,7 +19,7 @@ report = tr.Report(
     tr.data.demographics(),
     columns={"variable": "", "stat_label": "", "placebo": "Placebo", "Total": "All"},
 ).title("Demographics")
-report.save("demo.docx", "demo.rtf", Path("demo.pdf"))
+report.save("demo.docx", "demo.rtf", Path("demo.pdf"), "demo.xlsx")
 ```
 
 ### Save a table as a picture
@@ -33,7 +33,7 @@ report.save("demo.png")
 
 ### Save a table in Excel
 
-This needs the package `xlsxwriter`. The [guide](../guide/files.md#a-table-in-excel) says what is a number there and
+The [guide](../guide/files.md#a-table-in-excel) says what is a number there and
 what is text:
 
 ```{.python .same}

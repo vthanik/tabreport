@@ -57,5 +57,6 @@ report.save(
     "listing-disposition.pdf",
     "listing-disposition.docx",
     "listing-disposition.rtf",
+    "listing-disposition.xlsx",
     "listing-disposition.md",
 )

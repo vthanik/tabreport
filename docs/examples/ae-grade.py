@@ -64,4 +64,6 @@ report = (
     .page(orientation="landscape", font_size=8)
 )
 
-report.save("ae-grade.pdf", "ae-grade.docx", "ae-grade.rtf", "ae-grade.md")
+report.save(
+    "ae-grade.pdf", "ae-grade.docx", "ae-grade.rtf", "ae-grade.xlsx", "ae-grade.md"
+)

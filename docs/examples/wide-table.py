@@ -25,4 +25,10 @@ report = (
     .page(panels=2, continuation="(continued)")
 )
 
-report.save("wide-table.pdf", "wide-table.docx", "wide-table.rtf", "wide-table.md")
+report.save(
+    "wide-table.pdf",
+    "wide-table.docx",
+    "wide-table.rtf",
+    "wide-table.xlsx",
+    "wide-table.md",
+)

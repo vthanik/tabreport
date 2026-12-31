@@ -72,4 +72,6 @@ table = (
 
 report = tr.Report(table)
 
-report.save("timetable.pdf", "timetable.docx", "timetable.rtf", "timetable.md")
+report.save(
+    "timetable.pdf", "timetable.docx", "timetable.rtf", "timetable.xlsx", "timetable.md"
+)

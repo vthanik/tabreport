@@ -3,7 +3,7 @@
 `.save()` writes one or more files. The end of the name decides the kind of file.
 
 ```{.python .skip}
-report.save("t_14_1_1.pdf", "t_14_1_1.docx", "t_14_1_1.rtf")
+report.save("t_14_1_1.pdf", "t_14_1_1.docx", "t_14_1_1.rtf", "t_14_1_1.xlsx")
 ```
 
 | File | What you get | Good for |
@@ -23,11 +23,7 @@ report.save("t_14_1_1.pdf", "t_14_1_1.docx", "t_14_1_1.rtf")
 
 ## A table in Excel
 
-A name that ends in `.xlsx` gives an Excel file. It needs one more package:
-
-```bash
-pip install xlsxwriter
-```
+A name that ends in `.xlsx` gives an Excel file:
 
 ```{.python .skip}
 report.save("table-1.xlsx")

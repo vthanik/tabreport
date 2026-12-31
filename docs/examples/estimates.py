@@ -40,4 +40,6 @@ report = (
     .spanners({"95% CI": ["lower_ci", "upper_ci"]})
 )
 
-report.save("estimates.pdf", "estimates.docx", "estimates.rtf", "estimates.md")
+report.save(
+    "estimates.pdf", "estimates.docx", "estimates.rtf", "estimates.xlsx", "estimates.md"
+)

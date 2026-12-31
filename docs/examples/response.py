@@ -46,4 +46,6 @@ report = (
     .groups("group_label")
 )
 
-report.save("response.pdf", "response.docx", "response.rtf", "response.md")
+report.save(
+    "response.pdf", "response.docx", "response.rtf", "response.xlsx", "response.md"
+)

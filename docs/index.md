@@ -8,7 +8,7 @@ title: Tables and figures on paper, from Python
 # Tables and figures on paper, from Python
 
 Give it a data frame, a `great_tables` table or a plot. You get PDF, Word and RTF files with real
-pages: titles, column headers and notes on every one.
+pages: titles, column headers and notes on every one. A table can also be an Excel sheet.
 
 <div class="go" markdown>
 [Get started](guide/start.md){ .md-button .md-button--primary }
@@ -198,7 +198,7 @@ A report is one chain. Each step adds one thing. The new lines are marked.
     (
         tr.Report(demo, columns={...})
         ...
-        .save("demo.pdf", "demo.docx", "demo.rtf")
+        .save("demo.pdf", "demo.docx", "demo.rtf", "demo.xlsx")
     )
     ```
 

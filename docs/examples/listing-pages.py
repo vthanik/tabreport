@@ -54,5 +54,9 @@ report = (
 )
 
 report.save(
-    "listing-pages.pdf", "listing-pages.docx", "listing-pages.rtf", "listing-pages.md"
+    "listing-pages.pdf",
+    "listing-pages.docx",
+    "listing-pages.rtf",
+    "listing-pages.xlsx",
+    "listing-pages.md",
 )

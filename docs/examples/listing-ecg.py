@@ -69,5 +69,6 @@ report.save(
     "listing-ecg.pdf",
     "listing-ecg.docx",
     "listing-ecg.rtf",
+    "listing-ecg.xlsx",
     "listing-ecg.md",
 )

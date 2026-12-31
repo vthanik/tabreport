@@ -36,4 +36,6 @@ report = (
     .page(keep_together="soc", continuation="(continued)")
 )
 
-report.save("ae-soc-pt.pdf", "ae-soc-pt.docx", "ae-soc-pt.rtf", "ae-soc-pt.md")
+report.save(
+    "ae-soc-pt.pdf", "ae-soc-pt.docx", "ae-soc-pt.rtf", "ae-soc-pt.xlsx", "ae-soc-pt.md"
+)

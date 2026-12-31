@@ -31,4 +31,4 @@ report = (
     .page(page_header={"right": "Page {page} of {npages}"})
 )
 
-report.save("figure.pdf", "figure.docx", "figure.rtf", "figure.md")
+report.save("figure.pdf", "figure.docx", "figure.rtf", "figure.xlsx", "figure.md")

@@ -29,5 +29,6 @@ report.save(
     "spanning-headers.pdf",
     "spanning-headers.docx",
     "spanning-headers.rtf",
+    "spanning-headers.xlsx",
     "spanning-headers.md",
 )

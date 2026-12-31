@@ -24,4 +24,10 @@ report = (
     .page(keep_together="visit")
 )
 
-report.save("vital-signs.pdf", "vital-signs.docx", "vital-signs.rtf", "vital-signs.md")
+report.save(
+    "vital-signs.pdf",
+    "vital-signs.docx",
+    "vital-signs.rtf",
+    "vital-signs.xlsx",
+    "vital-signs.md",
+)

@@ -39,4 +39,6 @@ report = (
     .groups("variable")
 )
 
-report.save("exposure.pdf", "exposure.docx", "exposure.rtf", "exposure.md")
+report.save(
+    "exposure.pdf", "exposure.docx", "exposure.rtf", "exposure.xlsx", "exposure.md"
+)

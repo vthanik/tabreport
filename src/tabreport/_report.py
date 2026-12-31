@@ -1679,9 +1679,9 @@ class Report:
             files: File names that end in ``.pdf``, ``.docx``, ``.rtf``, ``.xlsx``,
                 ``.md``, ``.html`` or ``.png``, or binary file objects such as
                 ``io.BytesIO()``. Existing files are overwritten. The folder must exist.
-                An ``.xlsx`` file is one sheet with the whole table. It needs the
-                package ``xlsxwriter``. A ``.png`` file is one picture of the whole
-                table, without the page around it. It needs the package ``pypdfium2``.
+                An ``.xlsx`` file is one sheet with the whole table. A ``.png`` file is
+                one picture of the whole table, without the page around it. It needs the
+                package ``pypdfium2``.
             format: The file format. Required for a file object, and for a name with
                 another extension. If omitted, the extension decides.
             data: Whether to save the printed values as well, for checking the table.

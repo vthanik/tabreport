@@ -50,5 +50,9 @@ report = (
 )
 
 report.save(
-    "fonts-borders.pdf", "fonts-borders.docx", "fonts-borders.rtf", "fonts-borders.md"
+    "fonts-borders.pdf",
+    "fonts-borders.docx",
+    "fonts-borders.rtf",
+    "fonts-borders.xlsx",
+    "fonts-borders.md",
 )

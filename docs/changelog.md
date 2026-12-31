@@ -4,6 +4,8 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **Excel is a file like the others.** `.save("table-1.xlsx")` works without installing another package, and each example
+  has an Excel file to download.
 - **Arial in a PDF is always the right Arial.** When your program had registered another version of the font with
   `reportlab`, the PDF took the widths of that one, and lines started in the wrong place.
 - **Plots in a PDF are sharp at any size.** A plot of matplotlib, seaborn or plotnine is drawn as lines and letters,
@@ -15,7 +17,7 @@ What is new in the version that you install from GitHub. The newest change is at
   the figure.
 - **A table in Excel.** `.save("table-1.xlsx")` writes the whole table on one sheet, with its titles, headings,
   lines, colours and notes. A single number is a number for Excel and looks as it was printed. `tr.save([a, b],
-  "all.xlsx")` makes one sheet for each report. It needs the package `xlsxwriter`.
+  "all.xlsx")` makes one sheet for each report.
 - **An example in the help of every function.** `help(tr.Report.title)`, or the mouse on the name in an editor, shows a
   complete program with its output.
 - **All pages in one list for AI assistants**: [llms.txt](https://vthanik.github.io/tabreport/llms.txt).

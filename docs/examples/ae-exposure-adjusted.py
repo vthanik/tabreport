@@ -68,5 +68,6 @@ report.save(
     "ae-exposure-adjusted.pdf",
     "ae-exposure-adjusted.docx",
     "ae-exposure-adjusted.rtf",
+    "ae-exposure-adjusted.xlsx",
     "ae-exposure-adjusted.md",
 )

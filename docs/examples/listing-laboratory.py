@@ -82,5 +82,6 @@ report.save(
     "listing-laboratory.pdf",
     "listing-laboratory.docx",
     "listing-laboratory.rtf",
+    "listing-laboratory.xlsx",
     "listing-laboratory.md",
 )

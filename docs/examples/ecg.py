@@ -36,4 +36,4 @@ report = (
     .groups("block")
 )
 
-report.save("ecg.pdf", "ecg.docx", "ecg.rtf", "ecg.md")
+report.save("ecg.pdf", "ecg.docx", "ecg.rtf", "ecg.xlsx", "ecg.md")

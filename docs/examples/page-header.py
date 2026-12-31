@@ -45,4 +45,10 @@ report = (
     )
 )
 
-report.save("page-header.pdf", "page-header.docx", "page-header.rtf", "page-header.md")
+report.save(
+    "page-header.pdf",
+    "page-header.docx",
+    "page-header.rtf",
+    "page-header.xlsx",
+    "page-header.md",
+)

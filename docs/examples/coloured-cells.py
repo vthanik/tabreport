@@ -64,5 +64,6 @@ report.save(
     "coloured-cells.pdf",
     "coloured-cells.docx",
     "coloured-cells.rtf",
+    "coloured-cells.xlsx",
     "coloured-cells.md",
 )

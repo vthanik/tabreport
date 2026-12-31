@@ -63,4 +63,6 @@ report = (
     )
 )
 
-report.save("ae-events.pdf", "ae-events.docx", "ae-events.rtf", "ae-events.md")
+report.save(
+    "ae-events.pdf", "ae-events.docx", "ae-events.rtf", "ae-events.xlsx", "ae-events.md"
+)

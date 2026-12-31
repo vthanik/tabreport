@@ -63,5 +63,6 @@ report.save(
     "listing-adverse-events.pdf",
     "listing-adverse-events.docx",
     "listing-adverse-events.rtf",
+    "listing-adverse-events.xlsx",
     "listing-adverse-events.md",
 )

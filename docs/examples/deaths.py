@@ -36,4 +36,4 @@ report = (
     .style(columns=["placebo", "drug_50", "drug_100", "Total"], width=0.9)
 )
 
-report.save("deaths.pdf", "deaths.docx", "deaths.rtf", "deaths.md")
+report.save("deaths.pdf", "deaths.docx", "deaths.rtf", "deaths.xlsx", "deaths.md")

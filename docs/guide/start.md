@@ -97,7 +97,7 @@ report = report.page(
     page_header={"left": "Shop report", "right": "Page {page} of {npages}"},
 )
 
-report.save("sales.pdf", "sales.docx", "sales.rtf")
+report.save("sales.pdf", "sales.docx", "sales.rtf", "sales.xlsx")
 ```
 
 The end of the file name decides the kind of file. `{page}` and `{npages}` are filled in

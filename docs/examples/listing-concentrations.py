@@ -66,5 +66,6 @@ report.save(
     "listing-concentrations.pdf",
     "listing-concentrations.docx",
     "listing-concentrations.rtf",
+    "listing-concentrations.xlsx",
     "listing-concentrations.md",
 )

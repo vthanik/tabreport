@@ -42,4 +42,10 @@ report = (
     .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254})
 )
 
-report.save("ae-overview.pdf", "ae-overview.docx", "ae-overview.rtf", "ae-overview.md")
+report.save(
+    "ae-overview.pdf",
+    "ae-overview.docx",
+    "ae-overview.rtf",
+    "ae-overview.xlsx",
+    "ae-overview.md",
+)

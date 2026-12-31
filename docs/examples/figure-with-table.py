@@ -49,5 +49,6 @@ report.save(
     "figure-with-table.pdf",
     "figure-with-table.docx",
     "figure-with-table.rtf",
+    "figure-with-table.xlsx",
     "figure-with-table.md",
 )

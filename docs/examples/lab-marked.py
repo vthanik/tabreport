@@ -45,4 +45,10 @@ report = (
     .groups("test", display="column")
 )
 
-report.save("lab-marked.pdf", "lab-marked.docx", "lab-marked.rtf", "lab-marked.md")
+report.save(
+    "lab-marked.pdf",
+    "lab-marked.docx",
+    "lab-marked.rtf",
+    "lab-marked.xlsx",
+    "lab-marked.md",
+)

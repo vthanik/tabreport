@@ -138,7 +138,7 @@ REFERENCE = {
 }
 """The groups of the API reference, in the order in which a report is written."""
 SAMPLES = ["demographics", "adverse_events", "vital_signs", "blood_pressure_by_sex"]
-KINDS = {"pdf": "PDF", "docx": "Word", "rtf": "RTF", "md": "Markdown"}
+KINDS = {"pdf": "PDF", "docx": "Word", "rtf": "RTF", "xlsx": "Excel", "md": "Markdown"}
 
 
 # ---- what the package makes -------------------------------------------------

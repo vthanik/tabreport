@@ -39,5 +39,9 @@ report = (
 )
 
 report.save(
-    "time-to-event.pdf", "time-to-event.docx", "time-to-event.rtf", "time-to-event.md"
+    "time-to-event.pdf",
+    "time-to-event.docx",
+    "time-to-event.rtf",
+    "time-to-event.xlsx",
+    "time-to-event.md",
 )

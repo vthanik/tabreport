@@ -1,7 +1,7 @@
 [project]
 name = "tabreport"
 version = "0.1.0.dev0"
-description = "Tables, listings and figures on report pages, as PDF, Word and RTF, from a data frame, a great_tables table or a plot."
+description = "Tables, listings and figures on report pages, as PDF, Word, RTF and Excel, from a data frame, a great_tables table or a plot."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
@@ -12,7 +12,7 @@ keywords = [
 ]
 license-files = ["LICENSE"]
 authors = [{ name = "Vignesh Thanikachalam", email = "about.vignesh@gmail.com" }]
-dependencies = ["narwhals>=2.0", "reportlab>=4.2", "markdown-it-py>=3.0"]
+dependencies = ["narwhals>=2.0", "reportlab>=4.2", "markdown-it-py>=3.0", "xlsxwriter>=3.2"]
 
 [project.urls]
 Homepage = "https://vthanik.github.io/tabreport/"
@@ -21,14 +21,13 @@ Repository = "https://github.com/vthanik/tabreport"
 [project.optional-dependencies]
 great-tables = ["great-tables>=1.3", "css-inline>=0.14", "resvg-py>=0.2"]
 png = ["pypdfium2>=4.30"]
-xlsx = ["xlsxwriter>=3.2"]
 
 [dependency-groups]
 dev = [
   "pytest", "pytest-xdist", "pytest-cov", "ruff", "mypy", "hypothesis",
   "pandas", "polars", "pyarrow", "pdfplumber", "python-docx",
   "great-tables>=1.3", "css-inline", "resvg-py", "pillow", "pypdfium2",
-  "xlsxwriter", "openpyxl",
+  "openpyxl",
   "matplotlib", "plotnine", "ipykernel", "nbclient", "nbformat",
 ]
 docs = [

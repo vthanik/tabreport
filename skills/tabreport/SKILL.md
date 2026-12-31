@@ -2,7 +2,7 @@
 name: tabreport
 description: >
   Lay out finished tables and figures on real pages in Python with tabreport, and save them as PDF, Word
-  (docx), RTF, HTML or Markdown. Use it for tables, listings and figures of a clinical study report or a
+  (docx), RTF, Excel (xlsx), HTML or Markdown. Use it for tables, listings and figures of a clinical study report or a
   journal article: titles, notes with marks, page headers with page numbers, headings that repeat on the next
   page, wide tables over several pages, several outputs in one file. Input is a pandas, Polars or PyArrow
   data frame, a great_tables table, a tabsummary table or a plot. Also use it when existing code imports
@@ -60,7 +60,7 @@ report = (
     .footnote("SD = standard deviation.")
     .page(page_header={"right": "Page {page} of {npages}"})
 )
-report.save("demographics.pdf", "demographics.docx", "demographics.rtf")
+report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demographics.xlsx")
 ```
 
 - **`columns=` chooses, orders and labels** the columns: the name in the data first, then the label. A column that
@@ -77,7 +77,7 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf")
 | A note below the table | `.footnote("Text.")` |
 | Long notes: the second line starts under the text | `.style(part="footnote", hanging=True)` |
 | The table as a picture | `.save("table-1.png")`, needs the package `pypdfium2` |
-| The table in Excel, one sheet for each report | `.save("table-1.xlsx")` or `tr.save([a, b], "all.xlsx")`, needs the package `xlsxwriter` |
+| The table in Excel, one sheet for each report | `.save("table-1.xlsx")` or `tr.save([a, b], "all.xlsx")` |
 | A note with a mark at a cell | `.footnote("Text.", rows={"stat_label": "Mean (SD)"}, columns="placebo")` |
 | N below the column labels | `.show_n({"placebo": 86}, text="(N={n})")` |
 | A heading over several columns | `.spanners({"Active": ["drug_50", "drug_100"]})` |

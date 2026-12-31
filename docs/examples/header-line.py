@@ -54,4 +54,10 @@ report = (
     .groups("variable")
 )
 
-report.save("header-line.pdf", "header-line.docx", "header-line.rtf", "header-line.md")
+report.save(
+    "header-line.pdf",
+    "header-line.docx",
+    "header-line.rtf",
+    "header-line.xlsx",
+    "header-line.md",
+)

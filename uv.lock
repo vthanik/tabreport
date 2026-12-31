@@ -3656,6 +3656,7 @@ dependencies = [
     { name = "markdown-it-py" },
     { name = "narwhals" },
     { name = "reportlab" },
+    { name = "xlsxwriter" },
 ]
 
 [package.optional-dependencies]
@@ -3666,9 +3667,6 @@ great-tables = [
 ]
 png = [
     { name = "pypdfium2" },
-]
-xlsx = [
-    { name = "xlsxwriter" },
 ]
 
 [package.dev-dependencies]
@@ -3695,7 +3693,6 @@ dev = [
     { name = "python-docx" },
     { name = "resvg-py" },
     { name = "ruff" },
-    { name = "xlsxwriter" },
 ]
 docs = [
     { name = "zensical" },
@@ -3710,9 +3707,9 @@ requires-dist = [
     { name = "pypdfium2", marker = "extra == 'png'", specifier = ">=4.30" },
     { name = "reportlab", specifier = ">=4.2" },
     { name = "resvg-py", marker = "extra == 'great-tables'", specifier = ">=0.2" },
-    { name = "xlsxwriter", marker = "extra == 'xlsx'", specifier = ">=3.2" },
+    { name = "xlsxwriter", specifier = ">=3.2" },
 ]
-provides-extras = ["great-tables", "png", "xlsx"]
+provides-extras = ["great-tables", "png"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -3738,7 +3735,6 @@ dev = [
     { name = "python-docx" },
     { name = "resvg-py" },
     { name = "ruff" },
-    { name = "xlsxwriter" },
 ]
 docs = [{ name = "zensical", specifier = ">=0.1.8" }]
 

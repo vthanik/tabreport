@@ -40,4 +40,4 @@ report = (
     .page(orientation="landscape", full_width=True)
 )
 
-report.save("listing.pdf", "listing.docx", "listing.rtf", "listing.md")
+report.save("listing.pdf", "listing.docx", "listing.rtf", "listing.xlsx", "listing.md")

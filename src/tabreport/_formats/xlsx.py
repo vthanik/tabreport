@@ -44,12 +44,8 @@ _LONG = 30
 
 def render(sheets: Sequence[Sequence[Table]]) -> bytes:
     """``sheets``: the tables that stand below each other, for each sheet."""
-    try:
-        import xlsxwriter
-    except ImportError as error:
-        raise InputError(
-            "An Excel file needs the package xlsxwriter: pip install xlsxwriter."
-        ) from error
+    import xlsxwriter
+
     out = io.BytesIO()
     book = xlsxwriter.Workbook(out, {"in_memory": True})
     # A fixed date, so that the same table gives the same file.

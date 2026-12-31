@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import io
-import sys
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -227,14 +226,6 @@ def test_too_much_for_excel_says_so() -> None:
     data = pd.DataFrame({"x": ["a" * 40_000]})
     with pytest.raises(tr.ReportError, match=r"32,767"):
         raw(tr.Report(data))
-
-
-def test_without_the_package_the_error_says_what_to_install(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setitem(sys.modules, "xlsxwriter", None)
-    with pytest.raises(tr.ReportError, match="pip install xlsxwriter"):
-        raw(tr.Report(DATA))
 
 
 def printed(cell: Any) -> str:

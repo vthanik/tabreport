@@ -70,4 +70,10 @@ report = (
     .page(orientation="landscape", font_size=8)
 )
 
-report.save("ae-severity.pdf", "ae-severity.docx", "ae-severity.rtf", "ae-severity.md")
+report.save(
+    "ae-severity.pdf",
+    "ae-severity.docx",
+    "ae-severity.rtf",
+    "ae-severity.xlsx",
+    "ae-severity.md",
+)

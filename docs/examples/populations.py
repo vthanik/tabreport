@@ -42,4 +42,10 @@ report = (
     .style(rows={"level": 0}, bold=True)
 )
 
-report.save("populations.pdf", "populations.docx", "populations.rtf", "populations.md")
+report.save(
+    "populations.pdf",
+    "populations.docx",
+    "populations.rtf",
+    "populations.xlsx",
+    "populations.md",
+)

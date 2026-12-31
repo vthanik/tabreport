@@ -70,5 +70,6 @@ report.save(
     "change-from-baseline.pdf",
     "change-from-baseline.docx",
     "change-from-baseline.rtf",
+    "change-from-baseline.xlsx",
     "change-from-baseline.md",
 )

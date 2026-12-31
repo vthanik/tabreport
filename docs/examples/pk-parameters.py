@@ -44,5 +44,9 @@ report = (
 )
 
 report.save(
-    "pk-parameters.pdf", "pk-parameters.docx", "pk-parameters.rtf", "pk-parameters.md"
+    "pk-parameters.pdf",
+    "pk-parameters.docx",
+    "pk-parameters.rtf",
+    "pk-parameters.xlsx",
+    "pk-parameters.md",
 )

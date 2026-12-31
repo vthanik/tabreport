@@ -39,4 +39,10 @@ report = (
     .style(columns=["placebo", "drug_50", "drug_100"], align="decimal")
 )
 
-report.save("disposition.pdf", "disposition.docx", "disposition.rtf", "disposition.md")
+report.save(
+    "disposition.pdf",
+    "disposition.docx",
+    "disposition.rtf",
+    "disposition.xlsx",
+    "disposition.md",
+)

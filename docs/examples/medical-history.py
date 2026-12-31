@@ -46,5 +46,6 @@ report.save(
     "medical-history.pdf",
     "medical-history.docx",
     "medical-history.rtf",
+    "medical-history.xlsx",
     "medical-history.md",
 )

@@ -19,7 +19,7 @@ figure = (
 figure
 ```
 
-Save it like a table: `figure.save("figure.pdf", "figure.docx", "figure.rtf")`.
+Save it like a table: `figure.save("figure.pdf", "figure.docx", "figure.rtf", "figure.xlsx")`.
 
 ## What you can give it
 

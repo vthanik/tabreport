@@ -53,4 +53,10 @@ report = (
     )
 )
 
-report.save("ae-subgroup.pdf", "ae-subgroup.docx", "ae-subgroup.rtf", "ae-subgroup.md")
+report.save(
+    "ae-subgroup.pdf",
+    "ae-subgroup.docx",
+    "ae-subgroup.rtf",
+    "ae-subgroup.xlsx",
+    "ae-subgroup.md",
+)

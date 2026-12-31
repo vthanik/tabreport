@@ -1,4 +1,4 @@
-"""Lay out a data frame on pages, as RTF, Word and PDF.
+"""Lay out a data frame on pages, as PDF, Word, RTF and Excel.
 
 Start with ``tr.Report(df).save("table.pdf")``.
 """

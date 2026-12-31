@@ -55,4 +55,6 @@ report = (
     .groups("param")
 )
 
-report.save("lab-shift.pdf", "lab-shift.docx", "lab-shift.rtf", "lab-shift.md")
+report.save(
+    "lab-shift.pdf", "lab-shift.docx", "lab-shift.rtf", "lab-shift.xlsx", "lab-shift.md"
+)

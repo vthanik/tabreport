@@ -31,5 +31,9 @@ report = (
 )
 
 report.save(
-    "demographics.pdf", "demographics.docx", "demographics.rtf", "demographics.md"
+    "demographics.pdf",
+    "demographics.docx",
+    "demographics.rtf",
+    "demographics.xlsx",
+    "demographics.md",
 )

@@ -29,4 +29,4 @@ report = (
     .page(empty_text="No subject had an event.")
 )
 
-report.save("no-data.pdf", "no-data.docx", "no-data.rtf", "no-data.md")
+report.save("no-data.pdf", "no-data.docx", "no-data.rtf", "no-data.xlsx", "no-data.md")

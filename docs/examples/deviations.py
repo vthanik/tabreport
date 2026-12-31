@@ -37,4 +37,10 @@ report = (
     .groups("type")
 )
 
-report.save("deviations.pdf", "deviations.docx", "deviations.rtf", "deviations.md")
+report.save(
+    "deviations.pdf",
+    "deviations.docx",
+    "deviations.rtf",
+    "deviations.xlsx",
+    "deviations.md",
+)

@@ -40,5 +40,6 @@ report.save(
     "footnotes-symbols.pdf",
     "footnotes-symbols.docx",
     "footnotes-symbols.rtf",
+    "footnotes-symbols.xlsx",
     "footnotes-symbols.md",
 )
