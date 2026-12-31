@@ -262,3 +262,10 @@ def test_stars_hang_behind_centered_values():
     stars = [em("*", "Arial"), em("***", "Arial")]
     assert room == pytest.approx(stars, abs=em(NBSP, "Arial") / 2)
     assert "2.1***" in report.frame["a"].to_list()
+
+
+def test_numbers_that_line_up_stay_on_one_line_in_a_narrow_window():
+    data = pd.DataFrame({"Event": ["Any", "Rash"], "Drug": ["19 (22.1)", "3 (3.5)"]})
+    page = tr.Report(data, row_labels="Event")._repr_html_()
+    cell = page[: page.index("19 (22.1)")].rsplit("<", 1)[1]
+    assert "white-space:pre" in cell and "pre-wrap" not in cell

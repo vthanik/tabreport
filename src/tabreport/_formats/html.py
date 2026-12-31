@@ -325,7 +325,9 @@ def _cell(cell: Cell, row: Row, table: Table, tag: str, short: bool) -> str:
         spans += f' scope="{"colgroup" if cell.columns > 1 else "col"}"'
     text = _text(cell.text, own)
     if cell.room and own.align == "center" and cell.plain.strip():
+        # Numbers that line up stay on one line, however narrow the window.
         room = f"display:inline-block;min-width:{cell.room:g}ch;text-align:left"
+        room += ";white-space:pre"
         text = f'<span style="{room}">{text}</span>'
     if short and cell.rows == 1 and own.border_bottom:
         # As wide as the room for the text, so that it touches no line beside it.
