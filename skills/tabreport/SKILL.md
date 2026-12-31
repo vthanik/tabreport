@@ -88,6 +88,7 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf")
 | One table for each value of a column | `.split_by("sex", label="Sex: {sex}")` |
 | The look of a journal article | `.pipe(tr.journal)`, and `.page(footnote_place="table")` for the notes directly below the table |
 | A plot with titles and notes | `tr.figure(plot).title(...)` |
+| Two plots as one figure, with A and B | `tr.figure(ts.plot.combine([[a, b]], letters=True))`, from `tabsummary` |
 | A figure and a table on one page | `tr.one_page([figure, table])` |
 | Several outputs in one file | `tr.save([first, second], "all.pdf")`, with one count of the pages |
 | A table in an existing Word file | `.to_docx(document, at="[Table 1]")` |
