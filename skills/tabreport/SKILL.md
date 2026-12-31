@@ -3,7 +3,7 @@ name: tabreport
 description: >
   Lay out finished tables and figures on real pages in Python with tabreport, and save them as PDF, Word
   (docx), RTF, Excel (xlsx), HTML or Markdown. Use it for tables, listings and figures of a clinical study report or a
-  journal article: titles, notes with marks, page headers with page numbers, headings that repeat on the next
+  journal article: titles, footnotes with marks, page headers with page numbers, headings that repeat on the next
   page, wide tables over several pages, several outputs in one file. Input is a pandas, Polars or PyArrow
   data frame, a great_tables table, a tabsummary table or a plot. Also use it when existing code imports
   tabreport. It does not calculate: for counts, means and tests use the tabsummary skill first.
@@ -17,8 +17,8 @@ compatibility: Python 3.11 or later
 calculate and does not sort. Files need no Word, LaTeX or browser.
 
 The package is new. Do not guess a parameter from another library: look it up in this skill, or run
-`python -c "import tabreport as tr; help(tr.Report.page)"`. The website has examples of each one:
-<https://vthanik.github.io/tabreport/reference/page.html>, with the name of the method in the address.
+`python -c "import tabreport as tr; help(tr.Report.cells)"`. The website has examples of each one:
+<https://vthanik.github.io/tabreport/reference/cells.html>, with the name of the method in the address.
 
 ## Install
 
@@ -30,8 +30,8 @@ pip install git+https://github.com/vthanik/tabreport pandas
 
 ## Workflow
 
-1. **Get the numbers first.** From `tabsummary` (`tr.Report(table)` takes its table as it is), or from a data
-   frame with the final text in its cells.
+1. **Get the numbers first.** From `tabsummary`, whose tables have the same steps and a `.save()` of their own, or from
+   a data frame with the final text in its cells.
 2. **Sort the data frame** on the numbers, not on the printed text: as text, `9 (10.5)` comes after `10 (11.6)`.
 3. **Build the report in one chain** and print it: `print(report)` shows the table as text.
 4. **Save it, and look at a page of the PDF** if you can read pictures: page breaks and widths are only there.
@@ -44,81 +44,86 @@ import tabreport as tr
 demo = tr.data.demographics()  # an example data frame of the package
 
 report = (
-    tr.Report(
-        demo,
-        columns={
-            "stat_label": "Statistic",
-            "placebo": "Placebo",
-            "drug_50": "Drug 50",
-            "drug_100": "Drug 100",
-        },
-    )
+    tr.Report(demo, row_labels="stat_label", sections="variable")
     .title("Table 14.1.1", "Demographics", "Safety population")
-    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
-    .spanners({"Active drug": ["drug_50", "drug_100"]})
-    .groups("variable")
-    .footnote("SD = standard deviation.")
-    .page(page_header={"right": "Page {page} of {npages}"})
+    .column_headings(
+        {
+            "placebo": "Placebo",
+            "Active drug": {"drug_50": "Drug 50", "drug_100": "Drug 100"},
+        },
+        n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72},
+    )
+    .add_footnote({"SD": "standard deviation"})
+    .page_header(right="Page {page} of {pages}")
 )
 report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demographics.xlsx")
 ```
 
-- **`columns=` chooses, orders and labels** the columns: the name in the data first, then the label. A column that
-  is not named is left out. `\n` starts a new line in a label.
+- **`tr.Report()` says what the columns are for**: `row_labels=` names the rows, `indent=` holds 0, 1, 2 for the indent,
+  `sections=` stand as headings above their rows, `pages=` start a new page for each value.
+- **The first dictionary of `.column_headings()` chooses, orders and names** the other columns. A column that is not
+  named is left out. A dictionary inside is a heading over several columns. `\n` starts a new line.
 - **Every step gives a new report.** `report.title("...")` alone changes nothing: write
   `report = report.title("...")`.
 - The ending of the file name decides the format.
 
-## Which method
+## Which step
 
 | The user wants | Write |
 |---|---|
 | Titles, one text for each line | `.title("Table 1", "Subtitle")` |
-| A note below the table | `.footnote("Text.")` |
-| Long notes: the second line starts under the text | `.style(part="footnote", hanging=True)` |
-| The table as a picture | `.save("table-1.png")`, needs the package `pypdfium2` |
-| The table in Excel, one sheet for each report | `.save("table-1.xlsx")` or `tr.save([a, b], "all.xlsx")` |
-| A note with a mark at a cell | `.footnote("Text.", rows={"stat_label": "Mean (SD)"}, columns="placebo")` |
-| N below the column labels | `.show_n({"placebo": 86}, text="(N={n})")` |
-| A heading over several columns | `.spanners({"Active": ["drug_50", "drug_100"]})` |
-| Rows below a heading | `.groups("variable")` |
-| An indent from a column with a number | `.style(columns="term", indent_by="indent_level")` |
-| Bold, color, border, number format | `.style(rows={"row_type": "soc"}, bold=True)`, `.style(columns="price", format=",.2f")` |
-| Paper, margins, font, page breaks, lines | `.page(...)`, see `references/pages.md` |
-| One table for each value of a column | `.split_by("sex", label="Sex: {sex}")` |
-| The same line on a table made for one value | `.section("Sex: Female")` |
-| The look of a journal article | `.pipe(tr.journal)`, and `.page(footnote_place="table")` for the notes directly below the table |
-| A plot with titles and notes | `tr.figure(plot).title(...)` |
-| Two plots as one figure, with A and B | `tr.figure(ts.plot.combine([[a, b]], letters=True))`, from `tabsummary` |
+| A footnote | `.add_footnote("Text.")` |
+| A footnote with a mark at a cell | `.add_footnote("Text.", rows="Mean (SD)", columns="Placebo")` |
+| Abbreviations in one line | `.add_footnote({"SD": "standard deviation"})` |
+| N below the headings | `n={"Placebo": 86}` in `.column_headings()`, or `n=safety`, the subject data of `tabsummary` |
+| N for each page | `n={("F", "Placebo"): 53}`, the value of the page first |
+| Other words around N, or none | `n_text="N={n}"`, `n=False` |
+| A heading above the row labels | `.row_labels("Statistic")` |
+| Names of the sections in a column of their own | `.section_headings("column")` |
+| Bold, color or other text in some cells | `.cells(rows={"row_type": "soc"}, bold=True)`, `.cells(when="missing", text="NE")` |
+| Color by the number in the cell | `.cells(columns=["week_8"], when=">=160", color="firebrick")` |
+| Decimals | `.precision(".2f", columns="mean")`, `.precision(".1f", rows={"PARAMCD": "K"})` |
+| Hide a row or a column | `.cells(rows="Other", visible=False)` |
+| A line | `.borders("below headings", linewidth=1)`, `.borders("above", rows="Total")` |
+| No empty lines, or other ones | `.blank_lines(visible=False)`, `.blank_lines(after="PARAM")` |
+| Other words than the package prints | `.texts({"(continued)": "(cont.)", "No data": "No events"})` |
+| Paper, margins, size of the text, width | `.page(orientation="portrait", fontsize=8, width="100%")` |
+| Lines at the edge of the paper | `.page_header(left=, center=, right=)`, `.page_footer(...)` |
+| Page breaks | `.page_breaks(keep_together=True)`, see `references/pages.md` |
+| The look of a journal article | `.theme("journal")` |
+| The font, or one look for all tables | `.theme(tr.Theme().font("Arial", fontsize=9))` |
+| A plot with titles and footnotes | `tr.Report(plot).title(...)`, with `width=` or `height=` if needed |
 | A figure and a table on one page | `tr.one_page([figure, table])` |
-| Several outputs in one file | `tr.save([first, second], "all.pdf")`, with one count of the pages |
-| A table in an existing Word file | `.to_docx(document, at="[Table 1]")` |
+| Several outputs in one file | `tr.Report([first, second]).save("all.pdf")`, with one count of the pages |
+| One file for each value of a page column | `.save("ae_{SEX}.docx")` |
+| The printed values for checking | `.save("t.docx", data=True)`, or `.frame` |
 
 ## Choose rows and columns
 
-`rows=` in `.style()` and `.footnote()` takes a dictionary, `{"stat_label": "n"}` or `{"variable": ["age", "sex"]}`,
-or a function of the data frame, `lambda df: df["units"] < 100`. A comparison that was calculated before,
-`demo["stat_label"] == "n"`, is an error.
+`rows=` takes the printed text of a row, `"Mean (SD)"`, or a dictionary with conditions on any column of the data, printed
+or not: `{"SEX": "F"}`, `{"SEX": ["F", "U"]}`, `{"day": ">=2"}`, `{"race": None}` for missing. Not a function and not a
+comparison that was calculated before.
 
-`columns=` takes a name of the data or a list of names, not the printed label.
+`columns=` takes the name of a column or its printed heading, or a list of them. `when=` looks at the number in each
+cell itself.
 
 ## Common mistakes
 
 | Mistake | Correct |
 |---|---|
 | Grouped pandas data with the names in the index | `data.reset_index()` first |
-| `{` in a title or note | Write it twice: `{{` |
+| `{` in a title or footnote | Write it twice: `{{` |
 | A title with one text and `\n` for all lines | One text for each line: `.title("Table 1", "Subtitle")` |
-| `rows=` matches no row (a warning) | Print the values of the column. `Mean(SD)` is not `Mean (SD)` |
-| `(continued)` is missing in Word or RTF | Add `rows_per_page=`: without it, Word breaks the pages |
-| The table is wider than the page (a warning) | See the end of `references/pages.md` |
-| Styling a `great_tables` table with `.style()` | Style it in `great_tables`, before `tr.Report(gt_table)` |
+| `when=">=20"` on cells such as `17 (17.7)` | Keep the number in a column of its own: `rows={"percent": ">=20"}` |
+| `(continued)` is missing in Word or RTF | It is only in a PDF. Word breaks the pages itself |
+| `.page(font="Arial")` | The font belongs to the theme: `.theme(tr.Theme().font("Arial"))` |
+| Styling a `great_tables` table with `.cells()` | Style it in `great_tables`, before `tr.Report(gt_table)` |
 
-An error names the parameter and what to write instead.
+An error names the word that is wrong and shows what to write instead.
 
 ## References
 
 | File | Read it for |
 |---|---|
-| `references/pages.md` | Paper, fonts, page breaks, repeated headings and columns, page headers |
+| `references/pages.md` | Paper, fonts, page breaks, wide tables, one table for each value |
 | <https://vthanik.github.io/tabreport/examples/index.html> | Finished tables, listings and figures with their programs |
