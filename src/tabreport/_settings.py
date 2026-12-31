@@ -117,6 +117,8 @@ class Settings:
     """``True``: between all groups. Names: only between the groups of these columns."""
     spanners: tuple[Spanner, ...] = ()
     split: Split | None = None
+    section: str | None = None
+    """The section line of a table that is one section."""
     styles: tuple[Style, ...] = ()
     page: Page = field(default_factory=Page)
     basic_fonts: bool = False

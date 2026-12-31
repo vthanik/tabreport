@@ -9,7 +9,7 @@ of them.
 |---|---|---|
 | Page header | Lines at the top edge of the paper, on every page | [`.page()`](pages.md) |
 | Title | One or more lines above the table | [`.title()`](notes.md) |
-| Section | The value this page is about. Each value starts a new page | [`.split_by()`](groups.md) |
+| Section | The value this page is about. Each value starts a new page | [`.split_by()`](groups.md), or [`.section()`](../reference/section.md) for one table |
 | Spanner | A heading over several columns | [`.spanners()`](headings.md) |
 | Column label | The name of a column, as the reader sees it | [`columns=`](columns.md) |
 | Number of subjects | How many people are in this column | [`.show_n()`](notes.md) |

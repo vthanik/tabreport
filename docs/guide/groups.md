@@ -179,3 +179,6 @@ bp = tr.data.blood_pressure_by_sex().query("visit == 'Baseline' and paramcd == '
 
 `note=` prints a line below each section. Like the label, it can name columns of your data. If you
 have a column `comment`, for example, write `note="{comment}"`.
+
+If you make one table for each value yourself, no column says which value it is. Then
+[`.section("Sex: Female")`](../reference/section.md) prints the same line.

@@ -86,6 +86,7 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demogr
 | Bold, color, border, number format | `.style(rows={"row_type": "soc"}, bold=True)`, `.style(columns="price", format=",.2f")` |
 | Paper, margins, font, page breaks, lines | `.page(...)`, see `references/pages.md` |
 | One table for each value of a column | `.split_by("sex", label="Sex: {sex}")` |
+| The same line on a table made for one value | `.section("Sex: Female")` |
 | The look of a journal article | `.pipe(tr.journal)`, and `.page(footnote_place="table")` for the notes directly below the table |
 | A plot with titles and notes | `tr.figure(plot).title(...)` |
 | Two plots as one figure, with A and B | `tr.figure(ts.plot.combine([[a, b]], letters=True))`, from `tabsummary` |

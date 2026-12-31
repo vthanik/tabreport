@@ -113,7 +113,8 @@ def _places(
     else:
         for number, (start, stop) in enumerate(body.sections):
             if note.part == "section":
-                if says.split and start < stop and _hit(note, body.order[start]):
+                named = says.split or says.section
+                if named and start < stop and _hit(note, body.order[start]):
                     yield (2, number), ("section", number)
                 continue
             for i in range(start, stop):

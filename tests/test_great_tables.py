@@ -357,6 +357,7 @@ STEPS = {
     "style()": lambda t: tr.Report(t).style(columns="units", bold=True),
     "spanners()": lambda t: tr.Report(t).spanners({"A": ["units"]}),
     "split_by()": lambda t: tr.Report(t).split_by("area"),
+    "section()": lambda t: tr.Report(t).section("Area: North"),
     "footnote() with a place": lambda t: tr.Report(t).footnote("a", columns="units"),
     "page(stripe=)": lambda t: tr.Report(t).page(stripe="gray"),
 }

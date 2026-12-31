@@ -365,7 +365,8 @@ def _sections(data: Frame, says: Settings) -> tuple[list[int], list[_Section]]:
     """The order of the rows, and where each section starts and stops."""
     split = says.split
     if split is None or not data.height:
-        return list(range(data.height)), [_Section(0, data.height)]
+        heading = line(says.section, "section()") if says.section else ()
+        return list(range(data.height)), [_Section(0, data.height, heading=heading)]
     found: dict[Any, list[int]] = {}
     for i, value in enumerate(data.columns[split.column]):
         found.setdefault(value, []).append(i)

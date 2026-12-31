@@ -2,6 +2,7 @@
 
 ## See also
 
+- [`Report.section`](section.md) prints the same line for a table that you made for one value.
 - [`Report.groups`](groups.md) keeps the groups on the same page.
 - [`Report.page`](page.md) sets the paper and other page breaks.
 - [One page for each value](../guide/groups.md#one-page-for-each-value) in the guide.

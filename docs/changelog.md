@@ -4,6 +4,9 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **`.section("Sex: Female")` prints the line of a section** for a table that you made for one value. It stands where
+  `.split_by()` prints it: at the left, with a blank line above and below. `.split_by()` needs the column in the data, which
+  a table of `tabsummary` no longer has.
 - **Excel is a file like the others.** `.save("table-1.xlsx")` works without installing another package, and each example
   has an Excel file to download.
 - **Arial in a PDF is always the right Arial.** When your program had registered another version of the font with

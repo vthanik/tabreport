@@ -157,6 +157,35 @@ def body(table):
     return [[plain(c.plain) for c in row.cells] for row in table.body]
 
 
+def test_a_section_line_of_a_table_without_sections():
+    """The same line as `split_by()` prints: at the left, bold, with room around it."""
+    data = pd.DataFrame({"s": ["F"], "x": ["1"]})
+    base = tr.Report(data, columns=["x"]).title("T")
+    (split,) = tables_of(base.split_by("s", label="Sex: {s}"))
+    (line,) = tables_of(base.section("Sex: F"))
+    assert line == split
+    # A second call replaces the first, and None removes the line.
+    assert tables_of(base.section("no").section("Sex: F")) == (split,)
+    assert tables_of(base.section("Sex: F").section(None)) == tables_of(base)
+    # A line is text: two curly brackets print one, and a pattern works.
+    (table,) = tables_of(base.section(tr.markdown("*n* {{x}}")))
+    assert header(table, "section") == [[("n {x}", 1)]]
+
+
+def test_a_section_line_with_a_note_and_a_look():
+    report = small().section("Women").footnote("Not pregnant.", part="section")
+    report = report.style(part="section", align="center")
+    (table,) = tables_of(report)
+    (cell,) = table.header[0].cells
+    assert (plain(cell.plain), cell.look.align) == ("Womena", "center")
+    assert "Not pregnant." in "".join(piece.text for piece in table.notes[0].text)
+
+
+def test_a_section_line_of_a_table_without_rows():
+    (table,) = tables_of(tr.Report(pd.DataFrame({"x": []})).section("Women"))
+    assert header(table, "section") == [[("Women", 1)]]
+
+
 @pytest.mark.parametrize("frame", [pd.DataFrame, pl.DataFrame])
 def test_sections_come_as_in_the_data(frame):
     report = tr.Report(frame(SITES), columns=["x", "n"]).split_by("site")
@@ -239,6 +268,11 @@ def test_no_rows_and_no_split():
         (lambda r: r.split_by("site", label="{x}"), "{x} has several values"),
         (lambda r: r.split_by("site", show_n={"s3": {}}), "'s3', which is not in"),
         (lambda r: r.split_by("site", show_n={"s1": {"y": 1}}), "'y'"),
+        (lambda r: r.split_by("site").section("A"), "Write the text in label="),
+        (lambda r: r.section("A").split_by("site"), "Write the text in label="),
+        (lambda r: r.section(""), "needs a text"),
+        (lambda r: r.section(1), "takes lines of text"),
+        (lambda r: r.section("{site}"), "{site}"),
         (lambda r: r.split_by("site").groups("site"), "both groups"),
         (lambda r: r.groups("site").split_by("site"), "both groups"),
     ],

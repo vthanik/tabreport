@@ -123,7 +123,7 @@ REFERENCE = {
     "pages": (
         "Pages",
         "Set the paper, the page breaks, and how much a screen displays.",
-        "page split_by view",
+        "page split_by section view",
     ),
     "saving": (
         "Save and check",

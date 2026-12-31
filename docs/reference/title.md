@@ -2,6 +2,7 @@
 
 ## See also
 
+- [`Report.section`](section.md) prints a line at the left, between the title and the table.
 - [`Report.footnote`](footnote.md) adds text below the table.
 - [`markdown`](markdown.md) formats text as bold, italic or superscript.
 

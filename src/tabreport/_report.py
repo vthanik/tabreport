@@ -308,6 +308,11 @@ class Report:
                 f"{step}: column {says.split.column!r} cannot be used in both groups() "
                 "and split_by()."
             )
+        if says.split and says.section:
+            raise InputError(
+                f"{step}: split_by() prints a line above each section already. Write "
+                "the text in label= of split_by(), and leave section() out."
+            )
         if not says.shown:
             raise InputError(f"{step}: no other column is left to print.")
         return self
@@ -1319,8 +1324,9 @@ class Report:
         if self._made and column not in self._data.names:
             raise InputError(
                 f"split_by(): this table is already made and has no column {column!r}. "
-                f"Make one table for each value of {column!r}, and save them in one "
-                'file: tr.save([first, second], "all.pdf"). Each starts on a new page.'
+                f"Make one table for each value of {column!r}, print the value with "
+                '.section("..."), and save the tables in one file: '
+                'tr.save([first, second], "all.pdf"). Each starts on a new page.'
             )
         self._data.check(column, "split_by()")
         if label is None:
@@ -1347,6 +1353,48 @@ class Report:
                     raise InputError(f"split_by(): column {name!r} is not shown.")
         new = self._with(split=Split(column, label, counts, note))
         return new._checked("split_by()")
+
+    def section(self, text: str | None) -> Report:
+        """Print a line between title and table that says what the table is about.
+
+        It is the line that ``split_by()`` prints above each section, for a table that
+        holds one section only. Use it when you make one table for each treatment or
+        each sex and save them in one file. A second call replaces the first.
+
+        Args:
+            text: The line, for example ``"Sex: Female"``. Write ``{{`` to print a curly
+                bracket. ``None`` removes the line.
+
+        Returns:
+            A new report with this line.
+
+        Raises:
+            ReportError: If the text is empty or not a string, or if the report has
+                sections of ``split_by()``.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import tabreport as tr
+            >>> women = pd.DataFrame(
+            ...     {"stat": ["Mean (SD)", "Median"], "drug": ["63.3 (9.1)", "64.0"]}
+            ... )
+            >>> tr.Report(women).title("Age by sex").section("Sex: Female")
+                 Age by sex
+            Sex: Female
+            ─────────────────────
+            stat       drug
+            ─────────────────────
+            Mean (SD)  63.3 (9.1)
+            Median     64.0
+            ─────────────────────
+        """
+        self._need_frame("section()")
+        if text is not None:
+            _lines((text,), "section()")
+            if not text.strip():
+                raise InputError("section() needs a text. None removes the line.")
+            line(text, "section()")
+        return self._with(section=text)._checked("section()")
 
     def view(self, *, rows: int | Literal["all"]) -> Report:
         """Set how many rows are displayed at a time in a notebook or terminal.
