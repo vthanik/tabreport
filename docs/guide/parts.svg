@@ -22,45 +22,45 @@
   <rect class="pill" x="534" y="2" width="103" height="26" rx="6"/>
   <text x="585.5" y="20" class="name" text-anchor="middle">Page header</text>
   </g>
-  <text x="704" y="20" class="step">.page(page_header=...)</text>
+  <text x="704" y="20" class="step">.page_header()</text>
   <text x="12" y="20">Study ABC-123</text>
   <text x="482" y="20" text-anchor="end">Page 1 of 2</text>
 
   <g class="words">
   <rect class="wash" x="6" y="48" width="488" height="54" rx="4"/>
   <path class="to" d="M494 75H534"/><circle class="dot" cx="494" cy="75" r="4"/>
-  <rect class="pill" x="534" y="62" width="56" height="26" rx="6"/>
-  <text x="562" y="80" class="name" text-anchor="middle">Title</text>
+  <rect class="pill" x="534" y="62" width="55" height="26" rx="6"/>
+  <text x="561.5" y="80" class="name" text-anchor="middle">Title</text>
   </g>
-  <text x="704" y="80" class="step">.title(...)</text>
+  <text x="704" y="80" class="step">.title()</text>
   <text x="250.0" y="70" class="b" text-anchor="middle">Table 14.3.7</text>
   <text x="250.0" y="91" class="b" text-anchor="middle">Systolic Blood Pressure (mmHg)</text>
 
   <g class="words">
   <rect class="wash" x="6" y="120" width="488" height="30" rx="4"/>
   <path class="to" d="M494 135H534"/><circle class="dot" cx="494" cy="135" r="4"/>
-  <rect class="pill" x="534" y="122" width="71" height="26" rx="6"/>
-  <text x="569.5" y="140" class="name" text-anchor="middle">Section</text>
+  <rect class="pill" x="534" y="122" width="95" height="26" rx="6"/>
+  <text x="581.5" y="140" class="name" text-anchor="middle">Page label</text>
   </g>
-  <text x="704" y="140" class="step">.split_by(&quot;sex&quot;)</text>
+  <text x="704" y="140" class="step">pages=&quot;sex&quot;</text>
   <text x="12" y="140" class="b">Sex: F</text>
 
   <g class="heads">
   <rect class="wash" x="6" y="164" width="488" height="30" rx="4"/>
   <path class="to" d="M494 179H534"/><circle class="dot" cx="494" cy="179" r="4"/>
-  <rect class="pill" x="534" y="166" width="71" height="26" rx="6"/>
-  <text x="569.5" y="184" class="name" text-anchor="middle">Spanner</text>
+  <rect class="pill" x="534" y="166" width="164" height="26" rx="6"/>
+  <text x="616" y="184" class="name" text-anchor="middle">Heading over columns</text>
   </g>
-  <text x="704" y="184" class="step">.spanners({...})</text>
+  <text x="704" y="184" class="step">.column_headings()</text>
   <text x="381.0" y="184" class="b" text-anchor="middle">Active drug</text>
 
   <g class="heads">
   <rect class="wash" x="6" y="198" width="488" height="28" rx="4"/>
   <path class="to" d="M494 212H534"/><circle class="dot" cx="494" cy="212" r="4"/>
-  <rect class="pill" x="534" y="199" width="111" height="26" rx="6"/>
-  <text x="589.5" y="217" class="name" text-anchor="middle">Column label</text>
+  <rect class="pill" x="534" y="199" width="127" height="26" rx="6"/>
+  <text x="597.5" y="217" class="name" text-anchor="middle">Column heading</text>
   </g>
-  <text x="704" y="217" class="step">columns={...}</text>
+  <text x="704" y="217" class="step">.column_headings()</text>
   <text x="12" y="217" class="b">Statistic</text>
   <text x="216" y="217" class="b" text-anchor="middle">Placebo</text>
   <text x="326" y="217" class="b" text-anchor="middle">50 mg</text>
@@ -69,30 +69,30 @@
   <g class="heads">
   <rect class="wash" x="6" y="230" width="488" height="28" rx="4"/>
   <path class="to" d="M494 244H534"/><circle class="dot" cx="494" cy="244" r="4"/>
-  <rect class="pill" x="534" y="231" width="158" height="26" rx="6"/>
-  <text x="613" y="249" class="name" text-anchor="middle">Number of subjects</text>
+  <rect class="pill" x="534" y="231" width="159" height="26" rx="6"/>
+  <text x="613.5" y="249" class="name" text-anchor="middle">Number of subjects</text>
   </g>
-  <text x="704" y="249" class="step">.show_n({...})</text>
-  <text x="216" y="249" class="b" text-anchor="middle">N=53</text>
-  <text x="326" y="249" class="b" text-anchor="middle">N=55</text>
-  <text x="436" y="249" class="b" text-anchor="middle">N=35</text>
+  <text x="704" y="249" class="step">.column_headings(n=)</text>
+  <text x="216" y="249" class="b" text-anchor="middle">(N=53)</text>
+  <text x="326" y="249" class="b" text-anchor="middle">(N=55)</text>
+  <text x="436" y="249" class="b" text-anchor="middle">(N=35)</text>
 
   <g class="data">
   <rect class="wash" x="6" y="272" width="488" height="28" rx="4"/>
   <path class="to" d="M494 286H534"/><circle class="dot" cx="494" cy="286" r="4"/>
-  <rect class="pill" x="534" y="273" width="119" height="26" rx="6"/>
-  <text x="593.5" y="291" class="name" text-anchor="middle">Group heading</text>
+  <rect class="pill" x="534" y="273" width="135" height="26" rx="6"/>
+  <text x="601.5" y="291" class="name" text-anchor="middle">Section heading</text>
   </g>
-  <text x="704" y="291" class="step">.groups(&quot;visit&quot;)</text>
+  <text x="704" y="291" class="step">sections=&quot;visit&quot;</text>
   <text x="12" y="291" class="b">Baseline</text>
 
   <g class="data">
   <rect class="wash" x="6" y="304" width="488" height="92" rx="4"/>
   <path class="to" d="M494 350H534"/><circle class="dot" cx="494" cy="350" r="4"/>
-  <rect class="pill" x="534" y="337" width="56" height="26" rx="6"/>
-  <text x="562" y="355" class="name" text-anchor="middle">Cells</text>
+  <rect class="pill" x="534" y="337" width="55" height="26" rx="6"/>
+  <text x="561.5" y="355" class="name" text-anchor="middle">Cells</text>
   </g>
-  <text x="704" y="355" class="step">.style(...)</text>
+  <text x="704" y="355" class="step">.cells()</text>
   <text x="32" y="323">n</text>
   <text x="164" y="323">    52</text>
   <text x="274" y="323">    55</text>
@@ -122,10 +122,10 @@
   <g class="words">
   <rect class="wash" x="6" y="486" width="488" height="30" rx="4"/>
   <path class="to" d="M494 501H534"/><circle class="dot" cx="494" cy="501" r="4"/>
-  <rect class="pill" x="534" y="488" width="48" height="26" rx="6"/>
-  <text x="558" y="506" class="name" text-anchor="middle">Note</text>
+  <rect class="pill" x="534" y="488" width="79" height="26" rx="6"/>
+  <text x="573.5" y="506" class="name" text-anchor="middle">Footnote</text>
   </g>
-  <text x="704" y="506" class="step">.footnote(...)</text>
+  <text x="704" y="506" class="step">.add_footnote()</text>
   <text x="12" y="506">SD = standard deviation.</text>
 
   <g class="page">
@@ -134,7 +134,7 @@
   <rect class="pill" x="534" y="536" width="103" height="26" rx="6"/>
   <text x="585.5" y="554" class="name" text-anchor="middle">Page footer</text>
   </g>
-  <text x="704" y="554" class="step">.page(page_footer=...)</text>
+  <text x="704" y="554" class="step">.page_footer()</text>
   <text x="12" y="554">Draft</text>
 
   <path class="rule" d="M6 159H494"/>

@@ -1,36 +1,88 @@
-# Headings over columns
+# Headings and numbers of subjects
 
-A heading over several columns is called a spanner here.
+`.column_headings()` names the columns. A heading over several columns is a dictionary inside the dictionary.
 
 ```python
 import tabreport as tr
 
 demo = tr.data.demographics().head(5)
-columns = {
-    "stat_label": "Statistic",
-    "placebo": "Placebo",
-    "drug_50": "50 mg",
-    "drug_100": "100 mg",
-}
 
-tr.Report(demo, columns=columns).spanners({"Active drug": ["drug_50", "drug_100"]})
+report = tr.Report(demo, row_labels="stat_label").column_headings(
+    {
+        "placebo": "Placebo",
+        "Active drug": {"drug_50": "50 mg", "drug_100": "100 mg"},
+    }
+)
+report
 ```
 
-## Two levels
+A dictionary inside that one makes a third level.
 
-Put a dictionary inside the list:
+## The number of subjects
+
+`n=` prints the number of subjects below each heading. Write the headings as they are printed:
 
 ```python
-(
-    tr.Report(demo, columns=columns).spanners(
-        {"Treatment": ["placebo", {"Active drug": ["drug_50", "drug_100"]}]}
-    )
+report.column_headings(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})
+```
+
+If a heading stands over several columns, it gets the number, and the columns below it do not have to:
+
+```python
+events = tr.data.adverse_events().head(5).assign(pn=["26", "22", "8", "5", "3"])
+
+tr.Report(events, row_labels="term").column_headings(
+    {"Placebo": {"pn": "Subjects", "placebo": "n (%)"}, "Drug 50": {"drug_50": "n (%)"}},
+    n={"Placebo": 86, "Drug 50": 96},
 )
 ```
 
+### Let the package count
+
+With [`tabsummary`](https://github.com/vthanik/tabsummary) you write down once who is counted, and nobody types a number:
+
+```{.python .skip}
+import tabsummary as ts
+
+safety = ts.subject_data(adsl, id="USUBJID", by="TRT01A", where={"SAFFL": "Y"})
+
+tr.Report(data, row_labels="stat", pages="SEX").column_headings(
+    {"placebo": "Placebo", "drug_50": "Drug 50"}, n=safety
+)
+```
+
+The numbers are counted again for each page, here for women and for men.
+
+### All the ways
+
+| You have | You write |
+|---|---|
+| Subject data of `tabsummary` | `n=safety` |
+| The numbers | `n={"Placebo": 86, "Drug 50": 96}` |
+| The numbers for each page | `n={("F", "Placebo"): 53, ("M", "Placebo"): 33}`, the value of the page first |
+| The same number on every page | `n={("all", "Placebo"): 86}` |
+| Your own count in pandas or Polars | `n=adsl.groupby("TRT01A").size()` |
+| No number | `n=False` |
+
+`n_text=` changes the words around the number. Without it, you get `(N=86)`:
+
+```python
+report.column_headings(
+    n={"Placebo": 86, "50 mg": 96, "100 mg": 72}, n_text="{n} subjects"
+)
+```
+
+A heading without a number is an error, and so is a number whose heading does not exist. Nothing is left out in
+silence.
+
+!!! warning "What no program can see"
+
+    If your data frame was calculated with one group of subjects and `n=` counts another one, the number above the
+    table is wrong. Take both from the same subject data.
+
 ## Two studies side by side
 
-The same label can stand under two headings.
+The same label can stand under two headings. A look for one heading names it in `columns=`:
 
 ```python
 import pandas as pd
@@ -46,21 +98,21 @@ age = pd.DataFrame(
 )
 
 (
-    tr.Report(
-        age,
-        columns={
-            "stat": "",
-            "a1": "Active",
-            "p1": "Placebo",
-            "a2": "Active",
-            "p2": "Placebo",
-        },
+    tr.Report(age, row_labels="stat")
+    .column_headings(
+        {
+            "Study 1": {"a1": "Active", "p1": "Placebo"},
+            "Study 2": {"a2": "Active", "p2": "Placebo"},
+        }
     )
-    .spanners({"Study 1": ["a1", "p1"], "Study 2": ["a2", "p2"]})
-    .show_n({"a1": 72, "p1": 86, "a2": 70, "p2": 84})
-    .style(spanner="Study 1", color="seagreen")
+    .column_headings(columns="Study 1", color="seagreen")
 )
 ```
 
-`spanner=` in [`.style()`](../reference/style.md) and
-[`.footnote()`](../reference/footnote.md) names a heading by its text.
+## The heading above the row labels
+
+`.row_labels("Statistic")` sets it. Without it, the place stays empty.
+
+```python
+report.row_labels("Statistic")
+```

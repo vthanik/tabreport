@@ -1,19 +1,19 @@
 # Groups of rows
 
-Clinical tables come in blocks: a test, then a visit, then the numbers. `display=` says how the
-names of the blocks print:
+Clinical tables come in blocks: a test, then a visit, then the numbers. There are three ways to print the names of
+the blocks:
 
-| `display=` | What you see |
+| You write | What you see |
 |---|---|
-| `"row"` | A heading above each group. This is the default |
-| `"column"` | The names stay in columns, and each one is printed once |
-| `"repeat"` | The names stay in columns, and every row has them |
+| `sections="visit"` | A heading above the rows of each visit |
+| `sections="visit"` and `.section_headings("column")` | The visit stands in a column of its own, printed once |
+| `indent="level"` | The names are rows of the table, and the rows below them are indented |
 
-Adverse events with a class and its terms in one column are a [fourth way](#levels-in-one-column).
+The rows must already be in order: tabreport does not sort.
 
-## A heading above each group
+## A heading above each block
 
-Name the column that holds the groups. The rows must already be in order.
+`sections=` names the column that holds the blocks.
 
 ```python
 import tabreport as tr
@@ -21,36 +21,35 @@ import tabreport as tr
 demo = tr.data.demographics()
 arms = {"placebo": "Placebo", "drug_50": "Drug 50"}
 
-tr.Report(demo, columns={"stat_label": "Statistic", **arms}).groups("variable")
+tr.Report(demo, row_labels="stat_label", sections="variable").column_headings(arms)
 ```
 
 The rows below a heading are indented, and there is
-[an empty line](#add-a-blank-line) between two groups. With two columns, the first one is the outer group:
+[an empty line](#empty-lines) between two sections. With two columns, the first one is the outer section:
 
 ```python
 vitals = tr.data.vital_signs().query("visit in ['Baseline', 'Week 8']").head(8)
 
-tr.Report(vitals, columns={"stat_label": "Statistic", **arms}).groups("param", "visit")
+report = tr.Report(vitals, row_labels="stat_label", sections=["param", "visit"])
+report.column_headings(arms)
 ```
 
 ## Each name printed once
 
-The same table as a listing. The test and the visit keep their own columns, so name them in
-`columns=` too:
+`.section_headings("column")` puts the names in columns. Here only the visit has a column, and the test keeps its
+heading:
 
 ```python
-names = {"param": "Parameter", "visit": "Visit", "stat_label": "Statistic"}
-
-tr.Report(vitals, columns={**names, **arms}).groups("param", "visit", display="column")
+report.section_headings({"param": "row", "visit": "column"}).row_labels(
+    "Statistic"
+).column_headings({"visit": "Visit", **arms})
 ```
 
-If a page ends inside a group, the next page of a PDF or a notebook starts with the names again.
+If a page of a PDF ends inside a section, the next page starts with the names again.
 
-!!! tip "A long listing in Word or RTF"
+## A listing
 
-    Word turns the pages itself, so in Word and RTF take `display="repeat"` for a long table.
-
-Here is a listing of subjects:
+A listing has one row for each record. Take the subject as the section, and put its number in a column:
 
 ```python
 import pandas as pd
@@ -65,38 +64,47 @@ events = pd.DataFrame(
 )
 
 (
-    tr.Report(
-        events,
-        columns={"subject": "Subject", "term": "Term", "start": "Start", "end": "End"},
+    tr.Report(events, sections="subject")
+    .section_headings("column")
+    .column_headings(
+        {"subject": "Subject", "term": "Term", "start": "Start", "end": "End"}
     )
-    .groups("subject", display="column")
-    .style(columns="end", missing="Ongoing")
+    .cells(columns="end", when="missing", text="Ongoing")
 )
 ```
 
-## The name in every row
-
-Take `display="repeat"` if somebody will sort or filter the table, or check it with a program:
+To print the subject in every row, for somebody who sorts or filters the table in Excel, leave out `sections=`:
 
 ```python
-tr.Report(vitals, columns={**names, **arms}).groups("param", "visit", display="repeat")
+tr.Report(events).column_headings({"subject": "Subject", "term": "Term"})
 ```
 
-## Add a blank line
+## Levels in one column
 
-`blank_line=` is a parameter of [`.groups()`](../reference/groups.md). It puts an empty line between
-two groups. The column names in this table, such as `"variable"` and `"subject"`, are examples. Write
-those of your own data:
+In a table of adverse events, a class and its terms share one column. A second column of the
+data says how deep each row is: 0, 1 or 2.
 
-| Your table | You write |
+```python
+ae = tr.data.adverse_events().head(9)
+
+(
+    tr.Report(ae, row_labels="term", indent="indent_level")
+    .row_labels("Class\n  Term")
+    .column_headings(arms)
+    .cells(rows={"indent_level": 0}, bold=True)
+)
+```
+
+## Empty lines
+
+An empty line stands between two sections, and between two blocks of indented rows. You do not have to ask for it.
+
+| You want | You write |
 |---|---|
-| Has headings, `display="row"` | Nothing. The line is there |
-| Has headings, but should have no line | `.groups("variable", blank_line=False)` |
-| Is a listing, `display="column"` or `"repeat"` | `.groups("subject", display="column", blank_line=True)` |
-| Has two levels, and only the outer one gets a line | `.groups("param", "visit", blank_line="param")` |
-| Has the names of its groups in its own rows | `.groups("soc", display="column", blank_line=True)`, and leave this column out of `columns=` |
+| No empty lines | `.blank_lines(visible=False)` |
+| An empty line after each value of a column, and nowhere else | `.blank_lines(after="param")` |
 
-**Only between the outer groups.** Here the line stands between two tests, not between two visits:
+Here the line stands between two tests, and not between two visits. The column `param` does not have to be printed:
 
 ```python
 two = (
@@ -105,80 +113,38 @@ two = (
     .iloc[[0, 1, 4, 5, 8, 9, 12, 13]]
 )
 
-tr.Report(two, columns={**names, **arms}).groups(
-    "param", "visit", display="column", blank_line="param"
-)
-```
-
-**In a table that has its groups in its own rows**, such as adverse events by class and term. The
-example data has a column `soc` with the class of each row. Name such a column in `.groups()`, but not
-in `columns=`. Then it does not print, and only makes the empty lines:
-
-```python
-ae = tr.data.adverse_events().head(9)
-
 (
-    tr.Report(ae, columns={"term": "Class\n  Term", **arms})
-    .groups("soc", display="column", blank_line=True)
-    .style(columns="term", indent_by="indent_level")
-    .style(rows={"row_type": "soc"}, bold=True)
+    tr.Report(two, row_labels="stat_label", sections=["param", "visit"])
+    .section_headings("column")
+    .column_headings({"param": "Parameter", "visit": "Visit", **arms})
+    .blank_lines(after="param")
 )
 ```
 
-**Anywhere else.** Make a column that changes its value where you want the line. Here this column is
-called `part`, and the line stands after the second row:
+In a theme for a journal there are [no empty lines](house-style.md#the-look-of-a-journal-article).
 
-```python
-some = tr.data.adverse_events().head(5).assign(part=[1, 1, 2, 2, 2])
+## Keep a block together on the page
 
-tr.Report(some, columns={"term": "Term", **arms}).groups(
-    "part", display="column", blank_line=True
-)
-```
-
-The empty line is in PDF, Word, RTF, HTML and notebooks. For more room in all rows, use
-`.page(row_height=...)` instead.
-
-## Levels in one column
-
-In a table of adverse events, a class and its terms share one column. A second column of the
-data says how deep each row is: 0, 1 or 2.
-
-```python
-(
-    tr.Report(ae, columns={"term": "Class\n  Term", **arms})
-    .style(columns="term", indent_by="indent_level")
-    .style(rows={"row_type": "soc"}, bold=True)
-)
-```
-
-To put an empty line before each class, see [Add a blank line](#add-a-blank-line).
-
-## Keep a group together on the page
-
-To end a page only between two classes, name the column that holds the class, for example
-`.page(keep_together="soc")`. See [Where a page may end](pages.md#where-a-page-may-end).
-
-If a page of a PDF ends inside a group, the next page starts with the heading and `(continued)`.
-[How to change or stop this](pages.md#the-heading-of-a-group-on-the-next-page).
+`.page_breaks(keep_together=True)` never divides a block between two pages. See
+[Where a page may end](pages.md#where-a-page-may-end).
 
 ## One page for each value
 
-[`.split_by()`](../reference/split_by.md) starts a new page for each value of a column, and
-prints the value above the table.
+`pages=` starts a new page for each value of a column, and prints the value above the table.
 
 ```python
 bp = tr.data.blood_pressure_by_sex().query("visit == 'Baseline' and paramcd == 'DIABP'")
 
 (
-    tr.Report(bp, columns={"stat_label": "Statistic", **arms})
+    tr.Report(bp, row_labels="stat_label", pages="sex")
     .title("Diastolic blood pressure at baseline")
-    .split_by("sex", label="Sex: {sex}", show_n={"F": {"placebo": 53, "drug_50": 55}})
+    .column_headings({"sex": "Sex", **arms})
+    .texts({"F": "Female", "M": "Male"})
 )
 ```
 
-`note=` prints a line below each section. Like the label, it can name columns of your data. If you
-have a column `comment`, for example, write `note="{comment}"`.
-
-If you make one table for each value yourself, no column says which value it is. Then
-[`.section("Sex: Female")`](../reference/section.md) prints the same line.
+- With several columns, `pages=["region", "sex"]`, the first one changes slowest, and the line reads
+  `Region: Europe, Sex: Female`.
+- To print the value in the title, write its column in curly brackets: `.title("Blood pressure, {sex}")`. The line above
+  the table then leaves it out.
+- In Excel each value has a sheet. `.save("bp_{sex}.docx")` writes [one file for each value](files.md#one-file-for-each-value).

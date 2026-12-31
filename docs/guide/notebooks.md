@@ -7,25 +7,24 @@ text.
 ## In a terminal
 
 Start `python` or `ipython` and write the name of the report. You see the title, the table and the
-notes:
+footnotes:
 
 === "python"
 
     ```{.text .no-copy}
     >>> import tabreport as tr
     >>> demo = tr.data.demographics().head(5)
-    >>> columns = {"stat_label": "Age", "placebo": "Placebo", "drug_50": "Drug 50"}
-    >>> report = tr.Report(demo, columns=columns).title("Table 1")
+    >>> report = tr.Report(demo, row_labels="stat_label").row_labels("Age")
+    >>> report = report.column_headings({"placebo": "Placebo", "drug_50": "Drug 50"})
     >>> report
-                  Table 1
     ───────────────────────────────────
-    Age        Placebo      Drug 50
+    Age          Placebo      Drug 50
     ───────────────────────────────────
     n          86           96
     Mean (SD)  75.2 (8.59)  76.0 (8.11)
     Median     76.0         78.0
     Q1, Q3     69.3, 81.8   71.0, 82.0
-    Min, Max   52, 89       51, 88
+    Min, Max   52,   89     51,   88
     ───────────────────────────────────
     Columns not shown: variable, drug_100, Total
     ```
@@ -37,21 +36,20 @@ notes:
 
     In [2]: demo = tr.data.demographics().head(5)
 
-    In [3]: columns = {"stat_label": "Age", "placebo": "Placebo", "drug_50": "Drug 50"}
+    In [3]: report = tr.Report(demo, row_labels="stat_label").row_labels("Age")
 
-    In [4]: report = tr.Report(demo, columns=columns).title("Table 1")
+    In [4]: report = report.column_headings({"placebo": "Placebo", "drug_50": "Drug 50"})
 
     In [5]: report
     Out[5]:
-                  Table 1
     ───────────────────────────────────
-    Age        Placebo      Drug 50
+    Age          Placebo      Drug 50
     ───────────────────────────────────
     n          86           96
     Mean (SD)  75.2 (8.59)  76.0 (8.11)
     Median     76.0         78.0
     Q1, Q3     69.3, 81.8   71.0, 82.0
-    Min, Max   52, 89       51, 88
+    Min, Max   52,   89     51,   88
     ───────────────────────────────────
     Columns not shown: variable, drug_100, Total
     ```
@@ -64,14 +62,12 @@ import tabreport as tr
 demo = tr.data.demographics()
 
 report = (
-    tr.Report(
-        demo,
-        columns={"stat_label": "Statistic", "placebo": "Placebo", "drug_50": "Drug 50"},
-    )
+    tr.Report(demo, row_labels="stat_label", sections="variable")
     .title("Table 1", "Demographics")
-    .show_n({"placebo": 86, "drug_50": 96})
-    .groups("variable")
-    .footnote("SD: standard deviation.")
+    .column_headings(
+        {"placebo": "Placebo", "drug_50": "Drug 50"}, n={"Placebo": 86, "Drug 50": 96}
+    )
+    .add_footnote({"SD": "standard deviation"})
 )
 
 print(report)
@@ -79,8 +75,7 @@ print(report)
 
 - **The last line** names the columns of your data that the table does not show. It is only for
   you, and no file has it.
-- **A long table:** with more than 60 rows you see the first 25. `.view(rows=100)` shows 100 rows,
-  and `.view(rows="all")` shows all.
+- **A long table:** with more than 60 rows you see the first 25. Save a file to see all of them.
 - **Fonts, colours and lines** of your own are not in the text. Save a file to see them.
 - **A figure** cannot be shown as text. You see `<Report: 1 figure>`. Save it to look at it:
   `report.save("figure.pdf")`.
@@ -93,13 +88,11 @@ import tabreport as tr
 demo = tr.data.demographics()
 
 (
-    tr.Report(
-        demo,
-        columns={"stat_label": "Statistic", "placebo": "Placebo", "drug_50": "Drug 50"},
-    )
+    tr.Report(demo, row_labels="stat_label", sections="variable")
     .title("Demographics")
-    .show_n({"placebo": 86, "drug_50": 96})
-    .groups("variable")
+    .column_headings(
+        {"placebo": "Placebo", "drug_50": "Drug 50"}, n={"Placebo": 86, "Drug 50": 96}
+    )
 )
 ```
 
@@ -114,7 +107,7 @@ A table that is wider than the screen can be moved sideways. It shows no scrollb
 ## A long table
 
 A table of up to 100 rows is shown whole. If it has more, you see 50 rows at a time, with
-buttons below them. The title, the column labels and the notes stay where they are:
+buttons below them. The title, the column headings and the footnotes stay where they are:
 
 ```python
 import pandas as pd
@@ -126,27 +119,19 @@ subjects = pd.DataFrame(
         "age": [52 + i * 7 % 36 for i in range(254)],
     }
 )
-listing = tr.Report(
-    subjects, columns={"subject": "Subject", "arm": "Treatment", "age": "Age"}
-).title("Subjects")
-
-listing.view(rows=10)
+(
+    tr.Report(subjects)
+    .title("Subjects")
+    .column_headings({"subject": "Subject", "arm": "Treatment", "age": "Age"})
+)
 ```
 
-`.view()` changes how many rows you see. It is only for the screen: a file that you save always
-has all rows.
-
-| You write | You see |
-|---|---|
-| nothing | up to 100 rows: the whole table. More: 50 rows at a time |
-| `.view(rows=10)` | 10 rows at a time |
-| `.view(rows="all")` | the whole table, however long it is |
+This is only the view on a screen: a file that you save always has all rows.
 
 - **With the keyboard:** press <kbd>Tab</kbd> until a page number has a blue frame. The arrow
   keys then turn the pages.
-- **Groups:** if a page starts inside a group, it starts with the heading of the group and
-  `(continued)`. [How to change this](pages.md#the-heading-of-a-group-on-the-next-page).
-- **Sections** of `.split_by()` each start a new page.
+- **Sections:** if a page starts inside a section, it starts with its heading and `(continued)`.
+- **With `pages=`,** each value starts a new page.
 - **On paper:** if you print the notebook, all rows are printed.
 - **A notebook from someone else:** JupyterLab shows no buttons until you trust the notebook. You
   see the whole table then.
@@ -157,8 +142,7 @@ End a cell with the report, as in Jupyter. The table stands on white paper, also
 notebook is dark. A long table has the same buttons.
 
 While you edit a notebook, marimo puts a high result in a box of its own, which you can scroll.
-The button `Expand output`, to the right of the cell, opens the box. Or show fewer rows, so that
-no box is needed: `.view(rows=20)`. An app and an exported web page have no such box.
+The button `Expand output`, to the right of the cell, opens the box. An app and an exported web page have no such box.
 
 To put a table between words, `mo.as_html()` turns the report into something that `mo.md()`
 can hold:
@@ -196,10 +180,9 @@ Write the same code in a Python cell. What arrives depends on the kind of docume
 | PDF, with `format: typst` | a table with bold text, colours and lines, but without indents |
 | PDF, with `format: pdf` (LaTeX) | words, headings and lines only, and a warning |
 
-A [figure](figures.md) arrives as a picture in all of them, with its titles and notes.
+A [figure](figures.md) arrives as a picture in all of them, with its titles and footnotes.
 
-A document always holds the whole table, also a long one. If you want buttons on a web page, write
-`.view(rows=30)`. Word and PDF files then still have all rows.
+A document always holds the whole table, also a long one.
 
 !!! tip "A PDF from Quarto"
 

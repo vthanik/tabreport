@@ -1,64 +1,84 @@
 # One look for all tables
 
-Write the look of your team once, as a function that gets a report and gives it back. Then
-put it into every chain with `.pipe()`.
+A theme is the look of a table: font, lines, paper and empty lines. There are two, and you can make your own.
+
+| | `"clinical"`, the default | `"journal"` |
+|---|---|---|
+| Font | Courier New, 9 points | Times New Roman, 10 points |
+| Paper | Landscape | Portrait |
+| Lines | Three | Three |
+| Empty line between blocks | Yes | No |
+| P-values of `tabsummary` | as it prints them, such as `0.0123` | `0.35`, and three decimals below 0.10: `0.049`, `<0.001` |
+
+## The look of a journal article
 
 ```python
 import tabreport as tr
 
-
-def house_style(report):
-    return report.page(
-        font="Arial",
-        font_size=9,
-        lines={"top": "1.5pt solid seagreen", "bottom": "1.5pt solid seagreen"},
-        page_header={"right": "Page {page} of {npages}"},
-    ).style(part="header", background="honeydew")
-
-
 demo = tr.data.demographics()
-columns = {"stat_label": "Statistic", "placebo": "Placebo", "drug_50": "Drug 50"}
 
-(
-    tr.Report(demo, columns=columns)
-    .pipe(house_style)
-    .title("Demographics")
-    .groups("variable")
-)
-```
-
-!!! tip "Put it first"
-
-    A later step can then still change something for one table.
-
-## The look of a journal article
-
-`tr.journal` is such a function, and it comes with the package: portrait paper, Times New
-Roman, horizontal lines only, no colours.
-
-```python
-(
-    tr.Report(demo, columns=columns)
-    .pipe(tr.journal)
+report = (
+    tr.Report(demo, row_labels="stat_label", sections="variable")
     .title("Table 1. Baseline characteristics")
-    .show_n({"placebo": 86, "drug_50": 96})
-    .groups("variable")
-    .footnote("SD, standard deviation.")
+    .column_headings(
+        {"placebo": "Placebo", "drug_50": "Drug 50"}, n={"Placebo": 86, "Drug 50": 96}
+    )
+    .add_footnote({"SD": "standard deviation"})
 )
+report.theme("journal")
 ```
 
 !!! note "Read the rules of your journal"
 
-    Journals differ in small things, so read the rules of yours.
+    Journals differ in small things, and their rules change. There is no theme with the name of a journal, because the
+    name would promise that the journal accepts it.
 
-## Settings for your function
+What journals often ask for, and how you write it:
 
-`.pipe()` hands more values to your function:
+| They ask for | You write |
+|---|---|
+| A real table, not a picture | `.save("table-1.docx")` |
+| One file for each table | one `.save()` for each table |
+| Abbreviations below the table | `.add_footnote({"SD": "standard deviation"})` |
+| The width of one or two columns | `.page(width="89mm")` |
+| No number of subjects in the headings | `.column_headings(n=False)` |
+| Figures with 600 dots per inch | `.save("figure.docx", dpi=600)` |
+
+## Your own theme
+
+`tr.Theme()` has the steps of a report that say how something looks. Write it once, in a file that all your
+programs import:
+
+```python
+ours = (
+    tr.Theme()
+    .font("Arial", fontsize=9)
+    .page(size="a4")
+    .borders("above headings", "below table", linewidth=1.5, color="seagreen")
+    .column_headings(background="honeydew")
+    .page_header(right="Page {page} of {pages}")
+)
+
+report.theme(ours)
+```
+
+- `tr.Theme("journal")` starts from the theme for a journal.
+- A theme lies below all other steps, wherever you write it: a step of the report that says something else wins.
+- What belongs to one table, such as the words of a title or the names of rows, cannot stand in a theme.
+- `.theme()` after `tr.Report([...])` or `tr.one_page([...])` sets the look of all tables in it that have no theme of
+  their own.
+
+## A function of your own
+
+[`.pipe()`](../reference/pipe.md) calls a function with the report, as a step like the others. Use it for words that all
+tables share:
 
 ```python
 def draft(report, version):
-    return report.page(page_footer={"left": f"Draft {version}"})
+    return report.page_footer(left=f"Draft {version}").add_footnote(
+        "Source: the public CDISC pilot study."
+    )
 
 
-tr.Report(demo.head(3), columns=columns).pipe(draft, version=3)
+report.pipe(draft, version=3)
 ```

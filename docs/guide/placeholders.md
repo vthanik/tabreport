@@ -1,19 +1,19 @@
 # Words in curly brackets
 
-Some texts have a word in curly brackets, such as `Page {page} of {npages}`. You type the
+Some texts have a word in curly brackets, such as `Page {page} of {pages}`. You type the
 word, and the package prints the value. Each word works only in its own place.
 
 ## All the words
 
 | You type | It prints | Example | Used in |
 |---|---|---|---|
-| `{page}` | The number of this page | `2` | `.page()` |
-| `{npages}` | The number of pages in the whole file | `5` | `.page()` |
-| `{program}` | The name of the Python file that makes the table | `t_14_1_1.py` | `.page()` |
-| `{program_path}` | The same, with its folders | `/study/t_14_1_1.py` | `.page()` |
-| `{datetime}` | The date and time when the table is made, in UTC (world time) | `28DEC2026 17:55:14` | `.page()` |
-| `{n}` | The number of subjects in the column | `86` | `.show_n()` |
-| The name of a column of your data, for example `{sex}` | The value of that column | `F` | `.split_by()` |
+| `{page}` | The number of this page | `2` | `.page_header()`, `.page_footer()` |
+| `{pages}` | The number of pages in the whole file | `5` | `.page_header()`, `.page_footer()` |
+| `{program}` | The name of the Python file that makes the table | `t_14_1_1.py` | `.page_header()`, `.page_footer()` |
+| `{program_path}` | The same, with its folders | `/study/t_14_1_1.py` | `.page_header()`, `.page_footer()` |
+| `{datetime}` | The date and time when the table is made, in UTC (world time) | `28DEC2026 17:55:14` | `.page_header()`, `.page_footer()` |
+| `{n}` | The number of subjects in the column | `86` | `n_text=` |
+| The name of a page column, for example `{sex}` | The value of this page | `F` | `.title()`, file names in `.save()` |
 
 !!! note "In a notebook"
 
@@ -22,19 +22,16 @@ word, and the package prints the value. Each word works only in its own place.
 
 ## Page numbers, program and date
 
-They stand in `page_header=` and `page_footer=` of [`.page()`](../reference/page.md). Put
-them in the text where you want the value:
-
 ```{.python .pages}
 import tabreport as tr
 
 demo = tr.data.demographics()
-columns = {"stat_label": "Statistic", "placebo": "Placebo", "drug_50": "Drug 50"}
-report = tr.Report(demo, columns=columns).groups("variable")
+report = tr.Report(demo, row_labels="stat_label", sections="variable").column_headings(
+    {"placebo": "Placebo", "drug_50": "Drug 50"}
+)
 
-report.page(
-    page_header={"left": "Study ABC-123", "right": "Page {page} of {npages}"},
-    page_footer={"left": "Made on {datetime} UTC"},
+report.page_header(left="Study ABC-123", right="Page {page} of {pages}").page_footer(
+    left="Made on {datetime} UTC"
 )
 ```
 
@@ -44,40 +41,41 @@ shows no page header and no page footer.
 
 ## The number of subjects
 
-[`.show_n()`](../reference/show_n.md) takes a number for each column. In `text=`, `{n}` stands
-for that number. If you say nothing, the text is `N={n}`.
+`{n}` stands for the number in `n_text=`. If you say nothing, the text is `(N={n})`.
 
 ```python
-report.show_n({"placebo": 86, "drug_50": 96}, text="(N={n})")
+report.column_headings(n={"Placebo": 86, "Drug 50": 96}, n_text="N={n}")
 ```
 
 !!! tip "N or n"
 
-    `N` and `n` are not the same in a clinical table. `N`, in the column header, is the number of
+    `N` and `n` are not the same in a clinical table. `N`, in the column heading, is the number of
     subjects in the group. `n`, in a row, is how many of them that row counts. In the table
-    above, the row name `n` comes from the data. Only `{n}` in brackets is filled in.
+    above, the row name `n` comes from the data.
 
-## A value from your data
+## The value of a page
 
-[`.split_by()`](../reference/split_by.md) makes one table for each value of a column. In
-`label=`, write the name of that column in brackets:
+With [`pages=`](groups.md#one-page-for-each-value), the name of the column stands for the value of the page:
 
 ```python
 bp = tr.data.blood_pressure_by_sex().query("visit == 'Baseline' and paramcd == 'DIABP'")
 
-tr.Report(bp, columns=columns).split_by("sex", label="Sex: {sex}")
+(
+    tr.Report(bp, row_labels="stat_label", pages="sex")
+    .title("Diastolic blood pressure, {sex}")
+    .column_headings({"placebo": "Placebo", "drug_50": "Drug 50"})
+    .texts({"F": "women", "M": "men"})
+)
 ```
-
-You can use other columns too, if they have only one value in each of these tables.
 
 ## To print a curly bracket
 
-Write it twice. `{{` prints `{`, and `}}` prints `}`. This is for titles, notes, labels and
+Write it twice. `{{` prints `{`, and `}}` prints `}`. This is for titles, footnotes and
 the page header and footer. Values in your data are printed as they are.
 
 A word that is not known in that place gives an error, so a typing mistake never reaches your
 table:
 
 ```{.python .error}
-report.page(page_header={"right": "Page {pages}"}).save("table.pdf")
+report.page_header(right="Page {page} of {npages}")
 ```

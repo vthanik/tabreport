@@ -11,7 +11,7 @@ report.save("t_14_1_1.pdf", "t_14_1_1.docx", "t_14_1_1.rtf", "t_14_1_1.xlsx")
 | `.pdf` | Finished pages, with the fonts inside the file | Reading, printing, sending |
 | `.docx` | A real Word table that you can edit | Reports and articles |
 | `.rtf` | The same for programs that ask for RTF | Submissions, joining many tables |
-| `.xlsx` | One Excel sheet with the whole table | Calculating with the numbers, sending to people who work in Excel |
+| `.xlsx` | An Excel sheet with the whole table | Calculating with the numbers, sending to people who work in Excel |
 | `.md` | The words of the table, without colours and fonts | GitHub, notes |
 | `.html` | One long table without pages | Web pages, e-mail |
 | `.png` | One picture of the whole table, without the paper around it | Slides, posters, chats |
@@ -30,7 +30,7 @@ report.save("table-1.xlsx")
 ```
 
 The sheet looks like the table on paper: titles, headings over several columns, lines, colours, indented rows
-and notes.
+and footnotes.
 
 | In the table | In Excel |
 |---|---|
@@ -38,9 +38,9 @@ and notes.
 | `12 (34.5)`, `<0.001`, `001`, `1,234`, `1-2` | Text, exactly as printed. Excel does not turn it into a date or another number |
 | `=A1+1` | Text too. The file has no formulas |
 | Page header and footer | Only on the printed page, with the page numbers |
-| Sections from `.split_by()` | Below each other on one sheet, each on a page of its own when you print it |
+| A page for each value, from `pages=` | One sheet for each value |
 
-- A long or wide table is one table. The pages of the PDF and `panels=` do not count here.
+- A long or wide table is one table. The pages of the PDF do not count here.
 - If the table has more than 30 rows, the headings stay in view while you scroll.
 - The sheet has the paper size and margins of the report. When you print it, it is as wide as one page.
 - Excel keeps 15 digits of a number, so a longer one is text.
@@ -49,11 +49,11 @@ and notes.
 Several reports become several sheets of one file. Each sheet has the name of its first title:
 
 ```{.python .skip}
-tr.save([demographics, adverse_events, vital_signs], "all.xlsx")
+tr.Report([demographics, adverse_events, vital_signs]).save("all.xlsx")
 ```
 
 With [`tr.one_page()`](figures.md#a-figure-and-a-table-on-one-page), each part of the page is a sheet of its own, with
-the titles and notes of the page.
+the titles and footnotes of the page.
 
 ## A table as a picture
 
@@ -67,11 +67,11 @@ pip install pypdfium2
 report.save("table-1.png")
 ```
 
-- The picture has 300 dots per inch, and the letters are as large as in the PDF.
-- The notes stand directly below the table. A long table is one long picture. The page header, the page
+- The picture has 300 dots per inch, or as many as you say with `dpi=`. The letters are as large as in the PDF.
+- The footnotes stand directly below the table. A long table is one long picture. The page header, the page
   footer and page numbers are left out.
 - A table that is wider than the page is one wide picture.
-- Sections with a page of their own stand below each other.
+- With `pages=`, the tables of all values stand below each other.
 - A picture can be 100 inches (2.5 m) high and wide. A longer table is an error: use a PDF for it, or fewer
   rows. For a wider one, show fewer columns.
 
@@ -86,24 +86,23 @@ import tabreport as tr
 demo = tr.data.demographics()
 
 report = (
-    tr.Report(
-        demo,
-        columns={"stat_label": "Statistic", "placebo": "Placebo", "drug_50": "Drug 50"},
+    tr.Report(demo, row_labels="stat_label", sections="variable")
+    .row_labels("Statistic")
+    .column_headings(
+        {"placebo": "Placebo", "drug_50": "Drug 50"}, n={"Placebo": 86, "Drug 50": 96}
     )
-    .show_n({"placebo": 86, "drug_50": 96})
-    .groups("variable")
 )
 print(report.frame.head(4))
 ```
 
 It has one row for each row of the table, and every value is text, as it stands on the page:
-after `format=`, `missing=` and the choice of columns. Good to know:
+after `.precision()`, `.cells(text=)` and the choice of columns. Good to know:
 
-- The names of the columns are the printed labels. A heading above a label stands before it:
-  `Active drug | 50 mg`. If two labels are the same, the second one ends with `(2)`.
-- A group heading is a row of its own, with its text in the first column. The line of a
-  section from `.split_by()` is one too.
-- Empty lines, titles, notes and the marks of notes are left out. So are the spaces that put
+- The names of the columns are the printed headings. A heading over several columns stands before them:
+  `Active drug | 50 mg`. If two headings are the same, the second one ends with `(2)`.
+- The heading of a section is a row of its own, with its text in the first column. The value of a page from `pages=` is
+  one too.
+- Empty lines, titles, footnotes and their marks are left out. So are the spaces that put
   the decimal points below each other.
 - You get the kind of data frame that you gave: pandas or Polars. It works for a
   `great_tables` table too.
@@ -133,7 +132,10 @@ report.save("out/t_14_1_1.rtf", data="qc/t_14_1_1.parquet")
     With a double click, Excel still turns 1-2 into a date and 001 into 1. In Excel, use
     **Data > From Text/CSV**, and choose **Do not detect data types**.
 
-A figure has no printed values, so there `data=` is an error.
+A table of `tabsummary` also knows the numbers behind its cells, before they were rounded. `data=True` writes them to a
+second file, `out/t_14_1_1-numbers.csv`, with one row for each number.
+
+A plot has no printed values, so there `data=` is an error.
 
 ## From a web app
 
@@ -178,76 +180,41 @@ for name, report in reports.items():
     report.save(f"out/{name}.rtf", f"out/{name}.pdf")
 ```
 
-[`tr.save()`](../reference/save_all.md) puts tables and [figures](figures.md) into **one** file, for example
-one page for each laboratory test:
+A list puts tables and [figures](figures.md) into **one** file:
 
 ```{.python .skip}
-tr.save([demographics, adverse_events, vital_signs], "all.docx", "all.pdf")
+(
+    tr.Report([demographics, adverse_events, vital_signs])
+    .page_header(left="Study ABC-123", right="Page {page} of {pages}")
+    .save("all.docx", "all.pdf")
+)
 ```
 
-Each table starts on a new page and keeps its own paper, font, titles and notes. The page
-numbers go on from table to table. The PDF has a bookmark for each table, made from its titles, so a
-reader can click from table to table.
+Each table starts on a new page and keeps its own paper, titles and footnotes. A step after the list is for every table
+that does not say it itself. The page numbers go on from table to table. The PDF has a bookmark for each table, made
+from its titles, so a reader can click from table to table.
 
 With `data=True`, each table gets a CSV file with its place in the list: `all-1.csv`,
-`all-2.csv` and `all-3.csv`. A figure in the list has none.
+`all-2.csv` and `all-3.csv`. A plot in the list has none.
 
 To put several of them on the **same** page, use
-[`tr.one_page()`](figures.md#a-figure-and-a-table-on-one-page). With `data=True`, each table of
-that page gets a CSV file too. If you save the page as `page.pdf`, for example, a table that is the
-first part gets `page-1.csv`, and one that is the second part gets `page-2.csv`.
+[`tr.one_page()`](figures.md#a-figure-and-a-table-on-one-page).
 
-## Insert final tables into your own Word document
+## One file for each value
 
-First finish and review the tables, with [`.save()`](../reference/save.md) as always. When they are
-final, one short program inserts them into the article or report.
-
-1. In Word, write a mark on a line of its own where each table belongs, such as `[Table 1]`. Save and
-   close the document.
-2. Install `python-docx`, which opens and saves Word documents: `pip install python-docx`.
-3. Run a program such as this one:
-
-    ```{.python .skip}
-    import docx
-
-    document = docx.Document("article.docx")
-    demographics.to_docx(document, at="[Table 1]")
-    adverse_events.to_docx(document, at="[Table 2]")
-    survival_plot.to_docx(document, at="[Figure 1]")
-    document.save("article-with-tables.docx")
-    ```
-
-`demographics`, `adverse_events` and `survival_plot` are your finished reports. Save the result under
-a new name: `article.docx` then keeps its marks, and you can run the program again after a change.
-
-### Keep a finished report for later
-
-A report is a Python object, and `pickle` stores it in a file. `pickle` is part of Python. Store the
-report when the table is approved:
+A name with a page column in curly brackets writes one file for each value of `pages=`:
 
 ```{.python .skip}
-import pickle
-from pathlib import Path
-
-Path("demographics.pkl").write_bytes(pickle.dumps(demographics))
+tr.Report(data, row_labels="term", pages="SEX").save("ae_{SEX}.docx")
 ```
 
-Later, open it in any program: VS Code, Positron, Jupyter or a script. Your data are not read again and
-nothing is calculated again, so the numbers are those that were approved:
+This writes `ae_F.docx` and `ae_M.docx`. The page numbers start again in each file. Two values that would give the same
+name are an error.
 
-```{.python .skip}
-demographics = pickle.loads(Path("demographics.pkl").read_bytes())
-demographics.to_docx(document, at="[Table 1]")
-```
+## A table in your own Word document
 
-Use the same version of `tabreport` for both steps. The file holds the data frame of the report. Open
-only `.pkl` files that you or your team wrote, because such a file can run code when it opens.
-
-### How an inserted table looks
-
-Each table is a normal Word table with its titles above and its footnotes below. It takes the width of
-the text where it stands, also on a landscape page or in a narrow column. It keeps its own font and
-size, whatever the document uses. [Reference page](../reference/to_docx.md).
+Save the table as a Word file and open it. Select the table, copy it, and paste it into your document with
+**Keep Source Formatting**. It stays a real Word table that you can edit.
 
 ## Fonts
 
@@ -255,20 +222,22 @@ Font and size depend on where you read the table:
 
 | Where | Font | Size |
 |---|---|---|
-| PDF, Word, RTF | Courier New | 9 points |
+| PDF, Word, RTF, Excel | Courier New | 9 points |
 | Notebook, HTML | The system font of the computer | 10 points |
-| Journal style, [`tr.journal`](../reference/journal.md) | Times New Roman, in files and on a screen | 10 points |
+| Everywhere with [`.theme("journal")`](house-style.md) | Times New Roman | 10 points |
 
 The system font is the one that the menus of your computer have: San Francisco on a Mac, Segoe UI on
 Windows, and for example Ubuntu, Cantarell or Noto Sans on Linux. The numbers of a column stand below
 each other in all of them.
 
-To choose another font or size, use [`.page()`](../reference/page.md). Your choice then counts
+To choose another font, use a [theme](house-style.md#your-own-theme). Your choice then counts
 everywhere, in files and on a screen:
 
 ```{.python .skip}
-report.page(font="Arial", font_size=8)
+report.theme(tr.Theme().font("Arial", fontsize=8))
 ```
+
+To change only the size, write `.page(fontsize=8)`.
 
 For files that go to a health authority, the [ICH specification for submission
 formats](https://admin.ich.org/sites/default/files/inline-files/Specification_for_Submission_Formats_for_eCTD_v1_2.pdf)
@@ -288,11 +257,12 @@ Every Mac and Windows computer has the three fonts. If Courier New is missing on
 Write the name that the font has in Word, for example the font of your company:
 
 ```{.python .skip}
-report.page(font="Calibri")
+report.theme(tr.Theme().font("Calibri"))
 ```
 
-- **PDF:** your computer needs the font, as a `.ttf` or `.ttc` file. If it is not there, the PDF stops with
-  a message. The reader of the PDF needs nothing.
+- Your computer needs the font, as a `.ttf` or `.ttc` file. If it is not there, the program stops with
+  a message.
+- **PDF:** the reader needs nothing.
 - **Word:** a reader without the font sees another one, and lines can break at other places. You get
   a warning, because the file only holds the name of the font. For a file that goes to other people, one
   of the three fonts above is safer.
@@ -322,5 +292,5 @@ apt install fonts-liberation
 Many Linux computers have Nimbus Mono instead. Word files and the screen can use it. A PDF cannot,
 because Linux has it only as an `.otf` file, so install the Liberation fonts for a PDF.
 
-You change nothing in your code: `font="Courier New"` finds the free font. If there is none, the
+You change nothing in your code: "Courier New" finds the free font. If there is none, the
 PDF stops with a message that says what to install. Word and RTF files are written without any font.

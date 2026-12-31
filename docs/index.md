@@ -8,7 +8,7 @@ title: Tables and figures on paper, from Python
 # Tables and figures on paper, from Python
 
 Give it a data frame, a `great_tables` table or a plot. You get PDF, Word and RTF files with real
-pages: titles, column headers and notes on every one. A table can also be an Excel sheet.
+pages: titles, column headings and footnotes on every one. A table can also be an Excel sheet.
 
 <div class="go" markdown>
 [Get started](guide/start.md){ .md-button .md-button--primary }
@@ -23,12 +23,12 @@ import tabreport as tr
 
 demo = tr.data.demographics()
 arms = {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"}
+subjects = {"Placebo": 86, "Drug 50": 96, "Drug 100": 72}
 (
-    tr.Report(demo, columns={"stat_label": "Statistic", **arms})
+    tr.Report(demo, row_labels="stat_label", sections="variable")
     .title("Table 14.1.1", "Demographics", "Safety Population")
-    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
-    .groups("variable")
-    .footnote("SD = standard deviation.")
+    .column_headings(arms, n=subjects)
+    .add_footnote({"SD": "standard deviation"})
 )
 ```
 
@@ -69,55 +69,55 @@ A report is one chain. Each step adds one thing. The new lines are marked.
     <div class="pair" markdown>
     <div markdown>
 
-    ```{.python .skip hl_lines="3 4 5 6 7 8"}
-    tr.Report(
-        demo,
-        columns={
-            "stat_label": "Statistic",
-            "placebo": "Placebo",
-            "drug_50": "Drug 50",
-            "drug_100": "Drug 100",
-        },
+    ```{.python .skip hl_lines="2 3 4 5 6"}
+    (
+        tr.Report(demo, row_labels="stat_label").column_headings(
+            {
+                "placebo": "Placebo",
+                "drug_50": "Drug 50",
+                "drug_100": "Drug 100",
+            }
+        )
     )
     ```
 
-    Pick the columns, put them in order and name them.
+    Say which column names the rows. Then pick the other columns, put them in order and name them.
 
     </div>
     <div markdown>
 
     ```{.python .quiet}
-    tr.Report(demo.head(8), columns={"stat_label": "Statistic", **arms})
+    tr.Report(demo.head(8), row_labels="stat_label").column_headings(arms)
     ```
 
     </div>
     </div>
 
-=== "3. Groups"
+=== "3. Sections"
 
     <div class="pair" markdown>
     <div markdown>
 
-    ```{.python .skip hl_lines="3 4"}
+    ```{.python .skip hl_lines="3 6"}
     (
-        tr.Report(demo, columns={...})
-        .groups("variable")
-        .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
+        tr.Report(
+            demo, row_labels="stat_label", sections="variable"
+        ).column_headings(
+            {...},
+            n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72},
+        )
     )
     ```
 
-    Each group gets a heading. The number of subjects stands below its column label, and
+    Each section gets a heading. The number of subjects stands below the name of its column, and
     the decimal points are lined up.
 
     </div>
     <div markdown>
 
     ```{.python .quiet}
-    step = (
-        tr.Report(demo, columns={"stat_label": "Statistic", **arms})
-        .groups("variable")
-        .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
-    )
+    step = tr.Report(demo, row_labels="stat_label", sections="variable")
+    step = step.column_headings(arms, n=subjects)
     step
     ```
 
@@ -129,18 +129,17 @@ A report is one chain. Each step adds one thing. The new lines are marked.
     <div class="pair" markdown>
     <div markdown>
 
-    ```{.python .skip hl_lines="5 6 7"}
+    ```{.python .skip hl_lines="4 5 6"}
     (
-        tr.Report(demo, columns={...})
-        .groups("variable")
-        .show_n({...})
+        tr.Report(demo, row_labels="stat_label", sections="variable")
+        .column_headings({...}, n={...})
         .title("Table 14.1.1", "Demographics")
-        .footnote("Source: the public CDISC pilot study.")
-        .footnote("Standard deviation.", rows={"stat_label": "Mean (SD)"})
+        .add_footnote("Source: the public CDISC pilot study.")
+        .add_footnote("Standard deviation.", rows="Mean (SD)")
     )
     ```
 
-    A note with a place gets a mark. The same mark is printed at that place.
+    A footnote with a place gets a mark. The same mark is printed at that place.
 
     </div>
     <div markdown>
@@ -148,8 +147,8 @@ A report is one chain. Each step adds one thing. The new lines are marked.
     ```{.python .quiet}
     step = (
         step.title("Table 14.1.1", "Demographics")
-        .footnote("Source: the public CDISC pilot study.")
-        .footnote("Standard deviation.", rows={"stat_label": "Mean (SD)"})
+        .add_footnote("Source: the public CDISC pilot study.")
+        .add_footnote("Standard deviation.", rows="Mean (SD)")
     )
     step
     ```
@@ -162,29 +161,28 @@ A report is one chain. Each step adds one thing. The new lines are marked.
     <div class="pair" markdown>
     <div markdown>
 
-    ```{.python .skip hl_lines="7 8 9"}
+    ```{.python .skip hl_lines="6 7 8"}
     (
-        tr.Report(demo, columns={...})
-        .groups("variable")
-        .show_n({...})
+        tr.Report(demo, row_labels="stat_label", sections="variable")
+        .column_headings({...}, n={...})
         .title("Table 14.1.1", "Demographics")
-        .footnote(...)
-        .page(font="Arial", font_size=9)
-        .style(part="group", color="seagreen")
-        .style(columns="drug_100", background="honeydew")
+        .add_footnote(...)
+        .theme(tr.Theme().font("Arial", fontsize=9))
+        .section_headings(color="seagreen")
+        .cells(columns="Drug 100", background="honeydew")
     )
     ```
 
-    Say which cells, then how they look. The page layout has its own step.
+    Each part has a step of its own. A theme holds the look for all your tables.
 
     </div>
     <div markdown>
 
     ```{.python .quiet}
     step = (
-        step.page(font="Arial", font_size=9)
-        .style(part="group", color="seagreen")
-        .style(columns="drug_100", background="honeydew")
+        step.theme(tr.Theme().font("Arial", fontsize=9))
+        .section_headings(color="seagreen")
+        .cells(columns="Drug 100", background="honeydew")
     )
     step
     ```
@@ -196,7 +194,7 @@ A report is one chain. Each step adds one thing. The new lines are marked.
 
     ```{.python .skip hl_lines="4"}
     (
-        tr.Report(demo, columns={...})
+        tr.Report(demo, row_labels="stat_label", sections="variable")
         ...
         .save("demo.pdf", "demo.docx", "demo.rtf", "demo.xlsx")
     )

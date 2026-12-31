@@ -23,18 +23,36 @@ timetable](../examples/timetable.md).
 
 !!! tip "Keep each group on one page"
 
-    In a long table, `.page(keep_together=True)` keeps each group on one page. Without it, a page
-    can end inside a group. In a PDF, the next page then starts with the heading of the group and
-    `(continued)`. `.page(repeat_groups=False)` stops this.
+    In a long table, `.page_breaks(keep_together=True)` keeps each group on one page. Without it, a page
+    can end inside a group. The next page of a PDF then starts with the heading of the group and
+    `(continued)`.
 
 ## What is kept, and what is not
 
 - Fonts, sizes, colours, lines, stripes, spacing, groups, summary rows, notes, pictures and
   small charts are kept.
-- Change labels, formats and cell styles in `great_tables`. On the report you can still
-  use `.title()`, `.footnote("text")`, `.page()`, `.view()`, `.pipe()`, `.save()` and `.to_docx()`.
+- Change labels, formats and cell styles in `great_tables`. On the report you can still use the steps for the page and
+  the words around the table: `.title()`, `.add_footnote("text")`, `.page_header()`, `.page_footer()`, `.page()`,
+  `.page_breaks()` and `.save()`.
 - Sorting and searching in a web page cannot be printed. An interactive table is saved
   with all its rows.
 - Arabic, Hebrew and Hindi are not right in the PDF yet. You get a message. Use the
   Word or RTF file for these.
 - Markdown holds only the words, with bold and italic text and links.
+
+## A table of another package
+
+If a package gives you a table as HTML text, [`tr.html()`](../reference/html.md) reads it. The look is kept as far as the
+page can show it.
+
+## The other way
+
+`.to_great_tables()` gives you a report as a table of `great_tables`, for example for a web page that is made with it.
+A page header, page breaks, the paper and lines have no place there, and a warning says which of them were lost.
+
+```python
+demo = tr.data.demographics().head(5)
+report = tr.Report(demo, row_labels="stat_label").column_headings({"placebo": "Placebo"})
+
+print(type(report.to_great_tables()).__name__)
+```

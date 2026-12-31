@@ -1,7 +1,7 @@
 # Columns and numbers
 
-`tr.Report(data, columns=...)` decides which columns are printed, in which order, and under
-which label.
+[`.column_headings()`](../reference/column_headings.md) decides which columns are printed, in which order, and under
+which heading. [`row_labels=`](../reference/report.md) names the column that says what each row is.
 
 ```python
 import pandas as pd
@@ -17,164 +17,132 @@ shops = pd.DataFrame(
     }
 )
 
-tr.Report(shops, columns={"shop": "Shop", "visitors": "Visitors", "rating": "Rating"})
+report = tr.Report(shops, row_labels="shop").row_labels("Shop")
+report.column_headings({"visitors": "Visitors", "rating": "Rating"})
 ```
 
-- A **dictionary** gives names and labels.
-- A **list** prints the names as they are in the data: `columns=["shop", "visitors"]`.
-- **Nothing** prints every column.
-
-If your pandas data frame has labels in `df.attrs["labels"]`, a dictionary such as
-`{"visitors": "Visitors in 2026"}`, they are used in the last two cases.
+- Without `.column_headings()` every column is printed, under its own name.
+- If your pandas data frame has labels in `df.attrs["labels"]`, a dictionary such as
+  `{"visitors": "Visitors in 2026"}`, they are the headings until you write others.
 
 Print the report to see which columns you left out:
 
 ```python
-print(tr.Report(shops, columns=["shop", "visitors"]))
+print(report.column_headings({"visitors": "Visitors"}))
 ```
 
-## Labels with two lines
+Without `row_labels=`, all columns are treated alike, as in a [listing](groups.md#a-listing).
 
-`\n` starts a new line. Spaces at the start of a line are kept, so a label can show the
+## Headings with two lines
+
+`\n` starts a new line. Spaces at the start of a line are kept, so a heading can show the
 levels of its column.
 
 ```python
-tr.Report(shops, columns={"shop": "City\n  Shop", "visitors": "Visitors\nin 2026"})
+tr.Report(shops, row_labels="shop").row_labels("City\n  Shop").column_headings(
+    {"visitors": "Visitors\nin 2026"}
+)
 ```
 
-## Number formats
+A long heading breaks into two lines if the page has room, else into three or four. If you break it
+yourself with `\n`, each of your lines stays whole.
 
-`format=` takes the same text as Python's own `format()`:
+## Decimals
+
+[`.precision()`](../reference/precision.md) takes the same text as Python's own `format()`:
 
 | You write | The value | Is printed as |
 |---|---|---|
 | `",.2f"` | `1204.5` | `1,204.50` |
-| `".1f"` | `4.25` | `4.2` |
+| `".1f"` | `4.25` | `4.3` |
 | `".1%"` | `0.052` | `5.2%` |
 
 It can also be a function that gets one value and gives back the text.
 
 ```python
 report = (
-    tr.Report(
-        shops, columns={"shop": "Shop", "visitors": "Visitors", "change": "Change"}
-    )
-    .style(columns="visitors", format=",.0f")
-    .style(columns="change", format=lambda x: f"{x:+.1%}", missing="new shop")
+    report.column_headings({"visitors": "Visitors", "change": "Change"})
+    .precision(",.0f", columns="visitors")
+    .precision(lambda x: f"{x:+.1%}", columns="change")
+    .cells(columns="change", when="missing", text="new shop")
 )
 report
 ```
 
-`missing=` is the text for an empty cell. Without it, the cell stays empty.
+Without `.cells(when="missing", text=...)`, an empty cell stays empty.
 
 !!! note "How a half is rounded"
 
-    `".2f"` turns 0.125 into 0.12, as everywhere in Python. SAS gives 0.13. If your numbers
-    must match SAS, round them before you make the table.
+    Away from zero, as in SAS: `".2f"` turns 0.125 into 0.13. Python alone gives 0.12.
 
-## Line up the decimal points
-
-Columns of numbers are lined up without asking. So are columns of text that you name in
-[`.show_n()`](../reference/show_n.md), if the font is Courier New or the system font of a screen.
-Other columns of text need `align="decimal"`:
+Each laboratory test can have its own decimals. Choose the rows by a column of your data, which does not have to be
+printed:
 
 ```python
 lab = pd.DataFrame(
-    {"test": ["Sodium", "Albumin"], "mean": ["139.2 (2.9)", "4.1 (0.35)"]}
-)
-
-tr.Report(lab, columns={"test": "Test", "mean": "Mean (SD)"}).style(
-    columns="mean", align="decimal"
-)
-```
-
-All rows of a column line up together. If you use [`.groups()`](../reference/groups.md), the
-brackets of `2 (2.8)` and `12 (14.0)` stand in one place in all groups. Only a group whose first
-numbers have other decimals, such as `4.25 (0.425)` below `140 (3.2)`, lines up by itself.
-
-Lining up is not right if the rows hold different things: the
-`-` of `52 - 89` has nothing to do with the bracket of `75.2 (8.59)`. Add a column that says what
-each row holds, and name it in `align_by=`. Rows with the same word line up, and the others do
-not disturb them. The column itself is not printed:
-
-```python
-age = pd.DataFrame(
     {
-        "label": [
-            "Age, mean (SD)",
-            "Age, min - max",
-            "Weight, mean (SD)",
-            "Weight, min - max",
-        ],
-        "kind": ["mean", "range", "mean", "range"],
-        "placebo": ["75.2 (8.59)", "52 - 89", "162.8 (12.77)", "134.0 - 186.2"],
+        "PARAMCD": ["K", "K", "ALB", "ALB"],
+        "label": ["Potassium, mean", "Potassium, SD", "Albumin, mean", "Albumin, SD"],
+        "placebo": [4.2391, 0.4415, 40.218, 2.9037],
     }
 )
 
-tr.Report(age, columns={"label": "", "placebo": "Placebo"}).style(
-    columns="placebo", align="decimal", align_by="kind"
+(
+    tr.Report(lab, row_labels="label")
+    .column_headings({"placebo": "Placebo"})
+    .precision(".2f", rows={"PARAMCD": "K"})
+    .precision(".1f", rows={"PARAMCD": "ALB"})
 )
 ```
 
-`align_by=` is for whole columns.
+## Line up the decimal points
 
-### Center the values in Arial and other fonts
+Numbers are lined up without asking, also in columns of text such as `75.2 (8.59)`. In Courier New and on a screen
+their decimal points stand below each other. In Arial and Times New Roman each value is centred, because
+`120 [107, 138]` below `22.9 (5.0)` looks there as if it had slipped to the right.
 
-In Arial and Times New Roman, `120 [107, 138]` below `22.9 (5.0)` looks as if it had slipped to the
-right when the first numbers are lined up. So `align="auto"` lines the numbers up in Courier New
-and in the system font of a screen, and centers each value in the other fonts. It is the default for the columns in `.show_n()`:
+If you want something else, say it:
 
 ```python
-tr.Report(age, columns={"label": "", "placebo": "Placebo"}).style(
-    columns="placebo", align="auto"
-).page(font="Times New Roman")
+report.cells(columns="visitors", align="right")
 ```
 
-Stars such as `**` hang behind the centered value. To line up the numbers in every font, write
-`align="decimal"`.
-
-Numbers are lined up with spaces. In Courier New all characters have the same width, so this is
-exact. In Arial and Times New Roman a digit is as wide as two spaces, but a minus sign or a `<` is
-not a whole number of spaces. Numbers in such a row can stand up to about half a millimeter beside the
-others.
+`align="decimal"` lines the numbers up in every font. In Courier New all characters have the same width, so this is
+exact. In other fonts a number with a minus sign or a `<` can stand up to about half a millimetre beside the others.
 
 ## Widths
 
 A column is as wide as its longest text. If the table does not fit on the page, text columns
-are wrapped. Numbers, and a date with its time, are wrapped last.
+are wrapped. Numbers, and a date with its time, are wrapped last. A word is never broken to make a table fit.
+If the table is still too wide, it [goes on on the next page](pages.md#a-table-that-is-too-wide).
 
-A word is never broken to make a table fit. If the longest words need more room than the page has,
-you get a warning, and the table runs over the right margin. See
-[a table that is too wide](pages.md#a-table-that-is-too-wide) for what you can do.
-
-A long label breaks into two lines if the page has room, else into three or four. If you break it
-yourself with `\n`, each of your lines stays whole:
+You can also set a width yourself, in inches or as text such as `"40mm"` or `"15%"`, a share of the width between
+the margins:
 
 ```python
-visits = pd.DataFrame({"id": ["01-701"], "day": ["2026-04-07"], "well": ["2026-04-19"]})
-
-tr.Report(
-    visits,
-    columns={
-        "id": "Subject",
-        "day": "Day of the\nfirst visit",
-        "well": "First day on which the subject felt well",
-    },
-)
-```
-
-You can also set a width yourself, in inches or in percent of the width between the margins:
-
-```python
-report.style(columns="shop", width=2.5).style(
-    columns=["visitors", "change"], width="15%"
-)
+report.row_labels(width=2.5).cells(columns=["visitors", "change"], width="15%")
 ```
 
 A width that you set is always used. If it is smaller than the longest word of the column, that word
 is broken over two lines, so choose a larger one.
 
-`wrap=False` keeps the text of a column on one line, for example `.style(columns="shop", wrap=False)`.
+`wrap=False` keeps the text of a column on one line, for example `.row_labels(wrap=False)`.
 Other columns are wrapped first.
 
-`.page(full_width=True)` makes the table as wide as the page.
+`.page(width="100%")` makes the table as wide as the page.
+
+## Hide rows and columns
+
+```python
+report.cells(rows="Linz", visible=False)
+```
+
+`.cells(columns="change", visible=False)` hides a column.
+
+## Print another word
+
+[`.texts()`](../reference/texts.md) changes what is printed, wherever it stands in the table:
+
+```python
+report.texts({"Graz": "Graz (new)", "Change": "Change since 2025"})
+```

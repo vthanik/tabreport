@@ -7,15 +7,18 @@ description: What tabreport does not do, such as calculating, sorting and Arabic
 - It does not calculate. Counts, percentages and means must be in your data.
 - It does not sort. Sort the data frame first, on the numbers and not on the printed
   text: as text, `9 (10.5)` comes after `10 (11.6)`.
+- It does not write into a Word file that exists already. Save the table as a Word file, and copy it from there into your
+  document.
+- It does not write LaTeX files.
 - Word and RTF files only name their font. A reader without it sees another one. Courier New, Arial
   and Times New Roman are on every Mac and Windows computer. [Fonts](files.md#fonts).
 - A PDF does not print Arabic, Hebrew or Hindi in the right way yet. You get a warning. Use the
   Word file for these.
 - Chinese, Japanese and Korean work in a PDF that is made on a Mac. On Windows and Linux, name a
-  font that has these characters, with `.page(font=)`. Otherwise the PDF shows `?`, and a warning
+  font that has these characters, with `.theme(tr.Theme().font("..."))`. Otherwise the PDF shows `?`, and a warning
   names the characters.
-- In Word and RTF files, Word makes the page breaks, unless you use `rows_per_page=`.
-  Only then can a page start with the heading of a group and `(continued)`, as in a PDF.
+- In Word and RTF files, Word decides where a page ends. The heading of a section is not printed again there with
+  `(continued)`, as it is in a PDF. `.page_breaks(keep_together=True)` keeps short sections on one page.
 - In an Excel file, two headings side by side over several columns have one line below them, without a gap.
   Excel draws a line only as wide as the cell.
 - PDF files have no marks for screen readers. Give readers who need them the Word file.

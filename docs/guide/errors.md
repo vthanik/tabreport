@@ -2,43 +2,49 @@
 
 Messages say what is wrong and what to write instead. These are the ones you will meet most.
 
-## A column name is spelled wrong
+## A name is spelled wrong
 
 ```{.python .error}
 import tabreport as tr
 
 demo = tr.data.demographics()
 
-tr.Report(demo, columns={"stat_labl": "Statistic"})
+tr.Report(demo, row_labels="stat_labl")
 ```
 
-The message suggests the nearest name. To see the names of all columns, print the report without
-`columns=`, here `print(tr.Report(demo))`.
+The message suggests the nearest name. The same happens with rows, headings and steps. To see the names of all columns,
+write `print(tr.Report(demo))`.
+
+## A step that has another name here
+
+```{.python .error}
+tr.Report(demo).footnote("Source: the public CDISC pilot study.")
+```
 
 ## A curly bracket in a title
 
-Curly brackets have a meaning in titles and notes. Write them twice to print one.
+Curly brackets have a meaning in titles and footnotes. Write them twice to print one.
 
 ```{.python .error}
 tr.Report(demo).title("Set {a}")._repr_html_()
 ```
 
-## A Polars condition on a pandas table
-
-```{.python .error}
-import polars as pl
-
-tr.Report(demo).style(rows=pl.col("stat_label") == "n", bold=True)
-```
-
 ## A condition that was worked out before
 
 A comparison with your data frame, for example `demo["stat_label"] == "n"`, is a list of true and
-false. If the table were sorted another way, it would mark the wrong rows. Give the condition
-itself, for example `rows={"stat_label": "n"}`.
+false. Name the row, or give the condition itself: `rows="n"` or `rows={"stat_label": "n"}`.
 
 ```{.python .error}
-tr.Report(demo).style(rows=demo["stat_label"] == "n", bold=True)
+tr.Report(demo).cells(rows=demo["stat_label"] == "n", bold=True)
+```
+
+## A cell with several numbers
+
+`17 (17.7)` holds a count and a percentage. [Cells by their own value](styling.md#cells-by-their-own-value) shows what
+to write.
+
+```{.python .error}
+tr.Report(demo, row_labels="stat_label").cells(when=">=20", bold=True)._repr_html_()
 ```
 
 ## The rows have names
@@ -56,21 +62,13 @@ The table is already finished. Change it in `great_tables`, before you give it t
 ```{.python .error}
 from great_tables import GT
 
-tr.Report(GT(demo)).style(bold=True)
+tr.Report(GT(demo)).cells(bold=True)._repr_html_()
 ```
 
 ## Warnings
 
-A warning does not stop you, but read it: something on the page is not what you asked for.
-
-`rows= matches no row`
-:   Your condition found nothing. Often the text in the data is a little different, such as
-    `Mean(SD)` and `Mean (SD)`.
-
-`The table is wider than the page`
-:   See [a table that is too wide](pages.md#a-table-that-is-too-wide).
-
-To stop the program at a warning:
+A warning does not stop you, but read it: something on the page is not what you asked for. To stop the program at a
+warning:
 
 ```{.python .skip}
 import warnings

@@ -5,58 +5,57 @@ of them.
 
 {{parts.svg}}
 
-| Part | What it is | Step |
+| Part | What it is | How to make it |
 |---|---|---|
-| Page header | Lines at the top edge of the paper, on every page | [`.page()`](pages.md) |
+| Page header | Lines at the top edge of the paper, on every page | [`.page_header()`](pages.md#page-header-and-footer) |
 | Title | One or more lines above the table | [`.title()`](notes.md) |
-| Section | The value this page is about. Each value starts a new page | [`.split_by()`](groups.md), or [`.section()`](../reference/section.md) for one table |
-| Spanner | A heading over several columns | [`.spanners()`](headings.md) |
-| Column label | The name of a column, as the reader sees it | [`columns=`](columns.md) |
-| Number of subjects | How many people are in this column | [`.show_n()`](notes.md) |
-| Group heading | A line above the rows that belong together | [`.groups()`](groups.md) |
-| Cells | Your data. Bold, colours, borders and alignment | [`.style()`](styling.md) |
-| Note | A line under the table | [`.footnote()`](notes.md) |
-| Page footer | Lines at the bottom edge of the paper | [`.page()`](pages.md) |
+| Page label | The value this page is about. Each value starts a new page | [`pages=`](groups.md#one-page-for-each-value) |
+| Heading over columns | A heading over several columns | [`.column_headings()`](headings.md) |
+| Column heading | The name of a column, as the reader sees it | [`.column_headings()`](columns.md) |
+| Number of subjects | How many people are in this column | [`.column_headings(n=)`](headings.md#the-number-of-subjects) |
+| Section heading | A line above the rows that belong together | [`sections=`](groups.md) |
+| Row labels | The first column, which says what each row is | [`row_labels=`](columns.md) and `.row_labels()` |
+| Cells | Your data. Bold, colours and alignment | [`.cells()`](styling.md) |
+| Borders | The lines | [`.borders()`](styling.md#lines) |
+| Footnote | A line below the table | [`.add_footnote()`](notes.md) |
+| Page footer | Lines at the bottom edge of the paper | [`.page_footer()`](pages.md#page-header-and-footer) |
 
 ## The code for this table
 
-Each line below makes one part of the picture. The page header and footer are only on paper:
-save the table to see them. This table has two sections, so the numbers of subjects are given
-for each of them in `.split_by()`. Without sections, use `.show_n()`.
+The page header and footer are only on paper: save the table to see them. This table has a page for each sex, so each
+number of subjects says first which page it is for.
 
-```python
+```{.python .pages}
 import tabreport as tr
 
 pressure = tr.data.blood_pressure_by_sex()
 pressure = pressure[pressure["paramcd"] == "SYSBP"]
 pressure = pressure[pressure["visit"].isin(["Baseline", "Week 8"])]
 
+subjects = {
+    ("F", "Placebo"): 53,
+    ("F", "50 mg"): 55,
+    ("F", "100 mg"): 35,
+    ("M", "Placebo"): 33,
+    ("M", "50 mg"): 41,
+    ("M", "100 mg"): 37,
+}
+
 (
-    tr.Report(
-        pressure,
-        columns={
-            "stat_label": "Statistic",
-            "placebo": "Placebo",
-            "drug_50": "50 mg",
-            "drug_100": "100 mg",
-        },
-    )
-    .page(
-        page_header={"left": "Study ABC-123", "right": "Page {page} of {npages}"},
-        page_footer={"left": "Draft"},
-    )
+    tr.Report(pressure, row_labels="stat_label", sections="visit", pages="sex")
     .title("Table 14.3.7", "Systolic Blood Pressure (mmHg)")
-    .split_by(
-        "sex",
-        label="Sex: {sex}",
-        show_n={
-            "F": {"placebo": 53, "drug_50": 55, "drug_100": 35},
-            "M": {"placebo": 33, "drug_50": 41, "drug_100": 37},
+    .row_labels("Statistic")
+    .column_headings(
+        {
+            "sex": "Sex",
+            "placebo": "Placebo",
+            "Active drug": {"drug_50": "50 mg", "drug_100": "100 mg"},
         },
+        n=subjects,
     )
-    .spanners({"Active drug": ["drug_50", "drug_100"]})
-    .groups("visit")
-    .style(rows={"stat_label": "Mean (SD)"}, bold=True)
-    .footnote("SD = standard deviation.")
+    .cells(rows="Mean (SD)", bold=True)
+    .add_footnote("SD = standard deviation.")
+    .page_header(left="Study ABC-123", right="Page {page} of {pages}")
+    .page_footer(left="Draft")
 )
 ```

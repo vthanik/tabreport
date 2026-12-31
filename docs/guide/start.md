@@ -17,7 +17,7 @@ Step
     the other.
 
 Page header
-:   The line at the top edge of the paper. It is not the same as the column headers of the
+:   The line at the top edge of the paper. It is not the same as the column headings of the
     table.
 
 ## Install the package
@@ -29,6 +29,8 @@ pip install git+https://github.com/vthanik/tabreport pandas
 ```
 
 ## 1. Start from a data frame
+
+Name the column whose texts say what each row is. This column always comes first:
 
 ```python
 import pandas as pd
@@ -42,29 +44,30 @@ sales = pd.DataFrame(
     }
 )
 
-tr.Report(sales)
+tr.Report(sales, row_labels="product")
 ```
 
-## 2. Choose the columns and name them
+## 2. Name the columns
 
-Write the name in the data first, then the label to print. A column that you do not name
+Write the name in the data first, then the heading to print. A column that you do not name
 is left out, and the order you write is the order on the page.
 
 ```python
-labels = {"product": "Product", "units": "Units", "revenue": "Revenue"}
-
-tr.Report(sales, columns=labels)
+report = (
+    tr.Report(sales, row_labels="product")
+    .row_labels("Product")
+    .column_headings({"units": "Units", "revenue": "Revenue"})
+)
+report
 ```
-
-## 3. Add a title and a note
 
 Put the steps in round brackets, one on each line.
 
+## 3. Add a title and a footnote
+
 ```python
-report = (
-    tr.Report(sales, columns=labels)
-    .title("Sales by product", "All shops, 2026")
-    .footnote("Online sales only.")
+report = report.title("Sales by product", "All shops, 2026").add_footnote(
+    "Online sales only."
 )
 report
 ```
@@ -74,15 +77,16 @@ report
     Every step gives back a new report. `report.title("...")` alone changes nothing, so
     write `report = report.title("...")`.
 
-## 4. Change how cells look
+## 4. Change numbers and cells
 
 Say **which cells** first, then **how** they look.
 
 ```python
 report = (
-    report.style(columns="revenue", format=",.2f")
-    .style(rows={"product": "Total"}, bold=True, border_top="0.5pt solid black")
-    .style(cells=lambda df: df[["units"]] < 100, color="firebrick")
+    report.precision(",.2f", columns="Revenue")
+    .cells(rows="Total", bold=True)
+    .borders("above", rows="Total")
+    .cells(columns="Units", when="<100", color="firebrick")
 )
 report
 ```
@@ -90,23 +94,19 @@ report
 ## 5. Set up the page and save
 
 ```python
-report = report.page(
-    size="a4",
-    orientation="portrait",
-    font="Arial",
-    page_header={"left": "Shop report", "right": "Page {page} of {npages}"},
+report = report.page(size="a4", orientation="portrait").page_header(
+    left="Shop report", right="Page {page} of {pages}"
 )
 
 report.save("sales.pdf", "sales.docx", "sales.rtf", "sales.xlsx")
 ```
 
-The end of the file name decides the kind of file. `{page}` and `{npages}` are filled in
-on each page of the files. The view on this site has no pages, so you do not see them here.
+The end of the file name decides the kind of file. `{page}` and `{pages}` are filled in
+on each page of the files.
 
 ## Where to go next
 
-- [Columns and numbers](columns.md) is about labels, widths, number formats and missing
-  values.
+- [Columns and numbers](columns.md) is about headings, widths, decimals and missing values.
 - [Examples](../examples/index.md) has finished clinical tables. Start from the one that is
   closest to yours.
 - [Use with an AI assistant](../skill.md) has prompts to copy, if Claude Code, Codex or another assistant
