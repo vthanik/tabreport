@@ -800,7 +800,7 @@ class Steps:
             column_groups: The columns of each page, by their name or their heading:
                 ``[["placebo", "low"], ["high", "total"]]``.
             repeat_columns: Columns that are printed on each of these pages. Default:
-                the row labels, or else the first column.
+                the row labels, or else the first column. ``[]`` repeats none.
 
         Returns:
             A new report with these page breaks.
@@ -1026,6 +1026,10 @@ def _check_headings(headings: Any) -> None:
         )
     for name, under in headings.items():
         text(name, "column_headings():")
+        if isinstance(under, Mapping | list | tuple) and not name.strip():
+            raise InputError(
+                "column_headings(): a heading over several columns needs a text."
+            )
         if isinstance(under, Mapping):
             _check_headings(under)
         elif isinstance(under, list | tuple):

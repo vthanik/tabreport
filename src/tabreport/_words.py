@@ -315,6 +315,11 @@ def _together(value: Any, where: str) -> None:
         names(value, where)
 
 
+def _names_or_none(value: Any, where: str) -> None:
+    if value not in ([], ()):
+        names(value, where)
+
+
 def _groups(value: Any, where: str) -> None:
     good = isinstance(value, list | tuple) and all(
         isinstance(one, list | tuple) and one for one in value
@@ -368,5 +373,5 @@ CHECKS: Mapping[str, Callable[[Any, str], object]] = {
     "margins": as_margins,
     "keep_together": _together,
     "column_groups": _groups,
-    "repeat_columns": names,
+    "repeat_columns": _names_or_none,
 }

@@ -712,9 +712,14 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
                 known[name](draft, args, words)
 
     run({"column_headings": _headings, "section_headings": _places})
+    if not draft.printed:
+        raise InputError(
+            "column_headings() names no column that can be printed."
+            if draft.order is not None
+            else "Report(): no column is left to print. Every column is in sections=, "
+            "pages= or indent=."
+        )
     run({"row_labels": _row_label})
-    if draft.order is not None and not draft.printed:
-        raise InputError("column_headings() names no column that can be printed.")
     for name in source.frame.names:
         draft.texts[name] = as_texts(source.frame.columns[name], name)
     if base == "journal":

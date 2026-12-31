@@ -125,7 +125,7 @@ class Ready:
         assert self.data is not None
         if not fitted:
             says = replace(says, panels=())
-        return resolve(self.data, says, fitted=fitted, divides=False)
+        return resolve(self.data, says, fitted=fitted, grows=not paper, divides=False)
 
     def all_wide(self) -> Ready:
         """In the font whose letters are all equally wide, for a text."""
