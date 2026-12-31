@@ -1253,6 +1253,34 @@ class Report:
         tables = self._paged(says, grows=True)
         return tuple(_figure.as_high_as_needed(_wide_paper(one)) for one in tables)
 
+    def _sheets(self) -> tuple[Table, ...]:
+        """The table for Excel: the text of the files, as one table without pages.
+
+        Each part of a page is a sheet, with the titles and notes of the page.
+        """
+        says = replace(
+            self._says,
+            rows_per_page=None,
+            panels=1,
+            footnote_place="page",
+            last_notes=(*self._says.last_notes, *self._own_notes),
+            own_notes=(),
+        )
+        if not self._parts:
+            return self._with()._paged(says, grows=True)
+        whole = _one_page.lay_out(self._parts, says, endless=True)
+        return tuple(
+            replace(
+                part,
+                page=whole.page,
+                page_header=whole.page_header,
+                page_footer=whole.page_footer,
+                titles=(*whole.titles, *part.titles),
+                notes=(*part.notes, *whole.notes),
+            )
+            for part in whole.every[1:]
+        )
+
     @property
     def _own_notes(self) -> tuple[str, ...]:
         """The notes on a page of their own, first those of the parts."""
@@ -1356,7 +1384,8 @@ class Report:
     def save(
         self,
         *files: str | os.PathLike[str] | IO[bytes],
-        format: Literal["rtf", "docx", "pdf", "html", "md", "png"] | None = None,
+        format: Literal["rtf", "docx", "pdf", "html", "md", "png", "xlsx"]
+        | None = None,
         data: bool | str | os.PathLike[str] = False,
     ) -> Report:
         """Write the report to one or more files.
@@ -1365,11 +1394,12 @@ class Report:
         is written, so an error never leaves incomplete files behind.
 
         Args:
-            files: File names that end in ``.pdf``, ``.docx``, ``.rtf``, ``.md``,
-                ``.html`` or ``.png``, or binary file objects such as ``io.BytesIO()``.
-                Existing files are overwritten. The folder must exist. A ``.png`` file
-                is one picture of the whole table, without the page around it. It needs
-                the package ``pypdfium2``.
+            files: File names that end in ``.pdf``, ``.docx``, ``.rtf``, ``.xlsx``,
+                ``.md``, ``.html`` or ``.png``, or binary file objects such as
+                ``io.BytesIO()``. Existing files are overwritten. The folder must exist.
+                An ``.xlsx`` file is one sheet with the whole table. It needs the
+                package ``xlsxwriter``. A ``.png`` file is one picture of the whole
+                table, without the page around it. It needs the package ``pypdfium2``.
             format: The file format. Required for a file object, and for a name with
                 another extension. If omitted, the extension decides.
             data: Whether to save the printed values as well, for checking the table.
@@ -1613,13 +1643,14 @@ def _part(one: Any) -> Report:
 def save(
     reports: Report | SupportsReport | Sequence[Report | SupportsReport],
     *files: str | os.PathLike[str] | IO[bytes],
-    format: Literal["rtf", "docx", "pdf", "html", "md", "png"] | None = None,
+    format: Literal["rtf", "docx", "pdf", "html", "md", "png", "xlsx"] | None = None,
     data: bool | str | os.PathLike[str] = False,
 ) -> None:
     """Save several reports to one file.
 
     Each report starts on a new page and keeps its own paper, font, titles and
-    footnotes. Page numbers run through the whole file.
+    footnotes. Page numbers run through the whole file. In an ``.xlsx`` file, each
+    report is a sheet, named after its first title.
 
     Args:
         reports: The tables and figures, in the order of the file. Results of other
@@ -1689,6 +1720,8 @@ def _save(
             made[kind] = _render(whole, kind)
         elif kind == "png":
             made[kind] = _render([t for one in reports for t in one._drawn()], kind)
+        elif kind == "xlsx":
+            made[kind] = _workbook(reports)
         elif kind not in made:
             if kind == "docx":
                 _only_named(reports)
@@ -1709,6 +1742,16 @@ def _save(
         for path, number, frame in values
     ]
     _write([*((target, made[kind]) for target, kind in targets), *written])
+
+
+def _workbook(reports: Sequence[Report]) -> bytes:
+    from ._formats.xlsx import render
+
+    sheets: list[tuple[Table, ...]] = []
+    for one in reports:
+        tables = one._sheets()
+        sheets += [(t,) for t in tables] if one._parts else [tables]
+    return render(sheets)
 
 
 def _wide_paper(table: Table) -> Table:
@@ -1818,7 +1861,7 @@ def _over(says: Settings, said: Mapping[str, Any]) -> Settings:
 
 LONGEST = 100.0
 """Inches of a picture. More is a file that few programs open."""
-_ENDINGS = (".rtf", ".docx", ".pdf", ".html", ".md", ".png")
+_ENDINGS = (".rtf", ".docx", ".pdf", ".html", ".md", ".png", ".xlsx")
 
 
 def _styled(step: str) -> InputError:
@@ -1927,7 +1970,7 @@ def _target(
     if ending not in _ENDINGS:
         raise InputError(
             f"save() does not know the ending {ending!r}. Use .rtf, .docx, .pdf, "
-            ".html, .md or .png."
+            ".html, .md, .png or .xlsx."
         )
     return target, ending[1:]
 

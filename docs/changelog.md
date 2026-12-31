@@ -4,6 +4,9 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **A table in Excel.** `.save("table-1.xlsx")` writes the whole table on one sheet, with its titles, headings,
+  lines, colours and notes. A single number is a number for Excel and looks as it was printed. `tr.save([a, b],
+  "all.xlsx")` makes one sheet for each report. It needs the package `xlsxwriter`.
 - **A picture shows all columns of a wide table.** A table wider than the page was cut at the edge of the paper.
 - **A note that starts with a long word, such as a web address, does not hang.** With `hanging=True`, its other
   lines had room for one letter only.
