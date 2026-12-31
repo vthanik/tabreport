@@ -4,52 +4,21 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
-### New names for everything
-
-The package has new words, the same as in [`tabsummary`](https://github.com/vthanik/tabsummary) and in its figures. The
-old ones no longer work. If you type one of them, the error shows the new line.
-
-| Before | Now |
-|---|---|
-| `tr.Report(data, columns={"term": "Term", "placebo": "Placebo"})` | `tr.Report(data, row_labels="term").row_labels("Term").column_headings({"placebo": "Placebo"})` |
-| `.spanners({"Drug": ["a", "b"]})` | `.column_headings({"Drug": {"a": "Mild", "b": "Severe"}})` |
-| `.show_n({"placebo": 86})` | `.column_headings(n={"Placebo": 86})`, or `n=safety`, the subject data of `tabsummary` |
-| `.groups("visit")` | `tr.Report(data, sections="visit")` |
-| `.groups("visit", display="column")` | `.section_headings("column")` |
-| `.groups(blank_line=)` | `.blank_lines(after="visit")` |
-| `.split_by("sex", label="Sex: {sex}")` | `tr.Report(data, pages="sex")` |
-| `.style(columns="term", indent_by="level")` | `tr.Report(data, indent="level")` |
-| `.style(rows=, columns=, bold=True)` | `.cells(rows=, columns=, bold=True)` |
-| `.style(cells=lambda df: df[visits] >= 160)` | `.cells(columns=visits, when=">=160")` |
-| `.style(format=".1f")` | `.precision(".1f")` |
-| `.style(part="title")` | `.title(bold=False)`: each part has its own step |
-| `.style(border_top=)`, `.page(lines=)` | `.borders()` |
-| `.footnote("Text.")` | `.add_footnote("Text.")` |
-| `.page(page_header={"right": "Page {page} of {npages}"})` | `.page_header(right="Page {page} of {pages}")` |
-| `.page(font="Arial", font_size=8)` | `.theme(tr.Theme().font("Arial"))`, `.page(fontsize=8)` |
-| `.page(keep_together="soc")`, `.page(panels=)` | `.page_breaks(keep_together=True)`, `.page_breaks(column_groups=)` |
-| `.page(repeat_groups="(cont.)")`, `.page(empty_text=)` | `.texts({"(continued)": "(cont.)", "No data": "No events"})` |
-| `.pipe(tr.journal)` | `.theme("journal")` |
-| `tr.figure(plot)` | `tr.Report(plot)` |
-| `tr.save([a, b], "all.pdf")` | `tr.Report([a, b]).save("all.pdf")` |
-
-These have no new name, because the theme decides or because hardly any table needs them: stripes, row height, padding,
-`spacing=`, `rows_per_page=`, `keep_rows=`, `align_by=`, `.view()`, `.to_docx()`, notes on a page of their own and hanging
-notes.
-
 ### What is new
 
+- **The same words as in [`tabsummary`](https://github.com/vthanik/tabsummary) and in its figures.** Each part of a table
+  has its own step, for example [`.column_headings()`](reference/column_headings.md) and
+  [`.add_footnote()`](reference/add_footnote.md). If you type another word, the error shows the line to write.
 - **One look for all tables.** [`tr.Theme()`](reference/own_theme.md) holds the font, the lines and the paper of your
   study. `"clinical"` and `"journal"` come with the package.
 - **Numbers of subjects that nobody types.** `n=safety` counts them from the subject data, again for each page. [All the
   ways](guide/headings.md#the-number-of-subjects).
 - **Cells by their own number.** `.cells(when=">=160")`, `when="zero"` and `when="missing"`. A table of `tabsummary` knows
   the numbers behind its cells: `when={"percent": ">=20"}`.
-- **Halves are rounded away from zero, as in SAS**: `.precision(".2f")` prints 0.125 as 0.13. Before, it was 0.12.
+- **Halves are rounded away from zero, as in SAS**: `.precision(".2f")` prints 0.125 as 0.13.
 - **Decimals for each laboratory test**: `.precision(".1f", rows={"PARAMCD": "ALB"})`.
 - **Abbreviations in one line**, from A to Z: `.add_footnote({"SD": "standard deviation"})`.
-- **A table that is too wide goes on on the next page**, with its row labels repeated. Before, it ran over the edge of the
-  paper.
+- **A table that is too wide goes on on the next page**, with its row labels repeated.
 - **An empty line between blocks of indented rows.** [How to change it](guide/groups.md#empty-lines).
 - **One file for each page value**: `.save("ae_{SEX}.docx")`. In Excel each page value has a sheet.
 - **Steps for a list.** `tr.Report([a, b]).page_header(...)` is for all tables that do not say it themselves.
@@ -57,8 +26,7 @@ notes.
 - **The numbers behind the cells in a file of their own**, with `.save("t.docx", data=True)`, for a table of `tabsummary`.
 - **HTML text of another package**: [`tr.html()`](reference/html.md).
 - **A page of a PDF never starts with an empty line.**
-- **A font that this computer does not have is an error** with the right names. Before, a Word file was written with a
-  name that nobody could see.
+- **A font that this computer does not have is an error** that shows the right names.
 
 ### Files
 
