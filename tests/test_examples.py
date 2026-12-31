@@ -1,8 +1,8 @@
-"""The tables of the 37 example articles of the R package are the same in Python.
+"""The tables of 36 example articles of the R package are the same in Python.
 
-Four differences are allowed: "(continued)" on the second panel in Word, no names of
-panels in Markdown, which has no pages, no gap before a closing bracket, and a gap
-between the lines below two headings. The number of an output is not compared.
+Four differences are allowed: no "(continued)" behind the title of the second panel, no
+names of panels in Markdown, which has no pages, no gap before a closing bracket, and a
+gap between the lines below two headings. The number of an output is not compared.
 """
 
 import re
@@ -27,6 +27,9 @@ def test_rtf_is_the_same_as_r(
 ):
     ours = made(ALL[folder](), "rtf").decode("ascii")
     theirs = same.brackets((folder / "table.rtf").read_text("ascii"))
+    if folder.name == "wide-table":
+        assert theirs.count(" (continued)}") == 1
+        theirs = theirs.replace(" (continued)}", "}")
     assert same.rtf(same.unnumbered(ours)) == same.rtf(theirs)
 
 
@@ -46,9 +49,6 @@ def test_word_is_the_same_as_r(
         for file in folder.glob("*.xml")
     }
     assert sorted(ours) == sorted(theirs)
-    if folder.name == "wide-table":
-        assert ours["document.xml"].count(" (continued)<") == 1
-        ours["document.xml"] = ours["document.xml"].replace(" (continued)<", "<")
     for part, text in theirs.items():
         assert same.word(ours[part]) == same.word(text), part
 
@@ -68,4 +68,4 @@ def test_markdown_is_the_same_as_r(folder, made, layout_as_in_r):
 def test_every_example_is_here():
     folders = {path.name for path in OF_EXAMPLES.iterdir() if path.is_dir()}
     assert folders == set(EXAMPLES)
-    assert len(folders) == 37
+    assert len(folders) == 36

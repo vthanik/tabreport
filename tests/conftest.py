@@ -3,7 +3,7 @@ from dataclasses import replace
 
 import pytest
 
-from tabreport import Report, _align, _marks, _resolve
+from tabreport import Report, _align, _marks, _resolve, _table
 from tabreport._formats import docx, rtf
 from tabreport._model import Piece
 
@@ -23,13 +23,15 @@ def made():
 @pytest.fixture
 def size_as_in_r(monkeypatch):
     """In R the usual text has 10 points and one font, in files and on a screen."""
-    paged = Report._paged
+    worked_out = Report._worked_out
 
-    def ten(self, says):
-        page = replace(says.page, screen_font=None)
-        return paged(self, replace(says, page=page.on_screen))
+    def ten(one):
+        page = replace(one.says.page, screen_font=None)
+        return one.on_page(page.on_screen)
 
-    monkeypatch.setattr(Report, "_paged", ten)
+    monkeypatch.setattr(
+        Report, "_worked_out", lambda self: [ten(one) for one in worked_out(self)]
+    )
 
 
 @pytest.fixture
@@ -44,8 +46,14 @@ def layout_as_in_r(monkeypatch):
     """R lines the brackets up in each group alone, so they move between groups.
 
     It breaks a label into its words where the numbers below it are narrow, and the
-    mark before a note is not raised.
+    mark before a note is not raised. Only ``keep_together=`` keeps rows on one page.
     """
+    blocks = _table._blocks
+    monkeypatch.setattr(
+        _table,
+        "_blocks",
+        lambda draft, leaves: blocks(draft, leaves) if draft.together else None,
+    )
     monkeypatch.setattr(_marks, "_start", lambda mark: (Piece(mark), Piece(" ")))
     monkeypatch.setattr(_align, "_share", lambda shapes, kinds: None)
     monkeypatch.setattr(_resolve, "_heading_lines", lambda column, page: 0.0)

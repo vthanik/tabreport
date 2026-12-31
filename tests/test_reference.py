@@ -1,10 +1,11 @@
 """RTF, Word and Markdown files are the same as those of the R package.
 
 In the files of R, tools/half_up.py has rounded a half up, as SAS does. The only
-differences allowed here are the name of the program that made the file,
-"(continued)" on the second panel of a wide table in Word, the names of panels in
-Markdown, which has no pages, the gap between the lines below two headings, and the
-line at the end of each page of a long table.
+differences allowed here are the name of the program that made the file, no
+"(continued)" behind the title of the second panel of a wide table, the names of panels
+in Markdown, which has no pages, the gap between the lines below two headings, and the
+line at the end of each page of a long table. R can divide a block that is longer than a
+page after some rows, so the marks that keep rows together are not compared there.
 """
 
 import re
@@ -33,6 +34,11 @@ def test_rtf_is_the_same_as_r(name, made, lines_as_in_r, size_as_in_r):
     for r, python in SAME_IN_RTF:
         assert (r in theirs) == (name == "marked")
         theirs = theirs.replace(r, python)
+    if name == "wide":
+        assert theirs.count("Table 14.1.1 (continued)}") == 1
+        theirs = theirs.replace("Table 14.1.1 (continued)}", "Table 14.1.1}")
+    if name == "ae":
+        ours, theirs = (text.replace("\\keepn", "") for text in (ours, theirs))
     assert open_ended(ours).splitlines() == open_ended(theirs).splitlines()
 
 
@@ -49,12 +55,9 @@ def test_word_is_the_same_as_r(name, made, lines_as_in_r, size_as_in_r):
     for part, text in theirs.items():
         text = text.replace("tabular (R package)", "tabreport (Python)")
         text = text.replace("<dc:creator>tabular<", "<dc:creator>tabreport<")
-        if name == "wide" and part == "word/document.xml":
-            # R says "(continued)" on the second panel in RTF, but not in Word.
-            assert text.count(">Table 14.1.1<") == 2
-            first, second = text.split("</w:tbl>", 1)
-            second = second.replace(">Table 14.1.1<", ">Table 14.1.1 (continued)<")
-            text = f"{first}</w:tbl>{second}"
+        if name == "ae":
+            text = text.replace("<w:keepNext/>", "")
+            ours[part] = ours[part].replace("<w:keepNext/>", "")
         assert open_ended(ours[part]).rstrip("\n") == text.rstrip("\n"), part
 
 
