@@ -184,7 +184,6 @@ class Ready:
         says = self.says
         texts, labels = says.texts, dict(says.columns)
         over = _over(says.spanners)
-        host = next(n for n, _ in says.columns if n not in says.in_column)
         out: list[dict[str, Any]] = []
         for leaf in says.leaves:
             for i in leaf.rows:
@@ -195,7 +194,7 @@ class Ready:
                     column = " | ".join((*over.get(name, ()), labels[name] or name))
                     out += [
                         place
-                        | {"row": texts[host][i].strip(), "column": column}
+                        | {"row": texts[says.host][i].strip(), "column": column}
                         | {"statistic": statistic, "value": value}
                         for statistic, value in stats.items()
                     ]

@@ -42,19 +42,20 @@ def blanks(text: str) -> int:
     return len(text) - len(text.lstrip(" \u00a0\u2002\u2003\u2007"))
 
 
-def continued(row: Row, more: Text) -> Row:
+def continued(row: Row, more: Text, at: int = 0) -> Row:
     """A heading as it is printed again: with ``more``, and without its numbers.
 
     The text may run over the columns of the numbers, unless one looks different.
+    ``at`` is the cell of the heading. Names of sections can stand before it.
     """
-    first, *others = row.cells
+    before, first, others = row.cells[:at], row.cells[at], [*row.cells[at + 1 :]]
     text = joined((*first.text, Piece(" "), *more)) if more else first.text
     first = replace(first, text=text, rows=1)
     others = [replace(cell, text=(), rows=1) for cell in others]
-    if len({_around(cell.look) for cell in row.cells}) == 1:
-        first = replace(first, columns=sum(cell.columns for cell in row.cells))
+    if len({_around(cell.look) for cell in (first, *others)}) == 1:
+        first = replace(first, columns=sum(c.columns for c in (first, *others)))
         others = []
-    return replace(row, cells=(first, *others), keep=True, under=())
+    return replace(row, cells=(*before, first, *others), keep=True, under=())
 
 
 def _around(look: Look) -> tuple[object, ...]:

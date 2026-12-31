@@ -102,6 +102,8 @@ class Settings:
     """The columns that are printed, from left to right, with their headings."""
     texts: Mapping[str, list[str]] = field(default_factory=dict)
     """The printed text of every row, for each column that is printed or a section."""
+    kinds: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+    """What each cell of a column holds, if the data say it: ``"mean sd"``."""
     sides: Mapping[str, str] = field(default_factory=dict)
     """How each column stands if the user says nothing."""
     n: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
@@ -156,6 +158,12 @@ class Settings:
     def shown(self) -> list[str]:
         """The columns that are printed, in order."""
         return [name for name, _ in self.columns]
+
+    @property
+    def host(self) -> str:
+        """The column that names the rows: the first one that is not a section."""
+        shown = self.shown
+        return next((name for name in shown if name not in self.in_column), shown[0])
 
     def on_pages(self, at: Sequence[int]) -> Settings:
         """Only these pages, with their numbers of subjects."""

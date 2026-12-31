@@ -66,6 +66,8 @@ def is_frame(data: Any) -> bool:
     """Is it a data frame of any library?"""
     try:
         nw.from_native(data, eager_only=True)
+    except nw.exceptions.DuplicateError:
+        return True  # It is one, and its names are checked later.
     except TypeError:
         return hasattr(type(data), "__arrow_c_stream__")
     return True

@@ -84,6 +84,8 @@ class _Column:
     """Holds numbers or counts, so its text wraps last."""
     width: float | str | None
     wrap: bool
+    kinds: list[str]
+    """What each cell holds, such as a mean. Only cells of one kind line up."""
     texts: list[str]
     looks: list[Look]
     indent: list[int]
@@ -151,6 +153,7 @@ def resolve(
     order, sections = _sections(says)
     texts = dict(says.columns)
     columns = [_column(data, says, name, texts[name], order) for name in shown]
+    host = next(column for column in columns if column.name == says.host)
     found = _rows(says, columns, order, sections)
     for column in columns:
         if column.decimal and lined_up:
@@ -212,7 +215,7 @@ def resolve(
                     place=says.place or "center",
                     widths=widths[number],
                     header=header,
-                    body=_body(says, some, columns[0], found, order, part, marks),
+                    body=_body(says, some, host, found, order, part, marks),
                     notes=_lines(notes, looks, page, lines.get("footnote"), room),
                     panel=number,
                 )
@@ -445,8 +448,9 @@ def _column(
     if said == "auto" and side == "center":
         texts = [type(text)(text.translate(_PADDING)) for text in texts]
     looks = _looks(says, name, side, data.height)
-    host = name == says.shown[0]
+    host = name == says.host
     indent = says.indent if host and says.indent else (0,) * data.height
+    kinds = says.kinds.get(name, ("",) * data.height)
     lines = says.n.get(name, ("",) * len(says.leaves))
     return _Column(
         name=name,
@@ -456,6 +460,7 @@ def _column(
         number=number,
         width=whole.get("width"),
         wrap=whole.get("wrap") is not False,
+        kinds=[kinds[i] for i in order],
         texts=[texts[i] for i in order],
         looks=[looks[i] for i in order],
         indent=[indent[i] for i in order],
@@ -523,7 +528,7 @@ def _rows(
             names[column.name] = column.texts
             pairs = zip(column.texts, starts[column.name], strict=True)
             column.texts = [text if start else "" for text, start in pairs]
-    host = columns[0]
+    host = next(column for column in columns if column.name == says.host)
     above = [texts[name] for name in says.headings]
     flat = [False] * height
     if len(above) == 1 and not names:
@@ -542,7 +547,7 @@ def _rows(
     ]
     for i in range(height):
         if not flat[i]:
-            host.indent[i] += sum(bool(own[i].strip()) for own in above)
+            columns[0].indent[i] += sum(bool(own[i].strip()) for own in above)
     return _Rows(above, heads, run, flat, keep, _above(host, begins), names)
 
 
@@ -582,6 +587,12 @@ def _aligned(
     page = says.page
     own = column.padded[here]
     old_texts = column.texts[here]
+    # Each kind of row in each block is a block of its own.
+    known: dict[tuple[int, str], int] = {}
+    kinds = column.kinds[here]
+    blocks = [
+        known.setdefault(pair, len(known)) for pair in zip(runs, kinds, strict=True)
+    ]
     fonts = {
         (look.font or page.font, bool(look.bold), bool(look.italic))
         for look, text, pad in zip(column.looks[here], old_texts, own, strict=True)
@@ -599,10 +610,10 @@ def _aligned(
 
     texts = align(
         [text if pad else "" for text, pad in zip(old_texts, own, strict=True)],
-        runs,
+        blocks,
         measure,
         None,
-        [""] * len(runs),
+        kinds,
     )
     if font == SYSTEM or not simple:  # Its spaces are not half as wide as its digits.
         texts = [re.sub(f"{NBSP}{{2,}}", _as_digits, text) for text in texts]
@@ -873,7 +884,7 @@ def _body(
     part: _Section,
     marks: Marks,
 ) -> tuple[Row, ...]:
-    """The rows of one page column. ``host`` is the column under the headings."""
+    """The rows of one page column. ``host`` is the column that names the rows."""
     count, lines = len(columns), says.lines
     left, right, bottom = lines.get("left"), lines.get("right"), lines.get("bottom")
     between = lines.get("columns")
@@ -961,11 +972,15 @@ def _body(
         return replace(row, cells=tuple(cells)) if changed else None
 
     def rows_above(i: int) -> tuple[Row, ...]:
-        if more is None or columns[0] is not host:
+        if more is None or not any(column is host for column in columns):
             return ()
-        for k in found.above[i]:
+        at = next(k for k, column in enumerate(columns) if column is host)
+        for n, k in enumerate(found.above[i]):
             if k not in again:
-                again[k] = continued(Row(cells_of(k), "body", True), more)
+                row = Row(cells_of(k), "body", True)
+                # The names of the sections stand in the first of these rows.
+                row = (None if n else as_first(k, row)) or row
+                again[k] = continued(row, more, at)
         return tuple(again[k] for k in found.above[i])
 
     out: list[Row] = []
@@ -991,7 +1006,8 @@ def _body(
             out += over
         row = Row(cells_of(i), "body", found.keep[i])
         whole = (*under(i, len(found.texts)), *over)
-        out.append(replace(row, under=whole, first=as_first(i, row)))
+        first = None if over else as_first(i, row)
+        out.append(replace(row, under=whole, first=first))
     out[-1] = replace(out[-1], keep=False)
     return tuple(out)
 

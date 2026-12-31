@@ -762,6 +762,7 @@ def _finished(draft: Draft) -> Settings:
         says,
         columns=tuple((name, draft.label(name)) for name in printed),
         texts={n: draft.texts[n] for n in (*printed, *source.sections)},
+        kinds=_kinds(draft, printed),
         sides={name: _side(draft, name, n) for name in printed},
         n=n if headed else {},
         spanners=spanners if headed else (),
@@ -775,6 +776,16 @@ def _finished(draft: Draft) -> Settings:
         blocks=_blocks(draft, leaves),
     )
     return _divided(draft, out)
+
+
+def _kinds(draft: Draft, printed: Sequence[str]) -> dict[str, tuple[str, ...]]:
+    """What each cell holds, so that means line up with means."""
+    if draft.source.numbers is None:
+        return {}
+    return {
+        name: tuple(" ".join(map(str, stats or ())) for stats in draft.stats(name))
+        for name in printed
+    }
 
 
 def _check_labels(draft: Draft) -> None:
