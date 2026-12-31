@@ -385,6 +385,20 @@ def test_the_name_of_a_section_reaches_to_the_first_number():
     assert list(report.frame.iloc[1]) == ["Skin", "", "(N=9)", "(N=9)"]
 
 
+def test_a_terminal_shows_the_numbers_of_a_section_below_each_other():
+    data = pd.DataFrame(
+        {"soc": ["A long name of a class"], "week": ["4"], "stat": ["n"], "p": ["50"]}
+    )
+    said = {"row_labels": "stat", "sections": ["soc", "week"]}
+    said["section_cells"] = {"soc": {"p": ["(N=53)"]}}
+    report = tr.Report(Told(data, **said))
+    report = report.section_headings({"soc": "row", "week": "column"})
+    lines = repr(report).splitlines()
+    name = next(line for line in lines if "A long name" in line)
+    value = next(line for line in lines if "50" in line)
+    assert name.index("(N=53)") + 2 == value.index("50")
+
+
 def test_name_and_number_share_a_cell_if_the_page_has_no_row_labels():
     groups = [["stat", "p"], ["d"]]
     report = visits().page_breaks(column_groups=groups, repeat_columns=[])

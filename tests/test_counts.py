@@ -389,3 +389,27 @@ def test_a_column_or_a_page_that_is_hidden_needs_no_number():
     wrong = paged("SEX").column_headings(BOTH, n={**SEXES, ("X", "Drug"): 1})
     with pytest.raises(tr.ReportError, match=r"\('X', 'Drug'\)"):
         pages(wrong.cells(columns="Drug", visible=False))
+
+
+def test_what_is_hidden_can_have_a_new_name():
+    report = paged("SEX").column_headings(BOTH, n=SEXES).texts({"M": "Men"})
+    men = report.cells(rows={"SEX": "M"}, visible=False)
+    assert numbers(men) == [["Placebo\n(N=2)", "Drug\n(N=1)"]]
+    unknown = {("Missing", "Placebo"): 5, ("Missing", "Drug"): 6}
+    report = paged("SEX", rows=(("F",), ("M",), (None,)))
+    report = report.column_headings(BOTH, n={**SEXES, **unknown})
+    assert len(numbers(report)) == 3
+    assert len(numbers(report.cells(rows={"SEX": None}, visible=False))) == 2
+    data = pd.DataFrame({"term": ["Rash"], "a": ["1"], "b": ["2"]})
+    report = tr.Report(data, row_labels="term")
+    doses = {"Drug": {"a": "Low", "b": "High"}}
+    report = report.column_headings(doses, n={"Low": 50, "High": 46})
+    assert numbers(report.cells(columns="Low", visible=False)) == [
+        ["Drug", "High\n(N=46)"]
+    ]
+
+
+def test_a_wrong_name_is_an_error_beside_a_hidden_column_too():
+    report = flat().column_headings(BOTH, n={"Placebo": 86, "Drug": 96, "Drugg": 1})
+    with pytest.raises(tr.ReportError, match="'Drugg'"):
+        pages(report.cells(columns="Drug", visible=False))
