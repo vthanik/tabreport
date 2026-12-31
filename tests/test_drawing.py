@@ -23,7 +23,7 @@ class Curve:
         self.sizes: list[tuple[float, float]] = []
 
     def __tabreport__(self):
-        return self, {"footnotes": ["First.", "Second.", "Third."], "alt": "A curve"}
+        return {"add_footnote": ["First.", "Second.", "Third."], "alt": "A curve"}
 
     def fit(self, width: float, height: float) -> tuple[float, float]:
         return width, min(height, 0.4 * width)
@@ -48,7 +48,7 @@ def pdf_of(report):
 
 def test_a_drawing_gets_the_size_it_asked_for_in_rtf_and_pdf(tmp_path):
     curve = Curve()
-    report = tr.figure(curve).title("A title")
+    report = tr.Report(curve).title("A title")
     report.save(tmp_path / "a.rtf")
     rtf = (tmp_path / "a.rtf").read_text()
     wide, high = (
@@ -90,7 +90,7 @@ def everything():
 
 
 def test_a_plot_is_lines_and_letters_in_a_pdf():
-    page = pdf_of(tr.figure(everything())).pages[0]
+    page = pdf_of(tr.Report(everything())).pages[0]
     assert len(page.images) == 1  # only what is a picture in the plot too
     assert "Height (m)" in "".join(c["text"] for c in page.chars if not c["upright"])
 
@@ -115,12 +115,12 @@ def test_a_plot_in_a_pdf_looks_as_its_picture():
 def test_a_plot_with_very_many_points_stays_a_picture():
     figure, axes = plt.subplots()
     axes.scatter(np.arange(60_000), np.arange(60_000))
-    page = pdf_of(tr.figure(figure)).pages[0]
+    page = pdf_of(tr.Report(figure)).pages[0]
     assert len(page.images) == 1 and not page.curves
 
 
 def test_a_plot_keeps_its_own_size_and_resolution():
     figure = everything()
-    pdf_of(tr.figure(figure, width=5))
+    pdf_of(tr.Report(figure, width=5))
     assert tuple(figure.get_size_inches()) == (8, 4)
     assert figure.dpi == plt.rcParams["figure.dpi"]
