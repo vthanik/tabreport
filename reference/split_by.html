@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Lay out tables and figures on pages, as PDF, Word and RTF, from a data frame, a great_tables table or a plot.">
+        <meta name="description" content="Split the table into sections, one for each value of a column.">
       
       
       
@@ -5522,7 +5522,7 @@
 
 
 <h1 id="tabreportreportsplit_by"><code>tabreport.Report.split_by</code><a class="headerlink" href="#tabreportreportsplit_by" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>split_by</strong>(<span><b>column</b>: <i>str | None</i>,</span><span>*,</span><span><b>label</b>: <i>str | None</i> = None,</span><span><b>show_n</b>: <i>Mapping[Any, Mapping[str, float | str]] | None</i> = None,</span><span><b>note</b>: <i>str | None</i> = None,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L1052-L1120">[source]</a></code></div>
+<div class="call"><code>Report.<strong>split_by</strong>(<span><b>column</b>: <i>str | None</i>,</span><span>*,</span><span><b>label</b>: <i>str | None</i> = None,</span><span><b>show_n</b>: <i>Mapping[Any, Mapping[str, float | str]] | None</i> = None,</span><span><b>note</b>: <i>str | None</i> = None,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L1255-L1349">[source]</a></code></div>
 
 <p>Split the table into sections, one for each value of a column.</p>
 <p>Each section starts on a new page, below a line that names it. Sections appear
@@ -5622,6 +5622,9 @@ with the number of subjects of that sex:</p>
 
 
 
+
+  
+  
 
 
 

@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Lay out tables and figures on pages, as PDF, Word and RTF, from a data frame, a great_tables table or a plot.">
+        <meta name="description" content="Save several reports to one file.">
       
       
       
@@ -5524,11 +5524,12 @@
 
 
 <h1 id="tabreportsave"><code>tabreport.save</code><a class="headerlink" href="#tabreportsave" title="Permanent link">&para;</a></h1>
-<div class="call"><code>tabreport.<strong>save</strong>(<span><b>reports</b>: <i>Report | SupportsReport | Sequence[Report | SupportsReport]</i>,</span><span>*<b>files</b>: <i>str | os.PathLike[str] | IO[bytes]</i>,</span><span><b>format</b>: <i>Literal["rtf", "docx", "pdf", "html", "md"] | None</i> = None,</span><span><b>data</b>: <i>bool | str | os.PathLike[str]</i> = False,</span>) → <i>None</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L1594-L1631">[source]</a></code></div>
+<div class="call"><code>tabreport.<strong>save</strong>(<span><b>reports</b>: <i>Report | SupportsReport | Sequence[Report | SupportsReport]</i>,</span><span>*<b>files</b>: <i>str | os.PathLike[str] | IO[bytes]</i>,</span><span><b>format</b>: <i>Literal["rtf", "docx", "pdf", "html", "md", "png", "xlsx"] | None</i> = None,</span><span><b>data</b>: <i>bool | str | os.PathLike[str]</i> = False,</span>) → <i>None</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L2008-L2061">[source]</a></code></div>
 
 <p>Save several reports to one file.</p>
 <p>Each report starts on a new page and keeps its own paper, font, titles and
-footnotes. Page numbers run through the whole file.</p>
+footnotes. Page numbers run through the whole file. In an <code>.xlsx</code> file, each
+report is a sheet, named after its first title.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <div class="parameters">
 <dl>
@@ -5539,7 +5540,7 @@ report needs no list.</dd>
 <dt><code>*files</code> <span class="kind"><code>str</code>, <code>Path</code> or binary file object</span></dt>
 <dd>File names or binary file objects, as in <a href="save.html"><code>Report.save()</code></a>. Several names
 save the same reports in several formats.</dd>
-<dt><code>format</code> <span class="kind"><code>"rtf"</code>, <code>"docx"</code>, <code>"pdf"</code>, <code>"html"</code> or <code>"md"</code></span></dt>
+<dt><code>format</code> <span class="kind"><code>"rtf"</code>, <code>"docx"</code>, <code>"pdf"</code>, <code>"html"</code>, <code>"md"</code>, <code>"png"</code> or <code>"xlsx"</code></span></dt>
 <dd>The file format, as in <a href="save.html"><code>Report.save()</code></a>.</dd>
 <dt><code>data</code> <span class="kind"><code>bool</code>, <code>str</code> or <code>Path</code></span> <span class="default">Default: <code>False</code></span></dt>
 <dd>Whether to save the printed values as well, as in <a href="save.html"><code>Report.save()</code></a>. Each
@@ -5593,6 +5594,9 @@ unknown, or if a file cannot be written.</dd>
 
 
 
+
+  
+  
 
 
 

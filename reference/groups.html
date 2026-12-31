@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Lay out tables and figures on pages, as PDF, Word and RTF, from a data frame, a great_tables table or a plot.">
+        <meta name="description" content="Group rows by the values of one or more columns.">
       
       
       
@@ -5542,7 +5542,7 @@
 
 
 <h1 id="tabreportreportgroups"><code>tabreport.Report.groups</code><a class="headerlink" href="#tabreportreportgroups" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>groups</strong>(<span>*<b>columns</b>: <i>str</i>,</span><span><b>display</b>: <i>Literal["row", "column", "repeat"]</i> = "row",</span><span><b>blank_line</b>: <i>bool | str | Sequence[str] | None</i> = None,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L439-L493">[source]</a></code></div>
+<div class="call"><code>Report.<strong>groups</strong>(<span>*<b>columns</b>: <i>str</i>,</span><span><b>display</b>: <i>Literal["row", "column", "repeat"]</i> = "row",</span><span><b>blank_line</b>: <i>bool | str | Sequence[str] | None</i> = None,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L549-L625">[source]</a></code></div>
 
 <p>Group rows by the values of one or more columns.</p>
 <p>Rows are not sorted: sort the data first, so that the rows of a group follow one
@@ -5654,6 +5654,9 @@ lines:</p>
 
 
 
+
+  
+  
 
 
 

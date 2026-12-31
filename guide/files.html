@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Lay out tables and figures on pages, as PDF, Word and RTF, from a data frame, a great_tables table or a plot.">
+        <meta name="description" content=".save() writes one or more files. The end of the name decides the kind of file.">
       
       
       
@@ -1196,6 +1196,28 @@
       On this page
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#a-table-in-excel" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A table in Excel
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-table-as-a-picture" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A table as a picture
+      </span>
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#the-printed-values-to-check-the-table" class="md-nav__link">
@@ -5259,6 +5281,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#a-table-in-excel" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A table in Excel
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-table-as-a-picture" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A table as a picture
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-printed-values-to-check-the-table" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5556,6 +5600,11 @@
 <td>Submissions, joining many tables</td>
 </tr>
 <tr>
+<td><code>.xlsx</code></td>
+<td>One Excel sheet with the whole table</td>
+<td>Calculating with the numbers, sending to people who work in Excel</td>
+</tr>
+<tr>
 <td><code>.md</code></td>
 <td>The words of the table, without colours and fonts</td>
 <td>GitHub, notes</td>
@@ -5565,6 +5614,11 @@
 <td>One long table without pages</td>
 <td>Web pages, e-mail</td>
 </tr>
+<tr>
+<td><code>.png</code></td>
+<td>One picture of the whole table, without the paper around it</td>
+<td>Slides, posters, chats</td>
+</tr>
 </tbody>
 </table>
 <div class="admonition tip">
@@ -5572,6 +5626,71 @@
 <p>All files are made before the first one is written. If something goes wrong while they are
 made, your old files stay as they are.</p>
 </div>
+<h2 id="a-table-in-excel">A table in Excel<a class="headerlink" href="#a-table-in-excel" title="Permanent link">&para;</a></h2>
+<p>A name that ends in <code>.xlsx</code> gives an Excel file. It needs one more package:</p>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>xlsxwriter
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"table-1.xlsx"</span><span class="p">)</span>
+</code></pre></div>
+<p>The sheet looks like the table on paper: titles, headings over several columns, lines, colours, indented rows
+and notes.</p>
+<table>
+<thead>
+<tr>
+<th>In the table</th>
+<th>In Excel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>75.0</code>, a single number</td>
+<td>The number 75, shown as <code>75.0</code>. You can add and sort such cells</td>
+</tr>
+<tr>
+<td><code>12 (34.5)</code>, <code>&lt;0.001</code>, <code>001</code>, <code>1,234</code>, <code>1-2</code></td>
+<td>Text, exactly as printed. Excel does not turn it into a date or another number</td>
+</tr>
+<tr>
+<td><code>=A1+1</code></td>
+<td>Text too. The file has no formulas</td>
+</tr>
+<tr>
+<td>Page header and footer</td>
+<td>Only on the printed page, with the page numbers</td>
+</tr>
+<tr>
+<td>Sections from <code>.split_by()</code></td>
+<td>Below each other on one sheet, each on a page of its own when you print it</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A long or wide table is one table. The pages of the PDF and <code>panels=</code> do not count here.</li>
+<li>If the table has more than 30 rows, the headings stay in view while you scroll.</li>
+<li>The sheet has the paper size and margins of the report. When you print it, it is as wide as one page.</li>
+<li>Excel keeps 15 digits of a number, so a longer one is text.</li>
+<li>Excel shows a number with the decimal mark of your computer, so <code>75.0</code> can read <code>75,0</code>.</li>
+</ul>
+<p>Several reports become several sheets of one file. Each sheet has the name of its first title:</p>
+<div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">save</span><span class="p">([</span><span class="n">demographics</span><span class="p">,</span> <span class="n">adverse_events</span><span class="p">,</span> <span class="n">vital_signs</span><span class="p">],</span> <span class="s2">"all.xlsx"</span><span class="p">)</span>
+</code></pre></div>
+<p>With <a href="figures.html#a-figure-and-a-table-on-one-page"><code>tr.one_page()</code></a>, each part of the page is a sheet of its own, with
+the titles and notes of the page.</p>
+<h2 id="a-table-as-a-picture">A table as a picture<a class="headerlink" href="#a-table-as-a-picture" title="Permanent link">&para;</a></h2>
+<p>A name that ends in <code>.png</code> gives a picture that you can put on a slide. It needs one more package:</p>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>pypdfium2
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"table-1.png"</span><span class="p">)</span>
+</code></pre></div>
+<ul>
+<li>The picture has 300 dots per inch, and the letters are as large as in the PDF.</li>
+<li>The notes stand directly below the table. A long table is one long picture. The page header, the page
+  footer and page numbers are left out.</li>
+<li>A table that is wider than the page is one wide picture.</li>
+<li>Sections with a page of their own stand below each other.</li>
+<li>A picture can be 100 inches (2.5 m) high and wide. A longer table is an error: use a PDF for it, or fewer
+  rows. For a wider one, show fewer columns.</li>
+</ul>
 <h2 id="the-printed-values-to-check-the-table">The printed values, to check the table<a class="headerlink" href="#the-printed-values-to-check-the-table" title="Permanent link">&para;</a></h2>
 <p>A second programmer often makes the same numbers again, and compares them with the table. For
 that, they need the printed values as data, and not as a page. <code>.frame</code> gives them:</p>
@@ -5845,6 +5964,9 @@ PDF stops with a message that says what to install. Word and RTF files are writt
 
 
 
+
+  
+  
 
 
 

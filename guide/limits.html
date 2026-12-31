@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Lay out tables and figures on pages, as PDF, Word and RTF, from a data frame, a great_tables table or a plot.">
+        <meta name="description" content="What tabreport does not do, such as calculating, sorting and Arabic text in a PDF, and what to use instead.">
       
       
       
@@ -5222,13 +5222,18 @@
   text: as text, <code>9 (10.5)</code> comes after <code>10 (11.6)</code>.</li>
 <li>Word and RTF files only name their font. A reader without it sees another one. Courier New, Arial
   and Times New Roman are on every Mac and Windows computer. <a href="files.html#fonts">Fonts</a>.</li>
-<li>A PDF does not print Arabic, Hebrew or Hindi in the right way yet, and has no letters for
-  Chinese, Japanese or Korean. You get a warning. Use the Word file for these.</li>
+<li>A PDF does not print Arabic, Hebrew or Hindi in the right way yet. You get a warning. Use the
+  Word file for these.</li>
+<li>Chinese, Japanese and Korean work in a PDF that is made on a Mac. On Windows and Linux, name a
+  font that has these characters, with <code>.page(font=)</code>. Otherwise the PDF shows <code>?</code>, and a warning
+  names the characters.</li>
 <li>In Word and RTF files, Word makes the page breaks, unless you use <code>rows_per_page=</code>.
   Only then can a page start with the heading of a group and <code>(continued)</code>, as in a PDF.</li>
+<li>In an Excel file, two headings side by side over several columns have one line below them, without a gap.
+  Excel draws a line only as wide as the cell.</li>
 <li>PDF files have no marks for screen readers. Give readers who need them the Word file.</li>
-<li>Plots are pictures in every file, with 300 dots for an inch. They are not vector
-  graphics.</li>
+<li>In Word and RTF files, a plot is a picture with 300 dots per inch. In a PDF it is made of lines and
+  letters, except for a plot with more than 40,000 shapes.</li>
 <li>This is a first version. Names can still change until version 1.0.</li>
 </ul>
 
@@ -5239,6 +5244,9 @@
 
 
 
+
+  
+  
 
 
 

@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Lay out tables and figures on pages, as PDF, Word and RTF, from a data frame, a great_tables table or a plot.">
+        <meta name="description" content="A plot can stand on a page like a table, with the same titles, notes and page lines. Give it to tr.figure().">
       
       
       
@@ -5504,6 +5504,8 @@ it to <code>tr.figure()</code>.</p>
 shape. The shape is that of <code>figsize</code> in matplotlib and <code>figure_size</code> in plotnine, so for a
 wide plot, make it wide there. It is drawn again at the size that it has on the page, so
 its letters keep their size.</p>
+<p>In a PDF, a plot is drawn as lines and letters: it stays sharp when you enlarge the page, and you can
+search its texts. In Word and RTF files it is a picture with 300 dots per inch.</p>
 <p>To choose the size yourself, say the width, the height or both, in inches:</p>
 <div class="highlight"><pre><span></span><code><span class="p">(</span>
     <span class="n">tr</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">plot</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">align</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">valign</span><span class="o">=</span><span class="s2">"top"</span><span class="p">)</span>
@@ -5551,7 +5553,7 @@ title and one set of notes. Give it a list, and the parts stand below each other
 <li>The figure gets smaller until the table fits, but its letters never get smaller than 6.5 points.
   Say <code>tr.figure(plot, width=4, height=2.5)</code> to choose the size yourself.</li>
 <li>The notes of all parts stand together below the page, each of them once. If several parts have
-  a line that starts with <code>Abbreviations:</code>, you get one line with all of them from A to Z, below
+  a line that starts with <code>Abbreviations:</code> or <code>Abbreviation:</code>, you get one line with all of them from A to Z, below
   the other notes.</li>
 <li>The marks of the notes go on from part to part, so an <code>a</code> means the same on the whole page.</li>
 <li>A title of a part stays directly above that part. <code>.title()</code> after <code>tr.one_page()</code> is the
@@ -5589,6 +5591,9 @@ to them in Word and on the web:</p>
 
 
 
+
+  
+  
 
 
 

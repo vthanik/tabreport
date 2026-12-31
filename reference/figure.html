@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Lay out tables and figures on pages, as PDF, Word and RTF, from a data frame, a great_tables table or a plot.">
+        <meta name="description" content="Create a report from a plot or an image.">
       
       
       
@@ -5566,7 +5566,7 @@
 
 
 <h1 id="tabreportfigure"><code>tabreport.figure</code><a class="headerlink" href="#tabreportfigure" title="Permanent link">&para;</a></h1>
-<div class="call"><code>tabreport.<strong>figure</strong>(<span><b>plot</b>: <i>Figure | Axes | ggplot | str | os.PathLike[str] | bytes | SupportsReport | Sequence[Figure | Axes | ggplot | str | os.PathLike[str] | bytes | SupportsReport]</i>,</span><span>*,</span><span><b>width</b>: <i>float | None</i> = None,</span><span><b>height</b>: <i>float | None</i> = None,</span><span><b>align</b>: <i>Literal["left", "center", "right"]</i> = "center",</span><span><b>valign</b>: <i>Literal["top", "middle", "bottom"]</i> = "middle",</span><span><b>dpi</b>: <i>float</i> = 300,</span><span><b>alt</b>: <i>str | None</i> = None,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L1414-L1512">[source]</a></code></div>
+<div class="call"><code>tabreport.<strong>figure</strong>(<span><b>plot</b>: <i>Figure | Axes | ggplot | str | os.PathLike[str] | bytes | SupportsReport | Sequence[Figure | Axes | ggplot | str | os.PathLike[str] | bytes | SupportsReport]</i>,</span><span>*,</span><span><b>width</b>: <i>float | None</i> = None,</span><span><b>height</b>: <i>float | None</i> = None,</span><span><b>align</b>: <i>Literal["left", "center", "right"]</i> = "center",</span><span><b>valign</b>: <i>Literal["top", "middle", "bottom"]</i> = "middle",</span><span><b>dpi</b>: <i>float</i> = 300,</span><span><b>alt</b>: <i>str | None</i> = None,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L1785-L1894">[source]</a></code></div>
 
 <p>Create a report from a plot or an image.</p>
 <p>The figure is placed on a page with titles, footnotes, and a page header and footer,
@@ -5645,7 +5645,7 @@ read, or if a size is not positive.</dd>
 <p>With <code>width</code> alone, the plot keeps its proportions. <code>align</code> and <code>valign</code> move it on the page:</p>
 <div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">plot</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">align</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">valign</span><span class="o">=</span><span class="s2">"top"</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Figure 1"</span><span class="p">)</span>
 </code></pre></div>
-<img class="sheet" src="figure-1-1.png" alt="Page 1 of 1" width="868">
+<img class="sheet" src="figure-1-1.png" alt="Page 1 of 1" width="870">
 <p>With <code>width</code> and <code>height</code>, the plot is redrawn in the new proportions:</p>
 <div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">plot</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Figure 1"</span><span class="p">)</span>
 </code></pre></div>
@@ -5684,6 +5684,9 @@ lines of <code>.footnote()</code> are added on every page, and <code>.title()</c
 
 
 
+
+  
+  
 
 
 

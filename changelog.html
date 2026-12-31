@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Lay out tables and figures on pages, as PDF, Word and RTF, from a data frame, a great_tables table or a plot.">
+        <meta name="description" content="What is new in the version that you install from GitHub. The newest change is at the top.">
       
       
       
@@ -5285,6 +5285,28 @@
 <p>What is new in the version that you install from GitHub. The newest change is at the top.</p>
 <h2 id="version-010-not-finished-yet">Version 0.1.0 (not finished yet)<a class="headerlink" href="#version-010-not-finished-yet" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>Plots in a PDF are sharp at any size.</strong> A plot of matplotlib, seaborn or plotnine is drawn as lines and letters,
+  not as a picture, so you can enlarge it, search its texts and copy them. A plot with more than 40,000 shapes, such
+  as a map with many points, stays a picture with 300 dots per inch.</li>
+<li><strong>A plot of another package can draw itself in the size of the page</strong>, so its letters keep their size also beside a
+  table. The figures of <code>tabsummary</code> do.</li>
+<li><strong><code>.style("dark")</code> says what to write.</strong> <code>.style()</code> needs the names of its settings, and the look of a figure belongs to
+  the figure.</li>
+<li><strong>A table in Excel.</strong> <code>.save("table-1.xlsx")</code> writes the whole table on one sheet, with its titles, headings,
+  lines, colours and notes. A single number is a number for Excel and looks as it was printed. <code>tr.save([a, b], "all.xlsx")</code> makes one sheet for each report. It needs the package <code>xlsxwriter</code>.</li>
+<li><strong>An example in the help of every function.</strong> <code>help(tr.Report.title)</code>, or the mouse on the name in an editor, shows a
+  complete program with its output.</li>
+<li><strong>All pages in one list for AI assistants</strong>: <a href="https://vthanik.github.io/tabreport/llms.txt">llms.txt</a>.</li>
+<li><strong>A picture shows all columns of a wide table.</strong> A table wider than the page was cut at the edge of the paper.</li>
+<li><strong>A note that starts with a long word, such as a web address, does not hang.</strong> With <code>hanging=True</code>, its other
+  lines had room for one letter only.</li>
+<li><strong>A table as a picture.</strong> <code>.save("table-1.png")</code> writes the whole table as one picture with 300 dots per inch,
+  without the paper around it. It needs the package <code>pypdfium2</code>.</li>
+<li><strong>The second line of a note starts under its text</strong> with <code>.style(part="footnote", hanging=True)</code>. The mark, or a
+  word such as <code>Note:</code>, then stands alone at the left.</li>
+<li><strong>Word tables have an alternative text.</strong> Programs that read a page aloud say the title of the table.</li>
+<li><strong>Letters of China, Japan and Korea in a PDF.</strong> The page on limits said that they do not work. They do, on a Mac
+  without a setting, and elsewhere with a font that has them.</li>
 <li><strong>Every page of a long table ends with the bottom line.</strong> It was only below the last row, so the pages before
   had no line at the end. This is so in PDF, Word and RTF files, also where Word itself ends the page.</li>
 <li><strong>PDF, Word and RTF files end their pages at the same row.</strong> Rows in PDF and RTF were 1.6 pt higher than in
@@ -5299,10 +5321,15 @@
   <code>.style(part="footnote", border_top="1pt solid")</code>.</li>
 <li><strong>A row stays on one page in RTF.</strong> A row with several lines could start on one page and end on the next.</li>
 <li><strong>RTF breaks lines where Word and PDF files do.</strong> Word squeezed the spaces and put one word more on a line.</li>
+<li><strong>The same with any font.</strong> In a PDF, a font other than Courier New, Arial or Times New Roman had rows that were
+  too low: with Verdana, 29 rows stood on a page that has 22 in Word.</li>
+<li><strong>No empty last page in RTF.</strong> A table that filled its last page exactly could get one.</li>
 <li><strong>No empty last page in Word.</strong> A table that filled the page exactly got one, because Word wants a line after
   a table. That line is now 1 pt high.</li>
 <li><strong>Word no longer breaks a short word in the middle.</strong> Beside a column of long text, "Treatment" became
   "Treatmen" and "t". Each column now gets 1 pt more than its longest word.</li>
+<li><strong>"Abbreviation:" for a single one.</strong> <code>tr.one_page()</code> joins lines that start with <code>Abbreviation:</code> and
+  <code>Abbreviations:</code>, and writes the singular if only one entry is left.</li>
 <li><strong>A page on <a href="guide/install.html">installation</a></strong>: Windows, uv, Jupyter, how to update, and what to do if it fails.</li>
 <li><strong>A skill for AI assistants.</strong> Claude Code, Codex, Cursor and others can learn how to use the package. <a href="skill.html">How to
   install it, with prompts to copy</a>.</li>
@@ -5458,6 +5485,9 @@
 
 
 
+
+  
+  
 
 
 
