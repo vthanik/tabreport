@@ -66,4 +66,6 @@ def layout_as_in_r(monkeypatch):
     monkeypatch.setattr(_marks, "_start", lambda mark: (Piece(mark), Piece(" ")))
     monkeypatch.setattr(_align, "_share", lambda shapes, kinds: None)
     monkeypatch.setattr(_resolve, "_heading_lines", lambda column, page: 0.0)
-    monkeypatch.setattr(_resolve, "FEWEST", _resolve.MOST)
+    monkeypatch.setattr(
+        _resolve, "_fewer_lines", lambda columns, fixed, widths, room, page: widths
+    )

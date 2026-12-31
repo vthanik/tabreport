@@ -473,3 +473,23 @@ def test_a_colour_in_each_way_of_writing(color):
 )
 def test_a_letter_outside_the_width_table_gets_a_near_width(text, width):
     assert em(text, "Arial") == width
+
+
+def test_a_name_above_the_number_of_subjects_stays_on_one_line_if_there_is_room():
+    report = small(low=["1 (1.0)"], high=["0"]).column_headings(
+        {"low": "Low Dose", "high": "High Dose"}, n={"Low Dose": 96, "High Dose": 72}
+    )
+    assert lines_of(report, "low") == ["Low Dose", "(N=96)"]
+    assert lines_of(report, "high") == ["High Dose", "(N=72)"]
+    names = {f"c{i}": f"Treatment number {i} of the trial" for i in range(9)}
+    many = small(**{name: ["1"] for name in names})
+    many = many.column_headings(names, n=dict.fromkeys(names.values(), 5))
+    assert len(lines_of(many, "c0")) > 2  # no room: the names wrap as before
+    assert sum(table_of(many).widths) <= 9.0 + 1e-6
+
+
+def test_the_level_of_an_interval_stays_beside_ci():
+    label = "Mean ratio (90% CI)"
+    report = small(ratio=["1.07 (1.01, 1.14)"]).column_headings({"ratio": label})
+    found = [line.replace("\u00a0", " ") for line in lines_of(report, "ratio")]
+    assert found == ["Mean ratio", "(90% CI)"]

@@ -94,6 +94,8 @@ class _Column:
     """The label in each section."""
     broken: bool
     """The label has line breaks of its own, which say how wide it is."""
+    sized: bool
+    """The number of subjects stands below the label."""
     head: Look
     above: list[tuple[str, Look]] = field(default_factory=list)
     """Texts that stand in this column in the headings of sections."""
@@ -437,11 +439,18 @@ def _column(
         indent=[indent[i] for i in order],
         own_indent=host and says.indent is not None,
         labels=[
-            pieces(with_n(label, n), f"the heading of column {name!r}") for n in lines
+            pieces(_whole_level(with_n(label, n)), f"the heading of column {name!r}")
+            for n in lines
         ],
         broken="\n" in label,
+        sized=any(lines),
         head=label_look(says, name, _side(side)),
     )
+
+
+def _whole_level(label: str) -> str:
+    """No line ends inside "90% CI"."""
+    return type(label)(label.replace("% CI", "%\u00a0CI"))
 
 
 def _looks(says: Settings, name: str, side: str, height: int) -> list[Look]:
@@ -806,10 +815,14 @@ def _fewer_lines(
     page: Page,
 ) -> list[float]:
     """Give free room to columns whose labels would break into many lines."""
-    for most in range(FEWEST, MOST):
+    # The name above a number of subjects first tries to stay on one line.
+    for most in range(FEWEST - 1, MOST):
+        lines = [most if column.sized else max(most, FEWEST) for column in columns]
         out = [
-            wide if firm else max(wide, _in_lines(column, most, page))
-            for column, wide, firm in zip(columns, widths, fixed, strict=True)
+            wide if firm else max(wide, _in_lines(column, own, page))
+            for column, own, wide, firm in zip(
+                columns, lines, widths, fixed, strict=True
+            )
         ]
         if sum(out) <= room:
             return out
