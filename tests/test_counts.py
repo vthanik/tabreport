@@ -1,0 +1,313 @@
+"""The number of subjects below the headings: ``column_headings(n=)``."""
+
+import pandas as pd
+import polars as pl
+import pytest
+from seen import headings, pages
+
+import tabreport as tr
+
+SUBJECTS = pd.DataFrame(
+    [
+        ("Placebo", "F", "Asia"),
+        ("Placebo", "F", "Europe"),
+        ("Placebo", "M", "Asia"),
+        ("Drug", "F", "Asia"),
+        ("Drug", "M", "Asia"),
+        ("Drug", "M", "Europe"),
+        ("Drug", "M", "Europe"),
+    ],
+    columns=["TRT01A", "SEX", "REGION"],
+)
+
+
+class Counted:
+    """Subject data of another package. It writes down what it was asked."""
+
+    def __init__(self, by="TRT01A"):
+        self.by, self.asked = by, []
+
+    def __counts__(self, columns):
+        self.asked.append(dict(columns))
+        named = {self.by if k == "by" else k: v for k, v in columns.items()}
+        if unknown := set(named) - set(SUBJECTS):
+            raise KeyError(f"no column {unknown.pop()}")
+        if named[self.by] not in set(SUBJECTS[self.by]):
+            raise ValueError(f"{named[self.by]!r} is no treatment")
+        same = (SUBJECTS[name] == value for name, value in named.items())
+        return int(pd.concat(list(same), axis=1).all(axis=1).sum())
+
+
+def flat(**words):
+    data = {"stat": ["n", "Mean"], "p": ["3", "61"], "d": ["4", "63"]}
+    return tr.Report(pd.DataFrame(data), row_labels="stat", **words)
+
+
+def paged(*names, rows=(("F",), ("M",))):
+    data = [(*row, "n", "3", "4") for row in rows]
+    frame = pd.DataFrame(data, columns=[*names, "stat", "p", "d"])
+    return tr.Report(frame, row_labels="stat", pages=[*names])
+
+
+BOTH = {"p": "Placebo", "d": "Drug"}
+MILD = {
+    "Placebo": {"p1": "Mild", "p2": "Severe"},
+    "Drug": {"d1": "Mild", "d2": "Severe"},
+}
+
+
+def severity(**words):
+    data = {"term": ["Rash"], "p1": ["1"], "p2": ["2"], "d1": ["3"], "d2": ["4"]}
+    report = tr.Report(pd.DataFrame(data), row_labels="term")
+    return report.column_headings(MILD, **words)
+
+
+def numbers(report):
+    """The headings of each page, without the one of the row labels."""
+    return [
+        [c.plain for row in t.header if row.kind != "section" for c in row.cells[1:]]
+        for t in pages(report)
+    ]
+
+
+# ---- subject data of another package ----------------------------------------
+
+
+def test_subject_data_count_each_heading():
+    people = Counted()
+    assert numbers(flat().column_headings(BOTH, n=people)) == [
+        ["Placebo\n(N=3)", "Drug\n(N=4)"]
+    ]
+    assert people.asked == [{"by": "Placebo"}, {"by": "Drug"}]
+
+
+def test_subject_data_count_again_on_each_page():
+    people = Counted()
+    assert numbers(paged("SEX").column_headings(BOTH, n=people)) == [
+        ["Placebo\n(N=2)", "Drug\n(N=1)"],
+        ["Placebo\n(N=1)", "Drug\n(N=3)"],
+    ]
+    assert {"by": "Placebo", "SEX": "F"} in people.asked
+    two = paged("REGION", "SEX", rows=[("Asia", "F"), ("Europe", "M")])
+    assert numbers(two.column_headings(BOTH, n=Counted())) == [
+        ["Placebo\n(N=1)", "Drug\n(N=1)"],
+        ["Placebo\n(N=0)", "Drug\n(N=2)"],
+    ]
+
+
+def test_the_name_of_the_column_is_tried_if_the_heading_is_a_nicer_one():
+    data = pd.DataFrame({"stat": ["n"], "Placebo": ["3"], "Drug": ["4"]})
+    report = tr.Report(data, row_labels="stat")
+    report = report.column_headings(
+        {"Placebo": "Control", "Drug": "New drug"}, n=Counted()
+    )
+    assert numbers(report) == [["Control\n(N=3)", "New drug\n(N=4)"]]
+
+
+def test_the_number_stands_below_the_highest_heading_that_has_one():
+    assert numbers(severity(n=Counted())) == [
+        ["Placebo\n(N=3)", "Drug\n(N=4)", "Mild", "Severe", "Mild", "Severe"]
+    ]
+    # The words over both are no treatment, so the headings below them are asked.
+    report = flat().column_headings({"Treatment": BOTH}, n=Counted())
+    assert numbers(report) == [["Treatment", "Placebo\n(N=3)", "Drug\n(N=4)"]]
+
+
+def test_a_heading_that_is_no_treatment_stops():
+    report = flat().column_headings({"p": "Placebo", "d": "P-value"}, n=Counted())
+    with pytest.raises(tr.ReportError, match="'P-value' is no treatment") as error:
+        pages(report)
+    assert "second .column_headings() without n=" in str(error.value)
+    # As the message says.
+    report = flat().column_headings({"p": "Placebo"}, n=Counted())
+    report = report.column_headings({"d": "P-value"})
+    assert numbers(report) == [["Placebo\n(N=3)", "P-value"]]
+
+
+def test_a_page_column_that_the_subject_data_do_not_have_stops():
+    report = paged("PARAM").column_headings(BOTH, n=Counted())
+    with pytest.raises(tr.ReportError, match="no column PARAM"):
+        pages(report)
+
+
+# ---- a dictionary -----------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "n",
+    [
+        {"Placebo": 86, "Drug": 96},
+        {"p": 86, "d": 96},
+        {("Placebo",): 86, ("Drug",): 96.0},
+    ],
+)
+def test_a_dictionary_by_heading_or_by_column(n):
+    report = flat().column_headings(BOTH, n=n)
+    assert numbers(report) == [["Placebo\n(N=86)", "Drug\n(N=96)"]]
+
+
+def test_a_dictionary_for_headings_over_columns():
+    top = {"Placebo": 86, "Drug": 96}
+    assert numbers(severity(n=top))[0][:2] == ["Placebo\n(N=86)", "Drug\n(N=96)"]
+    # "Mild" stands twice, so the heading over it is part of the name.
+    low = {("Placebo", "Mild"): 1, ("Placebo", "Severe"): 2}
+    low |= {("Drug", "Mild"): 3, ("Drug", "Severe"): 4}
+    assert numbers(severity(n=low)) == [
+        [
+            *("Placebo", "Drug"),
+            *("Mild\n(N=1)", "Severe\n(N=2)", "Mild\n(N=3)", "Severe\n(N=4)"),
+        ]
+    ]
+    with pytest.raises(tr.ReportError, match="no number for"):
+        pages(severity(n={"Mild": 5, "Severe": 6}))
+
+
+def test_a_dictionary_with_pages():
+    n = {("F", "Placebo"): 53, ("F", "Drug"): 55, ("M", "Placebo"): 33, ("M", "d"): 41}
+    assert numbers(paged("SEX").column_headings(BOTH, n=n)) == [
+        ["Placebo\n(N=53)", "Drug\n(N=55)"],
+        ["Placebo\n(N=33)", "Drug\n(N=41)"],
+    ]
+    same = {("all", "Placebo"): 86, ("all", "Drug"): 96}
+    want = [["Placebo\n(N=86)", "Drug\n(N=96)"]] * 2
+    assert numbers(paged("PARAM").column_headings(BOTH, n=same)) == want
+
+
+def test_all_for_only_one_of_two_page_columns():
+    report = paged("SEX", "PARAM", rows=[("F", "ALT"), ("F", "AST"), ("M", "ALT")])
+    n = {("F", "all", "Placebo"): 1, ("F", "all", "Drug"): 2}
+    n |= {("M", "all", "Placebo"): 3, ("M", "all", "Drug"): 4}
+    assert numbers(report.column_headings(BOTH, n=n)) == [
+        ["Placebo\n(N=1)", "Drug\n(N=2)"],
+        ["Placebo\n(N=1)", "Drug\n(N=2)"],
+        ["Placebo\n(N=3)", "Drug\n(N=4)"],
+    ]
+
+
+@pytest.mark.parametrize(
+    ("n", "message"),
+    [
+        ({"Placebo": 86, "Drug": 96}, r"no page for 'Placebo'.*\('F', 'Placebo'\)"),
+        ({("F", "Placebo"): 1, ("F", "Drug"): 2}, r"no number for \('M', 'Placebo'\)"),
+        ({("all", "Placebo"): 86}, r"no number for \('F', 'Drug'\)"),
+        (
+            {("all", "Placebo"): 1, ("all", "Drug"): 2, ("X", "Drug"): 3},
+            r"a number for \('X', 'Drug'\).*2 pages",
+        ),
+    ],
+)
+def test_wrong_keys_with_pages(n, message):
+    with pytest.raises(tr.ReportError, match=message):
+        pages(paged("SEX").column_headings(BOTH, n=n))
+
+
+@pytest.mark.parametrize(
+    ("n", "message"),
+    [
+        ({"Placebo": 86}, "no number for 'Drug'"),
+        ({"Placebo": 86, "Drug": 96, "Drugg": 1}, "'Drugg'.*Did you mean 'Drug'"),
+        ({"Placebo": 86, "Drug": "96"}, "whole numbers.*'96'"),
+        ({"Placebo": 86, "Drug": 9.5}, r"whole numbers.*9\.5"),
+        ({"Placebo": 86, "Drug": -1}, "whole numbers.*-1"),
+        ({"Placebo": 86, "Drug": True}, "whole numbers.*True"),
+        (86, "needs a number for each heading"),
+    ],
+)
+def test_wrong_numbers(n, message):
+    with pytest.raises(tr.ReportError, match=message):
+        pages(flat().column_headings(BOTH, n=n))
+
+
+# ---- a table of counts ------------------------------------------------------
+
+
+def test_a_table_of_counts():
+    want = [["Placebo\n(N=3)", "Drug\n(N=4)"]]
+    by_arm = SUBJECTS.groupby("TRT01A")
+    for n in (
+        by_arm.size(),
+        by_arm.size().reset_index(name="subjects"),
+        SUBJECTS["TRT01A"].value_counts(),
+        pl.from_pandas(SUBJECTS).group_by("TRT01A").len(),
+    ):
+        assert numbers(flat().column_headings(BOTH, n=n)) == want
+
+
+@pytest.mark.parametrize("order", [["SEX", "TRT01A"], ["TRT01A", "SEX"]])
+def test_a_table_of_counts_with_pages(order):
+    want = [["Placebo\n(N=2)", "Drug\n(N=1)"], ["Placebo\n(N=1)", "Drug\n(N=3)"]]
+    report = paged("SEX").column_headings(BOTH, n=SUBJECTS.groupby(order).size())
+    assert numbers(report) == want
+    counts = pl.from_pandas(SUBJECTS).group_by(order).len()
+    assert numbers(paged("SEX").column_headings(BOTH, n=counts)) == want
+
+
+def test_a_table_of_counts_may_have_more_groups_than_the_report():
+    data = pd.DataFrame({"stat": ["n"], "p": ["3"]})
+    report = tr.Report(data, row_labels="stat").column_headings(
+        {"p": "Placebo"}, n=SUBJECTS.groupby("TRT01A").size()
+    )
+    assert numbers(report) == [["Placebo\n(N=3)"]]
+
+
+def test_wrong_tables_of_counts():
+    with pytest.raises(tr.ReportError, match=r"no column 'SEX'.*groupby"):
+        by_arm = SUBJECTS.groupby("TRT01A").size()
+        pages(paged("SEX").column_headings(BOTH, n=by_arm))
+    # The subjects themselves are not counted here.
+    with pytest.raises(tr.ReportError, match="one row for each group"):
+        pages(flat().column_headings(BOTH, n=SUBJECTS))
+    with pytest.raises(tr.ReportError, match="one row for each group"):
+        pages(flat().column_headings(BOTH, n=SUBJECTS.assign(AGE=60)))
+    twice = pd.DataFrame({"arm": ["Placebo", "Placebo"], "n": [1, 2]})
+    with pytest.raises(tr.ReportError, match="two rows for Placebo"):
+        pages(flat().column_headings(BOTH, n=twice))
+
+
+# ---- the text, and none -----------------------------------------------------
+
+
+def test_another_text_and_no_number():
+    n = {"Placebo": 86, "Drug": 1096}
+    report = flat().column_headings(BOTH, n=n)
+    assert numbers(report.column_headings(n_text="{n} subjects")) == [
+        ["Placebo\n86 subjects", "Drug\n1096 subjects"]
+    ]
+    assert numbers(report.column_headings(n=False)) == [["Placebo", "Drug"]]
+    # Shown again.
+    again = report.column_headings(n=False).column_headings(n=n)
+    assert numbers(again) == numbers(report)
+    with pytest.raises(tr.ReportError, match=r"n_text=.*\{n\}"):
+        report.column_headings(n_text="subjects")
+
+
+def test_a_number_for_each_call():
+    report = flat().column_headings({"p": "Placebo"}, n={"Placebo": 86})
+    report = report.column_headings({"d": "Drug"}, n={"Drug": 96})
+    assert numbers(report) == [["Placebo\n(N=86)", "Drug\n(N=96)"]]
+
+
+def test_the_column_of_the_row_labels_has_no_number():
+    report = flat().row_labels("Statistic").column_headings(BOTH, n=Counted())
+    assert headings(report) == [["Statistic", "Placebo\n(N=3)", "Drug\n(N=4)"]]
+
+
+def test_a_page_with_a_missing_value():
+    data = pd.DataFrame(
+        {"SEX": ["F", None], "stat": ["n"] * 2, "p": ["3", "1"], "d": ["4", "0"]}
+    )
+    n = {("F", "Placebo"): 3, ("F", "Drug"): 4}
+    n |= {("Missing", "Placebo"): 1, ("Missing", "Drug"): 0}
+    report = tr.Report(data, row_labels="stat", pages="SEX")
+    assert numbers(report.column_headings(BOTH, n=n))[1] == [
+        "Placebo\n(N=1)",
+        "Drug\n(N=0)",
+    ]
+
+
+def test_no_rows_and_a_number():
+    report = flat().column_headings(BOTH, n=Counted())
+    assert numbers(report) == [["Placebo\n(N=3)", "Drug\n(N=4)"]]
+    empty = pd.DataFrame({"stat": [], "p": [], "d": []})
+    report = tr.Report(empty, row_labels="stat").column_headings(BOTH, n=Counted())
+    assert numbers(report) == [["Placebo\n(N=3)", "Drug\n(N=4)"]]

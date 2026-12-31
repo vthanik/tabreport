@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from typing import IO, TYPE_CHECKING, Any, Literal, cast
 
 from . import _figure, _one_page
@@ -455,6 +455,3 @@ def html(text: str) -> Report:
     if not isinstance(text, str):
         raise InputError(f"html() takes HTML as text, not {type(text).__name__!r}.")
     return _new(from_html(text), ())
-
-
-__all__ = ["Mapping", "Report", "html", "one_page"]
