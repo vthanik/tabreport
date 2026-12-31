@@ -1,0 +1,202 @@
+"""The words of the steps: what they do on plain data, and the help for wrong ones."""
+
+import pandas as pd
+import pytest
+from seen import looks, notes, texts, titles
+
+import tabreport as tr
+
+LAB = pd.DataFrame(
+    {
+        "PARAM": ["ALT", "ALT", "AST", "AST"],
+        "stat": ["Mean", "SD", "Mean", "SD"],
+        "drug": [0.125, 2.5, 160.0, None],
+        "placebo": [-0.04, 1.005, 159.95, 3.0],
+    }
+)
+
+
+def lab():
+    return tr.Report(LAB, row_labels="stat").column_headings(
+        {"drug": "Drug", "placebo": "Placebo"}
+    )
+
+
+def values(report):
+    return [row[1:] for row in texts(report)]
+
+
+# ---- precision() -------------------------------------------------------------
+
+
+def test_halves_are_rounded_away_from_zero():
+    # By hand: 0.125 to 0.13, 2.5 to 3 (Python alone gives 0.12 and 2).
+    assert values(lab().precision(".2f", columns="drug"))[0][0] == "0.13"
+    assert values(lab().precision(".0f"))[1] == ["3", "1"]
+    assert values(lab().precision(".2f"))[1] == ["2.50", "1.01"]
+
+
+def test_a_small_number_below_zero_has_no_sign_when_it_prints_as_zero():
+    assert values(lab().precision(".1f"))[0][1] == "0.0"
+    assert values(lab().precision(".2f"))[0][1] == "-0.04"
+
+
+def test_each_parameter_has_its_own_decimals():
+    report = (
+        lab()
+        .precision(".2f", rows={"PARAM": "ALT"})
+        .precision(".0f", rows={"PARAM": "AST"})
+    )
+    assert values(report) == [
+        ["0.13", "-0.04"],
+        ["2.50", "1.01"],
+        ["160", "160"],
+        ["", "3"],
+    ]
+
+
+def test_a_function_is_a_format():
+    report = lab().precision(lambda value: f"<{value:g}>", columns="drug")
+    assert [row[0] for row in values(report)] == ["<0.125>", "<2.5>", "<160>", ""]
+
+
+def test_text_has_no_decimals():
+    data = pd.DataFrame({"row": ["a"], "x": ["1.25"]})
+    with pytest.raises(tr.ReportError, match="'x' holds text and no numbers"):
+        texts(tr.Report(data).precision(".1f", columns="x"))
+    with pytest.raises(tr.ReportError, match="finished text"):
+        texts(tr.Report(data).precision(".1f"))
+
+
+# ---- cells() on plain data ---------------------------------------------------
+
+
+def test_a_plain_number_is_compared_itself():
+    # 159.95 prints as 160.0, but it is below 160.
+    report = lab().precision(".1f").cells(when=">=160", bold=True)
+    assert looks(report, "bold")[2] == [None, True, None]
+    assert not any(any(row) for i, row in enumerate(looks(report, "bold")) if i != 2)
+
+
+def test_missing_cells_get_a_text():
+    report = lab().cells(when="missing", text="NE")
+    assert values(report)[3] == ["NE", "3"]
+    assert sum(cell == "NE" for row in values(report) for cell in row) == 1
+
+
+def test_rows_and_columns_can_be_hidden():
+    data = pd.DataFrame(
+        {"RACE": ["White", None, "Asian"], "a": [1, 2, 3], "b": [4, 5, 6]}
+    )
+    report = tr.Report(data, row_labels="RACE")
+    assert texts(report.cells(rows={"RACE": None}, visible=False)) == [
+        ["White", "1", "4"],
+        ["Asian", "3", "6"],
+    ]
+    assert values(report.cells(columns="a", visible=False)) == [["4"], ["5"], ["6"]]
+    one = report.cells(rows="Asian", columns="a", visible=False)
+    assert texts(one)[2] == ["Asian", "", "6"]
+    with pytest.raises(tr.ReportError, match="would hide the whole table"):
+        texts(report.cells(visible=False))
+
+
+# ---- a step that is written twice --------------------------------------------
+
+
+def test_a_second_call_changes_only_what_it_names():
+    report = lab().cells(rows="Mean", bold=True).cells(rows="Mean", color="navy")
+    assert looks(report, "bold")[0][1] is True
+    assert looks(report, "color")[0][1] is not None
+    assert looks(report, "bold")[1][1] is None
+    paper = lab().page(orientation="portrait").page(fontsize=7)
+    page = next(iter(paper._ready())).pages()[0].page
+    assert (page.font_size, page.orientation) == (7, "portrait")
+
+
+def test_a_title_is_replaced_and_a_footnote_is_added():
+    report = lab().title("One").title("Two").add_footnote("A.").add_footnote("B.")
+    assert (titles(report), notes(report)) == (["Two"], ["A.", "B."])
+
+
+def test_a_list_that_changes_later_changes_no_report():
+    lines, heads = ["Table 1"], {"drug": "Drug"}
+    report = tr.Report(LAB, row_labels="stat").column_headings(heads)
+    asked = report.cells(rows=lines_of(LAB)).title(*lines)
+    lines.append("More")
+    heads["placebo"] = "Placebo"
+    assert titles(asked) == ["Table 1"]
+    assert values(report)[0] == ["0.125"]
+
+
+def lines_of(data):
+    return list(data["stat"].unique())
+
+
+# ---- the help for a wrong name -----------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("name", "right"),
+    [
+        ("footnote", ".add_footnote("),
+        ("style", ".cells("),
+        ("format", ".precision("),
+        ("show_n", ".column_headings("),
+        ("spanners", '{"Drug": {"drug_mild": "Mild"}}'),
+        ("split_by", 'tr.Report(data, pages="SEX")'),
+        ("groups", 'tr.Report(data, sections="VISIT")'),
+        ("font", 'tr.Theme().font("Arial")'),
+        ("to_docx", ".save("),
+        ("add_p", "a report calculates nothing"),
+        ("titel", "'title'"),
+    ],
+)
+def test_a_step_that_does_not_exist_shows_the_right_line(name, right):
+    with pytest.raises(tr.ReportError) as error:
+        getattr(lab(), name)
+    assert str(error.value).startswith(f"There is no step .{name}()")
+    assert right in str(error.value)
+    # Python itself asks for attributes too, and must hear a plain no.
+    assert not hasattr(lab(), name)
+
+
+@pytest.mark.parametrize(
+    ("call", "right"),
+    [
+        (lambda: lab().cells(font_size=8), "cells(): there is no font_size=, write "),
+        (lambda: lab().cells(colour="red"), "write color="),
+        (lambda: lab().cells(rows="Mean", hide=True), "write visible=False"),
+        (lambda: lab().page(font="Arial"), 'tr.Theme().font("Arial")'),
+        (lambda: lab().page(orientaton="portrait"), "'orientation'"),
+        (lambda: tr.Report(LAB, columns=["drug"]), ".column_headings("),
+        (lambda: tr.Report(LAB, split_by="PARAM"), "write pages="),
+        (lambda: tr.Report(LAB, groups="PARAM"), "write sections="),
+        (lambda: lab().cells(), "cells() says nothing"),
+        (lambda: lab().cells("Mean"), "write the names of the words"),
+        (lambda: lab().page(orientation="tall"), "one of 'landscape', 'portrait'"),
+        (lambda: lab().cells(bold="yes"), "True or False"),
+        (lambda: lab().page(fontsize=0), "above 0"),
+        (lambda: lab().cells(rows=lambda d: d), '{"SEX": "F"}'),
+    ],
+)
+def test_a_wrong_word_shows_the_right_one(call, right):
+    with pytest.raises(tr.ReportError) as error:
+        call()
+    assert right in str(error.value)
+
+
+@pytest.mark.parametrize(
+    ("call", "right"),
+    [
+        (lambda: lab().cells(rows="Meen", bold=True), "'Mean'"),
+        (lambda: lab().cells(columns="Drugs", bold=True), "'Drug'"),
+        (lambda: lab().cells(rows={"PARAM": "ALP"}, bold=True), "'ALT'"),
+        (lambda: lab().cells(rows={"PARM": "ALT"}, bold=True), "'PARAM'"),
+        (lambda: lab().column_headings({"drugs": "Drug"}), "'drug'"),
+        (lambda: tr.Report(LAB, row_labels="stats"), "'stat'"),
+    ],
+)
+def test_a_wrong_row_or_column_shows_the_one_that_is_meant(call, right):
+    with pytest.raises(tr.ReportError, match="Did you mean") as error:
+        texts(call())
+    assert right in str(error.value)
