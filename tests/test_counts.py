@@ -341,6 +341,28 @@ def test_a_new_name_keeps_the_number_over_several_columns():
     assert numbers(report)[0][:2] == ["Placebo\n(N=86)", "New arm\n(N=96)"]
 
 
+def test_each_new_name_has_the_number_of_its_own_old_name():
+    report = severity(n={"Placebo": 86, "Drug": 96})
+    report = report.texts({"Placebo": "PBO", "Drug": "New drug"})
+    assert numbers(report)[0][:2] == ["PBO\n(N=86)", "New drug\n(N=96)"]
+    # Below another heading, and written without it in the key.
+    data = pd.DataFrame({"term": ["Rash"], "a": ["1"], "b": ["2"]})
+    doses = {"Drug": {"a": "Low", "b": "High"}}
+    report = tr.Report(data, row_labels="term")
+    report = report.column_headings(doses, n={"Low": 50, "High": 46})
+    report = report.texts({"Low": "5 mg", "High": "10 mg"})
+    assert numbers(report)[0][-2:] == ["5 mg\n(N=50)", "10 mg\n(N=46)"]
+
+
+def test_the_label_of_the_data_is_an_old_name_too():
+    data = pd.DataFrame({"stat": ["n"], "p": ["3"], "d": ["4"]})
+    data.attrs["labels"] = BOTH
+    report = tr.Report(data, row_labels="stat")
+    report = report.column_headings(n={"Placebo": 86, "Drug": 96})
+    report = report.column_headings({"p": "PBO", "d": "Drug"})
+    assert numbers(report) == [["PBO\n(N=86)", "Drug\n(N=96)"]]
+
+
 def test_a_heading_has_the_number_of_the_name_that_it_shows():
     report = flat().column_headings(BOTH, n={"Placebo": 86, "Drug": 96})
     changed = report.column_headings({"p": "Drug", "d": "Placebo"})
