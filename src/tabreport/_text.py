@@ -48,6 +48,27 @@ def markdown(text: str) -> Markdown:
 
     Returns:
         The marked string. It behaves like an ordinary ``str``.
+
+    Examples:
+        >>> import pandas as pd
+        >>> import tabreport as tr
+        >>> age = pd.DataFrame(
+        ...     {
+        ...         "stat": ["Mean (SD)", "Median"],
+        ...         "drug": ["63.3 (9.1)", "64.0"],
+        ...         "placebo": ["61.1 (8.9)", "61.0"],
+        ...     }
+        ... )
+        >>> columns = {"stat": "", "drug": "Drug", "placebo": "Placebo"}
+        >>> columns["placebo"] = tr.markdown("Placebo^a^")
+        >>> report = tr.Report(age, columns=columns)
+        >>> report.save("table-1.pdf")
+        ─────────────────────────────────
+                   Drug        Placeboᵃ
+        ─────────────────────────────────
+        Mean (SD)  63.3 (9.1)  61.1 (8.9)
+        Median     64.0        61.0
+        ─────────────────────────────────
     """
     return Markdown(text)
 

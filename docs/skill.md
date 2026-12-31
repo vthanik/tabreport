@@ -99,6 +99,11 @@ files on your computer.
 **The assistant is a different matter.** What it reads, such as a printed table or the first rows of a file, goes to
 the company that runs it. Ask in your organisation what is allowed before you use it with patient data.
 
+## Without the skill
+
+An assistant that can read the web finds all pages of this website in one list,
+[llms.txt](https://vthanik.github.io/tabreport/llms.txt). Give it this address together with your question.
+
 ## Read the skill
 
 The files are on GitHub: [SKILL.md](https://github.com/vthanik/tabreport/blob/main/skills/tabreport/SKILL.md) and

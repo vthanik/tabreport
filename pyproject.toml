@@ -1,13 +1,14 @@
 [project]
 name = "tabreport"
 version = "0.1.0.dev0"
-description = "Lay out tables and figures on pages, as PDF, Word and RTF, from a data frame, a great_tables table or a plot."
+description = "Tables, listings and figures on report pages, as PDF, Word and RTF, from a data frame, a great_tables table or a plot."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 keywords = [
-  "tables", "figures", "listings", "clinical trials", "report",
-  "pdf", "docx", "rtf", "pandas", "polars",
+  "python", "pandas", "polars", "pyarrow", "dataframe", "great-tables", "matplotlib",
+  "tables", "figures", "listings", "reporting", "report-generation", "pdf",
+  "pdf-generation", "docx", "word", "rtf", "clinical-trials", "tlf", "jupyter", "quarto",
 ]
 license-files = ["LICENSE"]
 authors = [{ name = "Vignesh Thanikachalam", email = "about.vignesh@gmail.com" }]

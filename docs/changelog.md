@@ -4,6 +4,9 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **An example in the help of every function.** `help(tr.Report.title)`, or the mouse on the name in an editor, shows a
+  complete program with its output.
+- **All pages in one list for AI assistants**: [llms.txt](https://vthanik.github.io/tabreport/llms.txt).
 - **A picture shows all columns of a wide table.** A table wider than the page was cut at the edge of the paper.
 - **A note that starts with a long word, such as a web address, does not hang.** With `hanging=True`, its other
   lines had room for one letter only.
