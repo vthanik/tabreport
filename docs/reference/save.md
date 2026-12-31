@@ -28,6 +28,15 @@ picture shows:
 report.save("demo.png")
 ```
 
+### Save a table in Excel
+
+This needs the package `xlsxwriter`. The [guide](../guide/files.md#a-table-in-excel) says what is a number there and
+what is text:
+
+```python
+report.save("demo.xlsx")
+```
+
 ### Save the printed values for checking
 
 This also writes `demo.csv`:

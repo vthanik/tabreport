@@ -11,6 +11,7 @@ report.save("t_14_1_1.pdf", "t_14_1_1.docx", "t_14_1_1.rtf")
 | `.pdf` | Finished pages, with the fonts inside the file | Reading, printing, sending |
 | `.docx` | A real Word table that you can edit | Reports and articles |
 | `.rtf` | The same for programs that ask for RTF | Submissions, joining many tables |
+| `.xlsx` | One Excel sheet with the whole table | Calculating with the numbers, sending to people who work in Excel |
 | `.md` | The words of the table, without colours and fonts | GitHub, notes |
 | `.html` | One long table without pages | Web pages, e-mail |
 | `.png` | One picture of the whole table, without the paper around it | Slides, posters, chats |
@@ -19,6 +20,44 @@ report.save("t_14_1_1.pdf", "t_14_1_1.docx", "t_14_1_1.rtf")
 
     All files are made before the first one is written. If something goes wrong while they are
     made, your old files stay as they are.
+
+## A table in Excel
+
+A name that ends in `.xlsx` gives an Excel file. It needs one more package:
+
+```bash
+pip install xlsxwriter
+```
+
+```{.python .skip}
+report.save("table-1.xlsx")
+```
+
+The sheet looks like the table on paper: titles, headings over several columns, lines, colours, indented rows
+and notes.
+
+| In the table | In Excel |
+|---|---|
+| `75.0`, a single number | The number 75, shown as `75.0`. You can add and sort such cells |
+| `12 (34.5)`, `<0.001`, `001`, `1,234`, `1-2` | Text, exactly as printed. Excel does not turn it into a date or another number |
+| `=A1+1` | Text too. The file has no formulas |
+| Page header and footer | Only on the printed page, with the page numbers |
+| Sections from `.split_by()` | Below each other on one sheet, each on a page of its own when you print it |
+
+- A long or wide table is one table. The pages of the PDF and `panels=` do not count here.
+- If the table has more than 30 rows, the headings stay in view while you scroll.
+- The sheet has the paper size and margins of the report. When you print it, it is as wide as one page.
+- Excel keeps 15 digits of a number, so a longer one is text.
+- Excel shows a number with the decimal mark of your computer, so `75.0` can read `75,0`.
+
+Several reports become several sheets of one file. Each sheet has the name of its first title:
+
+```{.python .skip}
+tr.save([demographics, adverse_events, vital_signs], "all.xlsx")
+```
+
+With [`tr.one_page()`](figures.md#a-figure-and-a-table-on-one-page), each part of the page is a sheet of its own, with
+the titles and notes of the page.
 
 ## A table as a picture
 

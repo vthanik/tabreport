@@ -1,3 +1,7 @@
+---
+description: What tabreport does not do, such as calculating, sorting and Arabic text in a PDF, and what to use instead.
+---
+
 # What it does not do
 
 - It does not calculate. Counts, percentages and means must be in your data.
@@ -12,6 +16,8 @@
   names the characters.
 - In Word and RTF files, Word makes the page breaks, unless you use `rows_per_page=`.
   Only then can a page start with the heading of a group and `(continued)`, as in a PDF.
+- In an Excel file, two headings side by side over several columns have one line below them, without a gap.
+  Excel draws a line only as wide as the cell.
 - PDF files have no marks for screen readers. Give readers who need them the Word file.
 - In Word and RTF files, a plot is a picture with 300 dots per inch. In a PDF it is made of lines and
   letters, except for a plot with more than 40,000 shapes.

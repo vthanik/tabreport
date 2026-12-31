@@ -20,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 import textwrap
+import tomllib
 import warnings
 from concurrent.futures import ProcessPoolExecutor
 from html import escape
@@ -27,6 +28,7 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
+import findable
 import matplotlib
 import pypdfium2
 from PIL import Image, ImageChops
@@ -665,8 +667,11 @@ def explained(what: Any, name: str, head: str = "##") -> str:
 
 
 def sections(doc: str) -> dict[str, str]:
-    """The text of a docstring, and each of its parts such as ``Args``."""
-    parts = re.split(r"^(Args|Returns|Raises):\n", doc, flags=re.M)
+    """The text of a docstring, and each of its parts such as ``Args``.
+
+    The website has its own examples, which are longer.
+    """
+    parts = re.split(r"^(Args|Returns|Raises|Examples):\n", doc, flags=re.M)
     out = {"text": parts[0].strip()}
     for name, words in zip(parts[1::2], parts[2::2], strict=True):
         out[name] = textwrap.dedent(words).strip()
@@ -763,6 +768,7 @@ def main() -> None:
         if name == "index":
             text = file.read_text("utf-8").replace("{{boxes}}", text)
         file.write_text(text, "utf-8")
+    described = findable.describe(OUT)
     config = (DOCS / "mkdocs.yml").read_text("utf-8")
     config = config.replace("  # lists\n", menu(shown))
     (SITE / "mkdocs.yml").write_text(config, "utf-8")
@@ -774,6 +780,10 @@ def main() -> None:
     if built.returncode or "No issues found" not in built.stdout + built.stderr:
         sys.exit(built.stdout + built.stderr)
     fill(made)
+    about = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))["project"]
+    web = about["urls"]["Homepage"]
+    words = findable.llms(about["name"], about["description"], web, described)
+    (SITE / "_site/llms.txt").write_text(words, "utf-8")
     for file in (SITE / "_site/examples").glob("*.md.txt"):
         file.rename(file.with_suffix(""))
     print(f"Open {SITE / '_site/index.html'}")

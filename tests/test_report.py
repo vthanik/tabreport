@@ -552,7 +552,7 @@ def test_wrong_files(tmp_path):
         small().save(tmp_path / "no" / "a.rtf")
     with pytest.raises(ValueError, match="named twice"):
         small().save(tmp_path / "a.rtf", tmp_path / "." / "a.rtf")
-    with pytest.raises(ValueError, match=r"\.html, \.md or \.png"):
+    with pytest.raises(ValueError, match=r"\.html, \.md, \.png or \.xlsx"):
         small().save(tmp_path / "a.xls")
     with pytest.raises(ValueError, match="name of a file"):
         small().save()

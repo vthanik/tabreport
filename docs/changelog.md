@@ -9,6 +9,12 @@ What is new in the version that you install from GitHub. The newest change is at
   as a map with many points, stays a picture with 300 dots per inch.
 - **A plot of another package can draw itself in the size of the page**, so its letters keep their size also beside a
   table. The figures of `tabsummary` do.
+- **A table in Excel.** `.save("table-1.xlsx")` writes the whole table on one sheet, with its titles, headings,
+  lines, colours and notes. A single number is a number for Excel and looks as it was printed. `tr.save([a, b],
+  "all.xlsx")` makes one sheet for each report. It needs the package `xlsxwriter`.
+- **An example in the help of every function.** `help(tr.Report.title)`, or the mouse on the name in an editor, shows a
+  complete program with its output.
+- **All pages in one list for AI assistants**: [llms.txt](https://vthanik.github.io/tabreport/llms.txt).
 - **A picture shows all columns of a wide table.** A table wider than the page was cut at the edge of the paper.
 - **A note that starts with a long word, such as a web address, does not hang.** With `hanging=True`, its other
   lines had room for one letter only.

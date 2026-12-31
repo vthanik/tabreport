@@ -110,6 +110,35 @@ class Report:
     Raises:
         ReportError: If a column does not exist, if ``columns`` is empty or names
             a column twice, or if ``columns`` is used with a ``great_tables`` table.
+
+    Examples:
+        >>> import pandas as pd
+        >>> import tabreport as tr
+        >>> age = pd.DataFrame(
+        ...     {
+        ...         "stat": ["Mean (SD)", "Median"],
+        ...         "drug": ["63.3 (9.1)", "64.0"],
+        ...         "placebo": ["61.1 (8.9)", "61.0"],
+        ...     }
+        ... )
+        >>> columns = {"stat": "", "drug": "Drug", "placebo": "Placebo"}
+        >>> report = (
+        ...     tr.Report(age, columns=columns)
+        ...     .title("Table 1", "Age of the patients")
+        ...     .show_n({"drug": 90, "placebo": 90})
+        ...     .footnote("SD = standard deviation.")
+        ... )
+        >>> report.save("table-1.docx")
+                     Table 1
+               Age of the patients
+        ─────────────────────────────────
+                      Drug      Placebo
+                      N=90        N=90
+        ─────────────────────────────────
+        Mean (SD)  63.3 (9.1)  61.1 (8.9)
+        Median     64.0        61.0
+        ─────────────────────────────────
+        SD = standard deviation.
     """
 
     __slots__ = ("_figure", "_frame", "_made", "_parts", "_says", "_styled")
@@ -280,6 +309,27 @@ class Report:
 
         Raises:
             ReportError: If a line is not a string.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import tabreport as tr
+            >>> age = pd.DataFrame(
+            ...     {
+            ...         "stat": ["Mean (SD)", "Median"],
+            ...         "drug": ["63.3 (9.1)", "64.0"],
+            ...         "placebo": ["61.1 (8.9)", "61.0"],
+            ...     }
+            ... )
+            >>> columns = {"stat": "", "drug": "Drug", "placebo": "Placebo"}
+            >>> tr.Report(age, columns=columns).title("Table 1", "Age of the patients")
+                         Table 1
+                   Age of the patients
+            ─────────────────────────────────
+                       Drug        Placebo
+            ─────────────────────────────────
+            Mean (SD)  63.3 (9.1)  61.1 (8.9)
+            Median     64.0        61.0
+            ─────────────────────────────────
         """
         return self._with(titles=_lines(lines, "title()"))
 
@@ -332,6 +382,26 @@ class Report:
         Raises:
             ReportError: If a target does not exist, if ``spanner`` and ``part``
                 are combined, or if ``own_page`` or ``position`` is used with a target.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import tabreport as tr
+            >>> age = pd.DataFrame(
+            ...     {
+            ...         "stat": ["Mean (SD)", "Median"],
+            ...         "drug": ["63.3 (9.1)", "64.0"],
+            ...         "placebo": ["61.1 (8.9)", "61.0"],
+            ...     }
+            ... )
+            >>> columns = {"stat": "", "drug": "Drug", "placebo": "Placebo"}
+            >>> tr.Report(age, columns=columns).footnote("SD = standard deviation.")
+            ─────────────────────────────────
+                       Drug        Placebo
+            ─────────────────────────────────
+            Mean (SD)  63.3 (9.1)  61.1 (8.9)
+            Median     64.0        61.0
+            ─────────────────────────────────
+            SD = standard deviation.
         """
         texts = _lines(lines, "footnote()")
         plain = all(x is None for x in (rows, columns, spanner, part))
@@ -414,6 +484,26 @@ class Report:
         Raises:
             ReportError: If a column does not exist or is not printed, or if
                 ``text`` holds another word in curly brackets.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import tabreport as tr
+            >>> age = pd.DataFrame(
+            ...     {
+            ...         "stat": ["Mean (SD)", "Median"],
+            ...         "drug": ["63.3 (9.1)", "64.0"],
+            ...         "placebo": ["61.1 (8.9)", "61.0"],
+            ...     }
+            ... )
+            >>> columns = {"stat": "", "drug": "Drug", "placebo": "Placebo"}
+            >>> tr.Report(age, columns=columns).show_n({"drug": 90, "placebo": 88})
+            ─────────────────────────────────
+                          Drug      Placebo
+                          N=90        N=88
+            ─────────────────────────────────
+            Mean (SD)  63.3 (9.1)  61.1 (8.9)
+            Median     64.0        61.0
+            ─────────────────────────────────
         """
         self._need_frame("show_n()")
         if not isinstance(counts, Mapping):
@@ -468,6 +558,28 @@ class Report:
         Raises:
             ReportError: If a column does not exist or is named twice, if it is
                 also used in ``split_by()``, or if no other column is left to print.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import tabreport as tr
+            >>> table = pd.DataFrame(
+            ...     {
+            ...         "part": ["Age", "Sex", "Sex"],
+            ...         "row": ["Mean (SD)", "Women", "Men"],
+            ...         "drug": ["63.3 (9.1)", "27 (30%)", "63 (70%)"],
+            ...     }
+            ... )
+            >>> tr.Report(table, columns={"row": "", "drug": "Drug"}).groups("part")
+            ───────────────────────
+                         Drug
+            ───────────────────────
+            Age
+              Mean (SD)  63.3 (9.1)
+            <BLANKLINE>
+            Sex
+              Women      27 (30%)
+              Men        63 (70%)
+            ───────────────────────
         """
         self._need_frame("groups()")
         if not columns:
@@ -619,6 +731,27 @@ class Report:
         Raises:
             ReportError: If a column does not exist, if a property does not apply
                 to the selected part, or if nothing is set.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import tabreport as tr
+            >>> table = pd.DataFrame(
+            ...     {
+            ...         "part": ["Age", "Sex", "Sex"],
+            ...         "row": ["Mean (SD)", "Women", "Men"],
+            ...         "drug": ["63.3 (9.1)", "27 (30%)", "63 (70%)"],
+            ...     }
+            ... )
+            >>> report = tr.Report(table).style(rows={"part": "Age"}, bold=True)
+            >>> report = report.style(columns="drug", align="center")
+            >>> report.save("table-1.pdf")
+            ───────────────────────────
+            part  row           drug
+            ───────────────────────────
+            Age   Mean (SD)  63.3 (9.1)
+            Sex   Women       27 (30%)
+            Sex   Men         63 (70%)
+            ───────────────────────────
         """
         if (self._figure is None and not self._parts) or part not in AROUND:
             self._need_frame(f"style({'' if part is None else f'part={part!r}'})")
@@ -851,6 +984,28 @@ class Report:
             ReportError: If a value is not allowed, if the margins leave no room
                 for the table, or if a setting for tables is used on a ``great_tables``
                 table.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import tabreport as tr
+            >>> age = pd.DataFrame(
+            ...     {
+            ...         "stat": ["Mean (SD)", "Median"],
+            ...         "drug": ["63.3 (9.1)", "64.0"],
+            ...         "placebo": ["61.1 (8.9)", "61.0"],
+            ...     }
+            ... )
+            >>> columns = {"stat": "", "drug": "Drug", "placebo": "Placebo"}
+            >>> report = tr.Report(age, columns=columns).page(
+            ...     page_header={"right": "Page {page} of {npages}"}
+            ... )
+            >>> report.save("table-1.rtf")
+            ─────────────────────────────────
+                       Drug        Placebo
+            ─────────────────────────────────
+            Mean (SD)  63.3 (9.1)  61.1 (8.9)
+            Median     64.0        61.0
+            ─────────────────────────────────
         """
         for name, value in (
             ("rows_per_page", rows_per_page),
@@ -1028,6 +1183,28 @@ class Report:
         Raises:
             ReportError: If a column does not exist, is not printed, or is placed
                 under two headings.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import tabreport as tr
+            >>> age = pd.DataFrame(
+            ...     {
+            ...         "stat": ["Mean (SD)", "Median"],
+            ...         "drug": ["63.3 (9.1)", "64.0"],
+            ...         "placebo": ["61.1 (8.9)", "61.0"],
+            ...     }
+            ... )
+            >>> columns = {"stat": "", "drug": "Drug", "placebo": "Placebo"}
+            >>> both = {"Treatment": ["drug", "placebo"]}
+            >>> tr.Report(age, columns=columns).spanners(both)
+            ─────────────────────────────────
+                             Treatment
+                       ──────────────────────
+                       Drug        Placebo
+            ─────────────────────────────────
+            Mean (SD)  63.3 (9.1)  61.1 (8.9)
+            Median     64.0        61.0
+            ─────────────────────────────────
         """
         self._need_frame("spanners()")
         if spanners is not None and not isinstance(spanners, Mapping):
@@ -1088,6 +1265,32 @@ class Report:
             ReportError: If a column does not exist, if ``show_n`` names a value
                 that is not in the data, or if a placeholder has several values in one
                 section.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import tabreport as tr
+            >>> table = pd.DataFrame(
+            ...     {
+            ...         "part": ["Age", "Sex", "Sex"],
+            ...         "row": ["Mean (SD)", "Women", "Men"],
+            ...         "drug": ["63.3 (9.1)", "27 (30%)", "63 (70%)"],
+            ...     }
+            ... )
+            >>> tr.Report(table).split_by("part")
+            part: Age
+            ─────────────────────
+            row        drug
+            ─────────────────────
+            Mean (SD)  63.3 (9.1)
+            ─────────────────────
+            <BLANKLINE>
+            part: Sex
+            ───────────────
+            row    drug
+            ───────────────
+            Women  27 (30%)
+            Men    63 (70%)
+            ───────────────
         """
         self._need_frame("split_by()")
         if column is None:
@@ -1141,6 +1344,25 @@ class Report:
         Raises:
             ReportError: If ``rows`` is neither a positive whole number nor
                 ``"all"``, or if the report holds a figure or comes from ``one_page()``.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import tabreport as tr
+            >>> table = pd.DataFrame(
+            ...     {
+            ...         "part": ["Age", "Sex", "Sex"],
+            ...         "row": ["Mean (SD)", "Women", "Men"],
+            ...         "drug": ["63.3 (9.1)", "27 (30%)", "63 (70%)"],
+            ...     }
+            ... )
+            >>> tr.Report(table).view(rows=2)
+            ───────────────────────────
+            part  row        drug
+            ───────────────────────────
+            Age   Mean (SD)  63.3 (9.1)
+            Sex   Women      27 (30%)
+            ───────────────────────────
+            … and 1 more rows. .view(rows="all") shows all of them.
         """
         if self._figure is not None or self._parts:
             self._need_frame("view()")
@@ -1170,6 +1392,29 @@ class Report:
 
         Raises:
             ReportError: If ``function`` does not return a report.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import tabreport as tr
+            >>> age = pd.DataFrame(
+            ...     {
+            ...         "stat": ["Mean (SD)", "Median"],
+            ...         "drug": ["63.3 (9.1)", "64.0"],
+            ...         "placebo": ["61.1 (8.9)", "61.0"],
+            ...     }
+            ... )
+            >>> columns = {"stat": "", "drug": "Drug", "placebo": "Placebo"}
+            >>> def house_style(report: tr.Report) -> tr.Report:
+            ...     return report.footnote("Source: study A.")
+            ...
+            >>> tr.Report(age, columns=columns).pipe(house_style)
+            ─────────────────────────────────
+                       Drug        Placebo
+            ─────────────────────────────────
+            Mean (SD)  63.3 (9.1)  61.1 (8.9)
+            Median     64.0        61.0
+            ─────────────────────────────────
+            Source: study A.
         """
         out = function(self, *args, **kwargs)
         if not isinstance(out, Report):
@@ -1194,6 +1439,22 @@ class Report:
         Raises:
             ReportError: If the report holds a figure without data, or comes from
                 ``one_page()``.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import tabreport as tr
+            >>> table = pd.DataFrame(
+            ...     {
+            ...         "part": ["Age", "Sex", "Sex"],
+            ...         "row": ["Mean (SD)", "Women", "Men"],
+            ...         "drug": ["63.3 (9.1)", "27 (30%)", "63 (70%)"],
+            ...     }
+            ... )
+            >>> tr.Report(table, columns={"row": "", "drug": "Drug"}).frame
+                                Drug
+            0  Mean (SD)  63.3 (9.1)
+            1      Women    27 (30%)
+            2        Men    63 (70%)
         """
         if self._figure is not None:
             if self._figure.frame is None:
@@ -1252,6 +1513,34 @@ class Report:
             says = replace(says, page=replace(says.page, paper=paper))
         tables = self._paged(says, grows=True)
         return tuple(_figure.as_high_as_needed(_wide_paper(one)) for one in tables)
+
+    def _sheets(self) -> tuple[Table, ...]:
+        """The table for Excel: the text of the files, as one table without pages.
+
+        Each part of a page is a sheet, with the titles and notes of the page.
+        """
+        says = replace(
+            self._says,
+            rows_per_page=None,
+            panels=1,
+            footnote_place="page",
+            last_notes=(*self._says.last_notes, *self._own_notes),
+            own_notes=(),
+        )
+        if not self._parts:
+            return self._with()._paged(says, grows=True)
+        whole = _one_page.lay_out(self._parts, says, endless=True)
+        return tuple(
+            replace(
+                part,
+                page=whole.page,
+                page_header=whole.page_header,
+                page_footer=whole.page_footer,
+                titles=(*whole.titles, *part.titles),
+                notes=(*part.notes, *whole.notes),
+            )
+            for part in whole.every[1:]
+        )
 
     @property
     def _own_notes(self) -> tuple[str, ...]:
@@ -1356,7 +1645,8 @@ class Report:
     def save(
         self,
         *files: str | os.PathLike[str] | IO[bytes],
-        format: Literal["rtf", "docx", "pdf", "html", "md", "png"] | None = None,
+        format: Literal["rtf", "docx", "pdf", "html", "md", "png", "xlsx"]
+        | None = None,
         data: bool | str | os.PathLike[str] = False,
     ) -> Report:
         """Write the report to one or more files.
@@ -1365,11 +1655,12 @@ class Report:
         is written, so an error never leaves incomplete files behind.
 
         Args:
-            files: File names that end in ``.pdf``, ``.docx``, ``.rtf``, ``.md``,
-                ``.html`` or ``.png``, or binary file objects such as ``io.BytesIO()``.
-                Existing files are overwritten. The folder must exist. A ``.png`` file
-                is one picture of the whole table, without the page around it. It needs
-                the package ``pypdfium2``.
+            files: File names that end in ``.pdf``, ``.docx``, ``.rtf``, ``.xlsx``,
+                ``.md``, ``.html`` or ``.png``, or binary file objects such as
+                ``io.BytesIO()``. Existing files are overwritten. The folder must exist.
+                An ``.xlsx`` file is one sheet with the whole table. It needs the
+                package ``xlsxwriter``. A ``.png`` file is one picture of the whole
+                table, without the page around it. It needs the package ``pypdfium2``.
             format: The file format. Required for a file object, and for a name with
                 another extension. If omitted, the extension decides.
             data: Whether to save the printed values as well, for checking the table.
@@ -1387,6 +1678,27 @@ class Report:
             ReportError: If the extension is unknown, if the folder does not
                 exist, or if a file cannot be written, for example because it is open in
                 Word.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import tabreport as tr
+            >>> age = pd.DataFrame(
+            ...     {
+            ...         "stat": ["Mean (SD)", "Median"],
+            ...         "drug": ["63.3 (9.1)", "64.0"],
+            ...         "placebo": ["61.1 (8.9)", "61.0"],
+            ...     }
+            ... )
+            >>> columns = {"stat": "", "drug": "Drug", "placebo": "Placebo"}
+            >>> report = tr.Report(age, columns=columns).title("Table 1")
+            >>> report.save("table-1.pdf", "table-1.docx")
+                         Table 1
+            ─────────────────────────────────
+                       Drug        Placebo
+            ─────────────────────────────────
+            Mean (SD)  63.3 (9.1)  61.1 (8.9)
+            Median     64.0        61.0
+            ─────────────────────────────────
         """
         _save([self], files, format, data, numbered=False)
         return self
@@ -1417,6 +1729,25 @@ class Report:
         Raises:
             ReportError: If ``document`` is not a document of ``python-docx``, or
                 if ``at`` is not in it, or is in it more than once.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import tabreport as tr
+            >>> age = pd.DataFrame(
+            ...     {
+            ...         "stat": ["Mean (SD)", "Median"],
+            ...         "drug": ["63.3 (9.1)", "64.0"],
+            ...         "placebo": ["61.1 (8.9)", "61.0"],
+            ...     }
+            ... )
+            >>> columns = {"stat": "", "drug": "Drug", "placebo": "Placebo"}
+            >>> import docx
+            >>> article = docx.Document()
+            >>> _ = article.add_paragraph("[Table 1]")
+            >>> report = tr.Report(age, columns=columns).title("Table 1")
+            >>> article = report.to_docx(article, at="[Table 1]")
+            >>> len(article.tables)
+            1
         """
         from ._docx_into import insert
 
@@ -1492,6 +1823,17 @@ def figure(
     Raises:
         ReportError: If ``plot`` is not one of these kinds, if a file cannot be
             read, or if a size is not positive.
+
+    Examples:
+        >>> import matplotlib.pyplot as plt
+        >>> import tabreport as tr
+        >>> plot, axes = plt.subplots(figsize=(6, 3))
+        >>> _ = axes.plot([0, 8, 16], [75.7, 73.4, 72.4], marker="o")
+        >>> report = tr.figure(plot).title("Figure 1", "Mean blood pressure")
+        >>> report.save("figure-1.pdf")
+        <Report: 1 figure>
+          Figure 1
+          Mean blood pressure
     """
     if isinstance(plot, list | tuple) and len(plot) == 1 and _direct.tells(plot[0]):
         plot = plot[0]
@@ -1572,6 +1914,38 @@ def one_page(
         ReportError: If ``parts`` is not a list of tables and figures. When the
             page is saved or displayed: if the parts do not fit on one page, or if a
             part has several pages of its own.
+
+    Examples:
+        >>> import pandas as pd
+        >>> import tabreport as tr
+        >>> age = pd.DataFrame(
+        ...     {
+        ...         "stat": ["Mean (SD)", "Median"],
+        ...         "drug": ["63.3 (9.1)", "64.0"],
+        ...         "placebo": ["61.1 (8.9)", "61.0"],
+        ...     }
+        ... )
+        >>> columns = {"stat": "", "drug": "Drug", "placebo": "Placebo"}
+        >>> first = tr.Report(age, columns=columns).title("Table 1a", "Women")
+        >>> second = tr.Report(age, columns=columns).title("Table 1b", "Men")
+        >>> tr.one_page([first, second]).save("table-1.pdf")
+                    Table 1a
+                      Women
+        ─────────────────────────────────
+                   Drug        Placebo
+        ─────────────────────────────────
+        Mean (SD)  63.3 (9.1)  61.1 (8.9)
+        Median     64.0        61.0
+        ─────────────────────────────────
+        <BLANKLINE>
+                    Table 1b
+                       Men
+        ─────────────────────────────────
+                   Drug        Placebo
+        ─────────────────────────────────
+        Mean (SD)  63.3 (9.1)  61.1 (8.9)
+        Median     64.0        61.0
+        ─────────────────────────────────
     """
     # A result of a package can be a list too, but it is one part.
     alone = _direct.tells(parts) or not isinstance(parts, list | tuple)
@@ -1613,13 +1987,14 @@ def _part(one: Any) -> Report:
 def save(
     reports: Report | SupportsReport | Sequence[Report | SupportsReport],
     *files: str | os.PathLike[str] | IO[bytes],
-    format: Literal["rtf", "docx", "pdf", "html", "md", "png"] | None = None,
+    format: Literal["rtf", "docx", "pdf", "html", "md", "png", "xlsx"] | None = None,
     data: bool | str | os.PathLike[str] = False,
 ) -> None:
     """Save several reports to one file.
 
     Each report starts on a new page and keeps its own paper, font, titles and
-    footnotes. Page numbers run through the whole file.
+    footnotes. Page numbers run through the whole file. In an ``.xlsx`` file, each
+    report is a sheet, named after its first title.
 
     Args:
         reports: The tables and figures, in the order of the file. Results of other
@@ -1635,6 +2010,21 @@ def save(
     Raises:
         ReportError: If ``reports`` is not a list of reports, if the extension is
             unknown, or if a file cannot be written.
+
+    Examples:
+        >>> import pandas as pd
+        >>> import tabreport as tr
+        >>> age = pd.DataFrame(
+        ...     {
+        ...         "stat": ["Mean (SD)", "Median"],
+        ...         "drug": ["63.3 (9.1)", "64.0"],
+        ...         "placebo": ["61.1 (8.9)", "61.0"],
+        ...     }
+        ... )
+        >>> columns = {"stat": "", "drug": "Drug", "placebo": "Placebo"}
+        >>> first = tr.Report(age, columns=columns).title("Table 1", "Women")
+        >>> second = tr.Report(age, columns=columns).title("Table 2", "Men")
+        >>> tr.save([first, second], "all.pdf")
     """
     alone = isinstance(reports, Report) or _direct.tells(reports)
     reports = cast(Any, [reports] if alone else reports)
@@ -1689,6 +2079,8 @@ def _save(
             made[kind] = _render(whole, kind)
         elif kind == "png":
             made[kind] = _render([t for one in reports for t in one._drawn()], kind)
+        elif kind == "xlsx":
+            made[kind] = _workbook(reports)
         elif kind not in made:
             if kind == "docx":
                 _only_named(reports)
@@ -1709,6 +2101,16 @@ def _save(
         for path, number, frame in values
     ]
     _write([*((target, made[kind]) for target, kind in targets), *written])
+
+
+def _workbook(reports: Sequence[Report]) -> bytes:
+    from ._formats.xlsx import render
+
+    sheets: list[tuple[Table, ...]] = []
+    for one in reports:
+        tables = one._sheets()
+        sheets += [(t,) for t in tables] if one._parts else [tables]
+    return render(sheets)
 
 
 def _wide_paper(table: Table) -> Table:
@@ -1818,7 +2220,7 @@ def _over(says: Settings, said: Mapping[str, Any]) -> Settings:
 
 LONGEST = 100.0
 """Inches of a picture. More is a file that few programs open."""
-_ENDINGS = (".rtf", ".docx", ".pdf", ".html", ".md", ".png")
+_ENDINGS = (".rtf", ".docx", ".pdf", ".html", ".md", ".png", ".xlsx")
 
 
 def _styled(step: str) -> InputError:
@@ -1927,7 +2329,7 @@ def _target(
     if ending not in _ENDINGS:
         raise InputError(
             f"save() does not know the ending {ending!r}. Use .rtf, .docx, .pdf, "
-            ".html, .md or .png."
+            ".html, .md, .png or .xlsx."
         )
     return target, ending[1:]
 
