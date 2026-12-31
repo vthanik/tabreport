@@ -2,7 +2,7 @@
 
 ## See also
 
-- [`save`](save_all.md) writes several reports to one file.
+- [`Report`](report.md) with a list puts several tables and figures in one file.
 - [`Report.frame`](frame.md) returns the printed values as a data frame.
 - [Files](../guide/files.md) in the guide.
 
@@ -15,11 +15,24 @@ from pathlib import Path
 
 import tabreport as tr
 
-report = tr.Report(
-    tr.data.demographics(),
-    columns={"variable": "", "stat_label": "", "placebo": "Placebo", "Total": "All"},
-).title("Demographics")
+report = (
+    tr.Report(tr.data.demographics(), row_labels="stat_label", sections="variable")
+    .title("Demographics")
+    .column_headings({"placebo": "Placebo", "Total": "All"})
+)
 report.save("demo.docx", "demo.rtf", Path("demo.pdf"), "demo.xlsx")
+```
+
+### Save one file for each value
+
+This writes `bp_F.docx` and `bp_M.docx`:
+
+```{.python .same}
+pressure = tr.data.blood_pressure_by_sex()
+
+tr.Report(
+    pressure, row_labels="stat_label", sections=["param", "visit"], pages="sex"
+).save("bp_{sex}.docx")
 ```
 
 ### Save a table as a picture
@@ -28,16 +41,7 @@ This needs the package `pypdfium2`. The [guide](../guide/files.md#a-table-as-a-p
 picture shows:
 
 ```{.python .same}
-report.save("demo.png")
-```
-
-### Save a table in Excel
-
-The [guide](../guide/files.md#a-table-in-excel) says what is a number there and
-what is text:
-
-```{.python .same}
-report.save("demo.xlsx")
+report.save("demo.png", dpi=200)
 ```
 
 ### Save the printed values for checking
@@ -56,8 +60,8 @@ report.save("demo.rtf", data="demo-values.json")
 
 ### Write to memory
 
-A web application can send the file without writing it to disk. A file object has no extension, so
-`format` is required:
+A web application can send the file without writing it to disk. A file object has no name, so
+`format=` is needed:
 
 ```python
 import io
@@ -67,7 +71,7 @@ report.save(buffer, format="pdf")
 print(buffer.getvalue()[:8])
 ```
 
-### When the extension is unknown
+### When the ending is unknown
 
 ```{.python .error}
 report.save("demo.txt")

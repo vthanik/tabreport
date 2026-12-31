@@ -7,14 +7,16 @@
 
 ## Examples
 
-`frame` is a property, so write it without parentheses:
+`frame` is a property, so write it without brackets:
 
 ```python
 import tabreport as tr
 
-report = tr.Report(
-    tr.data.demographics(), columns={"stat_label": "Statistic", "placebo": "Placebo"}
+demo = tr.data.demographics().head(5)
+report = tr.Report(demo, row_labels="stat_label").column_headings(
+    {"placebo": "Placebo", "drug_50": "Drug 50"}
 )
+
 print(report.frame.head(4))
 ```
 

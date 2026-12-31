@@ -1086,8 +1086,8 @@ class LookSteps(Steps):
     def to_great_tables(self) -> GT:
         """Return the table as a ``great_tables`` table, to go on with there.
 
-        Page headers, page breaks, the paper and lines have no place in it. A warning says
-        which of them were lost.
+        Page headers, page breaks, the paper and lines have no place in it. A warning
+        says which of them were lost.
 
         Returns:
             A ``great_tables.GT`` object with the printed values.

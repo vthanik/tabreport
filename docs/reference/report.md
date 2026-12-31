@@ -2,82 +2,91 @@
 
 ## See also
 
+- [`one_page`](one_page.md) prints several tables and figures on the same page.
 - [`Report.save`](save.md) writes the report to files.
-- [`figure`](figure.md) creates a report from a plot.
-- [Your first report](../guide/start.md) in the guide.
+- [Your first report](../guide/start.md) and [Groups of rows](../guide/groups.md) in the guide.
 
 ## Examples
 
-### Choose the columns
+### Say what the columns are for
 
-A list prints the columns in this order, under their own names:
+```python
+import tabreport as tr
+
+vitals = tr.data.vital_signs().query("visit in ['Baseline', 'Week 8']").head(8)
+
+tr.Report(vitals, row_labels="stat_label", sections=["param", "visit"]).column_headings(
+    {"placebo": "Placebo", "drug_50": "Drug 50"}
+)
+```
+
+`indent=` names a column with the level of each row, 0, 1 or 2:
+
+```python
+events = tr.data.adverse_events().head(7)
+
+tr.Report(events, row_labels="term", indent="indent_level").column_headings(
+    {"placebo": "Placebo", "drug_50": "Drug 50"}
+)
+```
+
+### Start a new page for each value
+
+```python
+pressure = tr.data.blood_pressure_by_sex().query("paramcd == 'SYSBP'")
+
+tr.Report(
+    pressure, row_labels="stat_label", sections="visit", pages="sex"
+).column_headings({"sex": "Sex", "placebo": "Placebo", "drug_50": "Drug 50"})
+```
+
+### Print a data frame as it is
+
+Without names, every column is printed under its own name:
 
 ```python
 import polars as pl
-import tabreport as tr
 
-scores = pl.DataFrame({"team": ["Red", "Blue"], "won": [7, 4], "lost": [2, 5]})
-
-tr.Report(scores, columns=["team", "won"])
+tr.Report(pl.DataFrame({"team": ["Red", "Blue"], "won": [7, 4], "lost": [2, 5]}))
 ```
 
-A dictionary also sets the labels:
+### Print a plot
+
+`width=`, `height=`, `align=` and `alt=` are for pictures:
 
 ```python
-tr.Report(scores, columns={"team": "Team", "won": "Games won", "lost": "Games lost"})
+import matplotlib.pyplot as plt
+
+plot, axes = plt.subplots(figsize=(8, 3.5), layout="constrained")
+axes.bar(["Placebo", "Drug 50", "Drug 100"], [75.2, 76.0, 73.8], color="steelblue")
+axes.set_ylabel("Mean age (years)")
+
+tr.Report(plot, width=5, alt="Bars: the mean age is 74 to 76 years.").title("Figure 1")
 ```
 
-Without `columns`, every column is printed:
+### Put several tables and figures in one file
 
-```python
-tr.Report(scores)
-```
+Each starts on a new page. A step of the list is for all of them:
 
-### Use the labels of a pandas data frame
+```{.python .same}
+ages = tr.Report(plot).title("Figure 1", "Mean age")
+table = tr.Report(events, row_labels="term").title("Table 1", "Adverse events")
 
-Labels stored in `df.attrs["labels"]`, for example from a SAS file, are used if you give no others:
-
-```python
-import pandas as pd
-
-ages = pd.DataFrame({"SEX": ["Female", "Male"], "AGE": [74.6, 75.9]})
-ages.attrs["labels"] = {"SEX": "Sex", "AGE": "Mean age (years)"}
-
-tr.Report(ages)
-```
-
-### Print a report in a terminal
-
-`print()` gives the table as text. The last line lists the columns that are not printed:
-
-```python
-print(tr.Report(scores, columns={"team": "Team", "won": "Won"}))
-```
-
-### Use a `great_tables` table
-
-The table keeps its own style:
-
-```python
-from great_tables import GT
-
-tr.Report(GT(scores, rowname_col="team").tab_header("Two teams"))
+tr.Report([ages, table]).page_header(right="Page {page} of {pages}").save("all.pdf")
 ```
 
 ### When a column does not exist
 
-The message suggests the closest name:
-
 ```{.python .error}
-tr.Report(scores, columns=["team", "wins"])
+tr.Report(events, row_labels="terms")
 ```
 
 ## For authors of other packages
 
 This section is for authors of packages that produce tables or plots. A result of your package can be
-passed to `tr.Report()` directly if its class defines the method `__tabreport__()`. The method
-returns a data frame, a `great_tables` table or a finished report. It can also return a tuple of the
-table and a dictionary of settings:
+passed to `tr.Report()` directly if its class defines the method `__tabreport__()`. It needs no import of
+tabreport. The method returns a dictionary with the table under `"data"`, and everything else under the names of the
+arguments and the steps:
 
 ```python
 import pandas as pd
@@ -87,37 +96,29 @@ class SexTable:
     """A result as another package can define it."""
 
     def __tabreport__(self):
-        counts = pd.DataFrame({"sex": ["Female", "Male"], "placebo": ["53", "33"]})
-        settings = {
-            "titles": ["Table 14.1.2", "Sex"],
-            "footnotes": ["Safety population."],
-            "columns": {"sex": "Sex", "placebo": "Placebo"},
+        return {
+            "data": pd.DataFrame({"sex": ["Female", "Male"], "placebo": ["53", "33"]}),
+            "row_labels": "sex",
+            "column_headings": {"placebo": "Placebo"},
+            "title": ["Table 14.1.2", "Sex"],
+            "add_footnote": ["Safety population."],
+            "numbers": [
+                {"placebo": {"n": 53, "percent": 61.6}},
+                {"placebo": {"n": 33, "percent": 38.4}},
+            ],
         }
-        return counts, settings
 
 
-tr.Report(SexTable())
+tr.Report(SexTable()).cells(when={"percent": ">=50"}, bold=True)
 ```
 
-All settings are optional:
-
-| Setting | Type | Same as |
-|---|---|---|
-| `titles` | `list[str]` | `.title("...")` |
-| `footnotes` | `list[str]` | `.footnote("...")` |
-| `last_footnotes` | `list[str]` | `.footnote("...", position="last")` |
-| `keep_together` | `bool` | `.page(keep_together=True)` |
-| `repeat_groups` | `bool` or `str` | `.page(repeat_groups="(cont.)")` |
-| `columns` | `dict`, for a data frame | `tr.Report(columns=...)` |
-
-The settings are applied first, so the user can still change them: `.title()` replaces your titles, and
-`.footnote()` adds a footnote. If you return a finished report, the settings override those of the
-report. In titles and footnotes, write [curly brackets](../guide/placeholders.md) twice.
-
-`tr.figure(result)` calls the same method, which then returns a matplotlib figure or a list of them. Its
-settings are `titles`, `footnotes` and `alt`. If the result has an attribute `frame` with the data behind
-the plot, `.save(..., data=True)` writes it.
+- `"data"` can also be a plot, a table of `great_tables` or a finished report.
+- A list or a text is what stands in the brackets of the step, and a dictionary its arguments by name. For the headings it
+  is the dictionary of the headings.
+- `"numbers"` is not needed. It holds the numbers behind the cells: for each row a dictionary with the columns, and in it
+  the statistics. Then `when={"percent": ...}` and `.precision(percent=".0f")` work.
+- What the user writes comes after your steps: `.title()` replaces your title, and `.add_footnote()` adds one.
 
 !!! note "Not final"
 
-    The name of the method and its settings may change before version 1.0.
+    The names may change before version 1.0.

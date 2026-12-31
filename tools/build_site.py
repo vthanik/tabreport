@@ -93,7 +93,7 @@ MENU = {
     "listing-adverse-events": "Adverse events",
     "listing-laboratory": "Laboratory values",
     "listing-ecg": "ECG results",
-    "listing-pages": "Rows on each page",
+    "listing-pages": "Subjects on one page",
     "column-pages": "Columns on each page",
     "spanning-headers": "Headings over columns",
     "footnotes-symbols": "Footnotes and symbols",
@@ -107,33 +107,44 @@ below "Adverse events". An example that is not here has its title in the menu.""
 REFERENCE = {
     "starting": (
         "Create a report",
-        "Turn a data frame, a `great_tables` table or a plot into a report.",
-        "report figure one_page",
+        "Turn a data frame, a table of `great_tables`, a plot or a list of them into a "
+        "report.",
+        "report one_page html",
     ),
     "texts": (
-        "Titles, headings and notes",
-        "Add text above and below the table, and above its columns.",
-        "title show_n spanners footnote",
+        "Texts around the table",
+        "Set the title, the footnotes and the lines at the edge of the paper.",
+        "title add_footnote page_header page_footer",
     ),
-    "rows": (
-        "Rows and cells",
-        "Group the rows, and set the appearance of cells.",
-        "groups style",
+    "headings": (
+        "Headings",
+        "Name the columns, the rows and the sections.",
+        "column_headings row_labels section_headings",
+    ),
+    "look": (
+        "Cells and lines",
+        "Set colours, decimals, lines and empty lines, and print other words.",
+        "cells precision borders blank_lines texts",
+    ),
+    "themes": (
+        "Themes",
+        "Give all tables one look, and choose the font.",
+        "theme own_theme",
     ),
     "pages": (
         "Pages",
-        "Set the paper, the page breaks, and how much a screen displays.",
-        "page split_by section view",
+        "Set the paper, and where a table goes on on the next page.",
+        "page page_breaks",
     ),
     "saving": (
         "Save and check",
         "Write files, and get the printed values for checking.",
-        "save save_all to_docx frame",
+        "save frame to_great_tables",
     ),
     "helpers": (
-        "Reuse, sample data and errors",
-        "Share one style between tables, load example data, and handle errors.",
-        "pipe journal markdown data errors",
+        "Helpers, sample data and errors",
+        "Call your own function, format single words, and handle errors.",
+        "pipe markdown data errors",
     ),
 }
 """The groups of the API reference, in the order in which a report is written."""
@@ -200,20 +211,18 @@ def listing(code: str) -> str:
     return part(block, "lines") if code.count("\n") > LONG else block
 
 
-def view(report: tr.Report | list[tr.Report], stem: Path) -> str:
+def view(report: tr.Report, stem: Path) -> str:
     """The table, or its pages if it says something that only pages have."""
-    if isinstance(report, list):
-        return sheets(report, stem)
-    says = report._says
-    pages = says.page_header or says.page_footer or says.continuation
-    pages = pages or says.own_notes or says.rows_per_page or says.panels != 1
+    said = {name: words for name, _, words in report._steps}
+    pages = "page_header" in said or "page_footer" in said or len(report._ready()) > 1
+    pages = pages or "column_groups" in said.get("page_breaks", {})
     return sheets(report, stem) if pages else table(report)
 
 
-def sheets(report: tr.Report | list[tr.Report], stem: Path) -> str:
+def sheets(report: tr.Report, stem: Path) -> str:
     """Pictures of the first pages, without the empty edges."""
     pdf = io.BytesIO()
-    tr.save(report if isinstance(report, list) else [report], pdf, format="pdf")
+    report.save(pdf, format="pdf")
     file = pypdfium2.PdfDocument(pdf.getvalue())
     out = []
     for i in range(min(len(file), PAGES)):
@@ -295,21 +304,16 @@ def example(name: str) -> tuple[str, list[list[str]], str, Made]:
     title, _, words = (ast.get_docstring(ast.parse(code)) or "").partition("\n\n")
     code = code.split('"""', 2)[2].strip()
     into, made = OUT / "examples", Made()
-    saved: list[tr.Report | list[tr.Report]] = []
-    save, save_all = tr.Report.save, tr.save
+    saved: list[tr.Report] = []
+    save = tr.Report.save
 
     def keep(self: tr.Report, *files: str) -> tr.Report:
         saved.append(self)
         return save(self, *files)
 
-    def keep_all(reports: list[tr.Report], *files: str) -> None:
-        saved.append(reports)
-        save_all(reports, *files)
-
     with contextlib.chdir(into), warnings.catch_warnings(record=True) as seen:
         warnings.simplefilter("always")
-        one = mock.patch.object(tr.Report, "save", keep)
-        with one, mock.patch.object(tr, "save", keep_all):
+        with mock.patch.object(tr.Report, "save", keep):
             runpy.run_path(str(source), run_name=name)
     told = [str(w.message) for w in seen if w.category is tr.ReportWarning]
     shutil.copy(source, into)
@@ -322,12 +326,13 @@ def example(name: str) -> tuple[str, list[list[str]], str, Made]:
     files = made.put(f'<p class="files">Download it as {files}</p>', f"files-{name}")
     code = code.replace("  # fmt: skip", "")
     data, cut, chain = code.rpartition("\nreport = (")
-    mark = "f" if "tr.figure(" in code else "t"
+    figure = "tr.Report(plot)" in code
+    mark = "f" if figure else "t"
     mark = "l" if name.startswith("listing") else mark
     front = f"---\nhide: [toc]\nicon: lucide/square-letter-{mark}\n---"
     parts = [f"{front}\n\n# {title}", words]
     if cut:
-        what = "figure" if "tr.figure(" in chain else "table"
+        what = "figure" if figure else "table"
         what = "page" if "tr.one_page(" in chain else what
         parts += [listing(data), f"Make the {what}:"]
     parts.append(listing(cut + chain))
@@ -337,10 +342,7 @@ def example(name: str) -> tuple[str, list[list[str]], str, Made]:
         lines = "\n".join(f"- {_plain(text)}" for text in dict.fromkeys(told))
         parts.append(f"## What the package warns about\n\n{lines}")
     (into / f"{name}.md").write_text("\n\n".join(parts), "utf-8")
-    last = saved[-1]
-    rows = [
-        _row(name, title, one) for one in (last if isinstance(last, list) else [last])
-    ]
+    rows = [_row(name, title, one) for one in saved[-1]._ready()]
     return title, rows, "; ".join(told), made
 
 
@@ -349,15 +351,19 @@ def _plain(text: str) -> str:
     return re.sub(r"([\\`*_{}\[\]<>#~^$|])", r"\\\1", text)
 
 
-def _row(name: str, title: str, report: tr.Report) -> list[str]:
+def _row(name: str, title: str, one: Any) -> list[str]:
     """A line of the list of outputs: title, kind, population. The number of the table
     is left out, because each company numbers in its own way."""
-    first, *more = [*report._says.titles, ""]
+    first, *more = [*_titles(one), ""]
     kind = re.match(r"(Table|Figure|Listing) \d", first)
     if not kind:
         return [f"[{title}]({name}.md)", "Table", ""]
-    says = [str(line).strip("*") for line in more if line]
+    says = [line for line in more if line]
     return [f"[{says[0]}]({name}.md)", kind[1], says[1] if len(says) > 1 else ""]
+
+
+def _titles(one: Any) -> list[str]:
+    return ["".join(run.text for run in line.text) for line in one.pages()[0].titles]
 
 
 def outputs(shown: dict[str, tuple]) -> str:
@@ -400,7 +406,7 @@ def menu(shown: dict[str, tuple]) -> str:
 
 
 def _called(name: str) -> str:
-    """``Report.page`` for a step, ``figure`` for a function: the path without the name
+    """``Report.page`` for a step, ``html`` for a function: the path without the name
     of the package, which only the title of the page has."""
     return f"Report.{name}" if hasattr(tr.Report, name) else _public(name)
 
@@ -486,6 +492,8 @@ def page(path: Path) -> Made:
         text = _BLOCK.sub(run, text)
     if "{{signature}}" in text:
         text = text.replace("{{signature}}", signature(path.stem))
+    if "{{theme}}" in text:
+        text = text.replace("{{theme}}", members(["font"], tr.Theme, "Theme"))
     if "{{data}}" in text:
         text = text.replace("{{data}}", members(SAMPLES, tr.data, "tr.data"))
     if "{{errors}}" in text:
@@ -699,13 +707,12 @@ def _linked(words: str, name: str) -> str:
     pages = {n for _, _, names in REFERENCE.values() for n in names.split()}
 
     def link(found: re.Match[str]) -> str:
-        before, one = found[1] or "", found[2]
-        page = "save_all" if before == "tr." and one == "save" else one.lower()
+        page = {"Report": "report", "Theme": "own_theme"}.get(found[1], found[1])
         if page not in pages or page == name:
             return found[0]
         return f"[{found[0]}]({page}.md)"
 
-    code = r"`(tr\.|Report\.)?(\w+)\(\)`"
+    code = r"`(?:tr\.|Report\.)?(\w+)\(\)`"
     return re.sub(code, link, words)
 
 
@@ -732,7 +739,7 @@ def members(names: list[str], home: Any, path: str) -> str:
 
 
 def _public(name: str) -> str:
-    return {"report": "Report", "save_all": "save"}.get(name, name)
+    return {"report": "Report", "own_theme": "Theme"}.get(name, name)
 
 
 # ---- everything -------------------------------------------------------------

@@ -18,7 +18,11 @@ def report(rows: int) -> tr.Report:
             "c": list(range(rows)),
         }
     )
-    return tr.Report(data).title("Speed").groups("group").show_n({"a": 86})
+    return (
+        tr.Report(data, row_labels="label", sections="group")
+        .title("Speed")
+        .column_headings(n={"a": 86, "b": 86, "c": 86})
+    )
 
 
 report(10).save(io.BytesIO(), format="pdf")  # fonts are read once

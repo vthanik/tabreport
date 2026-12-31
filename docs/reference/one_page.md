@@ -2,8 +2,7 @@
 
 ## See also
 
-- [`figure`](figure.md) makes a report from a plot, and [`Report`](report.md) one from a data frame.
-- [`save`](save_all.md) writes several reports to one file, each on its own page.
+- [`Report`](report.md) with a list prints each part on a page of its own.
 - [Figures](../guide/figures.md#a-figure-and-a-table-on-one-page) in the guide.
 
 ## Examples
@@ -27,20 +26,21 @@ outliers = pd.DataFrame(
     }
 )
 
-figure = tr.figure(plot).footnote("Symbols: means.")
-table = tr.Report(
-    outliers, columns={"subject": "Subject", "visit": "Visit", "alt": "ALT (U/L)"}
-).footnote("Subjects with a value above 60 U/L.")
+figure = tr.Report(plot).add_footnote("Symbols: means.")
+table = (
+    tr.Report(outliers)
+    .column_headings({"subject": "Subject", "visit": "Visit", "alt": "ALT (U/L)"})
+    .add_footnote("Subjects with a value above 60 U/L.")
+)
 
 report = tr.one_page([figure, table]).title("Figure 1", "ALT over Time")
 report
 ```
 
-On paper, the footnotes of both parts stand at the bottom of the page. `page()` sets the font of
-the whole page:
+On paper, the footnotes of both parts stand at the bottom of the page. `.theme()` sets the font of the whole page:
 
 ```{.python .pages}
-report.page(font="Arial")
+report.theme(tr.Theme().font("Arial"))
 ```
 
 ### Print them beside each other
@@ -48,7 +48,7 @@ report.page(font="Arial")
 A list inside the list holds the parts of one row:
 
 ```{.python .pages}
-tr.one_page([[figure, table]]).title("Figure 1", "ALT over Time").page(font="Arial")
+tr.one_page([[figure, table]]).title("Figure 1", "ALT over Time")
 ```
 
 Both ways work together. For example, `tr.one_page([[first, second], table])` prints two figures
@@ -60,7 +60,7 @@ The title of a part stands directly above it:
 
 ```{.python .pages}
 parts = [figure.title("Means"), table.title("Outliers")]
-tr.one_page([parts]).title("Figure 1", "ALT over Time").page(font="Arial")
+tr.one_page([parts]).title("Figure 1", "ALT over Time")
 ```
 
 ### When the parts do not fit
@@ -69,11 +69,5 @@ Nothing is cut off. You get an error that says how much room is missing:
 
 ```{.python .error}
 listing = pd.concat([outliers] * 9)
-tr.one_page([figure, tr.Report(listing)]).save("page.pdf")
-```
-
-### When a part is not a report
-
-```{.python .error}
-tr.one_page([figure, outliers])
+tr.one_page([figure, listing]).save("page.pdf")
 ```

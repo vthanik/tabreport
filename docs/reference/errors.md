@@ -14,7 +14,7 @@
 import tabreport as tr
 
 try:
-    tr.Report(tr.data.demographics(), columns=["age"])
+    tr.Report(tr.data.demographics(), row_labels="age")
 except tr.ReportError as error:
     print(error)
 ```

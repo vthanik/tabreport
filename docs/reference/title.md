@@ -2,37 +2,46 @@
 
 ## See also
 
-- [`Report.section`](section.md) prints a line at the left, between the title and the table.
-- [`Report.footnote`](footnote.md) adds text below the table.
-- [`markdown`](markdown.md) formats text as bold, italic or superscript.
+- [`Report.add_footnote`](add_footnote.md) adds text below the table.
+- [`markdown`](markdown.md) formats words as bold, italic or raised.
+- [Titles and footnotes](../guide/notes.md) in the guide.
 
 ## Examples
 
-### Set several title lines
+### Set several lines
 
 ```python
 import tabreport as tr
 
-demo = tr.data.demographics()
-report = tr.Report(demo, columns=["stat_label", "placebo"])
+demo = tr.data.demographics().head(5)
+report = tr.Report(demo, row_labels="stat_label").column_headings(
+    {"placebo": "Placebo", "drug_50": "Drug 50"}
+)
 
-report.title("Table 14.1.1", "Demographics", "Safety Population")
+report = report.title("Table 14.1.1", "Demographics", "Safety Population")
+report
 ```
 
-### Format a title
-
-[`.style()`](style.md) changes the font of a title line, and [`tr.markdown()`](markdown.md) formats single
-words:
+### Change only the look
 
 ```python
-report.title("Table 14.1.1", tr.markdown("Demographics (*safety population*)")).style(
-    part="title", rows=1, bold=True
+report.title(align="left", fontsize=11)
+```
+
+### Print the value of the page
+
+```python
+pressure = tr.data.blood_pressure_by_sex().query("paramcd == 'SYSBP'").groupby("sex").head(4)
+
+(
+    tr.Report(pressure, row_labels="stat_label", pages="sex")
+    .title("Systolic blood pressure, {sex}")
+    .column_headings({"placebo": "Placebo", "drug_50": "Drug 50"})
+    .texts({"F": "women", "M": "men"})
 )
 ```
 
 ### Print a curly bracket
-
-Curly brackets mark [placeholders](../guide/placeholders.md), so write them twice:
 
 ```python
 report.title("Set {{A, B}}")

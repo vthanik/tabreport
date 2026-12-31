@@ -19,10 +19,10 @@ The parameter lists use the names that Python itself uses.
 | `None` | No value. As a default, it means that the current setting is kept | `None` |
 | `DataFrame` | A table from pandas or Polars | `pd.read_csv("adsl.csv")` |
 | `Path` | A file name as an object of `pathlib` | `Path("out") / "table.pdf"` |
-| function | The name of a function, without parentheses, or a `lambda` | `lambda df: df["n"] > 10` |
+| function | The name of a function, without brackets, or a `lambda` | `lambda x: f"{x:.1f}"` |
 
 `list[str]` is a list of strings. Where the signature says `Mapping` or `Sequence`, write a `dict` or a
-`list`. In a signature, every parameter after `*` must be given by name: `.page(font_size=9)`.
+`list`. In a signature, every parameter after `*` must be given by name: `.page(fontsize=9)`.
 
 ## Methods return a new report
 
@@ -32,6 +32,6 @@ the calls, or assign the result:
 ```python
 import tabreport as tr
 
-report = tr.Report(tr.data.demographics(), columns=["stat_label", "placebo"])
+report = tr.Report(tr.data.demographics(), row_labels="stat_label")
 report = report.title("Demographics")
 ```
