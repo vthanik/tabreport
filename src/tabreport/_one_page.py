@@ -395,11 +395,9 @@ def _lines(
     gap = 0.0
 
     def put() -> None:
-        nonlocal word, gap, room
+        nonlocal word, gap
         used, high = out[-1]
         if used and used + gap + word > room + 0.06:
-            if len(out) == 1:
-                room -= look.hang
             out.append((0.0, size * _LINE))
             used, high, gap = 0.0, size * _LINE, 0.0
         out[-1] = (used + gap + word, high)

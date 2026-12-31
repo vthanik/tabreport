@@ -229,11 +229,9 @@ class _Writer:
         keep = "<w:pPr><w:keepNext/>" if head and self.embedded else "<w:pPr>"
         return self.empty.replace("<w:pPr>", keep)
 
-    def indent(self, left: int, hang: float = 0.0) -> str:
-        back = round(hang * 20)
-        first = f' w:hanging="{back}"' if back else ' w:firstLine="0"' * self.embedded
+    def indent(self, left: int) -> str:
+        first = ' w:firstLine="0"' * self.embedded
         right = ' w:right="0"' * self.embedded
-        left += back
         some = left or self.embedded
         return f'<w:ind w:left="{left}"{right}{first}/>' if some else ""
 
@@ -476,7 +474,7 @@ class _Writer:
         keep = "<w:keepNext/>" if titles and self.embedded else ""
         return (
             f"<w:p><w:pPr>{named}{keep}{shade}{self.tight}"
-            f"{self.indent(0, line.look.hang)}{jc}"
+            f"{self.indent(0)}{jc}"
             f"{_run(self.own | own) if self.embedded else ''}</w:pPr>"
             f"{self.text(line.text, own)}</w:p>"
         )
@@ -541,7 +539,7 @@ class _Writer:
             else ""
         )
         indent = round(cell.indent * self.table.indent * 20)
-        left = self.indent(indent, look.hang)
+        left = self.indent(indent)
         to = look.align or ("left" if self.embedded else "")
         align = f'<w:jc w:val="{to}"/>' if to else ""
         text = cell.text

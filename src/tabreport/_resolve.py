@@ -32,7 +32,6 @@ from ._marks import Body, Marks, find_marks
 from ._measure import (
     FIGURE,
     MIN_WIDTH,
-    SCRIPT_SIZE,
     SYSTEM,
     em,
     family,
@@ -62,7 +61,7 @@ from ._model import (
 )
 from ._nesting import blanks, continued, parents, words
 from ._settings import Settings, Spanner
-from ._text import Markdown, line, merge, pieces
+from ._text import Markdown, line, pieces
 
 INDENT = "  "
 """One level of indent, as text of the base font."""
@@ -189,11 +188,9 @@ def resolve(
         if fitted
         else [(MIN_WIDTH,) * len(picked) for picked in panels]
     )
-    below = fitted and says.footnote_place == "table"
     out = []
     for number, picked in enumerate(panels):
         some = [columns[i] for i in picked]
-        room = sum(widths[number]) if below else page.available
         for at, part in enumerate(sections):
             labels = [(c.labels[at], c.head) for c in some]
             header = rows(heads[number][at], labels, lines) if says.headed else ()
@@ -216,7 +213,7 @@ def resolve(
                     widths=widths[number],
                     header=header,
                     body=_body(says, some, host, found, order, part, marks),
-                    notes=_lines(notes, looks, page, lines.get("footnote"), room),
+                    notes=_lines(notes, looks, lines.get("footnote")),
                     panel=number,
                 )
             )
@@ -231,8 +228,8 @@ def frame(says: Settings, titles: Sequence[Text], notes: Sequence[Text] = ()) ->
     return Table(
         page=says.page,
         widths=(),
-        titles=_lines(titles, line_looks(says, "title", bold, len(titles)), says.page),
-        notes=_lines(notes, looks, says.page, says.lines.get("footnote")),
+        titles=_lines(titles, line_looks(says, "title", bold, len(titles))),
+        notes=_lines(notes, looks, says.lines.get("footnote")),
         page_header=bands(
             says.page_header, "page_header", part_look(says, "page_header", PLAIN)
         ),
@@ -274,38 +271,9 @@ def notes_below(table: Table) -> Table:
 def _lines(
     texts: Sequence[Text],
     looks: Sequence[Look],
-    page: Page,
     top: Border | None = None,
-    room: float | None = None,
 ) -> tuple[Line, ...]:
-    """``room``: how long a line can be, in inches. Else as long as the page allows."""
-    looks = block(looks, top)
-    most = LONGEST_MARK * 72 * (page.available if room is None else room)
-    return tuple(
-        Line(text, replace(own, hang=_hang(text, own, page, most)))
-        for text, own in zip(texts, looks, strict=True)
-    )
-
-
-LONGEST_MARK = 1 / 4
-"""Of the line. A longer first word, such as a web address, is no mark of a note."""
-
-
-def _hang(text: Text, look: Look, page: Page, most: float) -> float:
-    """Where the second word starts, in points. 0 if the first one is no mark."""
-    if not look.hanging or look.align not in (None, "left"):
-        return 0.0
-    out = 0.0
-    for piece in text:
-        own = merge(look, piece.look)
-        first = re.match(r"\S*[ \t]*", piece.text)
-        start = first[0] if first else ""
-        size = (own.size or page.font_size) * (SCRIPT_SIZE if piece.script else 1)
-        wide = em(start, own.font or page.font, bool(own.bold), bool(own.italic))
-        out += wide * size / 1000
-        if start != start.rstrip():
-            return out if out <= most else 0.0
-    return 0.0  # one word
+    return tuple(map(Line, texts, block(looks, top)))
 
 
 def _gaps(says: Settings) -> Gaps:

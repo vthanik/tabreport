@@ -179,7 +179,7 @@ class _Pen:
         for line in box.lines:
             room = box.text_right - box.text_left - line.width
             shift = {"center": room / 2, "right": room}.get(box.look.align or "", 0.0)
-            self.line(line, x + box.text_left + line.left + shift, at - line.above)
+            self.line(line, x + box.text_left + shift, at - line.above)
             at -= line.height
 
     def turned(self, box: Box, x: float, y: float, height: float) -> None:

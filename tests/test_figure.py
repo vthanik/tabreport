@@ -194,8 +194,8 @@ def test_the_place_of_the_plot(made):
 
     lefts = [at(side)[0] for side in ("left", "center", "right")]
     assert lefts == [72, 324, 576]
-    # It stands in the middle: two more notes of 11.33 points move it up by one line.
-    assert at()[1] - at(notes=3)[1] == pytest.approx(11.33, abs=0.1)
+    # It stands in the middle: two more notes of 13 points move it up by 13.
+    assert at()[1] - at(notes=3)[1] == pytest.approx(13, abs=0.1)
 
 
 def test_a_full_page_stays_one_page(made):

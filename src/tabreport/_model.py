@@ -56,10 +56,6 @@ class Look:
     pad_right: float | None = None
     rotate: Literal[90, 270] | None = None
     """Degrees against the clock: 90 reads up, 270 reads down. For cells."""
-    hanging: bool | None = None
-    """Does the second line start under the second word? For notes."""
-    hang: float = 0.0
-    """How far, in points. Known when the text is known."""
 
 
 PLAIN = Look()

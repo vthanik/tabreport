@@ -55,8 +55,6 @@ class TextLine:
     spans: tuple[Span, ...]
     above: float
     height: float
-    left: float = 0.0
-    """Points before the first word."""
 
     @property
     def width(self) -> float:
@@ -531,11 +529,10 @@ def break_lines(
 
     def fits(spans: Sequence[Span]) -> bool:
         width = min(sum(s.width for s in spans), sum(s.measure for s in spans))
-        return width <= room - (look.hang if lines else 0.0) + _SLACK
+        return width <= room + _SLACK
 
     def close() -> None:
-        made = _line(line, base)
-        lines.append(replace(made, left=look.hang) if lines and look.hang else made)
+        lines.append(_line(line, base))
         line.clear()
 
     for word in _words(text, look, table):
