@@ -306,7 +306,7 @@ class Report(LookSteps):
                 "to_great_tables() needs one table of a data frame. Take the tables of "
                 "a list or a page one by one."
             )
-        return convert(ready[0])
+        return convert(ready[0], {one.name for one in self._steps})
 
     to_great_tables.__doc__ = LookSteps.to_great_tables.__doc__
 

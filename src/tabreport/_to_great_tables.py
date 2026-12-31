@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Collection, Iterator, Sequence
 from dataclasses import replace
 from html import escape
 from typing import TYPE_CHECKING, Any
@@ -22,10 +22,19 @@ if TYPE_CHECKING:
 
 GROUP = "section"
 """The column with the names of pages and sections."""
+_NO_PLACE = {
+    "page": "paper and size of the text",
+    "page_breaks": "page breaks",
+    "borders": "lines of borders()",
+}
+"""Steps that ``great_tables`` has nothing for, and what a warning calls them."""
 
 
-def convert(one: Ready) -> GT:
-    """The printed values, their headings, sections, titles, notes and colours."""
+def convert(one: Ready, steps: Collection[str]) -> GT:
+    """The printed values, their headings, sections, titles, notes and colours.
+
+    ``steps`` are the names of the steps that the report has.
+    """
     try:
         from great_tables import GT, loc
     except ImportError as error:
@@ -34,7 +43,7 @@ def convert(one: Ready) -> GT:
             "pip install great_tables."
         ) from error
     assert one.data is not None
-    says = _kept(one.says)
+    says = _kept(one.says, steps)
     tables = resolve(one.data, says, lined_up=False, fitted=False, divides=False)
     names, stub = says.shown, None
     if not says.in_column and len(names) > 1:
@@ -62,18 +71,16 @@ def convert(one: Ready) -> GT:
     return out
 
 
-def _kept(says: Settings) -> Settings:
+def _kept(says: Settings, steps: Collection[str]) -> Settings:
     """Without what has no place there. A warning names it."""
-    lost = []
+    lost = [name for step, name in _NO_PLACE.items() if step in steps]
     if says.page_header or says.page_footer:
         lost.append("page header and footer")
     counts = [says.n[name] for name in says.n]
     counts += [one.n for one in _every(says.spanners)]
     if any(len(set(lines)) > 1 for lines in counts):
-        lost.append("the numbers of subjects, which differ between the pages")
+        lost.append("numbers of subjects, which differ between the pages")
         says = replace(says, n={}, spanners=tuple(map(_without_n, says.spanners)))
-    if says.panels:
-        lost.append("the columns of each page")
     if lost:
         warn(f"A great_tables table has no place for: {'; '.join(lost)}.")
     return replace(says, page_header={}, page_footer={}, panels=())

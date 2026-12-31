@@ -1,0 +1,117 @@
+"""The way to ``great_tables``, and what is lost on it."""
+
+import warnings
+
+import pandas as pd
+import polars as pl
+import pytest
+from great_tables import GT
+
+import tabreport as tr
+from tabreport._html import read
+
+DATA = pd.DataFrame(
+    {
+        "sex": ["F", "F", "M"],
+        "soc": ["Skin", "Skin", "Skin"],
+        "term": ["Any", "Rash", "Any"],
+        "level": [0, 1, 0],
+        "p": ["7 (13.2)", "7 (13.2)", "0"],
+        "d": ["9 (16.4)", "2 (3.6)", "1 (2.4)"],
+    }
+)
+
+
+def report(**words):
+    data = DATA[["term", "p", "d", *words.values()]]
+    return tr.Report(data, row_labels="term", **words)
+
+
+def rows(table):
+    """What a browser shows of the table, row by row."""
+    root = read(table.as_raw_html())
+    lines = [node for node in root.walk() if node.tag == "tr"]
+    found = [[c.text().strip() for c in line.elements("td", "th")] for line in lines]
+    return [[" ".join(text.split()) for text in line] for line in found if any(line)]
+
+
+def test_everything_that_has_a_place_is_there():
+    one = report(sections="soc").title("Table 1", "Events").add_footnote("Safety.")
+    one = one.row_labels("Preferred term")
+    one = one.column_headings({"Study drug": {"p": "Placebo", "d": "Drug"}})
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        table = one.to_great_tables()
+    assert isinstance(table, GT)
+    assert rows(table) == [
+        ["Table 1"],
+        ["Events"],
+        ["Preferred term", "Study drug"],
+        ["Placebo", "Drug"],
+        ["Skin"],
+        ["Any", "7 (13.2)", "9 (16.4)"],
+        ["Rash", "7 (13.2)", "2 (3.6)"],
+        ["Any", "0", "1 (2.4)"],
+        ["Safety."],
+    ]
+
+
+def test_looks_indents_and_numbers_of_subjects():
+    one = report(indent="level").cells(rows="Any", columns="p", background="#FFEE00")
+    one = one.column_headings({"p": "Placebo", "d": "Drug"}, n={"p": 86, "d": 96})
+    table = one.to_great_tables()
+    assert rows(table)[0] == ["", "Placebo(N=86)", "Drug(N=96)"]  # two lines
+    cells = [n for n in read(table.as_raw_html()).walk() if n.tag in ("td", "th")]
+    yellow = [n.text() for n in cells if "#FFEE00" in n.get("style")]
+    assert yellow == ["7 (13.2)", "0"]
+    indented = [n.text() for n in cells if "padding-left" in n.get("style")]
+    assert indented == ["Rash"]
+
+
+def test_pages_become_groups():
+    one = report(pages="sex").column_headings({"sex": "Sex", "p": "P", "d": "D"})
+    assert rows(one.to_great_tables()) == [
+        ["", "P", "D"],
+        ["Sex: F"],
+        ["Any", "7 (13.2)", "9 (16.4)"],
+        ["Rash", "7 (13.2)", "2 (3.6)"],
+        ["Sex: M"],
+        ["Any", "0", "1 (2.4)"],
+    ]
+
+
+@pytest.mark.parametrize(
+    ("change", "lost"),
+    [
+        (lambda r: r.page_header(left="Study 1"), "page header and footer"),
+        (lambda r: r.page_footer(left="Study 1"), "page header and footer"),
+        (lambda r: r.page_breaks(keep_together="term"), "page breaks"),
+        (lambda r: r.page_breaks(column_groups=[["p"], ["d"]]), "page breaks"),
+        (lambda r: r.page(size="a4"), "paper and size of the text"),
+        (lambda r: r.borders("all"), r"lines of borders\(\)"),
+    ],
+)
+def test_a_warning_says_what_is_lost(change, lost):
+    with pytest.warns(tr.ReportWarning, match=f"no place for: {lost}\\.$"):
+        table = change(report()).to_great_tables()
+    assert rows(table)[1] == ["Any", "7 (13.2)", "9 (16.4)"]
+
+
+def test_numbers_that_differ_between_the_pages_are_lost():
+    n = {("F", "p"): 53, ("F", "d"): 55, ("M", "p"): 33, ("M", "d"): 41}
+    one = report(pages="sex").column_headings({"p": "Placebo", "d": "Drug"}, n=n)
+    with pytest.warns(tr.ReportWarning, match="numbers of subjects"):
+        table = one.to_great_tables()
+    assert rows(table)[0] == ["", "Placebo", "Drug"]
+
+
+def test_the_frame_is_of_the_same_library():
+    data = pl.from_pandas(DATA[["term", "p"]])
+    table = tr.Report(data).to_great_tables()
+    assert isinstance(table._tbl_data, pl.DataFrame)
+
+
+def test_only_one_table_of_a_data_frame(plot):
+    for one in (tr.Report(plot), tr.Report([DATA, DATA]), tr.one_page([DATA])):
+        with pytest.raises(tr.ReportError, match="needs one table of a data frame"):
+            one.to_great_tables()
