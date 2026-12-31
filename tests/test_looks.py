@@ -1,4 +1,4 @@
-"""Lines, colours, marks, page header and footer, listings, and the journal look."""
+"""Lines, colours, marks, page header and footer, sections in a column, the themes."""
 
 import io
 import re
@@ -6,12 +6,13 @@ import re
 import pandas as pd
 import pdfplumber
 import pytest
-from extra import EXTRA, base
+from extra import EXTRA
 from readers import docx_parts, pdf_lines, plain
+from seen import Told, notes, pages, table_of, titles
+from tables import demo
 
 import tabreport as tr
 from tabreport._formats.pdf_layout import lay_out
-from tabreport._resolve import resolve
 
 DATA = {
     "site": ["1", "1", "1", "2"],
@@ -21,16 +22,8 @@ DATA = {
 }
 
 
-def small():
-    return tr.Report(pd.DataFrame(DATA))
-
-
-def tables_of(report):
-    return resolve(report._data, report._says)
-
-
-def table_of(report):
-    return tables_of(report)[0]
+def small(**words):
+    return tr.Report(pd.DataFrame(DATA), **words)
 
 
 def words(row):
@@ -45,56 +38,90 @@ def lines_at(table, side):
     ]
 
 
+def kinds(report):
+    return [row.kind for row in table_of(report).body]
+
+
 # ---- lines of the table -----------------------------------------------------
 
 
+def test_three_lines_without_a_step():
+    for report in (small(), small().theme("journal")):
+        table = table_of(report)
+        assert lines_at(table, "top") == ["xxxx", *["...."] * 4]
+        assert lines_at(table, "bottom") == ["xxxx", *["...."] * 3, "xxxx"]
+        assert set("".join(lines_at(table, "left"))) == {"."}
+
+
 def test_lines_you_do_not_name_stay():
-    table = table_of(small().page(lines={"top": None, "bottom": "2pt double red"}))
+    report = small().borders("above headings", visible=False)
+    report = report.borders("below table", linestyle="double", linewidth=2, color="red")
+    table = table_of(report)
     assert lines_at(table, "top") == ["...."] * 5
     assert lines_at(table, "bottom") == ["xxxx", "....", "....", "....", "xxxx"]
     line = table.body[-1].cells[0].look.border_bottom
     assert (line.style, line.width, line.color) == ("double", 2.0, "#FF0000")
 
 
-def test_a_set_of_lines_replaces_all():
-    table = table_of(small().page(lines={"rows": "1pt solid"}).page(lines="none"))
+def test_a_second_call_changes_only_what_it_names():
+    report = small().borders("below table", linewidth=2, color="red")
+    line = table_of(report.borders("below table", linestyle="dotted")).body[-1]
+    border = line.cells[0].look.border_bottom
+    assert (border.style, border.width, border.color) == ("dotted", 2.0, "#FF0000")
+
+
+def test_without_a_place_all_lines_that_there_are():
+    table = table_of(small().borders("between rows").borders(visible=False))
     for side in ("top", "bottom", "left", "right"):
         assert set("".join(lines_at(table, side))) == {"."}
-    table = table_of(small().page(lines="none"))
-    assert set("".join(lines_at(table, "top"))) == {"."}
+    thick = table_of(small().borders(linewidth=2))
+    assert thick.header[0].cells[0].look.border_top.width == 2
+    assert lines_at(thick, "bottom") == lines_at(table_of(small()), "bottom")
 
 
-def test_frame():
-    table = table_of(small().page(lines="frame"))
+def test_a_line_around_the_table():
+    table = table_of(small().borders("around"))
     assert lines_at(table, "left") == ["x..."] * 5
     assert lines_at(table, "right") == ["...x"] * 5
     assert lines_at(table, "top") == ["xxxx", *["...."] * 4]
-    assert lines_at(table, "bottom") == [*["...."] * 4, "xxxx"]
+    assert lines_at(table, "bottom")[-1] == "xxxx"
 
 
 def test_a_grid_has_no_line_away_from_the_table():
     # The notes stand at the margin of the page, and the table in its middle.
-    report = small().footnote("A note.").page(lines="grid")
+    report = small().add_footnote("A note.").borders("all")
     assert table_of(report).notes[0].look.border_top is None
-    asked = report.page(lines={"footnote": "1pt"})
+    asked = report.borders("above footnotes", linewidth=1)
     assert table_of(asked).notes[0].look.border_top.width == 1
 
 
-def test_a_style_wins_over_the_line_of_the_table():
-    report = small().page(lines="grid")
-    report = report.style(columns="n", border_left="none")
-    report = report.style(columns="id", border="1pt solid red", border_top="none")
+def test_lines_of_some_cells_win_over_those_of_the_table():
+    report = small().borders("all").borders("left", columns="n", visible=False)
+    report = report.borders("around", columns="id", color="red")
+    report = report.borders("above", columns="id", rows={"id": "y"}, visible=False)
     table = table_of(report)
     assert [bool(c.look.border_left) for c in table.body[1].cells] == [1, 1, 1, 0]
     look = table.body[1].cells[2].look
     assert look.border_top is None
-    assert look.border_bottom.color == look.border_left.color == "#FF0000"
+    assert look.border_left.color == look.border_right.color == "#FF0000"
 
 
-def test_a_heading_row_in_a_grid_is_one_cell_and_an_empty_row_is_not():
-    table = table_of(small().groups("site").page(lines="grid"))
-    kinds = [(row.kind, len(row.cells)) for row in table.body]
-    assert kinds == [
+def test_a_line_below_a_row():
+    table = table_of(small().borders("below", rows={"id": "y"}, linestyle="dotted"))
+    assert lines_at(table, "bottom")[2] == "xxxx"
+    assert table.body[1].cells[0].look.border_bottom.style == "dotted"
+
+
+def test_a_line_around_a_column_ends_at_the_table():
+    table = table_of(small().borders("around", columns="n", color="red"))
+    assert lines_at(table, "left")[1:] == ["...x"] * 4
+    tops = [row.cells[3].look.border_top for row in table.body]
+    assert [bool(one) for one in tops] == [True, False, False, False]
+
+
+def test_a_section_in_a_grid_is_one_cell_and_an_empty_row_is_not():
+    table = table_of(small(sections="site").borders("all"))
+    assert [(row.kind, len(row.cells)) for row in table.body] == [
         ("group", 1),
         *[("body", 3)] * 3,
         ("blank", 3),
@@ -104,97 +131,67 @@ def test_a_heading_row_in_a_grid_is_one_cell_and_an_empty_row_is_not():
 
 
 @pytest.mark.parametrize(
-    "wrong",
+    ("where", "said", "message"),
     [
-        {"lines": "dotted"},
-        {"lines": {"middle": "1pt solid"}},
-        {"lines": {"top": "1pt 2pt"}},
-        {"lines": {"top": "solid dashed"}},
-        {"lines": {"top": ""}},
-        {"lines": {"top": 5}},
-        {"lines": 5},
-        {"spacing": {"top": 1}},
-        {"spacing": {"title": -1}},
-        {"spacing": {"title": (1, 2, 3)}},
-        {"spacing": {"title": 1.5}},
-        {"stripe": "no-colour"},
-        {"stripe": ("red", "blue", "green")},
-        {"decimal_mark": ";"},
-        {"footnote_marks": "stars"},
-        {"page_header": "Page 1"},
-        {"page_header": {"middle": "x"}},
-        {"page_header": {"left": 5}},
-        {"page_header": {"left": "{author}"}},
+        (["middle"], {}, "there is no line 'middle'"),
+        (["below headings"], {"rows": "x"}, "is a line of the whole table"),
+        (["above"], {}, r"'above' of what\? Add rows= or columns="),
+        ([], {"rows": "x"}, "name the side too"),
+        (["left"], {"linestyle": "thin"}, "linestyle='thin'"),
+        (["left"], {"linewidth": 0}, "write visible=False"),
+        (["left"], {"color": "no-colour"}, "no-colour"),
+        ([], {}, "says nothing"),
+        (["left"], {"lw": 1}, "linewidth="),
     ],
 )
-def test_wrong_page_settings(wrong):
-    with pytest.raises(tr.ReportError):
-        small().page(**wrong)
-
-
-# ---- colours ----------------------------------------------------------------
-
-
-def backgrounds(report):
-    return [row.cells[0].look.background for row in table_of(report).body]
-
-
-def test_stripes_count_rows_of_data_only():
-    # The rows: heading, x, y, z, empty, heading, w.
-    fills = backgrounds(small().groups("site").page(stripe="#EEEEEE"))
-    grey = "#EEEEEE"
-    assert fills == [None, None, grey, None, grey, grey, grey]
-    assert backgrounds(small().page(stripe=("red", "blue")))[:2] == [
-        "#FF0000",
-        "#0000FF",
-    ]
-    assert backgrounds(small().page(stripe="red").page(stripe="none")) == [None] * 4
-
-
-def test_an_own_background_wins_over_a_stripe():
-    report = small().page(stripe="#EEEEEE").style(rows={"id": "y"}, background="red")
-    assert backgrounds(report) == [None, "#FF0000", None, "#EEEEEE"]
+def test_wrong_lines(where, said, message):
+    with pytest.raises(tr.ReportError, match=message):
+        small().borders(*where, **said)
 
 
 # ---- parts ------------------------------------------------------------------
 
 
 def test_the_look_of_each_part():
+    slanted = {"italic": True, "color": "navy", "fontsize": 7}
     report = (
-        small()
-        .title("T")
-        .footnote("N")
-        .groups("site")
-        .split_by("arm", label="Arm {arm}")
-        .spanners({"Both": ["id", "n"]})
-        .page(page_header={"left": "L"}, page_footer={"right": "R"})
+        small(sections="site", pages="arm")
+        .title("T", **slanted)
+        .add_footnote("N", **slanted)
+        .column_headings({"Both": {"id": "id", "n": "n"}}, **slanted)
+        .section_headings(**slanted)
+        .page_header(left="L", **slanted)
+        .page_footer(right="R", **slanted)
     )
-    parts = ("title", "footnote", "header", "group", "section")
-    for part in (*parts, "page_header", "page_footer"):
-        report = report.style(part=part, italic=True)
-    report = report.style(spanner="Both", color="navy")
     table = table_of(report)
-    assert table.titles[0].look.italic and table.titles[0].look.bold
-    assert table.notes[0].look.italic
-    assert table.page_header[0].look.italic and table.page_footer[0].look.italic
-    for row in table.header:
-        assert all(c.look.italic for c in row.cells if c.text)
-    spanner = next(row for row in table.header if row.kind == "spanner")
-    assert spanner.cells[-1].look.color == "#000080"
-    assert table.body[0].cells[0].look.italic
+    heads = [c.look for row in table.header for c in row.cells if row.kind != "section"]
+    found = [table.titles[0].look, table.notes[0].look, *heads]
+    found += [table.page_header[0].look, table.page_footer[0].look]
+    found += [table.body[0].cells[0].look]
+    for look in found:
+        assert (look.italic, look.color, look.size) == (True, "#000080", 7)
+    assert table.titles[0].look.bold
     assert not table.body[1].cells[0].look.italic
 
 
-def test_only_some_headers_and_headings():
-    report = small().groups("site", "arm")
-    report = report.style(part="header", columns="n", color="red")
-    report = report.style(part="group", rows={"site": "2"}, color="blue")
-    report = report.style(part="group", columns="arm", bold=False)
-    table = table_of(report)
-    assert [c.look.color for c in table.header[0].cells] == [None, "#FF0000"]
+def test_the_look_of_one_heading():
+    over = {"site": "s", "arm": "a", "Both": {"id": "id", "n": "Number"}}
+    report = small().column_headings(over)
+    top, low = table_of(report.column_headings(columns="Both", color="blue")).header
+    assert [c.look.color for c in top.cells] == [None, "#0000FF"]
+    assert {c.look.color for c in low.cells} == {None}
+    for name in ("n", "Number"):
+        _, low = table_of(report.column_headings(columns=name, color="red")).header
+        assert [c.look.color for c in low.cells] == [None, None, None, "#FF0000"]
+
+
+def test_the_look_of_one_section():
+    report = small(sections=["site", "arm"])
+    report = report.section_headings(sections="2", color="blue")
+    report = report.section_headings(sections="arm", bold=False)
     got = [
-        (row.cells[0].plain, row.cells[0].look.color, row.cells[0].look.bold)
-        for row in table.body
+        (row.cells[0].plain.strip(), row.cells[0].look.color, row.cells[0].look.bold)
+        for row in table_of(report).body
         if row.kind == "group"
     ]
     assert got == [
@@ -202,88 +199,100 @@ def test_only_some_headers_and_headings():
         ("A", None, False),
         ("B", None, False),
         ("2", "#0000FF", True),
-        ("B", "#0000FF", False),
+        ("B", None, False),
     ]
 
 
 def test_a_title_that_is_not_bold_says_so_in_word(made):
-    raw = made(small().title("Thin").style(part="title", bold=False), "docx")
+    raw = made(small().title("Thin", bold=False), "docx")
     text = docx_parts(raw)["word/document.xml"]
     assert re.search(r'<w:rPr><w:b w:val="0"/></w:rPr><w:t[^>]*>Thin<', text)
 
 
-@pytest.mark.parametrize(
-    "wrong",
-    [
-        {"part": "margin", "bold": True},
-        {"part": "spanner", "bold": True},
-        {"part": "title", "spanner": "Both", "bold": True},
-        {"part": "title", "rows": {"id": "x"}, "bold": True},
-        {"part": "title", "columns": "id", "bold": True},
-        {"part": "table", "bold": True},
-        {"part": "title", "width": 2},
-        {"part": "title", "font_size": 0},
-        {"part": "title", "border_left": "1pt solid"},
-        {"part": "header", "align": "decimal"},
-        {"columns": "id", "valign": "center"},
-        {"columns": "id", "font_size": -1},
-        {"columns": "id", "border": "thick"},
-        {"part": "header", "columns": "nope", "bold": True},
-    ],
-)
-def test_wrong_places_and_settings(wrong):
-    with pytest.raises(ValueError):
-        small().style(**wrong)
-
-
-def test_a_part_that_is_not_there():
-    with pytest.raises(ValueError, match="does not make group headings"):
-        table_of(small().groups("site").style(part="group", columns="n", bold=True))
-    with pytest.raises(ValueError, match="Nothing"):
-        table_of(small().style(spanner="Nothing", bold=True))
+def test_each_part_can_be_hidden_and_shown_again():
+    report = small(sections="site").title("T").add_footnote("N")
+    report = report.page_header(left="L").page_footer(left="F")
+    for step in ("title", "add_footnote", "page_header", "page_footer"):
+        parts = {
+            "title": lambda t: t.titles,
+            "add_footnote": lambda t: t.notes,
+            "page_header": lambda t: t.page_header,
+            "page_footer": lambda t: t.page_footer,
+        }
+        gone = getattr(report, step)(visible=False)
+        assert parts[step](table_of(gone)) == ()
+        assert parts[step](table_of(getattr(gone, step)(visible=True)))
+    assert table_of(report.column_headings(visible=False)).header == ()
+    assert "group" not in kinds(report.section_headings(visible=False))
+    # The empty lines stay.
+    assert "blank" in kinds(report.section_headings(visible=False))
 
 
 # ---- marked notes -----------------------------------------------------------
 
 
-def notes(report):
-    return ["".join(p.text for p in line.text) for line in table_of(report).notes]
-
-
 def test_marks_follow_the_reading_order():
     report = (
-        small()
+        small(sections="site")
         .title("T")
-        .groups("site")
-        .footnote("cell", rows={"id": "y"}, columns="n")
-        .footnote("group", rows={"site": "2"}, part="group")
-        .footnote("label", columns="n")
-        .footnote("title", part="title")
-        .footnote("plain")
-        .footnote("row", rows={"id": "x"})
+        .column_headings({"arm": "arm", "Both": {"id": "id", "n": "n"}})
+        .add_footnote("cell", rows={"id": "y"}, columns="n")
+        .add_footnote("section", rows={"site": "2"})
+        .add_footnote("label", columns="n")
+        .add_footnote("over", columns="Both")
+        .add_footnote("plain")
+        .add_footnote("row", rows={"id": "x"})
     )
     assert notes(report) == [
         "plain",
-        "a title",
+        "a over",
         "b label",
         "c row",
         "d cell",
-        "e group",
+        "e section",
     ]
     table = table_of(report)
-    assert words(table.header[0]) == ["arm", "id", "nb"]
+    assert words(table.header[0]) == ["", "Botha"]
+    assert words(table.header[1]) == ["arm", "id", "nb"]
     assert [words(row) for row in table.body if "d" in "".join(words(row))] == [
         ["A", "y", "2d"]
     ]
 
 
+def test_a_row_and_a_section_by_their_printed_text():
+    data = pd.DataFrame(
+        {"soc": ["Skin", "Skin"], "term": ["Rash", "Itch"], "drug": ["1", "2"]}
+    )
+    report = tr.Report(data, row_labels="term", sections="soc")
+    report = report.add_footnote("One.", rows="Itch").add_footnote("Two.", rows="Skin")
+    assert notes(report) == ["a Two.", "b One."]
+    assert [words(row)[0] for row in table_of(report).body] == [
+        "Skina",
+        "Rash",
+        "Itchb",
+    ]
+
+
 def test_the_same_note_has_one_mark():
-    report = small().footnote("same", columns=["id", "n"])
-    report = report.footnote("same", rows={"id": "x"}, columns="arm")
+    report = small().add_footnote("same", columns=["id", "n"])
+    report = report.add_footnote("same", rows={"id": "x"}, columns="arm")
     assert notes(report) == ["a same"]
     table = table_of(report)
     assert words(table.header[0]) == ["site", "arm", "ida", "na"]
     assert words(table.body[0])[1] == "Aa"
+
+
+def test_short_forms_stand_in_one_line_below_the_other_notes():
+    report = small().add_footnote({"SD": "standard deviation"})
+    report = report.add_footnote("Mine.", columns="n").add_footnote("Safety.")
+    assert notes(report)[-1] == "Abbreviation: SD, standard deviation."
+    more = report.add_footnote({"CI": "confidence interval", "ae": "adverse event"})
+    assert notes(more) == [
+        "Safety.",
+        "a Mine.",
+        "Abbreviations: ae, adverse event; CI, confidence interval; SD, standard "
+        "deviation.",
+    ]
 
 
 @pytest.mark.parametrize(
@@ -295,14 +304,14 @@ def test_the_same_note_has_one_mark():
     ],
 )
 def test_the_mark_of_a_note_is_raised(made, kind, raised):
-    text = made(small().footnote("A note.", columns="n"), kind).decode()
+    text = made(small().add_footnote("A note.", columns="n"), kind).decode()
     assert raised in text
     # As beside the label that it marks.
     assert text.count(raised.removesuffix(" A note.")) == 2
 
 
 def test_the_mark_of_a_note_is_raised_in_word_and_pdf(made):
-    report = small().footnote("A note.", columns="n")
+    report = small().add_footnote("A note.", columns="n")
     parts = docx_parts(made(report, "docx"))
     mark = r'<w:vertAlign w:val="superscript"/></w:rPr><w:t [^>]*>a</w:t>'
     assert len(re.findall(mark, parts["word/document.xml"])) == 1
@@ -318,82 +327,48 @@ def test_the_mark_of_a_note_is_raised_in_word_and_pdf(made):
     assert mark["size"] < chars[at]["size"] and mark["bottom"] < chars[at]["bottom"]
 
 
-@pytest.mark.parametrize(
-    ("kind", "want"),
-    [
-        ("letters", ["a", "b", "z", "aa"]),
-        ("numbers", ["1", "2", "26", "27"]),
-        ("symbols", ["*", "\u2020", "\u2020" * 5, "\u2021" * 5]),
-    ],
-)
 @pytest.mark.filterwarnings("ignore:The table is wider")
-def test_kinds_of_marks(kind, want):
-    report = small().page(footnote_marks=kind)
+def test_after_z_comes_aa():
+    report = small()
     for i in range(27):
-        report = report.footnote(f"note {i}", columns="n")
+        report = report.add_footnote(f"note {i}", columns="n")
     got = [text.split(" ")[0] for text in notes(report)]
-    assert [got[0], got[1], got[25], got[26]] == want
-    assert len(set(got)) == 27
-
-
-def test_marks_on_spanners_and_sections():
-    report = (
-        small()
-        .spanners({"Both": ["id", "n"]})
-        .split_by("arm", label="Arm {arm}")
-        .footnote("over", spanner="Both")
-        .footnote("part", rows={"arm": "B"}, part="section")
-    )
-    first, second = tables_of(report)
-    heads = [
-        [row.cells[0].plain for row in t.header if row.kind == "section"]
-        for t in (first, second)
-    ]
-    assert heads == [["Arm A"], ["Arm Bb"]]
-    assert "Botha" in [c.plain for row in first.header for c in row.cells]
-    assert notes(report) == ["a over", "b part"]
-
-
-def test_a_note_that_marks_nothing():
-    with pytest.warns(tr.ReportWarning):
-        report = small().footnote("lost", rows={"id": "nope"}, columns="n")
-        assert notes(report) == []
+    assert [got[0], got[1], got[25], got[26]] == ["a", "b", "z", "aa"]
 
 
 @pytest.mark.parametrize(
-    "wrong",
+    ("said", "message"),
     [
-        {"part": "footnote"},
-        {"part": "body"},
-        {"spanner": "Both", "part": "header"},
-        {"columns": "nope"},
-        {"part": "title", "columns": "n"},
+        ({"columns": "nope"}, "no column or heading 'nope'"),
+        ({"rows": "nope"}, "no row 'nope'"),
+        ({"rows": {"id": "nope"}}, "'nope'"),
+        ({"rows": {"idd": "x"}}, "'idd'"),
     ],
 )
-def test_wrong_places_for_a_note(wrong):
-    with pytest.raises(ValueError, match=r"footnote\(\)"):
-        small().footnote("x", **wrong)
+def test_wrong_places_for_a_note(said, message):
+    with pytest.raises(tr.ReportError, match=rf"add_footnote\(\).*{message}"):
+        pages(small().add_footnote("x", **said))
+
+
+def test_a_place_without_a_note():
+    with pytest.raises(tr.ReportError, match="write the note too"):
+        small().add_footnote(rows="x")
+    with pytest.raises(tr.ReportError, match="have no mark"):
+        pages(small().add_footnote({"SD": "standard deviation"}, columns="n"))
 
 
 # ---- page header and footer -------------------------------------------------
 
 
 def test_page_numbers_of_a_pdf_count_all_tables(made):
-    report = (
-        small()
-        .split_by("arm", label="Arm {arm}")
-        .page(
-            page_header={"left": "Left", "right": "Page {page} of {npages}"},
-            page_footer={"center": "{page}/{npages}"},
-        )
-    )
-    pages = pdf_lines(made(report, "pdf"))
-    assert [page[0] for page in pages] == ["Left Page 1 of 2", "Left Page 2 of 2"]
-    assert [page[-1] for page in pages] == ["1/2", "2/2"]
+    report = small(pages="arm").page_header(left="Left", right="Page {page} of {pages}")
+    found = pdf_lines(made(report.page_footer(center="{page}/{pages}"), "pdf"))
+    assert [page[0] for page in found] == ["Left Page 1 of 2", "Left Page 2 of 2"]
+    assert [page[-1] for page in found] == ["1/2", "2/2"]
 
 
 def test_a_tall_page_header_moves_the_table_down(made):
-    report = small().title("Title").page(page_header={"left": ["line"] * 12})
+    report = small().title("Title").page_header(left=["line"] * 12)
     raw = made(report, "pdf")
     with pdfplumber.open(io.BytesIO(raw)) as file:
         found = file.pages[0].extract_words()
@@ -409,23 +384,22 @@ def test_a_tall_page_header_moves_the_table_down(made):
 
 def test_a_page_footer_takes_room_from_the_rows(made):
     data = pd.DataFrame({"x": [f"row{i}" for i in range(200)]})
-    plain_one = tr.Report(data).footnote("Note")
-    report = plain_one.page(page_footer={"left": ["f"] * 5})
-    counts = [len(lay_out(table_of(r)).pages[0]) for r in (plain_one, report)]
+    alone = tr.Report(data).add_footnote("Note")
+    report = alone.page_footer(left=["f"] * 5)
+    counts = [len(lay_out(table_of(r)).pages[0]) for r in (alone, report)]
     assert counts[0] - counts[1] in (4, 5)
-    pages = pdf_lines(made(report, "pdf"))
-    assert all(page[-6:] == ["Note", *["f"] * 5] for page in pages)
-    rows = [line for page in pages for line in page if line.startswith("row")]
+    found = pdf_lines(made(report, "pdf"))
+    assert all(page[-6:] == ["Note", *["f"] * 5] for page in found)
+    rows = [line for page in found for line in page if line.startswith("row")]
     assert rows == list(data["x"])
 
 
 def test_a_page_header_changes_side_by_side():
-    report = small().page(page_header={"left": "a", "right": ["b", "c"]})
-    report = report.page(page_header={"left": None, "center": "d"})
+    report = small().page_header(left="a", right=["b", "c"])
+    report = report.page_header(left="", center="d")
     bands = table_of(report).page_header
     got = [[(side, text[0].text) for side, text in band.slots] for band in bands]
     assert got == [[("center", "d"), ("right", "b")], [("right", "c")]]
-    assert table_of(report.page(page_header={})).page_header == ()
 
 
 def test_what_a_page_header_knows(monkeypatch):
@@ -434,11 +408,17 @@ def test_what_a_page_header_knows(monkeypatch):
     monkeypatch.setattr(__main__, "__file__", "/work/t_ae.py", raising=False)
     monkeypatch.setenv("SOURCE_DATE_EPOCH", "1767225600")
     text = "{program}|{program_path}|{datetime}|{{x}}"
-    band = table_of(small().page(page_header={"left": text})).page_header[0]
+    band = table_of(small().page_header(left=text)).page_header[0]
     got = "".join(p.text for p in band.left).split("|")
     assert got[0] == "t_ae.py"
     assert got[1].endswith("/work/t_ae.py")
     assert got[2:] == ["01JAN2026 00:00:00", "{x}"]
+
+
+@pytest.mark.parametrize("said", ["{author}", "{npages}", 5])
+def test_wrong_words_in_a_page_header(said):
+    with pytest.raises(tr.ReportError, match=r"page_header\(\)"):
+        small().page_header(left=said)
 
 
 # ---- lines on the pages of a PDF --------------------------------------------
@@ -446,34 +426,24 @@ def test_what_a_page_header_knows(monkeypatch):
 
 def test_a_grid_is_closed_on_every_page():
     data = pd.DataFrame({"x": range(100), "y": range(100)})
-    layout = lay_out(table_of(tr.Report(data).page(lines="grid")))
+    layout = lay_out(table_of(tr.Report(data).borders("all")))
     assert len(layout.pages) > 1
     for page in layout.pages:
         assert all(box.look.border_bottom for box in page[-1].boxes)
 
 
-def test_a_table_that_goes_on_says_so_without_an_empty_line(made):
-    data = pd.DataFrame({"x": ["a long text"] * 100})
-    report = tr.Report(data).title("T").page(continuation="(continued)")
-    report = report.page(spacing={"title": 0, "body": 0})
-    first, second, *_ = pdf_lines(made(report, "pdf"))
-    assert first[:2] == ["T", "x"]
-    assert second[:3] == ["T", "(continued)", "x"]
-
-
-def test_the_line_of_the_notes_is_as_wide_as_the_table(made):
-    report = EXTRA["foot"]()
-    with pdfplumber.open(io.BytesIO(made(report, "pdf"))) as file:
-        page = file.pages[0]
-        widths = {round(line["x1"] - line["x0"], 1) for line in page.lines}
-        note = next(w for w in page.extract_words() if w["text"] == "Note")
-        lowest = max(line["top"] for line in page.lines)
-    assert widths == {round(table_of(report).edges[-1] / 20, 1)}
-    assert 0 < note["top"] - lowest < 10
+def test_the_rule_under_a_heading_meets_the_lines_of_a_grid():
+    report = small().column_headings({"site": "s", "arm": "a", "Both": ["id", "n"]})
+    alone, grid = (
+        [band.inset for band in lay_out(table_of(r)).head]
+        for r in (report, report.borders("all"))
+    )
+    assert any(alone)
+    assert not any(grid)
 
 
 def test_spaces_that_line_numbers_up_are_not_underlined():
-    report = base().style(rows={"stat_label": "ASIAN"}, underline=True)
+    report = demo().cells(rows={"stat_label": "ASIAN"}, underline=True)
     row = next(r for r in table_of(report).body if r.cells[0].plain == "ASIAN")
     cell = row.cells[1]
     assert cell.plain.startswith("\u00a0")
@@ -482,92 +452,144 @@ def test_spaces_that_line_numbers_up_are_not_underlined():
     assert drawn == [cell.plain.strip("\u00a0")]
 
 
-# ---- listings and empty tables ----------------------------------------------
+def test_words_of_every_extra_table_are_in_the_pdf(made):
+    demographics = tr.data.demographics()
+    for one in EXTRA.values():
+        (page,) = pdf_lines(made(one(), "pdf"))
+        text = plain("".join(page))
+        for column in ("stat_label", "placebo", "Total"):
+            for value in demographics[column]:
+                assert plain(str(value)) in text
 
 
-def test_a_listing_prints_a_value_once_in_each_outer_group():
-    report = small().groups("site", "arm", display="column")
-    got = [words(row)[:2] for row in table_of(report).body]
+# ---- sections in a column, empty lines and empty tables -----------------------
+
+
+def test_a_section_in_a_column_prints_each_value_once():
+    report = small(sections=["site", "arm"], row_labels="id").section_headings("column")
+    got = [words(row)[:2] for row in table_of(report).body if row.kind == "body"]
     assert got == [["1", "A"], ["", ""], ["", "B"], ["2", "B"]]
 
 
-def test_blank_lines_of_a_listing():
-    report = small().groups("site", display="column", blank_line=True)
-    kinds = [row.kind for row in table_of(report).body]
-    assert kinds == ["body", "body", "body", "blank", "body"]
+def test_one_section_in_a_row_and_the_inner_one_in_a_column():
+    report = small(sections=["site", "arm"], row_labels="id")
+    report = report.section_headings({"site": "row", "arm": "column"})
+    got = [words(row)[:2] for row in table_of(report).body if row.kind != "blank"]
+    assert got == [["1"], ["A", "x"], ["", "y"], ["B", "z"], ["2"], ["B", "w"]]
+    with pytest.raises(tr.ReportError, match="'site' stands in a column, so 'arm'"):
+        pages(report.section_headings({"site": "column", "arm": "row"}))
 
 
-def test_repeat_prints_the_value_in_every_row():
-    report = small().groups("site", "arm", display="repeat")
-    got = [words(row)[:2] for row in table_of(report).body]
-    assert got == [["1", "A"], ["1", "A"], ["1", "B"], ["2", "B"]]
+def test_the_heading_of_a_section_column():
+    report = small(sections="site").section_headings("column")
+    report = report.column_headings({"site": "Site", "n": "N"})
+    assert words(table_of(report).header[0]) == ["Site", "N"]
+    with pytest.raises(tr.ReportError, match='section_headings\\("column"\\)'):
+        pages(small(sections="site").column_headings({"site": "Site", "n": "N"}))
 
 
-@pytest.mark.parametrize("display", ["column", "repeat", "row"])
-def test_a_blank_line_only_between_the_groups_of_one_column(display):
-    def blanks(blank_line):
-        report = small().groups("site", "arm", display=display, blank_line=blank_line)
-        kinds = [row.kind for row in table_of(report).body if row.kind != "group"]
-        return [i for i, kind in enumerate(kinds) if kind == "blank"]
+@pytest.mark.parametrize("place", ["row", "column"])
+def test_where_empty_lines_stand(place):
+    def blanks(**said):
+        report = small(sections=["site", "arm"]).section_headings(place)
+        report = report.blank_lines(**said) if said else report
+        found = [kind for kind in kinds(report) if kind != "group"]
+        return [i for i, kind in enumerate(found) if kind == "blank"]
 
-    assert blanks("site") == [3]
-    assert blanks(["arm"]) == blanks(True) == [2, 4]
-    assert blanks([]) == blanks(False) == []
+    # Between two sections, unless both have only one row.
+    assert blanks() == blanks(visible=True) == [2]
+    assert blanks(after="site") == [3]
+    assert blanks(after="arm") == [2, 4]
+    assert blanks(visible=False) == []
 
 
-def test_a_column_that_is_not_shown_only_makes_blank_lines():
-    shown = small().groups("site", display="column", blank_line=True)
-    kinds = [row.kind for row in table_of(shown).body]
-    hidden = tr.Report(pd.DataFrame(DATA), columns=["n"]).groups(
-        "site", display="column", blank_line=True
+def test_empty_lines_after_a_column_that_is_not_printed():
+    report = small().column_headings({"n": "N"}).blank_lines(after="site")
+    assert kinds(report) == ["body", "body", "body", "blank", "body"]
+    with pytest.raises(tr.ReportError, match="'sit'"):
+        pages(small().blank_lines(after="sit"))
+
+
+def test_an_empty_line_between_blocks_of_indented_rows():
+    data = pd.DataFrame(
+        {
+            "term": ["Any", "Skin", "Rash", "Itch", "Eye", "Pain"],
+            "level": [0, 0, 1, 1, 0, 1],
+            "drug": list("123456"),
+        }
     )
-    assert [row.kind for row in table_of(hidden).body] == kinds
-    assert "blank" in kinds
+    want = ["body", "blank", "body", "body", "body", "blank", "body", "body"]
+    assert kinds(tr.Report(data, row_labels="term", indent="level")) == want
+    # Spaces before the label say the same.
+    data["term"] = ["Any", "Skin", "  Rash", "  Itch", "Eye", "  Pain"]
+    data = data.drop(columns="level")
+    assert kinds(tr.Report(data, row_labels="term")) == want
 
 
-def test_the_name_of_a_blank_line_must_be_a_group():
-    with pytest.raises(ValueError, match="blank_line='n' is not one of the groups"):
-        small().groups("site", blank_line="n")
+@pytest.mark.parametrize("part", [["", "", " ", " "], [None, None, "", ""]])
+def test_a_section_without_a_name_has_no_heading(part, made):
+    data = pd.DataFrame({"part": part, "row": list("abcd"), "n": [1, 2, 3, 4]})
+    report = tr.Report(data, row_labels="row", sections="part")
+    assert set(kinds(report)) <= {"body", "blank"}
 
 
-@pytest.mark.parametrize("lines", ["default", "grid"])
-def test_no_rows(lines, made):
-    report = tr.Report(pd.DataFrame(DATA).iloc[:0]).title("T")
-    report = report.page(empty_text="Nobody.", lines=lines).groups("site")
+@pytest.mark.parametrize("grid", [False, True])
+def test_no_rows(grid, made):
+    report = tr.Report(pd.DataFrame(DATA).iloc[:0], sections="site").title("T")
+    assert table_of(report).body[0].cells[0].plain == "No data"
+    report = report.texts({"No data": "Nobody."})
+    report = report.borders("all") if grid else report
     (row,) = table_of(report).body
     assert [(c.plain, c.columns) for c in row.cells] == [("Nobody.", 3)]
     assert row.cells[0].look.border_bottom
     assert pdf_lines(made(report, "pdf"))[0] == ["T", "arm id n", "Nobody."]
 
 
-def test_full_width():
-    table = table_of(small().page(full_width=True))
+def test_the_width_of_the_table():
+    table = table_of(small().page(width="100%"))
     assert sum(table.widths) == pytest.approx(9.0, abs=0.01)
-    fixed = small().page(full_width=True).style(columns="id", width=1.0)
-    assert table_of(fixed).widths[2] == 1.0
+    fixed = table_of(small().page(width="100%").cells(columns="id", width=1.0))
+    assert fixed.widths[2] == 1.0
+    assert sum(fixed.widths) == pytest.approx(9.0, abs=0.01)
+    narrow = table_of(small().page(width="89mm"))
+    assert sum(narrow.widths) == pytest.approx(89 / 25.4, abs=0.01)
+    with pytest.raises(tr.ReportError, match=r"more than the 9\.00 in"):
+        pages(small().page(width="12in"))
 
 
-# ---- the journal look -------------------------------------------------------
+# ---- the themes -------------------------------------------------------------
 
 
 def journal():
-    demo = tr.data.demographics()
+    data = tr.data.demographics()
     return (
-        tr.Report(demo, columns={"stat_label": "Characteristic", "placebo": "Placebo"})
-        .page(stripe="#EEEEEE", page_header={"right": "Page {page}"}, lines="grid")
-        .pipe(tr.journal)
+        tr.Report(data, row_labels="stat_label", sections="variable")
+        .row_labels("Characteristic")
+        .column_headings({"placebo": "Placebo"}, n={"Placebo": 86})
         .title("Table 1. Baseline characteristics")
-        .show_n({"placebo": 86})
-        .groups("variable")
-        .footnote("SD, standard deviation.")
+        .add_footnote({"SD": "standard deviation"})
+        .theme("journal")
+    )
+
+
+def test_the_clinical_theme_is_the_usual_one():
+    report = demo()
+    assert table_of(report) == table_of(report.theme("clinical"))
+    page = table_of(report).page
+    assert (page.font, page.font_size, page.orientation) == (
+        *("Courier New", 9),
+        "landscape",
     )
 
 
 def test_a_journal_table_follows_the_rules_of_journals(made):
     table = table_of(journal())
-    assert table.page.orientation == "portrait"
-    assert table.page.font == "Times New Roman"
-    assert not table.page_header and not table.page_footer
+    page = table.page
+    assert (page.font, page.font_size, page.orientation) == (
+        *("Times New Roman", 10),
+        "portrait",
+    )
+    assert "blank" not in [row.kind for row in table.body]
     cells = [c for row in (*table.header, *table.body) for c in row.cells]
     looks = [c.look for c in cells] + [t.look for t in (*table.titles, *table.notes)]
     for look in looks:
@@ -578,146 +600,95 @@ def test_a_journal_table_follows_the_rules_of_journals(made):
     # Centred by the cell: no spaces that push the numbers.
     numbers = [row.cells[1] for row in table.body if row.kind == "body"]
     assert all(c.look.align == "center" for c in numbers)
-    data = tr.data.demographics()
-    assert [c.plain for c in numbers] == list(data["placebo"])
+    assert [c.plain for c in numbers] == list(tr.data.demographics()["placebo"])
     assert table.titles[0].look.align == "left"
     for kind in ("rtf", "docx", "pdf"):
         assert made(journal(), kind)
 
 
-def test_the_second_title_line_of_a_journal_table_is_a_subtitle():
-    data = tr.data.demographics()
-
+def test_only_the_first_title_line_of_a_journal_table_is_bold():
     def bold(report):
         return [line.look.bold for line in table_of(report).titles]
 
-    look = tr.Report(data).pipe(tr.journal)  # also before there is a title
+    look = small().theme("journal")
     assert bold(look) == []
     assert bold(look.title("Table 1")) == [True]
-    assert bold(look.title("Table 1", "By treatment", "In 2025")) == [
-        True,
-        False,
-        False,
-    ]
-    again = look.title("Table 1", "By treatment").style(part="title", bold=True)
-    assert bold(again) == [True, True]
-    with pytest.raises(tr.ReportError, match="title has no line 3"):
-        table_of(tr.Report(data).title("A", "B").style(part="title", rows=3, bold=True))
+    assert bold(look.title("Table 1", "By arm", "In 2025")) == [True, False, False]
+    assert bold(look.title("Table 1", "By arm", bold=True)) == [True, True]
 
 
-def test_a_step_after_the_journal_look_changes_it():
-    report = journal().page(orientation="landscape")
-    report = report.style(columns="placebo", align="decimal")
-    table = table_of(report)
-    assert table.page.orientation == "landscape"
-    assert any("\u00a0" in row.cells[-1].plain for row in table.body)
+def test_a_step_wins_over_the_theme_in_any_order():
+    ours = tr.Theme("journal").title(align="center", color="navy").page(size="a4")
+    for report in (
+        small().title("T", color="red").page(size="letter").theme(ours),
+        small().theme(ours).title("T", color="red").page(size="letter"),
+    ):
+        table = table_of(report)
+        look = table.titles[0].look
+        assert (look.align, look.color) == ("center", "#FF0000")
+        assert table.page.size == "letter" and table.page.orientation == "portrait"
 
 
-def test_words_of_every_extra_table_are_in_the_pdf(made):
-    demo = tr.data.demographics()
-    for name in ("grid", "stripe", "parts", "marks"):
-        (page,) = pdf_lines(made(EXTRA[name](), "pdf"))
-        text = plain("".join(page))
-        for column in ("stat_label", "placebo", "Total"):
-            for value in demo[column]:
-                assert plain(str(value)) in text
+def test_the_last_theme_replaces_the_one_before():
+    ours = tr.Theme().title(color="navy")
+    table = table_of(small().title("T").theme(ours).theme("journal"))
+    assert table.titles[0].look.color is None
 
 
-def test_the_rule_under_a_spanner_meets_the_lines_of_a_grid():
-    report = small().spanners({"Both": ["id", "n"]})
-    plain, grid = (
-        [band.inset for band in lay_out(table_of(r)).head]
-        for r in (report, report.page(lines="grid"))
-    )
-    assert any(plain)
-    assert not any(grid)
-
-
-def test_two_parts_that_ask_for_lines_share_them():
-    report = small().title("T").footnote("N")
-    gaps = table_of(report.page(spacing={"title": (0, 1), "body": (3, 2)})).gaps
-    assert (gaps.title_above, gaps.title_below, gaps.notes_above) == (0, 3, 2)
-
-
-def test_a_group_that_is_not_shown_does_not_print_the_names_again():
-    rows = {
-        "test": ["ALT", "ALT", "AST"],
-        "visit": ["Week 2", "Week 4", "Week 2"],
-        "part": [1, 2, 3],
-    }
-    names = {"test": "Test", "visit": "Visit"}
-    report = tr.Report(pd.DataFrame(rows), columns=names)
-    report = report.groups("part", "test", display="column", blank_line="part")
-    assert report._repr_html_().count("ALT") == 1
-
-
-# ---- an empty line below the column labels ----------------------------------
-
-
-@pytest.mark.parametrize("lines", ["default", "grid"])
-def test_an_empty_line_below_the_column_labels(lines, made):
-    report = small().page(spacing={"header": (0, 2)}, lines=lines)
-    table = table_of(report)
-    assert [row.kind for row in table.header] == ["body", "blank", "blank"]
-    assert [row.kind for row in table.body] == ["body"] * 4
-    # The line below the labels stays below the labels.
-    assert lines_at(table, "bottom")[:2] == [
-        "xxxx",
-        "...." if lines == "grid" else ".",
-    ]
-    assert lines_at(table, "left")[1] == ("xxxx" if lines == "grid" else ".")
-    word = docx_parts(made(report, "docx"))["word/document.xml"]
-    assert word.count("<w:tblHeader/>") == 3
-    # As high as an empty row between two groups, which holds a space.
-    rows = re.findall(r"<w:tr>.*?</w:tr>", word)
-    assert "<w:t " in rows[1] and "<w:t " in rows[2]
-    assert made(report, "rtf").count(b"\\trhdr") == 3
-    page = made(report, "html").decode()
-    head = page[page.index("<thead") : page.index("</thead>")]
-    assert head.count("<tr") == 3 and head.count("<th ") == 4
-    empty = r"\| &nbsp; \| &nbsp; \| &nbsp; \| &nbsp; \|"
-    assert len(re.findall(empty, made(report, "md").decode())) == 2
-    # The values for checking, and the text of a terminal, are as before.
-    assert report.frame.equals(small().frame)
-    assert repr(report) == repr(small())
-
-
-def test_the_line_below_the_labels_is_on_every_page(made):
-    data = pd.DataFrame({"a": [f"r{i}" for i in range(90)]})
-
-    def first_row(report):
-        """How far the first row stands below the label, on each page."""
-        with pdfplumber.open(io.BytesIO(made(report, "pdf"))) as file:
-            out = []
-            for page in file.pages:
-                words = page.extract_words()
-                out.append(words[1]["top"] - words[0]["top"])
-            return out
-
-    plain, wide = (
-        first_row(tr.Report(data, columns={"a": "Label"}).page(font_size=10, **more))
-        for more in ({}, {"spacing": {"header": (0, 1)}})
-    )
-    assert len(wide) >= 3
-    assert [round(w - plain[0]) for w in wide] == [11] * len(wide)
-
-
-def test_the_labels_share_the_line_above_with_the_title():
-    report = small().title("T").split_by("site")
-    gaps = table_of(report.page(spacing={"header": (3, 0)})).gaps
-    assert (gaps.title_below, gaps.section_below) == (3, 3)
-
-
-# ---- parts without a heading ------------------------------------------------
+def test_a_theme_of_your_own():
+    ours = tr.Theme().font("Arial", fontsize=8).page_header(right="Page {page}")
+    ours = ours.borders("below table", linewidth=2).blank_lines(visible=False)
+    table = table_of(small(sections="site").theme(ours))
+    assert (table.page.font, table.page.font_size) == ("Arial", 8)
+    assert table.page_header[0].right
+    assert table.body[-1].cells[0].look.border_bottom.width == 2
+    assert "blank" not in [row.kind for row in table.body]
+    # Each step gives a new theme.
+    first = tr.Theme()
+    assert first.font("Arial") is not first and first.steps == ()
 
 
 @pytest.mark.parametrize(
-    ("part", "display"), [(["", "", " ", " "], "row"), ([1, 1, 2, 2], "column")]
+    ("make", "message"),
+    [
+        (lambda t: t.title("Table 1"), "belong to one table"),
+        (lambda t: t.add_footnote("One."), "belongs to one table"),
+        (lambda t: t.column_headings({"a": "A"}), "belong to one table"),
+        (lambda t: t.column_headings(n={"A": 1}), "belongs to one table"),
+        (lambda t: t.row_labels("Sex"), "belong to one table"),
+        (lambda t: t.cells(rows="F", bold=True), "belong to one table"),
+        (lambda t: t.borders("below", rows="F"), "belong to one table"),
+        (lambda t: t.blank_lines(after="SEX"), "belong to one table"),
+        (lambda t: t.page_breaks(keep_together="SEX"), "belong to one table"),
+        (lambda t: t.font("No Such Font"), "no font 'No Such Font'"),
+    ],
 )
-def test_an_empty_line_stands_between_parts_without_a_heading(part, display, made):
-    data = pd.DataFrame({"part": part, "row": list("abcd"), "n": [1, 2, 3, 4]})
-    report = tr.Report(data, columns=["row", "n"])
-    report = report.groups("part", display=display, blank_line=True)
-    kinds = ["body", "body", "blank", "body", "body"]
-    assert [row.kind for row in table_of(report).body] == kinds
-    assert made(report, "md").decode().count("| &nbsp; | &nbsp; |") == 1
+def test_what_has_no_place_in_a_theme(make, message):
+    with pytest.raises(tr.ReportError, match=message):
+        make(tr.Theme())
+
+
+def test_no_theme_has_this_name():
+    with pytest.raises(tr.ReportError, match=r"'journals' is not a theme.*'journal'"):
+        small().theme("journals")
+    with pytest.raises(tr.ReportError, match="no theme 'lancet'"):
+        tr.Theme("lancet")
+
+
+def test_p_values_of_a_journal():
+    values = [0.3456, 0.0994, 0.04949, 0.001, 0.0004, 0.0042]
+    printed = ["0.3456", "0.0994", "0.0495", "0.0010", "0.0004", "0.0042"]
+    data = pd.DataFrame({"row": list("abcdef"), "p": printed})
+    numbers = [{"p": {"p-value": value}} for value in values]
+    report = tr.Report(Told(data, row_labels="row", numbers=numbers))
+
+    def found(one):
+        return [words(row)[1] for row in table_of(one).body]
+
+    assert found(report) == printed
+    want = ["0.35", "0.099", "0.049", "0.001", "<0.001", "0.004"]
+    assert found(report.theme("journal")) == want
+    # A step wins.
+    own = report.precision(**{"p-value": ".4f"}).theme("journal")
+    assert found(own) == printed
+    assert titles(report) == []
