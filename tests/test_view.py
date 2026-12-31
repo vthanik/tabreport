@@ -19,7 +19,7 @@ from tabreport._html import read
 MORE = " (continued)"
 
 
-def listing(rows=254):
+def listing(rows=254, n=None, **words):
     data = pd.DataFrame(
         {
             "subject": [f"S{i}" for i in range(1, rows + 1)],
@@ -27,8 +27,9 @@ def listing(rows=254):
             "value": range(rows),
         }
     )
-    report = tr.Report(data, columns={"subject": "Subject", "value": "Value"})
-    return report.title("Listing 1").footnote("End.").show_n({"value": rows})
+    report = tr.Report(data, row_labels="subject", **words).row_labels("Subject")
+    report = report.column_headings({"value": "Value"}, n=n or {"Value": rows})
+    return report.title("Listing 1").add_footnote("End.")
 
 
 class Screen:
@@ -98,7 +99,6 @@ def subjects(lines):
 def test_up_to_100_rows_nothing_changes():
     html = listing(100)._repr_html_()
     assert "<input" not in html and "<style" not in html and html.count("<tbody") == 1
-    assert html == listing(100).view(rows="all")._repr_html_()
 
 
 def test_more_than_100_rows_are_shown_50_at_a_time():
@@ -170,47 +170,19 @@ def test_every_row_is_there_once_and_all_can_be_shown(rows):
 
 def test_a_large_table_is_quick():
     start = time.perf_counter()
-    whole = listing(5000).view(rows="all")._repr_html_()
+    whole = "".join(listing(100)._repr_html_() for _ in range(50))
     between = time.perf_counter()
     paged = listing(5000)._repr_html_()
     assert time.perf_counter() - between < 2 * (between - start) + 1
     assert len(paged) < 1.35 * len(whole)
 
 
-def test_view_sets_the_rows():
-    screen = Screen(listing(70).view(rows=30)._repr_html_())
-    assert [len(subjects(screen.text(p))) for p in (1, 2, 3)] == [30, 30, 10]
-    assert "<input" not in listing(300).view(rows="all")._repr_html_()
-    # One page needs no buttons.
-    assert "<input" not in listing(30).view(rows=30)._repr_html_()
-    # The last one counts.
-    again = listing(70).view(rows=30).view(rows="all")
-    assert "<input" not in again._repr_html_()
-
-
-@pytest.mark.parametrize("rows", [0, -5, 2.5, True, "50", None, [50]])
-def test_view_says_what_it_needs(rows):
-    with pytest.raises(tr.ReportError, match=r"view\(\): rows= is a number"):
-        listing(5).view(rows=rows)
-
-
-def test_a_figure_has_no_rows_to_show():
-    import matplotlib.pyplot as plt
-
-    figure = plt.figure()
-    with pytest.raises(tr.ReportError, match=r"view\(\) is for a table"):
-        tr.figure(figure).view(rows=10)
-    plt.close(figure)
-
-
-def test_the_view_changes_no_file(made):
-    for kind in ("html", "docx", "rtf", "md", "pdf"):
-        assert made(listing(120), kind) == made(listing(120).view(rows=10), kind)
+def test_a_file_has_no_buttons(made):
     assert b"<input" not in made(listing(300), "html")
 
 
 def test_a_group_that_goes_on():
-    report = listing(240).groups("arm")
+    report = listing(240, sections="arm")
     screen = Screen(report._repr_html_())
     page = screen.text(2)
     assert page[1:3] == ["Arm 0" + MORE, "S51"]
@@ -220,15 +192,15 @@ def test_a_group_that_goes_on():
     whole = screen.text(whole=True)
     assert MORE not in str(whole) and whole.count("Arm 0") == 1
     assert MORE not in str(Screen(screen.html, styles=False).text())
-    off = Screen(report.page(repeat_groups=False)._repr_html_())
-    assert off.text(2)[1] == "S51"
+    bare = Screen(report.texts({"(continued)": ""})._repr_html_())
+    assert bare.text(2)[1:3] == ["Arm 0", "S51"]
 
 
 def test_a_page_that_starts_with_a_group():
     data = pd.DataFrame({"g": [i // 50 for i in range(150)], "x": range(150)})
     data["g"] = "G" + data["g"].astype(str)
     data["x"] = "S" + (data["x"] + 1).astype(str)
-    screen = Screen(tr.Report(data, columns=["x"]).groups("g")._repr_html_())
+    screen = Screen(tr.Report(data, sections="g")._repr_html_())
     # No empty line at the top, and no heading alone at the bottom.
     assert screen.text(2)[:3] == ["x", "G1", "S51"]
     assert screen.text(1)[-1] == "S50"
@@ -244,14 +216,13 @@ def test_the_groups_of_a_great_tables_table():
         }
     )
     table = GT(data, groupname_col="g").tab_header("Title").tab_source_note("Source.")
-    screen = Screen(tr.Report(table).footnote("End.")._repr_html_())
+    screen = Screen(tr.Report(table).add_footnote("End.")._repr_html_())
     assert len(screen.pages) == 3
     second = screen.text(2)
     assert second[:4] == ["Title", "x", "G0" + MORE, "S51"]
     assert second[-2:] == ["Source.", "End."]
     assert subjects(second) == list(range(51, 101))
     assert screen.bar(3)[-2] == "Rows 101 to 130 of 130"
-    assert "<input" not in tr.Report(table).view(rows="all")._repr_html_()
 
 
 def test_a_cell_over_several_rows_is_not_cut():
@@ -273,8 +244,8 @@ def test_a_cell_over_several_rows_is_not_cut():
     assert len(bodies[0].elements("tr")) == 49
 
 
-def test_each_section_starts_a_page():
-    report = listing(130).split_by("arm", label="{arm}")
+def test_each_value_of_a_page_column_starts_a_page():
+    report = listing(130, {("all", "Value"): 130}, pages="arm")
     screen = Screen(report._repr_html_())
     assert [len(subjects(screen.text(p))) for p in (1, 2, 3, 4, 5)] == [50, 10] * 2 + [
         10
@@ -285,7 +256,7 @@ def test_each_section_starts_a_page():
 
 
 def test_a_page_ends_with_the_last_line_of_the_table():
-    html = listing(150).page(lines={"bottom": "2pt solid navy"})._repr_html_()
+    html = listing(150).borders("below table", linewidth=2, color="navy")._repr_html_()
     sheet = Screen(html).sheet
     assert "tbody.trp-cut{border-bottom:2pt solid #000080!important}" in sheet
     assert html.count(" trp-cut") == 2
@@ -304,15 +275,11 @@ def say(monkeypatch, tmp_path, target):
 def test_a_quarto_document_has_the_whole_table(tmp_path, monkeypatch, target):
     say(monkeypatch, tmp_path, target)
     assert "<input" not in listing(300)._repr_html_()
-    asked = listing(300).view(rows=30)._repr_html_()
-    assert ("<input" in asked) == (target in ("html", "revealjs"))
 
 
 def test_an_older_quarto_has_it_too(monkeypatch):
     monkeypatch.setenv("QUARTO_FIG_WIDTH", "7")
     assert "<input" not in listing(300)._repr_html_()
-    # It does not say what it makes, so there are never pages.
-    assert "<input" not in listing(300).view(rows=30)._repr_html_()
 
 
 @pytest.mark.skipif(
@@ -328,8 +295,7 @@ def test_a_real_quarto_document(tmp_path, monkeypatch):
         """
     lines = [line.strip() for line in code.strip().splitlines()]
     chunk = "\n".join(["```{python}", *lines, "```"])
-    paged = "```{python}\ntr.Report(data).title('Paged').view(rows=30)\n```"
-    (tmp_path / "t.qmd").write_text(f"---\ntitle: T\n---\n\n{chunk}\n\n{paged}\n")
+    (tmp_path / "t.qmd").write_text(f"---\ntitle: T\n---\n\n{chunk}\n")
     monkeypatch.setenv("QUARTO_PYTHON", sys.executable)
     want = list(range(1, 255))
     for kind in ("html", "docx"):
@@ -337,9 +303,7 @@ def test_a_real_quarto_document(tmp_path, monkeypatch):
         done = subprocess.run(run, cwd=tmp_path, capture_output=True, text=True)
         assert not done.returncode, done.stderr
     page = (tmp_path / "t.html").read_text("utf-8")
-    whole, buttons = page.split("Paged")[0], page.split("Paged")[-1]
-    assert [int(n) for n in re.findall(r">S(\d+)<", whole)] == want
-    assert [int(n) for n in re.findall(r">S(\d+)<", buttons)] == want
-    assert page.count('type="radio"') == 9
+    assert [int(n) for n in re.findall(r">S(\d+)<", page)] == want
+    assert 'type="radio"' not in page
     cells = [row[0] for row in docx_rows((tmp_path / "t.docx").read_bytes())]
-    assert subjects(cells) == want * 2
+    assert subjects(cells) == want

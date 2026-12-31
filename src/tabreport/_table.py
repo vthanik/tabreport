@@ -878,17 +878,18 @@ def _labelled(draft: Draft, leaf: Leaf, titles: Sequence[str]) -> Leaf:
 
 
 def _indent(draft: Draft) -> tuple[int, ...] | None:
+    """How far each row label is indented. Spaces before a label come on top."""
     name = draft.source.indent
     if name is None:
-        return None
+        return None if draft.source.row_labels is None else (0,) * draft.frame.height
     return tuple(max(0, int(v or 0)) for v in draft.frame.columns[name])
 
 
 def _depths(draft: Draft) -> list[int]:
     """How deep each row label stands: its indent, and the spaces before it."""
-    if draft.source.row_labels is None:
+    indent = _indent(draft)
+    if indent is None:
         return [0] * draft.frame.height
-    indent = _indent(draft) or (0,) * draft.frame.height
     texts = draft.texts[draft.host]
     return [2 * i + blanks(text) for i, text in zip(indent, texts, strict=True)]
 

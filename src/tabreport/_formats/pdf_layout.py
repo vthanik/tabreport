@@ -433,6 +433,8 @@ def _pages(rows: Sequence[Band], room: float) -> list[tuple[Band, ...]]:
         if _height(block) > left + 1e-6 and current:
             turn()
         for k, row in enumerate(block):
+            if row.blank and not current:
+                continue
             row = begin(row)
             # The last row of a block longer than a page does not stand alone, and no
             # heading does.
@@ -443,6 +445,8 @@ def _pages(rows: Sequence[Band], room: float) -> list[tuple[Band, ...]]:
             needed = _height(block[k:stop])
             if needed > left + 1e-6 and len(current) > again:
                 turn()
+                if row.blank:
+                    continue
                 row = begin(row)
             while row.height > left + 1e-6:
                 part, row = _split(row, left)

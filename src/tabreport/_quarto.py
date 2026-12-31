@@ -7,20 +7,12 @@ import os
 from pathlib import Path
 
 _WEB = ("html", "revealjs", "dashboard", "email", "epub")
-
-
-_CLICKS = ("html", "revealjs", "dashboard")
 _SAYS = ("QUARTO_EXECUTE_INFO", "QUARTO_DOCUMENT_PATH", "QUARTO_FIG_WIDTH")
 
 
 def in_quarto() -> bool:
     """Is a Quarto document made? Programs that only know Quarto set other names."""
     return any(name in os.environ for name in _SAYS)
-
-
-def can_click() -> bool:
-    """Does Quarto make a page for a browser, where a button works?"""
-    return _format().startswith(_CLICKS)
 
 
 def quarto_target() -> str:

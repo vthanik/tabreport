@@ -11,7 +11,7 @@ from ._build import EVERY, LINES, STYLED, around
 from ._errors import InputError, warn
 from ._great_tables import Styled, from_html
 from ._look import LookSteps
-from ._quarto import can_click, in_quarto, quarto_target
+from ._quarto import in_quarto, quarto_target
 from ._read import Given, OnePage, Several, read, rows_of_page
 from ._ready import Ready
 from ._settings import Settings
@@ -245,7 +245,7 @@ class Report(LookSteps):
         screen = target in ("", "html")
         tables = [table for one in ready for table in one.whole(paper=not screen)]
         # A document holds the whole table.
-        if not drawn and not (in_quarto() and not can_click()) and not in_quarto():
+        if not drawn and not in_quarto():
             found = pages(tables)
             if found:
                 return by_page(tables, found)
