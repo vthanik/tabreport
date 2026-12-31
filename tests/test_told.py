@@ -623,3 +623,111 @@ def test_a_path_can_name_a_heading_over_columns():
     assert [bool(c.look.italic) for c in head.header[1].cells] == [0, 0, 0, 1, 0]
     with pytest.raises(tr.ReportError, match="no column or heading 'Week 9 > Drug'"):
         pages(report.cells(columns="Week 9 > Drug", bold=True))
+
+
+# ---- texts(): a short form is a word of the cells ------------------------------
+
+TIMES = pd.DataFrame(
+    {
+        "label": ["Median (95% CI)", "Q1, Q3", "NE", "DONE"],
+        "state": ["NE", "", "", ""],
+        "placebo": ["61.0 (NE)", "55.1, NE", "3 (60.0)", "NE"],
+        "drug": ["NE", "NE, NE", "NEW", "0"],
+    }
+)
+SHORT = {"CI": "confidence interval", "NE": "not estimable"}
+
+
+def times(*notes, frame=TIMES):
+    said = {"placebo": "Placebo\nn (%)", "drug": "NE\nn (%)"}
+    steps = {"column_headings": said, "add_footnote": [*notes, SHORT]}
+    return tr.Report(Told(frame, row_labels="label", **steps))
+
+
+def test_a_short_form_changes_inside_the_cells_and_in_its_explanation():
+    report = times().texts({"NE": "NR"})
+    assert texts(report) == [
+        ["Median (95% CI)", "61.0 (NR)", "NR"],
+        ["Q1, Q3", "55.1, NR", "NR, NR"],
+        ["NE", "3 (60.0)", "NEW"],  # a row called NE, such as a state, stays
+        ["DONE", "NR", "0"],
+    ]
+    assert headings(report) == [["", "Placebo\nn (%)", "NE\nn (%)"]]
+    said = "Abbreviations: CI, confidence interval; NR, not estimable."
+    assert notes(report) == [said]
+    # What the user explains wins, and a second call goes on.
+    own = report.add_footnote({"NR": "not reached"})
+    assert notes(own) == ["Abbreviations: CI, confidence interval; NR, not reached."]
+    again = report.texts({"NR": "-"})
+    assert texts(again)[1] == ["Q1, Q3", "55.1, -", "-, -"]
+    assert notes(again) == ["Abbreviation: CI, confidence interval."]
+
+
+@pytest.mark.parametrize(
+    ("new", "cell"),
+    [("-", "61.0 (-)"), ("", "61.0"), ("not estimable", "61.0 (not estimable)")],
+)
+def test_a_text_that_needs_no_explanation_takes_its_line_away(new, cell):
+    report = times().texts({"NE": new})
+    assert texts(report)[0][1] == cell
+    assert notes(report) == ["Abbreviation: CI, confidence interval."]
+
+
+def test_a_short_form_that_no_cell_holds_is_changed_only_as_a_whole():
+    data = TIMES.assign(placebo="1", drug="2")
+    report = times(frame=data).texts({"NE": "Nebraska"})
+    assert [row[0] for row in texts(report)][2] == "Nebraska"
+    assert "NE, not estimable" in notes(report)[0]
+
+
+def test_the_cells_of_a_plain_data_frame_change_only_as_a_whole():
+    # Nobody knows whether NE is a result here, or a state.
+    report = tr.Report(TIMES[["label", "placebo"]], row_labels="label")
+    report = report.add_footnote({"NE": "not estimable"}).texts({"NE": "-"})
+    assert [row[1] for row in texts(report)] == [
+        "61.0 (NE)",
+        "55.1, NE",
+        "3 (60.0)",
+        "-",
+    ]
+
+
+# ---- texts(): one line of a heading --------------------------------------------
+
+
+def test_one_line_of_a_heading_is_a_text():
+    report = times().texts({"n (%)": "Patients, n (%)"})
+    assert headings(report) == [["", "Placebo\nPatients, n (%)", "NE\nPatients, n (%)"]]
+    # Every step still finds the column.
+    assert texts(report.cells(columns="Placebo", rows="DONE", text="9"))[3][1] == "9"
+    assert headings(times().texts({"Placebo": "Control"}))[0][1] == "Control\nn (%)"
+
+
+def test_a_line_below_n_and_a_line_above_the_rows_are_texts():
+    n = {"columns": ["placebo"], "n": {"Placebo": 5}, "n_text": "(N={n})\nn (%)"}
+    said = Told(
+        TIMES[["label", "placebo"]],
+        row_labels="label",
+        steps=[
+            ("column_headings", ({"placebo": "Placebo"},), {}),
+            ("column_headings", (), n),
+            ("row_labels", (), {"heading": "Class\n  Term"}),
+        ],
+    )
+    report = tr.Report(said)
+    assert headings(report) == [["Class\n  Term", "Placebo\n(N=5)\nn (%)"]]
+    new = report.texts({"n (%)": "n {%}", "Term": "Preferred term"})
+    assert headings(new) == [["Class\n  Preferred term", "Placebo\n(N=5)\nn {%}"]]
+
+
+def test_a_text_that_is_in_no_line_still_stops():
+    with pytest.raises(tr.ReportError, match=r"'n \(\)'.*Did you mean 'n \(%\)'"):
+        pages(times().texts({"n ()": "x"}))
+
+
+def test_an_underscore_stands_for_the_space_of_a_statistic():
+    data = pd.DataFrame({"label": ["AUC"], "drug": ["12.3"]})
+    told = Told(
+        data, row_labels="label", numbers=[{"drug": {"geometric mean": 12.345}}]
+    )
+    assert texts(tr.Report(told).precision(geometric_mean=".2f")) == [["AUC", "12.35"]]

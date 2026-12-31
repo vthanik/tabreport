@@ -113,6 +113,10 @@ class Draft(Around):
     """What each ``texts()`` changes."""
     met: list[set[str]] = field(default_factory=list)
     """The texts of each ``texts()`` that a heading or a note has."""
+    words: list[Mapping[str, str]] = field(default_factory=list)
+    """What each ``texts()`` changes inside the cells: short forms of the table."""
+    said_n: str = ""
+    """The last ``n_text=`` of all steps."""
     texts_done: int = 0
     """How many of them the cells already have."""
     said_notes: list[str] = field(default_factory=list)
@@ -417,6 +421,8 @@ def _precision(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) ->
             )
         names = named or draft.values
         known = {k for name in names for one in draft.stats(name) for k in one or ()}
+        # An argument has no space: geometric_mean= is the geometric mean.
+        own = {k if k in known else k.replace("_", " "): v for k, v in own.items()}
         for statistic in own:
             if statistic not in known:
                 raise InputError(
@@ -645,7 +651,11 @@ def _heading_look(
             # The name of a heading over columns does not mean those below it.
             named += [] if over else columns
     if "n_text" in words:
-        draft.n_text = words["n_text"]
+        text = words["n_text"]
+        for new in draft.renamed:
+            whole = {k: v.replace("{", "{{").replace("}", "}}") for k, v in new.items()}
+            text = _line_by_line(text, whole)
+        draft.n_text = text
     if "n" in words:
         then = draft.then[len(draft.counts)]
         draft.counts.append(_counts.Counts(words["n"], then, _counted(draft, words)))
@@ -741,29 +751,113 @@ def _texts_of_headings(
     draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]
 ) -> None:
     """The headings get their new texts first, so every other step knows them."""
-    new = words["changes"]
+    inside = draft.words[len(draft.renamed)]
+    new = {k: v for k, v in words["changes"].items() if k.strip() not in inside}
     draft.renamed.append({k.strip(): v for k, v in new.items() if k not in FIXED})
     known = {*draft.frame.names, *draft.printed}
     labels = {name: draft.label(name) for name in known}
     parts = {one for path in draft.paths.values() for one in path}
-    draft.met.append({*labels.values(), *parts, *draft.said_notes} & set(new))
-    draft.labels |= {n: new[old] for n, old in labels.items() if old in new}
+    lines = {x.strip() for one in _headings_of(draft) for x in one.split("\n")}
+    draft.met.append({*labels.values(), *parts, *lines, *draft.said_notes} & set(new))
+    changed = {name: _line_by_line(old, new) for name, old in labels.items()}
+    draft.labels |= {n: one for n, one in changed.items() if one != labels[n]}
     draft.paths = {
-        name: tuple(new.get(one, one) for one in path)
+        name: tuple(_line_by_line(one, new) for one in path)
         for name, path in draft.paths.items()
     }
+
+
+def _headings_of(draft: Draft) -> list[str]:
+    """The headings that print, with the text below N."""
+    over = [one for path in draft.paths.values() for one in path]
+    return [*map(draft.label, draft.printed), *over, draft.said_n]
+
+
+def _line_by_line(heading: str, new: Mapping[str, str]) -> str:
+    """The new text of a heading, or of single lines of it."""
+    if heading in new:
+        return new[heading]
+    return "\n".join(_renamed(heading.split("\n"), new))
+
+
+def _short_forms(draft: Draft, steps: Sequence[Step]) -> list[Step]:
+    """Find the short forms that ``texts()`` changes, and explain the new ones.
+
+    The object explains what stands in its cells. So "NE" is a word there, also in
+    ``61.0 (NE)``, and a row or a heading called "NE", such as a state, is something
+    else. Nobody knows this about a plain data frame.
+    """
+    cells = [str(x) for name in draft.values for x in draft.frame.columns[name]]
+    out: list[Step] = []
+    made: set[str] = set()
+    for step in steps:
+        if step.name == "texts":
+            new = {k.strip(): v for k, v in step.words["changes"].items()}
+            forms = [k for one in out for k in _explained(one)] * draft.source.told
+            words = {
+                old: new[old]
+                for old in new
+                if old in forms and (old in made or _holds(cells, old))
+            }
+            made |= {*words.values()}
+            draft.words.append(words)
+            out = [_explains(one, words) for one in out]
+        out.append(step)
+    return out
+
+
+def _explained(step: Step) -> dict[str, str]:
+    """The short forms of a footnote, with their meanings."""
+    given = step.args if step.name == "add_footnote" else ()
+    return {k: v for one in given if isinstance(one, Mapping) for k, v in one.items()}
+
+
+def _explains(step: Step, words: Mapping[str, str]) -> Step:
+    """A footnote with the new short forms. A sign or the meaning itself needs none."""
+    if not {*words} & {*_explained(step)}:
+        return step
+    args = []
+    for one in step.args:
+        if isinstance(one, Mapping):
+            kept = {k: v for k, v in one.items() if k not in words}
+            new = {words[k]: v for k, v in one.items() if k in words}
+            new = {k: v for k, v in new.items() if re.search(r"\w", k) and k != v}
+            one = {**new, **kept}
+        args.append(one)
+    return step._replace(args=tuple(args))
+
+
+def _word(names: Collection[str]) -> re.Pattern[str]:
+    some = "|".join(map(re.escape, sorted(names, key=len, reverse=True)))
+    return re.compile(rf"(?<!\w)(?:{some})(?!\w)")
+
+
+def _holds(cells: Sequence[str], short: str) -> bool:
+    return any(map(_word([short]).search, cells))
+
+
+def _within(texts: Sequence[str], new: Mapping[str, str]) -> list[str]:
+    """Change words of the cells. An empty text takes its brackets with it."""
+    if not new:
+        return list(texts)
+    find = _word(new)
+    out = [find.sub(lambda hit: new[hit[0]], text) for text in texts]
+    if all(map(str.strip, new.values())):
+        return out
+    return [re.sub(r"\s*\(\s*\)", "", text) for text in out]
 
 
 def _texts(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
     EVERY["texts"](draft, args, words)
     new, met = draft.renamed[draft.texts_done], draft.met[draft.texts_done]
+    inside = draft.words[draft.texts_done]
     draft.texts_done += 1
     names = {*draft.printed, *draft.source.sections, *draft.source.pages}
     known = {t.strip() for name in names for t in draft.texts[name]}
     for old in new:
         if old not in met and old not in known and draft.frame.height:
-            some = [draft.label(n) for n in draft.printed]
-            some += [one for path in draft.paths.values() for one in path]
+            some = _headings_of(draft)
+            some += [x.strip() for one in some for x in one.split("\n")]
             some += [t.strip() for n in draft.printed for t in draft.texts[n]]
             some += draft.said_notes
             some = [one for one in dict.fromkeys((*FIXED, *some)) if one]
@@ -772,6 +866,8 @@ def _texts(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> Non
             )
     for name in names:
         draft.texts[name] = _renamed(draft.texts[name], new)
+    for name in draft.values:
+        draft.texts[name] = _within(draft.texts[name], inside)
 
 
 def _renamed(texts: Sequence[str], new: Mapping[str, str]) -> list[str]:
@@ -832,6 +928,9 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
     draft.gone_rows = [False] * source.frame.height
     if base == "journal":
         journal(draft)
+    draft.said_n = next(
+        (one.words["n_text"] for one in reversed(steps) if "n_text" in one.words), ""
+    )
     own = [one for one in own if one.name != "section_headings" or source.sections]
     ordered = [*own, *rest]
 
@@ -848,6 +947,7 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
             else "Report(): no column is left to print. Every column is in sections=, "
             "pages= or indent=."
         )
+    ordered = _short_forms(draft, ordered)
     run({"row_labels": _row_label, "texts": _texts_of_headings})
     for name in source.frame.names:
         draft.texts[name] = as_texts(source.frame.columns[name], name)

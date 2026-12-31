@@ -729,10 +729,13 @@ class Steps:
 
         Args:
             changes: The printed text and the new one. The text can be a whole cell, a
-                row label, a heading or a footnote, ``"(continued)"`` for a table that
-                goes on on the next page, or ``"No data"`` for a table without rows.
-                An empty text takes a footnote away. All changes of one call are made at
-                the same time, so two texts can change places.
+                row label, a heading, one line of a heading or a footnote,
+                ``"(continued)"`` for a table that goes on on the next page, or
+                ``"No data"`` for a table without rows. An empty text takes a footnote
+                away. All changes of one call are made at the same time, so two texts
+                can change places. A table of tabsummary explains its short forms, such
+                as ``"NE"``. They also change inside a cell, ``61.0 (NE)``, and in their
+                explanation.
 
         Returns:
             A new report with the new texts.
@@ -789,6 +792,7 @@ class Steps:
             columns: The columns, by their name or their heading. Default: all.
             statistics: For a table that knows the numbers behind its cells, such as one
                 of tabsummary: the statistic and its format, such as ``mean=".2f"``.
+                An underscore stands for a space: ``geometric_mean=".3g"``.
 
         Returns:
             A new report with these decimals.
