@@ -357,6 +357,25 @@ def test_the_look_of_the_heading_is_also_that_of_its_numbers():
     assert [cell.look.align for cell in heading.cells] == ["right", "center", "center"]
 
 
+def test_the_lines_beside_the_numbers_of_a_section():
+    report = visits().borders("around", "between columns")
+    first = table_of(report)
+    lines = [
+        [(bool(c.look.border_left), bool(c.look.border_right)) for c in row.cells]
+        for row in (first.body[0], first.body[4])
+    ]
+    assert lines == [[(1, 0), (1, 0), (1, 1)], [(1, 1)]]
+
+
+def test_the_name_of_a_section_stays_with_its_rows_and_has_room():
+    data = VISITS.assign(visit="A long name of a visit")
+    cells = {"p": ["(N=53)"] * 4}
+    table = table_of(visits(data, cells))
+    assert table.body[0].keep
+    # 22 letters of Courier New in 9 pt stand in one line of the first column.
+    assert table.widths[0] * 72 >= 22 * 9 * 0.6
+
+
 def test_the_numbers_of_a_section_stay_on_one_line():
     data = VISITS.assign(p="1", d="2")
     long = {name: ["(N=1234567890)"] * 4 for name in ("p", "d")}
@@ -406,6 +425,7 @@ def test_name_and_number_share_a_cell_if_the_page_has_no_row_labels():
     right = next(one for one in pages(report) if len(one.widths) == 1)
     assert rows(left)[0] == ["Week 4", "(N=53)"]
     assert rows(right)[0] == ["Week 4 (N=55)"]
+    assert [cell.columns for cell in right.body[0].cells] == [1]
     assert [row.cells[0].plain for row in right.body[2].under] == ["Week 4 (continued)"]
 
 
@@ -458,6 +478,14 @@ def test_every_file_shows_the_numbers_of_a_section(kind, read, made):
     assert kind == "xlsx" or "Week 4 (N=33) (N=41)" in text
 
 
+def test_an_outer_section_has_one_text_for_all_sections_inside_it():
+    data = VISITS.assign(soc="Skin")
+    said = {"row_labels": "stat", "sections": ["soc", "visit"], "pages": ["sex"]}
+    said["section_cells"] = {"soc": {"p": ["(N=1)", "(N=1)", "(N=2)", "(N=3)"]}}
+    with pytest.raises(tr.ReportError, match=r"'Skin'.*'p'.*same text"):
+        pages(tr.Report(Told(data, **said)))
+
+
 def test_great_tables_has_no_place_for_the_numbers_of_a_section():
     with pytest.warns(tr.ReportWarning, match="numbers of subjects of the sections"):
         visits().to_great_tables()
@@ -482,6 +510,48 @@ def test_the_names_of_pages_and_sections():
     assert labels(mine)[0] == "Women or men: F"
     with pytest.raises(tr.ReportError, match=r"labels.*'seks'.*'sex'"):
         visits(labels={"seks": "Sex"})
+
+
+def ages(**said):
+    data = pd.DataFrame({"sex": ["F", "M"], "age": [">=65"] * 2, "stat": "n"})
+    data = data.assign(p=["50", "30"])
+    return tr.Report(Told(data, row_labels="stat", pages=["sex", "age"], **said))
+
+
+def test_an_empty_name_of_a_page_leaves_only_its_value():
+    want = ["F, Age: >=65", "M, Age: >=65"]
+    assert labels(ages(labels={"sex": "", "age": "Age"})) == want
+    named = ages(labels={"sex": "Sex", "age": "Age"})
+    assert labels(named.column_headings({"sex": "", "p": "Placebo"})) == want
+    assert labels(ages(labels={"sex": "", "age": ""})) == ["F, >=65", "M, >=65"]
+    # Nothing said is something else: then the name of the column stands there.
+    assert labels(ages()) == ["sex: F, age: >=65", "sex: M, age: >=65"]
+
+
+def test_an_empty_name_of_a_column_prints_no_heading():
+    report = visits(cells={}, labels={"visit": "", "p": "", "d": "Drug"})
+    assert headings(report) == [["", "", "Drug"]]
+    assert headings(report.section_headings("column")) == [["", "", "", "Drug"]]
+
+
+@pytest.mark.parametrize(
+    ("kind", "read"),
+    [
+        ("html", lambda raw: [[one] for one in re.split("<[^>]*>", raw.decode())]),
+        ("rtf", rtf_rows),
+        ("docx", docx_rows),
+        ("pdf", lambda raw: [[" ".join(line)] for line in pdf_lines(raw)]),
+        ("xlsx", lambda raw: [[c.value for c in r] for r in load(raw)]),
+    ],
+)
+def test_every_file_shows_a_page_without_the_name_of_its_column(kind, read, made):
+    raw = made(visits(cells={}, labels={"sex": ""}), kind)
+    firsts = [str(row[0] or "").split() for row in read(raw)]
+    found = [words[0] for words in firsts if words]
+    assert "F" in found and "sex:" not in found
+    assert kind == "xlsx" or "M" in found
+    if kind == "xlsx":
+        assert load_workbook(io.BytesIO(raw)).sheetnames == ["F", "M"]
 
 
 def test_no_line_about_columns_that_are_not_printed():

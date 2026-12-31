@@ -123,7 +123,7 @@ tr.Report(SexTable()).cells(when={"percent": ">=50"}, bold=True)
   section stands in a column of its own, the text stands below its name. This works if all columns have the same text; else
   tabreport stops and asks for sections in rows.
 - `"labels"` is not needed. It holds headings by column, also for `pages=` and `sections=`: `{"sex": "Sex"}` prints "Sex: F"
-  above a page.
+  above a page, and with an empty text only "F".
 - What the user writes comes after your steps: `.title()` replaces your title, and `.add_footnote()` adds one.
 
 !!! note "Not final"

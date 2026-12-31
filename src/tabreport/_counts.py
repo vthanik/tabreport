@@ -191,7 +191,7 @@ def _path(draft: Draft, node: Node) -> Path:
 def _path_then(draft: Draft, then: Names, node: Node) -> Path:
     if isinstance(node, Spanner):
         return node.path
-    label = then.labels.get(node) or draft.label(node, said=False)
+    label = then.labels.get(node, draft.label(node, said=False))
     return (*then.paths.get(node, ()), label)
 
 

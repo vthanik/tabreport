@@ -152,8 +152,12 @@ class Draft(Around):
         """The heading of a column. Without ``said``: the one that no step changed."""
         if said and name in self.labels:
             return self.labels[name]
-        own = self.source.labels.get(name) or self.frame.labels.get(name)
-        return own or ("" if name == self.source.row_labels else name)
+        if name in self.source.labels:
+            return self.source.labels[name]
+        # A variable without a label can have an empty one in the data.
+        return self.frame.labels.get(name) or (
+            "" if name == self.source.row_labels else name
+        )
 
     def named(self, name: str, step: str) -> tuple[list[str], list[Path]]:
         """The columns of a name or a heading, and the headings of several columns."""
