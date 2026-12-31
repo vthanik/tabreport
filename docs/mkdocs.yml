@@ -55,26 +55,25 @@ markdown_extensions:
 
 nav:
   - User guide:
-      - User guide:
-          - index.md
-          - Getting started: guide/start.md
-          - guide/install.md
-          - guide/parts.md
-          - The table:
-              - guide/columns.md
-              - guide/groups.md
-              - guide/headings.md
-              - guide/notes.md
-              - guide/placeholders.md
-              - guide/styling.md
-              - guide/great-tables.md
-              - guide/figures.md
-          - Page layout:
-              - Paper and page breaks: guide/pages.md
-              - guide/house-style.md
-          - Files and notebooks:
-              - guide/files.md
-              - guide/notebooks.md
+      - index.md
+      - Getting started: guide/start.md
+      - guide/install.md
+      - guide/parts.md
+      - The table:
+          - guide/columns.md
+          - guide/groups.md
+          - guide/headings.md
+          - guide/notes.md
+          - guide/placeholders.md
+          - guide/styling.md
+          - guide/great-tables.md
+          - guide/figures.md
+      - Page layout:
+          - Paper and page breaks: guide/pages.md
+          - guide/house-style.md
+      - Files and notebooks:
+          - guide/files.md
+          - guide/notebooks.md
       - Help:
           - skill.md
           - guide/errors.md
