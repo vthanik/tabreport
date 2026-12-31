@@ -157,6 +157,12 @@ class Report(LookSteps):
             return [Ready(around(steps, Settings(), EVERY, "a figure"), figure=given)]
         if isinstance(given, Several):
             return [r for one in given.reports for r in one._below(steps)._ready()]
+        for one in steps:
+            if one.name == "add_footnote" and {"rows", "columns"} & set(one.words):
+                raise InputError(
+                    "add_footnote(): rows= and columns= name a place in one table. "
+                    "Write this step for that table, before tr.one_page()."
+                )
         down = [one for one in steps if one.name not in _OF_THE_PAGE]
         parts = tuple(
             tuple(one._below(down)._ready()[0] for one in row) for row in given.rows

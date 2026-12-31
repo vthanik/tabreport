@@ -210,7 +210,8 @@ def rows_of_page(parts: Sequence[Any]) -> tuple[tuple[Any, ...], ...]:
 
     def is_list(one: Any) -> bool:
         many = isinstance(one, list | tuple) and not tells(one)
-        return many and not all(isinstance(x, Mapping) for x in one)
+        return many and not (one and all(isinstance(x, Mapping) for x in one))
 
-    rows = [tuple(one) if is_list(one) else (one,) for one in parts]
-    return tuple(rows) if is_list(parts) else ()
+    if not is_list(parts):
+        return ()
+    return tuple(tuple(one) if is_list(one) else (one,) for one in parts)
