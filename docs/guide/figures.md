@@ -38,6 +38,9 @@ shape. The shape is that of `figsize` in matplotlib and `figure_size` in plotnin
 wide plot, make it wide there. It is drawn again at the size that it has on the page, so
 its letters keep their size.
 
+In a PDF, a plot is drawn as lines and letters: it stays sharp when you enlarge the page, and you can
+search its texts. In Word and RTF files it is a picture with 300 dots per inch.
+
 To choose the size yourself, say the width, the height or both, in inches:
 
 ```{.python .pages}

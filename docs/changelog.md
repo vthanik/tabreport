@@ -4,6 +4,11 @@ What is new in the version that you install from GitHub. The newest change is at
 
 ## Version 0.1.0 (not finished yet)
 
+- **Plots in a PDF are sharp at any size.** A plot of matplotlib, seaborn or plotnine is drawn as lines and letters,
+  not as a picture, so you can enlarge it, search its texts and copy them. A plot with more than 40,000 shapes, such
+  as a map with many points, stays a picture with 300 dots per inch.
+- **A plot of another package can draw itself in the size of the page**, so its letters keep their size also beside a
+  table. The figures of `tabsummary` do.
 - **A picture shows all columns of a wide table.** A table wider than the page was cut at the edge of the paper.
 - **A note that starts with a long word, such as a web address, does not hang.** With `hanging=True`, its other
   lines had room for one letter only.

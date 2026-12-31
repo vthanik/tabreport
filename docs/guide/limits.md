@@ -13,6 +13,6 @@
 - In Word and RTF files, Word makes the page breaks, unless you use `rows_per_page=`.
   Only then can a page start with the heading of a group and `(continued)`, as in a PDF.
 - PDF files have no marks for screen readers. Give readers who need them the Word file.
-- Plots are pictures in every file, with 300 dots for an inch. They are not vector
-  graphics.
+- In Word and RTF files, a plot is a picture with 300 dots per inch. In a PDF it is made of lines and
+  letters, except for a plot with more than 40,000 shapes.
 - This is a first version. Names can still change until version 1.0.
