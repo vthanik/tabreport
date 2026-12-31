@@ -82,14 +82,14 @@ def test_adverse_events(kind, made):
     first = rows.index(want[0])
     if kind == "pdf":
         # Everything that is printed again on each page.
-        again = {*rows[:first], "Asubjectiscountedonceineachrow.", "(continued)"}
+        again = {*rows[:first], "Asubjectiscountedonceineachrow."}
         rows = [r for r in rows if r not in again]
         first = 0
     assert rows[first:] == want
 
 
 @pytest.mark.parametrize("kind", ["rtf", "docx", "pdf"])
-def test_panels(kind, made):
+def test_groups_of_columns(kind, made):
     data = tr.data.demographics()
     rows = _file_rows(kind, made(wide(), kind))
     for arms in (["placebo", "drug_50"], ["drug_100", "Total"]):
@@ -105,14 +105,14 @@ def test_panels(kind, made):
 
 
 @pytest.mark.parametrize("kind", ["rtf", "docx", "pdf"])
-def test_sections(kind, made):
+def test_pages(kind, made):
     data = pressure()
     rows = _file_rows(kind, made(by_sex(), kind))
     text = "\n".join(rows)
     first, second = text.split("Sex:F")[1].split("Sex:M")
     for sex, part in (("F", first), ("M", second)):
-        for n in SEXES[sex].values():
-            assert f"N={n}" in part
+        for (one, _), n in SEXES.items():
+            assert one != sex or f"N={n}" in part
         want = []
         for visit in ("Baseline", "Week 8"):
             want.append(plain(visit))

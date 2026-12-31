@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Mapping, Sequence
-from decimal import ROUND_HALF_UP, Decimal, localcontext
+from decimal import ROUND_HALF_UP, Context, Decimal, localcontext
 from typing import Any
 
 from ._conditions import Stats, is_number
@@ -24,14 +24,32 @@ def _decimal(value: Any) -> Any:
     return Decimal(repr(float(value))) if is_number(value) else value
 
 
+class _Exact:
+    """A number that a format rounds as it is written, halves away from zero."""
+
+    def __init__(self, value: Any) -> None:
+        self.value = value
+
+    def __format__(self, spec: str) -> str:
+        exact, kind = _decimal(self.value), spec[-1:].lower()
+        if kind in ("f", "e", "%"):
+            with localcontext(rounding=ROUND_HALF_UP):
+                return format(exact, spec)
+        if kind != "g":
+            return format(self.value, spec)
+        digits = re.search(r"\.(\d+)", spec)
+        most = Context(int(digits[1]) if digits else 6, ROUND_HALF_UP)
+        # A float, because "g" leaves the zeros of a Decimal: 5.0.
+        return format(float(most.plus(exact)), spec)
+
+
 def as_said(value: Any, wanted: Format) -> str:
     """One number in a format. Halves are rounded away from zero, as in SAS."""
     if callable(wanted):
         made = wanted(value)
         return made if isinstance(made, str) else str(made)
-    exact = _decimal(value)
-    with localcontext(rounding=ROUND_HALF_UP):
-        out = wanted.format(exact) if "{" in wanted else format(exact, wanted)
+    exact = _Exact(value)
+    out = wanted.format(exact) if "{" in wanted else format(exact, wanted)
     # Not "-0.0" for a small number below 0.
     return re.sub(r"-(?=0(?:\.0*)?(?![\d.]))", "", out)
 

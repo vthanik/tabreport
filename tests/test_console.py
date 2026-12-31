@@ -19,12 +19,12 @@ SEX = pd.DataFrame(
 
 def test_a_report_prints_its_table() -> None:
     report = (
-        tr.Report(SEX, columns={"row": "", "a": "Placebo", "b": "Drug"})
+        tr.Report(SEX, row_labels="row", sections="what")
         .title("Table 1")
-        .show_n({"a": 86, "b": 9})
-        .groups("what")
-        .spanners({"Both": ["a", "b"]})
-        .footnote("SD: standard deviation.")
+        .column_headings(
+            {"Both": {"a": "Placebo", "b": "Drug"}}, n={"Placebo": 86, "Drug": 9}
+        )
+        .add_footnote("SD: standard deviation.")
     )
     assert repr(report) == str(report)
     assert str(report) == "\n".join(
@@ -34,7 +34,7 @@ def test_a_report_prints_its_table() -> None:
             "                      Both",
             "             ───────────────────────",
             "               Placebo       Drug",
-            "                N=86         N=9",
+            "               (N=86)       (N=9)",
             "────────────────────────────────────",
             "Age",
             "  Mean (SD)  75.2 (8.59)   6.0 (8.1)",
@@ -51,23 +51,21 @@ def test_a_report_prints_its_table() -> None:
 
 def test_the_font_of_the_page_does_not_move_the_numbers() -> None:
     report = tr.Report(SEX)
-    assert str(report.page(font="Times New Roman")) == str(report)
+    times = tr.Theme().font("Times New Roman")
+    assert str(report.theme(times)) == str(report)
 
 
-def test_a_long_table_shows_its_first_rows_and_says_so() -> None:
+def test_a_long_table_shows_its_first_rows_and_says_so(made) -> None:
     long = tr.Report(pd.DataFrame({"n": [f"row {i}" for i in range(200)]}))
     text = str(long)
     assert "row 24" in text and "row 25" not in text
-    assert '… and 175 more rows. .view(rows="all") shows all of them.' in text
-    assert "row 199" in str(long.view(rows="all"))
-    assert "more rows" not in str(long.view(rows="all"))
-    some = str(long.view(rows=3))
-    assert "row 2" in some and "row 3" not in some and "197 more" in some
+    assert "… and 175 more rows. A file from .save() holds all of them." in text
+    assert "row 199" in made(long, "md").decode()
 
 
 def test_each_section_stands_below_its_name() -> None:
-    text = str(tr.Report(SEX).split_by("what").title("One title").footnote("One note"))
-    assert text.count("One title") == text.count("One note") == 1
+    text = str(tr.Report(SEX, pages="what").title("Title").add_footnote("Note"))
+    assert text.count("Title") == text.count("Note") == 1
     assert text.index("what: Age") < text.index("Min, Max") < text.index("what: Sex")
 
 
@@ -88,4 +86,4 @@ def test_a_table_of_great_tables_prints_too() -> None:
 @pytest.mark.parametrize("rows", [0, 1])
 def test_a_table_without_rows_or_with_one(rows: int) -> None:
     text = str(tr.Report(SEX.head(rows)))
-    assert ("No data available to report" in text) == (rows == 0)
+    assert ("No data" in text) == (rows == 0)

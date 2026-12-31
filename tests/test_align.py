@@ -6,16 +6,19 @@ from pathlib import Path
 import pandas as pd
 import pytest
 import same
+from seen import pages, table_of
 
 import tabreport as tr
 from tabreport._align import NBSP, align
-from tabreport._errors import InputError
 from tabreport._measure import em
-from tabreport._resolve import resolve
 
 CASES = json.loads(
     (Path(__file__).parent / "reference/decimals.json").read_text("utf-8")
 )
+
+
+def font(name):
+    return tr.Theme().font(name)
 
 
 @pytest.mark.parametrize(
@@ -23,18 +26,18 @@ CASES = json.loads(
 )
 def test_decimals_as_in_r(case, layout_as_in_r):
     data = pd.DataFrame({"g": list("aabb"), "l": list("abcd"), "x": case["cells"]})
-    report = tr.Report(data, columns=["l", "x"]).style(columns="x", align="decimal")
-    report = report.page(font=case["font"])
-    if case["grouped"]:
-        report = report.groups("g")
-    table = resolve(report._data, report._says)[0]
+    sections = "g" if case["grouped"] else None
+    report = tr.Report(data, row_labels="l", sections=sections)
+    report = report.column_headings({"x": "x"}).cells(columns="x", align="decimal")
+    report = report.theme(font(case["font"]))
+    table = table_of(report)
     got = [row.cells[-1].plain for row in table.body if row.kind == "body"]
     # One difference is meant, and `brackets()` says why.
     assert got == [same.brackets(text) for text in case["aligned"]]
 
 
 def cells(report, column=1):
-    body = resolve(report._data, report._says)[0].body
+    body = table_of(report).body
     texts = [r.cells[column].plain for r in body if r.kind == "body"]
     return [text.replace("\u00a0", "_") for text in texts]
 
@@ -50,9 +53,8 @@ def test_no_gap_stands_before_a_closing_bracket():
         }
     )
     names = ["n", "p", "ci", "e"]
-    report = tr.Report(data, columns=["l", *names]).style(
-        columns=names, align="decimal"
-    )
+    report = tr.Report(data).column_headings({name: name for name in ["l", *names]})
+    report = report.cells(columns=names, align="decimal")
     assert cells(report, 1) == [
         "123 (100)___",
         "_12 (__3.4)_",
@@ -77,11 +79,24 @@ def test_no_gap_stands_before_a_closing_bracket():
         assert "_)" not in text and "_%" not in text and "_]" not in text
 
 
+class Told:
+    """A table of another package that knows the numbers behind its cells."""
+
+    def __init__(self, data, kinds, **words):
+        numbers = [{"x": dict.fromkeys(kind.split(), 1.0)} for kind in kinds]
+        self.said = {"data": data, "row_labels": "label", "numbers": numbers, **words}
+
+    def __tabreport__(self):
+        return self.said
+
+
+KINDS = ["n missing", "mean sd", "median", "min max"] * 2
+
+
 def statistics():
     return pd.DataFrame(
         {
             "label": ["n (missing)", "Mean (SD)", "Median", "Min - Max"] * 2,
-            "line": ["n", "mean", "median", "range"] * 2,
             "x": [
                 *("86 (0)", "75.2 (8.59)", "76.0", "52 - 89"),
                 *("9 (1)", "162.8 (12.77)", "60.6", "134.0 - 186.2"),
@@ -90,33 +105,26 @@ def statistics():
     )
 
 
-def test_rows_of_the_same_kind_line_up_together():
-    report = tr.Report(statistics(), columns=["label", "x"])
-    report = report.style(columns="x", align="decimal")
-    # Without it, the longest cells of the whole column decide.
-    assert cells(report)[0] == "_86__ (_0)___"
-    by_line = report.style(columns="x", align_by="line")
-    assert cells(by_line) == [
+def test_cells_with_the_same_statistics_line_up_together():
+    # Without the numbers, the longest cells of the whole column decide.
+    assert cells(tr.Report(statistics(), row_labels="label"))[0] == "_86__ (_0)___"
+    assert cells(tr.Report(Told(statistics(), KINDS))) == [
         *("_86 (0)______", "_75.2 (_8.59)", "_76.0________", "_52__ - _89__"),
         *("__9 (1)______", "162.8 (12.77)", "_60.6________", "134.0 - 186.2"),
     ]
-    with pytest.raises(tr.ReportError, match="'lines'"):
-        report.style(columns="x", align_by="lines")
 
 
-def test_rows_of_the_same_kind_line_up_in_all_groups():
+def test_cells_with_the_same_statistics_line_up_in_all_sections():
     data = statistics().assign(g=list("aaaabbbb"))
-    report = tr.Report(data, columns=["label", "x"]).groups("g")
-    report = report.style(columns="x", align="decimal", align_by="line")
+    report = tr.Report(Told(data, KINDS, sections="g"))
     assert cells(report)[1] == "_75.2 (_8.59)"
     assert cells(report)[5] == "162.8 (12.77)"
 
 
 def test_the_order_of_the_rows_does_not_matter():
     data = statistics().assign(s=list("aabbaabb"))
-    report = tr.Report(data, columns=["label", "x"]).split_by("s")
-    report = report.style(columns="x", align="decimal", align_by="line")
-    assert [len(t.body) for t in resolve(report._data, report._says)] == [4, 4]
+    report = tr.Report(Told(data, KINDS, pages="s"))
+    assert [len(t.body) for t in pages(report)] == [4, 4]
     assert cells(report) == [
         "_86 (0)______",
         "_75.2 (_8.59)",
@@ -125,12 +133,9 @@ def test_the_order_of_the_rows_does_not_matter():
     ]
 
 
-def test_a_missing_key_is_a_kind_of_its_own():
-    data = statistics()
-    data.loc[[0, 4], "line"] = None
-    report = tr.Report(data, columns=["label", "x"])
-    report = report.style(columns="x", align="decimal", align_by="line")
-    assert cells(report)[0] == "_86 (0)______"
+def test_a_row_without_numbers_is_a_kind_of_its_own():
+    kinds = ["", *KINDS[1:4], "", *KINDS[5:]]
+    assert cells(tr.Report(Told(statistics(), kinds)))[0] == "_86 (0)______"
 
 
 @pytest.mark.parametrize(
@@ -153,26 +158,26 @@ def test_a_number_after_a_sign_still_lines_up():
 
 def test_a_row_with_its_own_side_gets_no_spaces():
     data = pd.DataFrame({"l": list("abcd"), "x": ["N = 41", "9 (22.0)", "12", "x"]})
-    report = tr.Report(data).style(columns="x", align="decimal")
-    centred = report.style(columns="x", rows={"l": "a"}, align="center")
-    left = report.style(columns="x", rows={"l": "a"}, align="left")
+    report = tr.Report(data).cells(columns="x", align="decimal")
+    centred = report.cells(columns="x", rows={"l": "a"}, align="center")
+    left = report.cells(columns="x", rows={"l": "a"}, align="left")
     numbers = ["_9 (22.0)", "12_______"]
     assert cells(centred)[:3] == ["N = 41", *numbers]
     assert cells(left)[:3] == ["N = 41", *numbers]
     assert body_side(centred) == "center" and body_side(left) == "left"
     # A later step for the whole column wins.
-    again = centred.style(columns="x", align="decimal")
+    again = centred.cells(columns="x", align="decimal")
     assert cells(again) == cells(report) != cells(centred)
 
 
 def body_side(report):
-    return resolve(report._data, report._says)[0].body[0].cells[1].look.align
+    return table_of(report).body[0].cells[1].look.align
 
 
-def in_groups(texts, **more):
+def in_groups(texts):
     data = pd.DataFrame({"g": list("aaabbb"), "l": list("abcdef"), "x": texts})
-    report = tr.Report(data, columns=["l", "x"]).groups("g")
-    return cells(report.style(columns="x", align="decimal", **more))
+    report = tr.Report(data, row_labels="l", sections="g")
+    return cells(report.cells(columns="x", align="decimal"))
 
 
 def test_the_brackets_of_all_groups_stand_in_one_place():
@@ -196,17 +201,11 @@ def test_a_group_with_other_decimals_does_not_push_the_brackets_away():
     ]
 
 
-def test_other_kinds_of_rows_stay_apart_in_all_groups():
-    data = pd.DataFrame(
-        {
-            "g": list("aabb"),
-            "l": list("abcd"),
-            "kind": ["n", "count"] * 2,
-            "x": ["86 (0)", "8 (12.5)", "72 (1)", "2 (2.5)"],
-        }
-    )
-    report = tr.Report(data, columns=["l", "x"]).groups("g")
-    out = cells(report.style(columns="x", align="decimal", align_by="kind"))
+def test_other_kinds_of_rows_stay_apart_in_all_sections():
+    texts = ["86 (0)", "8 (12.5)", "72 (1)", "2 (2.5)"]
+    data = pd.DataFrame({"g": list("aabb"), "label": list("abcd"), "x": texts})
+    kinds = ["n missing", "n percent"] * 2
+    out = cells(tr.Report(Told(data, kinds, sections="g")))
     assert [text.strip("_") for text in out] == [
         *("86 (0)", "8 (12.5)", "72 (1)", "2 (_2.5)")
     ]
@@ -218,7 +217,7 @@ MIXED = pd.DataFrame(
 
 
 def column_a(report):
-    (table,) = resolve(report._data, report._says)
+    (table,) = pages(report)
     texts = ["".join(run.text for run in row.cells[1].text) for row in table.body]
     return texts, {row.cells[1].look.align for row in table.body}
 
@@ -227,22 +226,19 @@ def column_a(report):
     ("steps", "lined_up"),
     [
         (lambda r: r, True),
-        (lambda r: r.page(font="Arial"), False),
-        (lambda r: r.page(font="Times New Roman"), False),
-        (lambda r: r.pipe(tr.journal), False),
-        (lambda r: r.pipe(tr.journal).page(font="Courier New"), False),
-        (lambda r: r.style(columns="a", font="Arial"), False),
-        (lambda r: r.page(font="Arial").style(columns="a", font="Courier New"), True),
-        (lambda r: r.page(font="Arial").style(columns="a", align="decimal"), True),
+        (lambda r: r.theme(font("Arial")), False),
+        (lambda r: r.theme(font("Times New Roman")), False),
+        (lambda r: r.theme("journal"), False),
+        (lambda r: r.theme(font("Arial")).cells(columns="a", align="decimal"), True),
     ],
 )
 @pytest.mark.parametrize("said", [True, False])
 def test_mixed_values_are_centered_except_in_a_typewriter_font(steps, lined_up, said):
-    report = tr.Report(MIXED, columns={"label": "", "a": "Drug"})
-    # Counts below the label mean numbers too, without a word from the user.
-    report = (
-        report.style(columns="a", align="auto") if said else report.show_n({"a": 9})
-    )
+    # Cells that look like numbers, or numbers of subjects below the heading.
+    if said:
+        report = tr.Report(MIXED, row_labels="label")
+    else:
+        report = tr.Report(MIXED).column_headings({"label": "", "a": "A"}, n={"A": 9})
     texts, sides = column_a(steps(report))
     assert sides == {"center"}
     assert (texts != list(MIXED["a"])) is lined_up
@@ -250,33 +246,24 @@ def test_mixed_values_are_centered_except_in_a_typewriter_font(steps, lined_up, 
 
 def test_a_column_of_plain_numbers_keeps_its_decimal_points_in_line():
     numbers = pd.DataFrame({"label": ["x", "y"], "a": [1.25, 10.5]})
-    report = tr.Report(numbers, columns={"label": "", "a": "A"}).page(font="Arial")
-    texts, _ = column_a(report)
+    texts, _ = column_a(tr.Report(numbers).theme(font("Arial")))
     assert texts != ["1.25", "10.5"]
 
 
 def test_centered_values_lose_the_spaces_that_lined_them_up():
     """`tabsummary` puts such spaces in front of stars and letters."""
     padded = pd.DataFrame({"label": ["x"], "a": ["1.2 (\u2007\u20043.1)*"]})
-    report = tr.Report(padded, columns={"label": "", "a": "A"})
-    report = report.style(columns="a", align="auto").page(font="Arial")
+    report = tr.Report(padded, row_labels="label").theme(font("Arial"))
     assert column_a(report)[0][0].strip(NBSP) == "1.2 (3.1)*"
-
-
-def test_auto_is_only_for_the_cells_of_the_table():
-    report = tr.Report(MIXED, columns={"label": "", "a": "Drug"})
-    with pytest.raises(InputError, match="align='auto' is not for a title"):
-        report.style(part="title", align="auto")
 
 
 def test_stars_hang_behind_centered_values():
     """Centered with its stars, a value would stand left of the one above it."""
     starred = pd.DataFrame({"label": [*"xyz"], "a": ["2.1", "2.1*", "2.1***"]})
-    report = tr.Report(starred, columns={"label": "", "a": "A"})
-    report = report.style(columns="a", align="auto").page(font="Arial")
+    report = tr.Report(starred, row_labels="label").theme(font("Arial"))
     none, one, three = column_a(report)[0]
     assert (none, one.strip(NBSP), three.strip(NBSP)) == tuple(starred["a"])
     room = [em(x[: x.index("2")], "Arial") for x in (one, three)]
     stars = [em("*", "Arial"), em("***", "Arial")]
     assert room == pytest.approx(stars, abs=em(NBSP, "Arial") / 2)
-    assert "2.1***" in report.frame["A"].to_list()
+    assert "2.1***" in report.frame["a"].to_list()

@@ -61,7 +61,8 @@ def headings(
             continue
         find, unused = _reader(draft, one.n, every)
         for node in _covered(every, scope):
-            found |= _numbers(node, find, leaves)
+            if _label(draft, node).strip():  # Else it is the column of the row labels.
+                found |= _numbers(node, find, leaves)
         unused(leaves)
     texts = {
         node: tuple(draft.n_text.format(n=as_text(n, "n=")) for n in numbers)

@@ -7,8 +7,8 @@ from pathlib import Path
 import pandas as pd
 import polars as pl
 import pytest
+from seen import looks, texts
 from tables import ARMS, SAFETY
-from test_report import texts
 
 import tabreport as tr
 
@@ -29,7 +29,7 @@ def test_a_half_goes_up_in_every_percentage(make):
         for text in data[arm]:
             if found := re.fullmatch(r"(\d+) \((\d+\.\d)\)", text):
                 seen += 1
-                assert found[2] == percent(int(found[1]), SAFETY[arm]), text
+                assert found[2] == percent(int(found[1]), SAFETY[ARMS[arm]]), text
     assert seen >= 24
 
 
@@ -56,25 +56,16 @@ def test_a_half_goes_up_in_the_examples():
 def test_a_zero_from_a_sas_file_is_zero(frame):
     data = frame({"x": [SAS_ZERO, -SAS_ZERO, 1.5, None, 1e-60]})
     assert texts(tr.Report(data)) == [["0"], ["0"], ["1.5"], [""], ["1e-60"]]
-    two = tr.Report(data).style(columns="x", format=lambda v: "nil" if v == 0 else "x")
+    two = tr.Report(data).precision(lambda v: "nil" if v == 0 else "x", columns="x")
     assert texts(two) == [["nil"], ["nil"], ["x"], [""], ["x"]]
-    assert texts(two.style(columns="x", format="g"))[0] == ["0"]
+    assert texts(two.precision("g"))[0] == ["0"]
 
 
-@pytest.mark.parametrize(
-    "zero",
-    [{"rows": {"x": 0}}, {"rows": lambda d: d["x"] == 0}, {"cells": lambda d: d == 0}],
-)
+@pytest.mark.parametrize("zero", [{"rows": {"x": 0}}, {"when": 0}, {"when": "<=0"}])
 @pytest.mark.parametrize("frame", [pd.DataFrame, pl.DataFrame])
 def test_conditions_see_the_zero_of_a_sas_file(frame, zero):
-    if frame is pl.DataFrame and callable(next(iter(zero.values()))):
-        zero = {next(iter(zero)): pl.col("x") == 0}
-    report = tr.Report(frame({"x": [SAS_ZERO, 1.5, None]})).style(**zero, bold=True)
-    assert [row.cells[0].look.bold for row in report._whole()[0].body] == [
-        True,
-        None,
-        None,
-    ]
+    report = tr.Report(frame({"x": [SAS_ZERO, 1.5, None]})).cells(**zero, bold=True)
+    assert looks(report, "bold") == [[True], [None], [None]]
 
 
 def test_a_sas_zero_in_a_column_of_mixed_values():
