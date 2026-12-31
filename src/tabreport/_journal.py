@@ -23,6 +23,28 @@ def journal(report: Report) -> Report:
 
     Returns:
         A new report with the style applied.
+
+    Examples:
+        >>> import pandas as pd
+        >>> import tabreport as tr
+        >>> age = pd.DataFrame(
+        ...     {
+        ...         "stat": ["Mean (SD)", "Median"],
+        ...         "drug": ["63.3 (9.1)", "64.0"],
+        ...         "placebo": ["61.1 (8.9)", "61.0"],
+        ...     }
+        ... )
+        >>> columns = {"stat": "", "drug": "Drug", "placebo": "Placebo"}
+        >>> report = tr.Report(age, columns=columns).title("Table 1", "Age")
+        >>> report.pipe(tr.journal).save("table-1.docx")
+        Table 1
+        Age
+        ─────────────────────────────────
+                   Drug        Placebo
+        ─────────────────────────────────
+        Mean (SD)  63.3 (9.1)  61.1 (8.9)
+        Median     64.0        61.0
+        ─────────────────────────────────
     """
     lines = dict.fromkeys(("top", "header", "bottom", "spanner"), _LINE)
     return (

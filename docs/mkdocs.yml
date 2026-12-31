@@ -1,6 +1,6 @@
 site_name: tabreport
 site_url: https://vthanik.github.io/tabreport/
-site_description: Lay out tables and figures on pages, as PDF, Word and RTF, from a data frame, a great_tables table or a plot.
+site_description: Tables, listings and figures on report pages, as PDF, Word and RTF, from a data frame, a great_tables table or a plot.
 repo_url: https://github.com/vthanik/tabreport
 repo_name: vthanik/tabreport
 copyright: MIT licence. Vignesh Thanikachalam.

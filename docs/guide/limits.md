@@ -1,3 +1,7 @@
+---
+description: What tabreport does not do, such as calculating, sorting and Arabic text in a PDF, and what to use instead.
+---
+
 # What it does not do
 
 - It does not calculate. Counts, percentages and means must be in your data.
