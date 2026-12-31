@@ -15,7 +15,10 @@ from pathlib import Path
 
 import tabreport as tr
 
-report = tr.Report(tr.data.demographics()).title("Demographics")
+report = tr.Report(
+    tr.data.demographics(),
+    columns={"variable": "", "stat_label": "", "placebo": "Placebo", "Total": "All"},
+).title("Demographics")
 report.save("demo.docx", "demo.rtf", Path("demo.pdf"))
 ```
 
@@ -24,7 +27,7 @@ report.save("demo.docx", "demo.rtf", Path("demo.pdf"))
 This needs the package `pypdfium2`. The [guide](../guide/files.md#a-table-as-a-picture) says what the
 picture shows:
 
-```python
+```{.python .same}
 report.save("demo.png")
 ```
 
@@ -33,7 +36,7 @@ report.save("demo.png")
 This needs the package `xlsxwriter`. The [guide](../guide/files.md#a-table-in-excel) says what is a number there and
 what is text:
 
-```python
+```{.python .same}
 report.save("demo.xlsx")
 ```
 
@@ -41,13 +44,13 @@ report.save("demo.xlsx")
 
 This also writes `demo.csv`:
 
-```python
+```{.python .same}
 report.save("demo.rtf", data=True)
 ```
 
 A file name sets another place or format:
 
-```python
+```{.python .same}
 report.save("demo.rtf", data="demo-values.json")
 ```
 

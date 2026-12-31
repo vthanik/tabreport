@@ -443,7 +443,8 @@ def page(path: Path) -> Made:
     """Run the blocks of one page in order, and put what they make below them.
 
     ``.pages`` always shows pages and not the table, ``.error`` the message of an error,
-    ``.quiet`` only what the code makes, and ``.skip`` is not run.
+    ``.quiet`` only what the code makes, ``.same`` only the code, because the table is
+    on the page already, and ``.skip`` is not run.
     """
     text = (DOCS / path).read_text("utf-8")
     into, stem = OUT / path.parent, str(path.with_suffix("")).replace("/", "-")
@@ -471,7 +472,7 @@ def page(path: Path) -> Made:
             if printed:
                 html = escape(printed).replace("\n", "<br>")
                 out.append(made.put(f'<p class="says">{html}</p>', stem))
-            if isinstance(value, tr.Report):
+            if isinstance(value, tr.Report) and ".same" not in marks:
                 show = (
                     sheets(value, into / f"{path.stem}-{len(made)}")
                     if ".pages" in marks
