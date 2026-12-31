@@ -425,6 +425,8 @@ def test_keep_together_needs_something_to_keep():
     with pytest.raises(tr.ReportError, match="kk"):
         pages(tr.Report(data).page_breaks(keep_together="kk"))
     pages(tr.Report(data).page_breaks(keep_together=False))
+    # A table without rows has nothing to divide, so it stops nobody's program.
+    assert len(pages(tr.Report(data.head(0)).page_breaks(keep_together=True))) == 1
 
 
 def socs():

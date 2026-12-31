@@ -257,6 +257,7 @@ def test_marks_follow_the_reading_order():
     assert [words(row) for row in table.body if "d" in "".join(words(row))] == [
         ["A", "y", "2d"]
     ]
+    assert [words(row) for row in table.body if row.kind == "group"][-1] == ["2e"]
 
 
 def test_a_row_and_a_section_by_their_printed_text():
