@@ -70,7 +70,7 @@
 [data-md-color-scheme="slate"] .pages img { filter: invert(1) hue-rotate(180deg); }
 .pages a:focus-visible { outline: 2px solid var(--main); outline-offset: 3px; }
 .md-typeset .under { max-width: 36rem; margin: -.8rem auto 1.6rem; font-size: .68rem; line-height: 1.5; }
-.md-typeset .says { padding: .7rem .8rem; margin: 1em 0; border-radius: .4rem; background: var(--md-code-bg-color); font: .68rem/1.5 var(--md-code-font-family); max-width: none; white-space: pre-wrap; overflow: visible; }
+.md-typeset .says { padding: .7rem .8rem; margin: 1em 0; border-radius: .4rem; border: 1px solid var(--hair); font: .68rem/1.5 var(--md-code-font-family); max-width: none; white-space: pre-wrap; overflow: visible; }
 
 /* How SAS and R names map: four columns that share the width */
 .md-typeset .names table:not([class]):not([data-quarto-disable-processing]) { display: table; table-layout: fixed; width: 100%; }
