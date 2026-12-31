@@ -241,7 +241,7 @@ class _Sheet:
         link = next((p.link for p in cell.text if p.link), None)
         if number:
             done = sheet.write_number(at, column, float(number[2] + number[3]), style)
-        elif not plain:
+        elif not plain.strip(_SPACES + " "):
             done = sheet.write_blank(at, column, None, style)
         elif link and re.match(r"(https?|ftp|mailto):", link) and len(link) < 2000:
             done = sheet.write_url(at, column, link, style, plain)

@@ -259,3 +259,10 @@ def test_a_sheet_says_what_the_table_says(name: str) -> None:
         row = ["".join(v.split()) for v in values if v]
         row = [v for v in row if v]
         assert not row or row in here, row
+
+
+def test_a_cell_with_only_spaces_is_empty() -> None:
+    data = pd.DataFrame({"x": ["a", "b"], "v": ["\u00a0\u00a0 ", "12 (3.4)"]})
+    one = sheet(tr.Report(data).style(columns=["v"], background="#EEEEEE"))
+    assert one["B2"].value is None and one["B3"].value == "12 (3.4)"
+    assert one["B2"].fill.fgColor.rgb == "FFEEEEEE"
