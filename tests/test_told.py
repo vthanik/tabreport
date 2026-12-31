@@ -718,6 +718,8 @@ def test_a_line_below_n_and_a_line_above_the_rows_are_texts():
     assert headings(report) == [["Class\n  Term", "Placebo\n(N=5)\nn (%)"]]
     new = report.texts({"n (%)": "n {%}", "Term": "Preferred term"})
     assert headings(new) == [["Class\n  Preferred term", "Placebo\n(N=5)\nn {%}"]]
+    with pytest.raises(tr.ReportError, match=r"no cell, heading or note is '\(N="):
+        pages(report.texts({"(N={n})": "n={n}"}))
 
 
 def test_a_text_that_is_in_no_line_still_stops():

@@ -116,7 +116,7 @@ class Draft(Around):
     words: list[Mapping[str, str]] = field(default_factory=list)
     """What each ``texts()`` changes inside the cells: short forms of the table."""
     said_n: str = ""
-    """The last ``n_text=`` of all steps."""
+    """The text below N, of the last ``n_text=``."""
     texts_done: int = 0
     """How many of them the cells already have."""
     said_notes: list[str] = field(default_factory=list)
@@ -651,11 +651,11 @@ def _heading_look(
             # The name of a heading over columns does not mean those below it.
             named += [] if over else columns
     if "n_text" in words:
-        text = words["n_text"]
+        lines = words["n_text"].split("\n")
         for new in draft.renamed:
-            whole = {k: v.replace("{", "{{").replace("}", "}}") for k, v in new.items()}
-            text = _line_by_line(text, whole)
-        draft.n_text = text
+            own = {k: v.replace("{", "{{").replace("}", "}}") for k, v in new.items()}
+            lines = [x if "{n}" in x else _line_by_line(x, own) for x in lines]
+        draft.n_text = "\n".join(lines)
     if "n" in words:
         then = draft.then[len(draft.counts)]
         draft.counts.append(_counts.Counts(words["n"], then, _counted(draft, words)))
@@ -928,9 +928,10 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
     draft.gone_rows = [False] * source.frame.height
     if base == "journal":
         journal(draft)
-    draft.said_n = next(
-        (one.words["n_text"] for one in reversed(steps) if "n_text" in one.words), ""
-    )
+    said_n = [one.words["n_text"] for one in steps if "n_text" in one.words][-1:]
+    # The line with N itself is for column_headings(n_text=).
+    lines = [x for text in said_n for x in text.split("\n") if "{n}" not in x]
+    draft.said_n = "\n".join(lines)
     own = [one for one in own if one.name != "section_headings" or source.sections]
     ordered = [*own, *rest]
 
