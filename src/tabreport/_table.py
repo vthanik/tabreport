@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from itertools import product
+from itertools import pairwise, product
 from typing import Any
 
 from . import _counts
@@ -815,6 +815,9 @@ def _finished(draft: Draft) -> Settings:
     printed = draft.printed
     _check_labels(draft)
     headed = "header" not in draft.hidden
+    beside = _section_cells(draft, leaves)
+    named = _named(draft, leaves, beside)
+    alone = _alone(draft, leaves, named, beside)
     spanners, n = _counts.headings(draft, leaves)
     titled = [text for text in says.titles]
     out = replace(
@@ -831,9 +834,10 @@ def _finished(draft: Draft) -> Settings:
         groups=source.sections,
         in_column=frozenset(draft.in_column),
         unseen=frozenset(draft.unseen - draft.in_column),
-        apart=_apart(draft, leaves),
+        one_line=alone,
+        apart=_apart(draft, leaves, {k: v for k, v in named.items() if k not in alone}),
         blocks=_blocks(draft, leaves),
-        section_cells=_section_cells(draft, leaves),
+        section_cells=beside,
     )
     return _divided(draft, out)
 
@@ -1016,8 +1020,62 @@ def _parts(draft: Draft, depths: Sequence[int], rows: Sequence[int]) -> list[int
     return out
 
 
-def _apart(draft: Draft, leaves: Sequence[Leaf]) -> frozenset[int]:
-    """The rows with an empty line above them."""
+def _in_rows(draft: Draft) -> list[str]:
+    """The sections that print their names in rows, from the outer to the inner one."""
+    hidden = draft.in_column | draft.unseen
+    return [name for name in draft.source.sections if name not in hidden]
+
+
+def _named(
+    draft: Draft,
+    leaves: Sequence[Leaf],
+    beside: Mapping[str, Mapping[str, Sequence[str]]],
+) -> dict[int, str]:
+    """The rows that begin a section, and the inmost one whose name is printed."""
+    out = {}
+    names = _in_rows(draft)
+    for level, name in enumerate(names):
+        for leaf in leaves:
+            blocks = _changes(draft, names[: level + 1], leaf.rows)
+            for k, i in enumerate(leaf.rows):
+                begins = not k or blocks[k] != blocks[k - 1]
+                texts = [draft.texts[name][i].strip()]
+                texts += [own[i] for own in beside.get(name, {}).values()]
+                if begins and any(texts):
+                    out[i] = name
+    return out
+
+
+def _alone(
+    draft: Draft,
+    leaves: Sequence[Leaf],
+    named: Collection[int],
+    beside: Mapping[str, Mapping[str, Sequence[str]]],
+) -> frozenset[int]:
+    """The only rows of a section that have its name, or none: one line for both."""
+    names = _in_rows(draft)
+    if len(names) != 1 or draft.in_column & set(draft.printed):
+        return frozenset()
+    texts, cells = draft.texts[names[0]], beside.get(names[0], {}).values()
+    out = set()
+    for leaf in leaves:
+        blocks = _changes(draft, names, leaf.rows)
+        for i, number in zip(leaf.rows, blocks, strict=True):
+            own, name = draft.texts[draft.host][i].strip(), texts[i].strip()
+            same = i in named and own in ("", name) and not any(c[i] for c in cells)
+            if same and blocks.count(number) == 1:
+                out.add(i)
+    return frozenset(out)
+
+
+def _apart(
+    draft: Draft, leaves: Sequence[Leaf], named: Mapping[int, str]
+) -> frozenset[int]:
+    """The rows with an empty line above them.
+
+    ``named`` are the rows with the name of a section on a line of its own above them.
+    So a section of one row has two lines, and an empty line sets it apart.
+    """
     if draft.after is not None:
         outer = _outer(draft, draft.after)
         parts = [(leaf.rows, _changes(draft, outer, leaf.rows)) for leaf in leaves]
@@ -1026,7 +1084,15 @@ def _apart(draft: Draft, leaves: Sequence[Leaf]) -> frozenset[int]:
         return frozenset()
     depths = _depths(draft)
     parts = [(leaf.rows, _parts(draft, depths, leaf.rows)) for leaf in leaves]
-    return frozenset(_starts(parts))
+    out = _starts(parts)
+    for rows, _ in parts:
+        above: str | None = None  # The section that the last name belongs to.
+        for before, row in pairwise(rows):
+            above = named.get(before, above)
+            ends = above and _changes(draft, _outer(draft, [above]), (before, row))[1]
+            if row in named or ends:
+                out.add(row)
+    return frozenset(out)
 
 
 def _outer(draft: Draft, names: Sequence[str]) -> list[str]:

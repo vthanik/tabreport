@@ -497,8 +497,9 @@ def test_where_empty_lines_stand(place):
         found = [kind for kind in kinds(report) if kind != "group"]
         return [i for i, kind in enumerate(found) if kind == "blank"]
 
-    # Between two sections, unless both have only one row.
-    assert blanks() == blanks(visible=True) == [2]
+    # Between two sections, also of one row if its name has a line of its own.
+    want = [2, 4] if place == "row" else [2]
+    assert blanks() == blanks(visible=True) == want
     assert blanks(after="site") == [3]
     assert blanks(after="arm") == [2, 4]
     assert blanks(visible=False) == []
@@ -693,3 +694,65 @@ def test_p_values_of_a_journal():
     own = report.precision(**{"p-value": ".4f"}).theme("journal")
     assert found(own) == printed
     assert titles(report) == []
+
+
+# ---- empty lines between sections of one row ---------------------------------
+
+
+def parts(rows, **said):
+    data = pd.DataFrame(rows, columns=["part", "row", "a"])
+    return tr.Report(data, row_labels="row", sections="part", **said)
+
+
+ONE_EACH = [("Baseline", "age, n", "2"), ("Safety", "Any event, n (%)", "2 (100)")]
+
+
+def test_a_name_on_a_line_of_its_own_has_an_empty_line_above_it():
+    want = ["group", "body", "blank", "group", "body"]
+    report = parts(ONE_EACH)
+    assert kinds(report) == want
+    assert kinds(report.blank_lines(visible=False)) == ["group", "body"] * 2
+    assert kinds(report.theme("journal")) == ["group", "body"] * 2
+    # Name and row are one line, so there is nothing to set apart.
+    lines = [("Age", "Age", "2"), ("Sex", "", "1"), ("Race", "Race", "3")]
+    assert kinds(parts(lines)) == ["body"] * 3
+    mixed = parts([*lines[:2], ONE_EACH[1], lines[2]])
+    assert kinds(mixed) == ["body", "body", "blank", "group", "body", "blank", "body"]
+
+
+def test_a_row_with_the_name_of_its_section_needs_to_be_the_only_one():
+    rows = [("Age", "Age", "2"), ("Age", "Missing", "1")]
+    assert kinds(parts(rows)) == ["group", "body", "body"]
+
+
+def test_names_that_are_not_printed_in_rows_need_no_empty_line():
+    report = parts(ONE_EACH)
+    assert kinds(report.section_headings("column")) == ["body", "body"]
+    assert kinds(report.section_headings(visible=False)) == ["body", "body"]
+    assert kinds(parts([("", "x", "1"), ("", "y", "2")])) == ["body", "body"]
+
+
+def test_sections_in_sections_of_one_row_have_an_empty_line_each():
+    rows = [("Skin", "Mild", "Rash", "1"), ("Skin", "Severe", "Itch", "2")]
+    data = pd.DataFrame(rows, columns=["soc", "grade", "term", "a"])
+    report = tr.Report(data, row_labels="term", sections=["soc", "grade"])
+    want = ["group", "group", "body", "blank", "group", "body"]
+    assert kinds(report) == want
+    hidden = report.section_headings(sections="grade", visible=False)
+    assert kinds(hidden) == ["group", "body", "body"]
+
+
+def test_single_rows_in_a_section_with_a_name_stay_together():
+    data = pd.DataFrame(
+        {"part": "Skin", "term": list("abcd"), "level": [0, 0, 0, 1], "a": "1"}
+    )
+    report = tr.Report(data, row_labels="term", indent="level", sections="part")
+    assert kinds(report) == ["group", "body", "body", "blank", "body", "body"]
+
+
+def test_every_page_has_its_own_first_section():
+    rows = [("F", *ONE_EACH[0]), ("F", *ONE_EACH[1]), ("M", *ONE_EACH[1])]
+    data = pd.DataFrame(rows, columns=["sex", "part", "row", "a"])
+    report = tr.Report(data, row_labels="row", sections="part", pages="sex")
+    found = [[row.kind for row in table.body] for table in pages(report)]
+    assert found == [["group", "body", "blank", "group", "body"], ["group", "body"]]

@@ -102,16 +102,16 @@ def _row(row: Row, width: Sequence[int]) -> list[str]:
     for cell in row.cells:
         end = at + cell.columns
         room = sum(width[at:end]) + 2 * (cell.columns - 1)
-        cells.append((_split(cell), room, cell.look.align or "left"))
+        cells.append((_split(cell), room, cell.look))
         at = end
     deep = max(len(lines) for lines, _, _ in cells)
-    return [
-        "  ".join(
-            _put(lines[k] if k < len(lines) else "", room, align)
-            for lines, room, align in cells
-        )
-        for k in range(deep)
-    ]
+    out = []
+    for lines, room, look in cells:
+        free = deep - len(lines)
+        above = {"bottom": free, "middle": free // 2}.get(look.valign or "top", 0)
+        lines = [*[""] * above, *lines, *[""] * (free - above)]
+        out.append([_put(line, room, look.align or "left") for line in lines])
+    return ["  ".join(parts) for parts in zip(*out, strict=True)]
 
 
 def _under(row: Row, width: Sequence[int]) -> str:

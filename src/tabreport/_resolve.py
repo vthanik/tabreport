@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import re
-from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any
@@ -505,16 +504,9 @@ def _rows(
             column.texts = [text if start else "" for text, start in pairs]
     host = next(column for column in columns if column.name == says.host)
     above = [texts[name] for name in says.headings]
-    flat = [False] * height
-    if len(above) == 1 and not names:
-        size = Counter(_numbered(starts[says.headings[0]]))
-        for i, number in enumerate(_numbered(starts[says.headings[0]])):
-            text, own_label = above[0][i], host.texts[i].strip()
-            if any(_beside(says, columns, says.headings[0], order[i])):
-                continue  # The numbers of the section need a row of their own.
-            if size[number] == 1 and text.strip() in (own_label or text.strip(), ""):
-                flat[i] = bool(text.strip())
-                host.texts[i] = text if flat[i] else host.texts[i]
+    flat = [row in says.one_line for row in order]
+    for i in (i for i, alone in enumerate(flat) if alone):
+        host.texts[i] = above[0][i]
     heads = [
         [
             starts[name][i]
@@ -545,14 +537,6 @@ def _beside(
     """The text that each column has beside the name of a section."""
     cells = says.section_cells.get(section, {})
     return [cells[c.name][row] if c.name in cells else "" for c in columns]
-
-
-def _numbered(starts: Sequence[bool]) -> list[int]:
-    """The number of the section of each row."""
-    out: list[int] = []
-    for start in starts:
-        out.append((out[-1] if out else -1) + start)
-    return out
 
 
 def _above(host: _Column, starts: Sequence[bool]) -> list[tuple[int, ...]]:

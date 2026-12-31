@@ -123,6 +123,8 @@ class Settings:
         default_factory=dict
     )
     """For a section, the texts beside its names, by the column that they stand in."""
+    one_line: frozenset[int] = frozenset()
+    """The rows that are alone in their section and print its name themselves."""
     apart: frozenset[int] = frozenset()
     """The rows of the data with an empty line above them."""
     blocks: tuple[int, ...] | None = None

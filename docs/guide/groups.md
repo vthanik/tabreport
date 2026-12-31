@@ -98,6 +98,7 @@ ae = tr.data.adverse_events().head(9)
 ## Empty lines
 
 An empty line stands between two sections, and between two blocks of indented rows. You do not have to ask for it.
+A section with only one row has the line too, unless its name and its row are the same and print as one line.
 
 | You want | You write |
 |---|---|
