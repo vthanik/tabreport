@@ -203,7 +203,7 @@ class _Writer:
         self.edges: dict[str, Table] = {}
         """The headers and footers of the paper, each with a table that has it."""
         self.names: dict[tuple[object, ...], str] = {}
-        for kind in ("header", "footer"):
+        for kind in () if embedded else ("header", "footer"):
             keys = [self.edge(table, kind) for table in tables]
             # A section without one would take the one before it, so if any table has
             # one, the others get an empty one.

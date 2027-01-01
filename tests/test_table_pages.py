@@ -9,6 +9,7 @@ from readers import docx_parts, pdf_lines
 from seen import Told
 
 import tabreport as tr
+from tabreport import _report
 
 OWN = "{table_page} of {table_pages}, {page} of {pages}"
 
@@ -104,6 +105,12 @@ def test_rtf_counts_the_pages_from_a_bookmark(made):
     assert text.count(r"{\field{\*\fldinst SECTIONPAGES}}") == 1
     marks = re.findall(r"\{\\\*\\bkmkstart (\w+)\}\{\\\*\\bkmkend (\w+)\}", text)
     assert marks == [(n, n) for n in ("table_1", "table_2", "table_2_end")]
+
+
+def test_a_table_inside_a_quarto_document_has_no_page_header(monkeypatch):
+    monkeypatch.setattr(_report, "quarto_target", lambda: "docx")
+    text = file_of(long(3))._repr_markdown_()
+    assert "Long 2" in text and "PAGE" not in text
 
 
 @pytest.mark.parametrize("kind", ["docx", "rtf"])
