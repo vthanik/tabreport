@@ -817,6 +817,44 @@ def test_another_text_for_n_keeps_the_line_below_it():
         assert headings(report) == want
 
 
+def test_a_theme_keeps_the_line_below_n_too():
+    ours = tr.Theme("journal").column_headings(n_text="N = {n}")
+    want = [["", "Placebo\nN = 5\nMean (SD)", "Drug\nN = 6\nMean (SD)"]]
+    assert headings(tr.Report(arms()).theme(ours)) == want
+    assert headings(tr.Report([arms()]).theme(ours)) == want
+    new = tr.Report(arms()).theme(ours).texts({"Mean (SD)": "Average"})
+    assert headings(new)[0][1] == "Placebo\nN = 5\nAverage"
+
+
+def test_a_text_for_one_heading_keeps_the_line_below_n():
+    report = tr.Report(arms()).column_headings(columns="Drug", n_text="all {n}")
+    want = [["", "Placebo\n(N=5)\nMean (SD)", "Drug\nall 6\nMean (SD)"]]
+    assert headings(report) == want
+
+
+def test_a_heading_with_n_keeps_the_line_below_it():
+    report = tr.Report(arms()).column_headings({"placebo": "Placebo (N={n})"})
+    want = [["", "Placebo (N=5)\nMean (SD)", "Drug\n(N=6)\nMean (SD)"]]
+    assert headings(report) == want
+
+
+def test_a_theme_can_print_no_n_in_any_table():
+    none = tr.Theme().column_headings(n=False)
+    report = tr.Report(arms()).theme(none)
+    assert headings(report) == [["", "Placebo\nMean (SD)", "Drug\nMean (SD)"]]
+    # What a table says itself wins, wherever its step stands.
+    said = tr.Report(arms()).column_headings(n_text="N={n}").theme(none)
+    assert headings(said) == [["", "Placebo\nN=5\nMean (SD)", "Drug\nN=6\nMean (SD)"]]
+    own = report.column_headings(n={"Placebo": 7}, columns="Placebo")
+    assert headings(own) == [["", "Placebo\n(N=7)\nMean (SD)", "Drug\nMean (SD)"]]
+    inside = report.column_headings({"drug": "Drug, N={n}"})
+    assert headings(inside) == [["", "Placebo\nMean (SD)", "Drug, N=6\nMean (SD)"]]
+    plain = tr.Report(ARMS, row_labels="label").theme(none)
+    assert headings(plain) == [["", "placebo", "drug"]]
+    with pytest.raises(tr.ReportError, match="belongs to one table"):
+        tr.Theme().column_headings(n={"Placebo": 5})
+
+
 def test_a_step_of_a_list_wins_over_what_the_object_does_by_itself():
     own = ("column_headings", (), {"n_text": "n={n}"})
     both = tr.Report([arms(own), arms()]).column_headings(n_text="{n} subjects")

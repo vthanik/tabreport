@@ -337,8 +337,9 @@ class Steps:
             headings: The heading of each column: ``{"placebo": "Placebo"}``. A
                 dictionary inside is a heading over several columns:
                 ``{"Placebo": {"p_mild": "Mild", "p_severe": "Severe"}}``.
-            columns: The headings that the look is for, by the name of the column or by
-                the printed heading. Default: all.
+                ``"Placebo (N={n})"`` prints the number on the same line.
+            columns: The headings that the look, ``n=`` and ``n_text=`` are for, by the
+                name of the column or by the printed heading. Default: all.
             n: The number of subjects below each heading.
 
                 - The subject data of tabsummary count them, for each page.
@@ -349,7 +350,8 @@ class Steps:
                   page: ``{"Placebo": 86, "Drug": 96}`` names the pages then.
                 - A table of counts, such as ``adsl.groupby("TRT01A").size()``.
                 - ``False``: no numbers.
-            n_text: The text with the number. Default: ``"(N={n})"``.
+            n_text: The text with the number, such as ``"N = {n}"`` or
+                ``"{n} subjects"``. Default: ``"(N={n})"``.
             bold: Whether the text is bold.
             italic: Whether the text is italic.
             underline: Whether the text is underlined.

@@ -69,7 +69,7 @@ class Spanner:
     path: Path
     parts: tuple[str | Spanner, ...]
     n: tuple[str, ...] = ()
-    """The line with the number of subjects, for each page."""
+    """The line with the number of subjects, for each page, or the whole heading."""
 
     @property
     def label(self) -> str:
@@ -109,7 +109,8 @@ class Settings:
     sides: Mapping[str, str] = field(default_factory=dict)
     """How each column stands if the user says nothing."""
     n: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
-    """The line with the number of subjects of a column, for each page."""
+    """The line with the number of subjects of a column, for each page. If the heading
+    has ``{n}`` itself, the whole heading."""
     spanners: tuple[Spanner, ...] = ()
     headed: bool = True
     """Are the headings printed?"""
