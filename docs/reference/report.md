@@ -82,6 +82,12 @@ table = tr.Report(events, row_labels="term").title("Table 1", "Adverse events")
 tr.Report([ages, table]).page_header(right="Page {page} of {pages}").save("all.pdf")
 ```
 
+With a dictionary, each table also has a name for [a file of its own](../guide/files.md#many-tables):
+
+```{.python .same}
+tr.Report({"f_1": ages, "t_1": table}).save("{name}.pdf", "all.pdf")
+```
+
 ### When a column does not exist
 
 ```{.python .error}

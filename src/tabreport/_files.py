@@ -6,7 +6,7 @@ import io
 import os
 import re
 import tempfile
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from itertools import chain
 from pathlib import Path
@@ -14,7 +14,7 @@ from typing import IO, Any
 
 from . import _values
 from ._conditions import nearest
-from ._errors import InputError, ReportError, once, warn
+from ._errors import InputError, ReportError, TablesError, each, once, warn
 from ._model import Table
 from ._ready import Ready
 
@@ -59,10 +59,33 @@ def _save(
     paths = [job.target.resolve() for job in jobs if isinstance(job.target, Path)]
     if len(set(paths)) < len(paths):
         raise InputError("save(): the same file is named twice.")
-    beside = _beside(data, jobs)
     made: dict[Any, Any] = {}
-    done = [(job.target, _made(job, made, dpi)) for job in jobs]
+    try:
+        beside = _beside(data, jobs, reports)
+        done = [(job.target, _made(job, made, dpi)) for job in jobs]
+    except Exception:
+        named = {
+            one.name: [x for x in reports if x.name == one.name] for one in reports
+        }
+        if "" not in named and (failed := failing(named, files, format)):
+            raise TablesError(failed, named) from None
+        raise
     _write([*done, *beside])
+
+
+def failing(
+    named: Mapping[str, Sequence[Ready]], files: Sequence[File], format: str | None
+) -> dict[str, Exception]:
+    """The tables that cannot be made for these files."""
+    names = [Path(one).suffix for one in files if isinstance(one, str | os.PathLike)]
+    endings = [f".{format}"] if format else dict.fromkeys(map(str.lower, names))
+    kinds = [ending[1:] for ending in endings if ending in ENDINGS]
+
+    def make(some: Sequence[Ready]) -> None:
+        for kind in kinds:
+            _content(_Job(Path(), kind, some), {}, None)
+
+    return each(named, make)[1]
 
 
 def _in_dots(one: Ready, dpi: float) -> Ready:
@@ -99,6 +122,10 @@ def _jobs(file: File, format: str | None, reports: Sequence[Ready]) -> list[_Job
             f"save(): the name {path.name!r} says {ending[1:]}, and format={format!r} "
             "says something else. Leave out format=, or change the name."
         )
+    return _for_each_value(path, kind, reports)
+
+
+def _for_each_value(path: Path, kind: str, reports: Sequence[Ready]) -> list[_Job]:
     names = list(dict.fromkeys(_FIELD.findall(path.name)))
     if not names:
         return [_Job(path, kind, reports)]
@@ -112,10 +139,17 @@ def _jobs(file: File, format: str | None, reports: Sequence[Ready]) -> list[_Job
                 f"save(): {both[0]!r} and {both[1]!r} both give the file {new!r}. "
                 "Change one of the values."
             )
-        some = [one.only(dict(values)) for one in reports]
-        some = [one for one in some if one.says.leaves]
+        some = [has for one in reports if (has := _only(one, dict(values)))]
         out[new.lower()] = _Job(path.with_name(new), kind, some, values)
     return list(out.values())
+
+
+def _only(one: Ready, values: dict[str, str]) -> Ready | None:
+    """The pages with these values. ``{name}`` is the name in the dictionary."""
+    if one.name and values.pop("name", one.name) != one.name:
+        return None
+    some = one.only(values) if values else one
+    return some if some.says.leaves else None
 
 
 def _page_values(
@@ -124,19 +158,25 @@ def _page_values(
     """Each value of these page columns, in the order of the pages."""
     out: dict[tuple[tuple[str, str], ...], None] = {}
     for one in reports:
-        for leaf in one.says.leaves:
+        called = {"name": one.name} if one.name else {}
+        for known in ({**leaf.values, **called} for leaf in one.says.leaves):
             for name in names:
-                if name in leaf.values:
+                if name in known:
                     continue
-                if leaf.values:
-                    hint = nearest(name, list(leaf.values))
+                if name == "name":
+                    raise InputError(
+                        "save(): {name} is the name of a table in a dictionary. Write "
+                        'tr.Report({"t_14_1_1": table, "t_14_3_1": other}).'
+                    )
+                if known:
+                    hint = nearest(name, list(known))
                 else:
                     hint = f"Write tr.Report(data, pages={name!r})."
                 raise InputError(
                     f"save(): {{{name}}} in the name of a file is a column of pages=, "
                     f"and this report has no pages of it. {hint}"
                 )
-            out[tuple((name, leaf.values[name]) for name in names)] = None
+            out[tuple((name, known[name]) for name in names)] = None
     return list(out)
 
 
@@ -202,8 +242,16 @@ def _content(job: _Job, made: dict[Any, Any], dpi: float | None) -> bytes:
         _only_named(reports)
     key = ("pages", job.values)
     if key not in made:
-        made[key] = [t for one in reports for t in one.pages()]
+        made[key] = [t for one in reports for t in _pages(one, made)]
     return _on_pages(kind)(made[key])
+
+
+def _pages(one: Ready, made: dict[Any, Any]) -> list[Table]:
+    """Laid out once, also for a file of its own and a file with all tables."""
+    if id(one) not in made:
+        made[id(one)] = one.pages()
+    out: list[Table] = made[id(one)]
+    return out
 
 
 def _latex(reports: Sequence[Ready]) -> bytes:
@@ -250,7 +298,9 @@ def _only_named(reports: Sequence[Ready]) -> None:
 # ---- the printed values -----------------------------------------------------
 
 
-def _beside(data: Any, jobs: Sequence[_Job]) -> list[tuple[Path, bytes]]:
+def _beside(
+    data: Any, jobs: Sequence[_Job], every: Sequence[Ready]
+) -> list[tuple[Path, bytes]]:
     """The files for the printed values, with their content."""
     if data is False:
         return []
@@ -263,7 +313,12 @@ def _beside(data: Any, jobs: Sequence[_Job]) -> list[tuple[Path, bytes]]:
                 f"save(): data= does not know the ending {path.suffix!r}. Use .csv, "
                 ".parquet or .json."
             )
-        return _checked_values(path, jobs[0].reports if len(jobs) == 1 else _all(jobs))
+        if not _FIELD.search(path.name):
+            return _checked_values(path, _all(jobs))
+        files: list[tuple[Path, bytes]] = []
+        for one in _for_each_value(path, "", every):
+            files += _checked_values(Path(str(one.target)), one.reports)
+        return files
     named = [(job.target, job) for job in jobs if isinstance(job.target, Path)]
     if not named:
         raise InputError(
@@ -283,7 +338,7 @@ def _beside(data: Any, jobs: Sequence[_Job]) -> list[tuple[Path, bytes]]:
 def _all(jobs: Sequence[_Job]) -> list[Ready]:
     """The reports of all files that differ in what they hold."""
     different = {job.values: job.reports for job in jobs}
-    return list(chain(*different.values()))
+    return list(different.get((), chain(*different.values())))
 
 
 def _checked_values(path: Path, reports: Sequence[Ready]) -> list[tuple[Path, bytes]]:
@@ -293,8 +348,10 @@ def _checked_values(path: Path, reports: Sequence[Ready]) -> list[tuple[Path, by
     """
     kind = path.suffix[1:].lower()
     tables: list[tuple[str, Ready]] = []
+    names = [one.name for one in reports]
     for i, one in enumerate(reports, 1):
-        place = f"-{i}" if len(reports) > 1 else ""
+        called = one.name if names.count(one.name) == 1 else ""
+        place = f"-{called or i}" if len(reports) > 1 else ""
         inside = enumerate(chain(*one.parts), 1)
         tables += [(f"{place}-{n}", part) for n, part in inside] or [(place, one)]
     found = [
@@ -317,31 +374,49 @@ def _checked_values(path: Path, reports: Sequence[Ready]) -> list[tuple[Path, by
 
 
 def _write(files: Sequence[tuple[Path | IO[bytes], bytes]]) -> None:
-    """Write each file next to its place, then swap it in."""
+    """Write each file next to its place, then swap all of them in."""
+    spares: list[tuple[str, Path]] = []
     saved: list[str] = []
     failed: list[str] = []
     for target, content in files:
-        if not isinstance(target, Path):
-            target.write(content)
+        if isinstance(target, Path):
+            try:
+                spares.append((_spare(target, content), target))
+            except OSError as error:
+                failed.append(f"{target} ({error.strerror or error})")
+    full = bool(failed)
+    for spare, target in spares:
+        if full:  # No place on the disk: all old files stay.
+            os.unlink(spare)
             continue
-        spare = None
         try:
-            handle, spare = tempfile.mkstemp(dir=target.parent, prefix=".tr-")
-            with os.fdopen(handle, "wb") as out:
-                out.write(content)
-            mode = target.stat().st_mode & 0o777 if target.exists() else _new_mode()
-            os.chmod(spare, mode)
             os.replace(spare, target)
             saved.append(str(target))
         except OSError as error:
             failed.append(f"{target} ({error.strerror or error})")
-            if spare is not None and os.path.exists(spare):
-                os.unlink(spare)
+            os.unlink(spare)
     if failed:
         raise ReportError(
             f"Not saved: {', '.join(failed)}. Is the file open in another program? "
             f"Saved: {', '.join(saved) or 'none'}."
         )
+    for target, content in files:
+        if not isinstance(target, Path):
+            target.write(content)
+
+
+def _spare(target: Path, content: bytes) -> str:
+    """The name of a new file with this content, in the folder of ``target``."""
+    handle, spare = tempfile.mkstemp(dir=target.parent, prefix=".tr-")
+    try:
+        with os.fdopen(handle, "wb") as out:
+            out.write(content)
+        mode = target.stat().st_mode & 0o777 if target.exists() else _new_mode()
+        os.chmod(spare, mode)
+    except OSError:
+        os.unlink(spare)
+        raise
+    return spare
 
 
 def _new_mode() -> int:

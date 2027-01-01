@@ -5,11 +5,14 @@ from __future__ import annotations
 import re
 import sys
 import warnings
-from collections.abc import Iterator
+from collections.abc import Callable, Collection, Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
 from pathlib import Path
+from typing import Any, TypeVar
 
+T = TypeVar("T")
+R = TypeVar("R")
 _HERE = str(Path(__file__).parent)
 
 
@@ -23,6 +26,48 @@ class ReportError(Exception):
 
 class InputError(ReportError, ValueError):
     """An argument is not valid."""
+
+
+class TablesError(InputError):
+    """Some tables of a dictionary are wrong. All of them stand in the message."""
+
+    def __init__(
+        self,
+        failed: Mapping[str, Exception],
+        names: Collection[str],
+        good: Mapping[str, Any] | None = None,
+    ) -> None:
+        self.failed, self.names, self.good = failed, names, good or {}
+        count = f"{len(failed)} of {len(names)} table{'s' * (len(names) > 1)}"
+        verb = "fail" if len(names) > 1 else "fails"
+        lines = [
+            f"\n- {name}: {_why(failed[name])}" for name in names if name in failed
+        ]
+        super().__init__(f"{count} {verb}, so no file is written:{''.join(lines)}")
+        self.__cause__ = next(iter(failed.values()))
+
+    def __reduce__(self) -> tuple[Any, ...]:
+        return InputError, (str(self),)
+
+
+def _why(error: Exception) -> str:
+    """Our own messages say it all. Of another error the kind helps too."""
+    own = isinstance(error, ReportError)
+    return str(error) if own else f"{type(error).__name__}: {error}"
+
+
+def each(
+    given: Mapping[str, T], do: Callable[[T], R]
+) -> tuple[dict[str, R], dict[str, Exception]]:
+    """Do it for all tables: what came out, and the errors of those that failed."""
+    made: dict[str, R] = {}
+    failed: dict[str, Exception] = {}
+    for name, one in given.items():
+        try:
+            made[name] = do(one)
+        except Exception as error:  # Also of the package that calculates the table.
+            failed[name] = error
+    return made, failed
 
 
 class ReportWarning(UserWarning):

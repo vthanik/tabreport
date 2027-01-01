@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import os
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from typing import IO, TYPE_CHECKING, Any, Literal, cast
 
 from . import _figure, _one_page, _row_counts
 from ._build import EVERY, LINES, STYLED, around
-from ._errors import ALONE, InputError, warn
+from ._errors import ALONE, InputError, TablesError, each, warn
 from ._great_tables import Styled, from_html
 from ._look import LookSteps
 from ._quarto import in_quarto, quarto_target
@@ -44,6 +45,7 @@ if TYPE_CHECKING:
         | SupportsReport
         | LookSteps
         | Sequence[Any]
+        | Mapping[str, Any]
     )
 
 
@@ -63,6 +65,8 @@ class Report(LookSteps):
             - a figure of matplotlib or plotnine, or the name or the bytes of a PNG or
               JPEG file
             - a list of these: one after another in one file, each on a page of its own
+            - a dictionary of these, ``{"t_14_1_1": table}``. ``save()`` then writes a
+              file for each name, ``"{name}.pdf"``, or one for all.
         row_labels: The column that names the rows. It is the first column.
         indent: The column that says how far each row label is indented: 0, 1, 2.
         sections: The column whose values stand as labels above their rows, or a list
@@ -184,6 +188,12 @@ class Report(LookSteps):
             if not inside and any(says_text(one, "section_labels") for one in steps):
                 warn(_row_counts.NO_N)
             pages = self._pages() or [one._below(steps) for one in given.reports]
+            if given.names:
+                named = dict(zip(given.names, pages, strict=True))
+                made, failed = each(named, Report._ready)
+                if failed:
+                    raise TablesError(failed, given.names, made)
+                return [replace(r, name=name) for name in made for r in made[name]]
             return [ready for page in pages for ready in page._ready()]
         for one in steps:
             if one.name == "add_footnote" and {"rows", "columns"} & set(one.words):
@@ -340,12 +350,17 @@ class Report(LookSteps):
         format: Literal["rtf", "docx", "pdf", "html", "md", "tex", "png", "xlsx"]
         | None = None,
     ) -> Report:
-        from ._files import save
+        from ._files import failing, save
         from ._words import above_zero
 
         if dpi is not None:
             above_zero(dpi, "save(): dpi=")
-        save(self._ready(), files, data, dpi, format)
+        try:
+            ready = self._ready()
+        except TablesError as error:  # The others can fail on their pages.
+            more = failing(error.good, files, format)
+            raise TablesError({**error.failed, **more}, error.names) from None
+        save(ready, files, data, dpi, format)
         return self
 
     save.__doc__ = LookSteps.save.__doc__
@@ -421,8 +436,6 @@ def _as_text(one: Ready) -> str:
 
 def _for_quarto(one: Ready, target: str) -> str:
     """One report as Markdown. In it stands a real Word table, or a picture."""
-    from dataclasses import replace
-
     from ._formats.docx import fragment
     from ._formats.html import fragment as html
     from ._formats.md import figures, lines_above, lines_below

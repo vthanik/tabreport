@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, Protocol
 
 from . import _figure
 from ._conditions import nearest
-from ._errors import InputError
+from ._errors import InputError, TablesError, each
 from ._frame import Frame, check_one, from_rows, is_frame
 from ._great_tables import Styled, from_great_tables
 from ._look import LookSteps
@@ -50,6 +51,8 @@ class Several:
     reports: tuple[Report, ...]
     one: bool = False
     """Are they the pages of one object? Then a step after it is a step of each page."""
+    names: tuple[str, ...] = ()
+    """What a dictionary calls them, for the names of their files."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -205,6 +208,8 @@ def _plain(given: Any) -> Given:
 
     if type(given).__module__.split(".")[0] == "great_tables":
         return from_great_tables(given)
+    if isinstance(given, Mapping):
+        return _with_names(given)
     if isinstance(given, list | tuple):
         if not given:
             raise InputError("Report(): the list is empty.")
@@ -223,6 +228,44 @@ def _plain(given: Any) -> Given:
     if _figure.is_plot(given) or not is_frame(given):
         return _figure.Figure(_figure.as_plot(given))
     return Source(Frame(given))
+
+
+_NO_FILE = re.compile(r'[\\/:*?"<>|\n\r\t]')
+
+
+def _with_names(given: Mapping[str, Any]) -> Several:
+    """A dictionary of reports. Each name can stand in the name of a file."""
+    from ._report import Report
+
+    if not given:
+        raise InputError("Report(): the dictionary is empty.")
+    for one in given.values():
+        first = one[0] if isinstance(one, list | tuple) and one else one
+        if first is None or isinstance(first, int | float):
+            raise InputError(
+                "Report(): this dictionary holds columns. Make a data frame of it "
+                "first: pandas.DataFrame(data)."
+            )
+    seen: dict[str, str] = {}
+    for name in given:
+        if not isinstance(name, str):
+            raise InputError(
+                f"Report(): {name!r} is not a name. Write text, such as "
+                '{"t_14_1_1": table}.'
+            )
+        if _NO_FILE.search(name) or not name.strip():
+            raise InputError(
+                f"Report(): the name {name!r} cannot be the name of a file."
+            )
+        if name.lower() in seen:
+            raise InputError(
+                f"Report(): {seen[name.lower()]!r} and {name!r} would be the same file."
+            )
+        seen[name.lower()] = name
+    made, failed = each(given, Report)
+    if failed:
+        raise TablesError(failed | each(made, Report._ready)[1], given)
+    return Several(tuple(made.values()), names=tuple(made))
 
 
 def _with(held: Given, said: Mapping[str, Any]) -> Given:

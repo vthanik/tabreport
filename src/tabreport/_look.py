@@ -1147,17 +1147,19 @@ class LookSteps(Steps):
         Args:
             files: Names that end in ``.docx``, ``.pdf``, ``.rtf``, ``.xlsx``,
                 ``.html``, ``.md``, ``.tex`` or ``.png``. ``"ae_{SEX}.docx"`` writes one
-                file for each value of the page column ``SEX``. Existing files are
-                replaced, and the folder must exist. A ``.tex`` file holds the table for
-                an article in LaTeX. A ``.png`` file is one picture of the whole table
-                and needs the package ``pypdfium2``.
+                file for each value of the page column ``SEX``, and ``"{name}.docx"``
+                one for each table of ``Report({"t_14_1_1": table})``. Existing files
+                are replaced, and the folder must exist. A ``.tex`` file holds the table
+                for an article in LaTeX. A ``.png`` file is one picture of the whole
+                table and needs the package ``pypdfium2``.
             data: ``True`` also saves the printed values as a CSV file beside each
                 file, for checking the table. With pages, the row of each page has its
                 label and its numbers of subjects. If the table knows the numbers behind
                 its cells, they are saved too, in a file that ends in ``-numbers.csv``,
                 ``-numbers.parquet`` or ``-numbers.json``.
                 A name such as ``"table.parquet"`` saves the printed values there. It
-                ends in ``.csv``, ``.parquet`` or ``.json``.
+                ends in ``.csv``, ``.parquet`` or ``.json``, and can have ``{name}`` or
+                a page column too.
             dpi: Dots per inch of figures, and of a ``.png`` file. Default: ``300``.
             format: The format of a file object such as ``io.BytesIO()``, which has no
                 name.
@@ -1167,7 +1169,8 @@ class LookSteps(Steps):
 
         Raises:
             ReportError: If the ending is not known, the folder does not exist, or a
-                file is open in another program.
+                file is open in another program. If tables of a dictionary fail, the
+                message lists all of them, and no file is written.
 
         Examples:
             >>> import pandas as pd

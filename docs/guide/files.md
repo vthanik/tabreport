@@ -180,12 +180,35 @@ print(len(buffer.getvalue()) > 1000, buffer.getvalue()[:5])
 
 ## Many tables
 
-Use a loop to give each table a file of its own:
+Give the tables of a study their names in a dictionary. `{name}` in the name of a file writes one file for each table, and
+a name without it puts all tables into one file:
 
 ```{.python .skip}
-for name, report in reports.items():
-    report.save(f"out/{name}.rtf", f"out/{name}.pdf")
+(
+    tr.Report({"t_14_1_1": demographics, "t_14_3_1": adverse_events})
+    .theme(ours)
+    .save("out/{name}.pdf", "out/{name}.docx", "out/all.pdf")
+)
 ```
+
+This writes five files: `t_14_1_1.pdf`, `t_14_1_1.docx`, `t_14_3_1.pdf`, `t_14_3_1.docx` and `all.pdf`. Each name is typed
+once. A step, such as `.theme()`, is for every table that does not say it itself.
+
+All tables are made before the first file is written. If one of them fails, no file is written, so old and new files never
+stand side by side. The message lists every table that failed, and why:
+
+```python
+study = {
+    "t_14_1_1": tr.Report(demo, row_labels="stat_label"),
+    "t_14_1_2": tr.Report(demo, row_labels="stat_label").cells(rows="Mode", bold=True),
+}
+```
+
+```{.python .error}
+tr.Report(study).save("{name}.pdf", "all.pdf")
+```
+
+With `data="qc/{name}.csv"`, the [printed values](#the-printed-values-to-check-the-table) get the same names.
 
 A list puts tables and [figures](figures.md) into **one** file:
 

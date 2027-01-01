@@ -35,6 +35,20 @@ tr.Report(
 ).save("bp_{sex}.docx")
 ```
 
+### Save one file for each table
+
+A dictionary gives the tables their names. This writes `t_1.docx`, `t_2.docx` and `all.docx`:
+
+```{.python .same}
+first = report.title("Table 1", "Demographics")
+second = tr.Report(pressure, row_labels="stat_label", pages="sex").title("Table 2")
+
+tr.Report({"t_1": first, "t_2": second}).save("{name}.docx", "all.docx")
+```
+
+If a table fails, no file is written. The message
+[lists all tables that failed](../guide/files.md#many-tables).
+
 ### Save a table as a picture
 
 This needs the package `pypdfium2`. The [guide](../guide/files.md#a-table-as-a-picture) says what the

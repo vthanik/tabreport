@@ -102,6 +102,7 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demogr
 | A plot with titles and footnotes | `tr.Report(plot).title(...)`, with `width=` or `height=` if needed |
 | A figure and a table on one page | `tr.one_page([figure, table])` |
 | Several outputs in one file | `tr.Report([first, second]).save("all.pdf")`, with one count of the pages |
+| All tables of a study, a file for each and one for all | `tr.Report({"t_14_1_1": demo, "t_14_3_1": ae}).save("out/{name}.pdf", "out/{name}.docx", "out/all.pdf")`; if one fails, no file is written and the message lists all that failed |
 | One file for each value of a page column | `.save("ae_{SEX}.docx")` |
 | A table for an article in LaTeX | `.save("table1.tex")`, then `\input{table1.tex}` in the article |
 | The printed values for checking | `.save("t.docx", data=True)`, or `.frame` |

@@ -37,6 +37,8 @@ class Ready:
     """For each row of the data, the numbers behind its cells, by column."""
     unused: tuple[str, ...] = ()
     """Columns of the data that are not printed and have no other use."""
+    name: str = ""
+    """What the dictionary of reports calls it."""
 
     @property
     def every(self) -> list[Ready]:

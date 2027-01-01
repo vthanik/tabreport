@@ -13,6 +13,7 @@ word, and the package prints the value. Each word works only in its own place.
 | `{program_path}` | The same, with its folders | `/study/t_14_1_1.py` | `.page_header()`, `.page_footer()`, `.add_footnote()` |
 | `{datetime}` | The date and time when the table is made, in UTC (world time) | `28DEC2026 17:55:14` | `.page_header()`, `.page_footer()`, `.add_footnote()` |
 | `{n}` | The number of subjects in the column | `86` | `n_text=`, and the labels of `.column_labels()` |
+| `{name}` | The name of the table in `tr.Report({"t_14_1_1": table})` | `t_14_1_1` | file names in `.save()` |
 | The name of a page column, for example `{sex}` | The value of this page | `F` | `.title()`, `.add_footnote()`, file names in `.save()` |
 
 !!! note "In a notebook"
