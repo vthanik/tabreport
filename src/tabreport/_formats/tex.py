@@ -86,7 +86,7 @@ def _one(table: GT) -> str:
         warnings.simplefilter("always")
         text = table.as_latex()
     if any("Styles" in str(one.message) for one in lost):
-        warn("A .tex file has no bold text and no colours in its cells.")
+        warn("A .tex file has no colours and no underlined or slanted cells.")
     for old, new in _CHANGES:
         text = re.sub(old, new, text)
     text = _TABLE.sub(_measured, text).translate(_SIGNS)
@@ -97,7 +97,7 @@ def _one(table: GT) -> str:
             r"way. Letters such as 'ą' need \usepackage[T1]{fontenc} in the article."
         )
     # LaTeX drops a space at the end of a cell, and reads "[" after a line as a length.
-    text = re.sub(r"~(?= (?:&|\\\\))", r"\\phantom{.}", text)
+    text = re.sub(r"~(?=\}* (?:&|\\\\))", r"\\phantom{.}", text)
     return re.sub(r"(\\\\\s*)(?=[\[*])(?!\[[\d.]+pt\])", r"\1{}", text).strip() + "\n"
 
 

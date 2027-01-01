@@ -864,7 +864,8 @@ def _renamed_below(draft: Draft, lines: Sequence[str]) -> Sequence[str]:
     """The lines of ``n_text=``, with the new texts of ``texts()``."""
     for new in draft.renamed:
         own = {k: v.replace("{", "{{").replace("}", "}}") for k, v in new.items()}
-        lines = [x if "{n}" in x else _renamed([x], own)[0] for x in lines]
+        pairs = [[one] if "{n}" in one else _lines([one], own) for one in lines]
+        lines = [x for pair in pairs for x in pair]
     return lines
 
 
@@ -975,7 +976,13 @@ def _line_by_line(heading: str, new: Mapping[str, str]) -> str:
     """The new text of a heading, or of single lines of it."""
     if heading in new:
         return new[heading]
-    return "\n".join(_renamed(heading.split("\n"), new))
+    return "\n".join(_lines(heading.split("\n"), new))
+
+
+def _lines(lines: Sequence[str], new: Mapping[str, str]) -> list[str]:
+    """The new texts of lines. One with an empty new text goes, and leaves no gap."""
+    gone = {old for old, text in new.items() if not text}
+    return _renamed([one for one in lines if one.strip() not in gone], new)
 
 
 def _short_forms(draft: Draft, steps: Sequence[Step]) -> list[Step]:

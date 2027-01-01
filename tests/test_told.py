@@ -527,11 +527,6 @@ def test_an_outer_section_has_one_text_for_all_sections_inside_it():
         pages(tr.Report(Told(data, **said)))
 
 
-def test_great_tables_has_no_place_for_the_numbers_of_a_section():
-    with pytest.warns(tr.ReportWarning, match="numbers of subjects of the sections"):
-        visits().to_gt()
-
-
 def test_an_empty_list_means_no_pages_and_no_sections():
     report = tr.Report(Told(DATA, row_labels="sex", pages=[], sections=()))
     assert labels(report) == [] and texts(report)[0] == ["F", "53", "61.6"]

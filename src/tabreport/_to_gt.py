@@ -46,6 +46,17 @@ class Signs(NamedTuple):
     def words(self, text: Text) -> str:
         return "".join(map(self._word, text)) if self.raised else plain(text)
 
+    def cell(self, cell: Cell) -> str:
+        """The words of a cell, with signs around bold ones for LaTeX.
+
+        ``great_tables`` prints no styles of cells there.
+        """
+        text = self.words(cell.text)
+        if self == HTML or not cell.look.bold:
+            return text
+        first, last = self.bold
+        return "\n".join(first + one + last if one else "" for one in text.split("\n"))
+
     def _word(self, piece: Piece) -> str:
         raised = self.raised if piece.script == "super" else None
         out = raised[0] + piece.text + raised[1] if raised else plain((piece,))
@@ -79,7 +90,7 @@ def convert(one: Ready, steps: Collection[str], signs: Signs = HTML) -> GT:
         stub = names[0]
     rows = list(_rows(tables, says, signs))
     columns = {
-        name: [signs.words(row.cells[i].text) for _, row in rows]
+        name: [signs.cell(row.cells[i]) for _, row in rows]
         for i, name in enumerate(names)
     }
     group = GROUP
@@ -93,7 +104,7 @@ def convert(one: Ready, steps: Collection[str], signs: Signs = HTML) -> GT:
     frame = nw.from_dict(columns, schema, backend=library).to_native()
     out = GT(frame, rowname_col=stub, groupname_col=group if grouped else None)
     out = _headed(out, tables[0], says, names, stub, signs)
-    for (look, indent), cells in _alike([row for _, row in rows], names).items():
+    for (look, indent), cells in _alike([row for _, row in rows], names, signs).items():
         for name, at in cells.items():
             if name != stub:
                 styles = _styles(look, indent)
@@ -147,19 +158,6 @@ def _kept(says: Settings, steps: Collection[str]) -> Settings:
     if _own_numbers(says):
         lost.append("numbers of subjects, which differ between the pages")
         says = replace(says, n={}, spanners=tuple(map(_without_n, says.spanners)))
-    # A text directly behind the name of a section stays. Others have no column there.
-    beside = {
-        name: {k: v for k, v in says.section_cells.get(name, {}).items() if k != name}
-        for name in says.headings
-    }
-    if any(any(texts) for cells in beside.values() for texts in cells.values()):
-        lost.append("numbers of subjects of the sections")
-        kept = {
-            k: {k: v[k]} if k in beside else v
-            for k, v in says.section_cells.items()
-            if k not in beside or k in v
-        }
-        says = replace(says, section_cells=kept)
     if lost:
         warn(f"A great_tables table has no place for: {'; '.join(lost)}.")
     return replace(says, page_header={}, page_footer={}, panels=(), empty_headed=True)
@@ -180,21 +178,40 @@ def _without_n(one: Spanner) -> Spanner:
 def _rows(
     tables: Sequence[Table], says: Settings, signs: Signs
 ) -> Iterator[tuple[str, Row]]:
-    """The rows of the data, each with the names of its page and its sections."""
+    """The rows of the data, each with the names of its page and its sections.
+
+    The name of a group has no cells beside it. So if a section has texts in the
+    columns, such as its number of subjects, the names of all sections are rows.
+    """
+    own_rows = any(
+        cell.text
+        for table in tables
+        for row in table.body
+        if row.kind == "group"
+        for cell in row.cells[1:]
+    )
     for table in tables:
         page = [plain(r.cells[0].text) for r in table.header if r.kind == "section"]
         within: list[str] = []
         for row in table.body:
-            if row.kind == "group":
+            if row.kind == "group" and own_rows:
+                yield ", ".join(page), _divided(row)
+            elif row.kind == "group":
                 level = row.cells[0].indent
-                within = [*within[:level], signs.words(row.cells[0].text)]
+                within = [*within[:level], signs.cell(row.cells[0])]
             elif row.kind == "body" and len(row.cells) == len(says.shown):
                 yield ", ".join([*page, *within]), row
             elif row.kind == "nothing":
-                (cell,) = row.cells
-                rest = [Cell((), cell.look)] * (cell.columns - 1)
-                cells = (replace(cell, columns=1), *rest)
-                yield ", ".join(page), replace(row, cells=cells)
+                yield ", ".join(page), _divided(row)
+
+
+def _divided(row: Row) -> Row:
+    """With one cell for each column. The text stays in the first one of its cell."""
+    cells: list[Cell] = []
+    for cell in row.cells:
+        cells += [replace(cell, columns=1)]
+        cells += [Cell((), cell.look)] * (cell.columns - 1)
+    return replace(row, cells=tuple(cells))
 
 
 def _headed(
@@ -250,7 +267,7 @@ def _marked(line: Line, signs: Signs) -> str:
 
 
 def _alike(
-    rows: Sequence[Row], names: Sequence[str]
+    rows: Sequence[Row], names: Sequence[str], signs: Signs
 ) -> dict[tuple[Look, int], dict[str, list[int]]]:
     """The cells of each look that is not the usual one, by column."""
     out: dict[tuple[Look, int], dict[str, list[int]]] = {}
@@ -258,7 +275,7 @@ def _alike(
         for name, cell in zip(names, row.cells, strict=True):
             own = cell.look
             look = Look(
-                bold=own.bold or None,
+                bold=(signs == HTML and own.bold) or None,
                 italic=own.italic or None,
                 underline=own.underline or None,
                 color=own.color,

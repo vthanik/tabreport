@@ -2,6 +2,7 @@
 
 import io
 import re
+import warnings
 
 import pandas as pd
 import pytest
@@ -275,3 +276,65 @@ def test_the_text_of_n_moves_no_column():
         for one in (report, report.section_headings(n_text="{n}"))
     ]
     assert sides[0] == sides[1]
+
+
+def as_gt(report):
+    """The rows of the table for great_tables: its groups, and the texts of each row."""
+    table = report.to_gt()
+    frame = table._tbl_data
+    return [list(row) for row in frame.itertuples(index=False)]
+
+
+def test_latex_prints_a_section_with_its_n_as_a_row(tmp_path):
+    report = tr.Report(by_sex())
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        report.save(tmp_path / "table.tex")
+    text = (tmp_path / "table.tex").read_text(encoding="utf-8")
+    lines = [" ".join(line.split()) for line in text.splitlines()]
+    women = r"\textbf{Women} & \textbf{(N=53)} & \textbf{(N=35)} \\"
+    men = r"\textbf{Men} & \textbf{(N=33)} & \textbf{(N=37)} \\"
+    assert women in lines and men in lines
+    assert not any("multicolumn{3}" in line for line in lines)
+    below = lines[lines.index(women) + 1]
+    assert below.startswith(r"\hspace*{1em}")
+
+
+def test_great_tables_gets_a_section_with_its_n_as_a_row():
+    found = as_gt(tr.Report(by_sex()))
+    assert found[0] == ["Women", "(N=53)", "(N=35)"]
+    assert [row[0] for row in found].count("Men") == 1
+    assert all(len(row) == 3 for row in found)
+
+
+def test_without_n_a_section_stays_a_group_of_great_tables():
+    found = as_gt(tr.Report(by_sex(cells={})))
+    assert {row[3] for row in found} == {"Women", "Men"}
+    hidden = tr.Report(by_sex()).section_headings(n=False)
+    assert as_gt(hidden) == found
+
+
+def test_sections_in_sections_and_pages_with_n_beside_the_name():
+    data = pd.concat([EVENTS.assign(week="Week 1"), EVENTS.assign(week="Week 2")])
+    sizes = {"sex": {"p": [53, 53, 33, 33] * 2, "d": [35, 35, 37, 37] * 2}}
+    said = {"row_labels": "term", "section_cells": sizes}
+    within = as_gt(tr.Report(Told(data, sections=["week", "sex"], **said)))
+    assert within[:3] == [
+        ["Week 1", "", ""],
+        ["Women", "(N=53)", "(N=35)"],
+        ["Any event", "40 (75.5)", "33 (94.3)"],
+    ]
+    paged = as_gt(tr.Report(Told(data, sections=["sex"], pages=["week"], **said)))
+    assert paged[0] == ["Women", "(N=53)", "(N=35)", "week: Week 1"]
+    assert {row[3] for row in paged} == {"week: Week 1", "week: Week 2"}
+
+
+def test_an_empty_text_takes_a_line_of_the_headings_away():
+    report = tr.Report(by_sex()).texts({"n (%)": ""})
+    assert headings(report) == [["", "Placebo\n(N=86)", "Drug\n(N=72)"]]
+    later = report.column_headings(n_text="N = {n}\nn (%)")
+    assert headings(later) == [["", "Placebo\nN = 86", "Drug\nN = 72"]]
+    two = tr.Report(EVENTS, row_labels="term", sections="sex").column_headings(
+        {"p": "Placebo\nn (%)", "d": "n (%)"}
+    )
+    assert headings(two.texts({"n (%)": ""})) == [["", "Placebo", ""]]
