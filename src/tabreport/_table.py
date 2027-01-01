@@ -1068,7 +1068,7 @@ def _kinds(draft: Draft, printed: Sequence[str]) -> dict[str, tuple[str, ...]]:
 def _section_cells(
     draft: Draft, leaves: Sequence[Leaf]
 ) -> dict[str, dict[str, Sequence[str]]]:
-    """The texts beside the name of a section, or below it in a column of its own."""
+    """The texts beside the name of a section, also in a column of its own."""
     out: dict[str, dict[str, Sequence[str]]] = {}
     sections = draft.source.sections
     for section, said in draft.source.section_cells.items():
@@ -1094,7 +1094,7 @@ def _section_cells(
 def _below(
     draft: Draft, section: str, cells: Mapping[str, Sequence[str]]
 ) -> Sequence[str]:
-    """The one text that stands below each name, if all columns have the same."""
+    """The one text that stands beside each name, if all columns have the same."""
     out = []
     for i, name in enumerate(draft.texts[section]):
         texts = list(dict.fromkeys(own[i] for own in cells.values() if own[i]))

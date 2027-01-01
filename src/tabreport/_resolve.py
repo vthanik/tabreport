@@ -507,7 +507,7 @@ def _rows(
         if column.name in says.in_column:
             below = says.section_cells.get(column.name, {}).get(column.name, ())
             for i, row in enumerate(order if below else ()):
-                column.texts[i] = "\n".join(filter(None, (column.texts[i], below[row])))
+                column.texts[i] = " ".join(filter(None, (column.texts[i], below[row])))
             names[column.name] = column.texts
             pairs = zip(column.texts, starts[column.name], strict=True)
             column.texts = [text if start else "" for text, start in pairs]

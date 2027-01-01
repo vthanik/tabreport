@@ -429,13 +429,13 @@ def test_name_and_number_share_a_cell_if_the_page_has_no_row_labels():
     assert [row.cells[0].plain for row in right.body[2].under] == ["Week 4 (continued)"]
 
 
-def test_a_section_in_a_column_has_its_number_below_the_name():
+def test_a_section_in_a_column_has_its_number_beside_the_name():
     same = {"p": WEEKS["p"], "d": WEEKS["p"]}
     report = visits(cells=same, section_headings="column")
     first, second = pages(report)
-    assert rows(first)[0] == ["Week 4\n(N=53)", "n", "50", "52"]
+    assert rows(first)[0] == ["Week 4 (N=53)", "n", "50", "52"]
     assert rows(first)[1][0] == "" and rows(first)[3][0] == "Week 8"
-    assert rows(second)[0][0] == "Week 4\n(N=33)"
+    assert rows(second)[0][0] == "Week 4 (N=33)"
     with pytest.raises(
         tr.ReportError, match=r"(?s)'Week 4'.*'\(N=53\)'.*'\(N=55\)'.*\"row\""
     ):
