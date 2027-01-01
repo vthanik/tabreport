@@ -1628,7 +1628,10 @@ _LIKE_NUMBERS = re.compile(
     r"[<>\u2264\u2265~]?\s*[(\[]?\s*[-+\u2212]?\s*(\d|\.\d).*", re.DOTALL
 )
 _DATE = re.compile(r"\d{4}-\d\d.*|\d{1,2}[A-Za-z]{3}\d{4}.*", re.DOTALL)
-_NO_NUMBER = ("NE", "NR", "NC", "NA", "ND", "-", "--", "\u2013", "\u2014")
+_NO_NUMBER = (
+    "NE", "NR", "NC", "NA", "ND", "-", "--", "\u2013", "\u2014",
+    "reference", "Reference",
+)  # fmt: skip
 
 
 def _side(draft: Draft, name: str, n: Mapping[str, Any]) -> str:

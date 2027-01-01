@@ -409,3 +409,11 @@ def test_a_footnote_mark_stands_at_its_number_and_the_numbers_stay_in_line(made,
 
 
 SMALL = str.maketrans("\u1d43\u1d47\u1d9c", "abc")
+
+
+@pytest.mark.parametrize("theme", ["clinical", "journal"])
+@pytest.mark.parametrize("word", ["reference", "Reference"])
+def test_the_reference_of_a_model_is_no_text_column(theme, word):
+    data = pd.DataFrame({"row": ["no", "yes"], "x": [word, "2.02 (1.08, 3.78)"]})
+    table = table_of(tr.Report(data, row_labels="row").theme(theme))
+    assert table.header[-1].cells[1].look.align == "center"
