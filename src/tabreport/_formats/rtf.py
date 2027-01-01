@@ -256,7 +256,8 @@ class _Writer:
         props = "".join(self.tokens(replace(look, size=None)))
         fill = self.shade(look, "\\cbpat")
         text = self.text(line.text)
-        return f"\\pard\\plain{align}{fill}{size}{props} {text}\\par"
+        aside = f"\\li{at}" if (at := self.table.notes_start) else ""
+        return f"\\pard\\plain{align}{aside}{fill}{size}{props} {text}\\par"
 
     # ---- rows ---------------------------------------------------------------
 

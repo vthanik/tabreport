@@ -154,11 +154,9 @@ def lay_out(table: Table) -> Layout:
         return (*bands[:-1], last)
 
     first, later = head(table.panel > 0), head(True)
-    top, right, bottom, left = (m / 20 for m in page.margin_twips)
-    width, height = (t / 20 for t in page.twips)
-    # A table that is too wide starts at the margin, so nothing is lost on the left.
-    free = max(0.0, width - left - right - edges[-1])
-    start = {"left": 0.0, "right": free}.get(table.place, free / 2)
+    top, bottom = (page.margin_twips[i] / 20 for i in (0, 2))
+    height = page.twips[1] / 20
+    start = table.start / 20
     notes = _notes(table, start, edges[-1])
     # The page header stands in the margin. If that is too small, the table moves
     # down, as in Word.
@@ -235,7 +233,8 @@ def _notes(table: Table, start: float, width: float) -> tuple[Band, ...]:
     if not table.notes:
         return ()
     page = table.page
-    wide = [0.0, page.twips[0] / 20 - sum(page.margin_twips[1::2]) / 20]
+    room = page.twips[0] / 20 - sum(page.margin_twips[1::2]) / 20
+    wide = [table.notes_start / 20, room]
 
     def text(line: Line) -> Band:
         look = replace(_flat(line.look), border_top=None, border_bottom=None)

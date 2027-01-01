@@ -297,6 +297,27 @@ class Table:
             out.append(round(at))
         return tuple(out)
 
+    @property
+    def start(self) -> int:
+        """Where the table begins, in 1/20 pt from the left margin.
+
+        A table that is too wide starts at the margin, so nothing is lost on the left.
+        """
+        _, right, _, left = self.page.margin_twips
+        free = self.page.twips[0] - left - right - (self.edges or (0,))[-1]
+        part = {"left": 0.0, "right": 1.0}.get(self.place, 0.5)
+        return max(0, round(free * part))
+
+    @property
+    def notes_start(self) -> int:
+        """The notes begin below the left edge of the table, and may go on beside it.
+
+        They have at least half of the page. Without a table they begin at the margin.
+        """
+        _, right, _, left = self.page.margin_twips
+        most = (self.page.twips[0] - left - right) // 2
+        return min(self.start, most) if self.widths else 0
+
 
 @dataclass(frozen=True, slots=True)
 class Strip:

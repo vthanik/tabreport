@@ -472,9 +472,10 @@ class _Writer:
         named = "" if self.embedded else f'<w:pStyle w:val="{style}"/>'
         # In a text, a title is not alone at the end of a page.
         keep = "<w:keepNext/>" if titles and self.embedded else ""
+        aside = 0 if titles or self.embedded else self.table.notes_start
         return (
             f"<w:p><w:pPr>{named}{keep}{shade}{self.tight}"
-            f"{self.indent(0)}{jc}"
+            f"{self.indent(aside)}{jc}"
             f"{_run(self.own | own) if self.embedded else ''}</w:pPr>"
             f"{self.text(line.text, own)}</w:p>"
         )
@@ -648,7 +649,7 @@ def _edge(table: Table, kind: str) -> tuple[object, ...]:
     notes = table.notes
     lines = notes and (notes[0].look.border_top or notes[-1].look.border_bottom)
     width = (table.place, table.edges[-1:]) if lines else ()
-    look = (table.gaps.notes_above if notes else 0, width)
+    look = (table.gaps.notes_above, width, table.notes_start) if notes else ()
     return kind, table.page, table.page_footer, notes, look
 
 

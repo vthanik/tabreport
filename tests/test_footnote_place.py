@@ -70,3 +70,36 @@ def test_quarto_has_the_notes_once(tmp_path, monkeypatch, target):
     for report in (table(), figure, tr.one_page([figure, table()])):
         shown = report._repr_markdown_() or report._repr_html_()
         assert len(re.findall("Source: ADLB.", shown)) == 1
+
+
+LONG = "This note is longer than the table, and goes on beside it."
+
+
+@pytest.mark.parametrize("place", ["left", "center", "right"])
+def test_the_notes_begin_below_the_left_edge_of_the_table(made, place):
+    report = table().add_footnote(LONG).page(align=place)
+    at = places(made(report, "pdf"))
+    left = at["S-01"]["x0"] - at["Source:"]["x0"]
+    if place == "right":  # the notes need half of the page
+        assert left > 50
+    else:
+        assert 0 <= left < 10
+    assert at["Source:"]["x0"] == pytest.approx(at["This"]["x0"])
+    assert at["This"]["top"] == at["longer"]["top"] == at["beside"]["top"]
+
+    twips = round(20 * (at["Source:"]["x0"] - 72))
+    foot = docx_parts(made(report, "docx"))["word/footer1.xml"]
+    found = [int(x) for x in re.findall(r'TabularFoot"/>.*?w:left="(\d+)"', foot)]
+    text = made(report, "rtf").decode("ascii")
+    rtf = [int(x) for x in re.findall(r"\\li(\d+)[^{}]*(?=Source|This)", text)]
+    if place == "left":
+        assert twips == 0 and not found and not rtf
+    else:
+        assert found and {*found} == {*rtf}
+        assert found[0] == pytest.approx(twips, abs=1)
+
+
+def test_the_notes_of_a_wide_table_begin_at_the_margin(made):
+    wide = pd.DataFrame({f"column {i}": ["a long text" * 2] for i in range(5)})
+    at = places(made(tr.Report(wide).add_footnote("Note."), "pdf"))
+    assert at["Note."]["x0"] == pytest.approx(72, abs=6)

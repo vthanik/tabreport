@@ -6,7 +6,7 @@ import pytest
 
 from tabreport import Report, _align, _marks, _resolve, _table
 from tabreport._formats import docx, rtf
-from tabreport._model import Piece
+from tabreport._model import Piece, Table
 
 
 @pytest.fixture
@@ -45,7 +45,11 @@ def size_as_in_r(monkeypatch):
 
 @pytest.fixture
 def lines_as_in_r(monkeypatch):
-    """R draws the line below a heading over several columns up to the next one."""
+    """R draws the line below a heading over several columns up to the next one.
+
+    Its notes begin at the margin of the page, and not below the edge of the table.
+    """
+    monkeypatch.setattr(Table, "notes_start", 0)
     for writer in (docx, rtf):
         monkeypatch.setattr(writer, "under", lambda row, cell: (None, 0, cell))
 

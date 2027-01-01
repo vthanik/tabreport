@@ -19,6 +19,7 @@ What is new in the version that you install from GitHub. The newest change is at
 - **Decimals for each laboratory test**: `.precision(".1f", rows={"PARAMCD": "ALB"})`.
 - **Abbreviations in one line**, from A to Z: `.add_footnote({"SD": "standard deviation"})`.
 - **A table that is too wide goes on on the next page**, with its row labels repeated.
+- **Notes stand below the table.** They begin at its left edge, also if the table is narrow and centred on the page.
 - **An empty line between blocks of indented rows.** [How to change it](guide/groups.md#empty-lines).
 - **One file for each page value**: `.save("ae_{SEX}.docx")`. In Excel each page value has a sheet.
 - **Steps for a list.** `tr.Report([a, b]).page_header(...)` is for all tables that do not say it themselves.
