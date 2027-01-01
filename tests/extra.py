@@ -21,9 +21,9 @@ def grid():
     return as_in_r(
         tr.Report(data(), row_labels="stat_label", sections="variable")
         .title("Table 1", "Demographics")
-        .row_labels("Statistic")
-        .column_headings(
-            {"placebo": "Placebo", "Active": active, "Total": ARMS["Total"]}
+        .column_labels(
+            {"placebo": "Placebo", "Active": active, "Total": ARMS["Total"]},
+            row_labels="Statistic",
         )
         .add_footnote("Note one.", "Note two.")
         .borders("all")

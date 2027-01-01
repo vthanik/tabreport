@@ -23,8 +23,8 @@ data = pd.DataFrame(
 report = (
     tr.Report(data, sections=["subject", "arm"])
     .title("Listing 16.2.7.1", "Adverse Events", "Safety Population")
-    .section_headings("column")
-    .column_headings(
+    .section_labels(own_column=True)
+    .column_labels(
         {
             "subject": "Subject",
             "arm": "Arm",

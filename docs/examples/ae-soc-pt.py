@@ -5,7 +5,7 @@ Sort the data before you give it to `Report()`, on the counts and not on the pri
 text: as text, `9 (10.5)` comes after `10 (11.6)`.
 
 The table is longer than one page. `keep_together=True` ends a page only between two
-classes. Only a class that is longer than a page is split, and its heading then stands on
+classes. Only a class that is longer than a page is split, and its label then stands on
 the next page again, with "(continued)".
 """
 
@@ -20,8 +20,7 @@ report = (
         "Adverse Events by System Organ Class and Preferred Term",
         "Safety Population",
     )
-    .row_labels("System Organ Class\n  Preferred Term")
-    .column_headings(
+    .column_labels(
         {
             "placebo": "Placebo",
             "drug_50": "Drug 50",
@@ -29,6 +28,7 @@ report = (
             "Total": "Total",
         },
         n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72, "Total": 254},
+        row_labels="System Organ Class\n  Preferred Term",
     )
     .add_footnote("A subject is counted once in each row.")
     .cells(rows={"row_type": "soc"}, bold=True)

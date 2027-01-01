@@ -440,7 +440,7 @@ class _Sheet:
         return out
 
     def nested(self, body: Sequence[Row]) -> list[Row]:
-        """The rows, with the headings that are printed again on the next page."""
+        """The rows, with the labels that are printed again on the next page."""
         source = [row for row in self.html.rows if row.part == "tbody"]
         group: list[int | None] = []
         for i, row in enumerate(source):

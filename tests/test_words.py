@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
-from seen import looks, notes, pages, texts, titles
+from seen import Told, column_labels, looks, notes, pages, texts, titles
 
 import tabreport as tr
 
@@ -22,7 +22,7 @@ LAB = pd.DataFrame(
 
 
 def lab():
-    return tr.Report(LAB, row_labels="stat").column_headings(
+    return tr.Report(LAB, row_labels="stat").column_labels(
         {"drug": "Drug", "placebo": "Placebo"}
     )
 
@@ -125,7 +125,7 @@ def test_a_title_is_replaced_and_a_footnote_is_added():
 
 def test_a_list_that_changes_later_changes_no_report():
     lines, heads = ["Table 1"], {"drug": "Drug"}
-    report = tr.Report(LAB, row_labels="stat").column_headings(heads)
+    report = tr.Report(LAB, row_labels="stat").column_labels(heads)
     asked = report.cells(rows=lines_of(LAB)).title(*lines)
     lines.append("More")
     heads["placebo"] = "Placebo"
@@ -146,7 +146,7 @@ def lines_of(data):
         ("footnote", ".add_footnote("),
         ("style", ".cells("),
         ("format", ".precision("),
-        ("show_n", ".column_headings("),
+        ("show_n", ".column_labels("),
         ("spanners", '{"Drug": {"drug_mild": "Mild"}}'),
         ("split_by", 'tr.Report(data, pages="SEX")'),
         ("groups", 'tr.Report(data, sections="VISIT")'),
@@ -173,7 +173,7 @@ def test_a_step_that_does_not_exist_shows_the_right_line(name, right):
         (lambda: lab().cells(rows="Mean", hide=True), "write visible=False"),
         (lambda: lab().page(font="Arial"), 'tr.Theme().font("Arial")'),
         (lambda: lab().page(orientaton="portrait"), "'orientation'"),
-        (lambda: tr.Report(LAB, columns=["drug"]), ".column_headings("),
+        (lambda: tr.Report(LAB, columns=["drug"]), ".column_labels("),
         (lambda: tr.Report(LAB, split_by="PARAM"), "write pages="),
         (lambda: tr.Report(LAB, groups="PARAM"), "write sections="),
         (lambda: lab().cells(), "cells() says nothing"),
@@ -219,24 +219,12 @@ def test_a_wrong_word_shows_the_right_one(call, right):
             lambda: lab().cells(when="missing", text="NE"),
         ),
         (
-            lambda: lab().borders("Below Headings", linestyle="Double"),
-            lambda: lab().borders("below headings", linestyle="double"),
+            lambda: lab().borders("Below Column Labels", linestyle="Double"),
+            lambda: lab().borders("below column labels", linestyle="double"),
         ),
         (
             lambda: lab().borders("Below", rows="Mean"),
             lambda: lab().borders("below", rows="Mean"),
-        ),
-        (
-            lambda: tr.Report(LAB, sections="PARAM").section_headings("Column"),
-            lambda: tr.Report(LAB, sections="PARAM").section_headings("column"),
-        ),
-        (
-            lambda: tr.Report(LAB, sections="PARAM").section_headings(
-                {"PARAM": "Column"}
-            ),
-            lambda: tr.Report(LAB, sections="PARAM").section_headings(
-                {"PARAM": "column"}
-            ),
         ),
     ],
 )
@@ -267,7 +255,7 @@ def test_a_picture_has_its_place_in_capitals_too():
         (lambda: lab().cells(columns="Drugs", bold=True), "'Drug'"),
         (lambda: lab().cells(rows={"PARAM": "ALP"}, bold=True), "'ALT'"),
         (lambda: lab().cells(rows={"PARM": "ALT"}, bold=True), "'PARAM'"),
-        (lambda: lab().column_headings({"drugs": "Drug"}), "'drug'"),
+        (lambda: lab().column_labels({"drugs": "Drug"}), "'drug'"),
         (lambda: tr.Report(LAB, row_labels="stats"), "'stat'"),
     ],
 )
@@ -299,13 +287,13 @@ def test_a_name_that_the_package_does_not_have_shows_the_right_line(name, right)
 
 
 def test_a_text_for_n_without_n_says_that_it_changes_nothing():
-    report = lab().column_headings(n_text="{n} subjects")
+    report = lab().column_labels(n_text="{n} subjects")
     with pytest.warns(tr.ReportWarning, match=r"n_text=.*nothing says N"):
         texts(report)
     # In a theme or for a list it is for the tables that have an N.
-    texts(lab().theme(tr.Theme().column_headings(n_text="{n} subjects")))
-    counted = lab().column_headings(n={"Drug": 5, "Placebo": 6})
-    both = tr.Report([lab(), counted]).column_headings(n_text="{n} subjects")
+    texts(lab().theme(tr.Theme().column_labels(n_text="{n} subjects")))
+    counted = lab().column_labels(n={"Drug": 5, "Placebo": 6})
+    both = tr.Report([lab(), counted]).column_labels(n_text="{n} subjects")
     drug = [table.header[0].cells[1].plain for table in pages(both)]
     assert drug == ["Drug", "Drug\n5 subjects"]
 
@@ -346,3 +334,56 @@ def test_a_warning_comes_once_for_all_files(tmp_path):
         lab().page(width="10mm").save(*files)
         lab().page(width="10mm").save(files[0])
     assert len(seen) == 2 and {one.filename for one in seen} == {__file__}
+
+
+# ---- one word: label ----------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("write", "message"),
+    [
+        (lambda r: r.column_headings({"n": "N"}), r"word here is \.column_labels\(\)"),
+        (lambda r: r.section_headings("column"), r"word here is \.section_labels\(\)"),
+        (lambda r: r.stub(), r"word here is \.row_labels\(\)"),
+        (lambda r: r.cols_label(n="N"), r"word here is \.column_labels\(\)"),
+        (lambda r: r.tab_stubhead("A"), r"word here is \.column_labels\(row_labels="),
+        (lambda r: r.tab_spanner("A"), r"column_labels\(\{"),
+        (lambda r: r.row_labels("Age"), r"\.column_labels\(row_labels="),
+        (lambda r: r.row_labels(heading="Age"), r"\.column_labels\(row_labels="),
+        (lambda r: r.row_labels(label="Age"), r"\.column_labels\(row_labels="),
+        (lambda r: r.section_labels("column"), r"\.section_labels\(own_column=True\)"),
+        (lambda r: r.section_labels(place="column"), "write own_column=True"),
+        (lambda r: r.section_labels(own_column=1), "own_column= takes a name"),
+        (lambda r: r.column_labels(headings={"n": "N"}), "write labels="),
+        (lambda r: r.column_labels(row_labels=1), "row_labels= takes text"),
+        (lambda r: r.no_data(column_headings=False), "word here is column_labels="),
+        (lambda r: r.borders("below headings"), "called 'below column labels' here"),
+        (lambda r: tr.Theme().column_labels(row_labels="A"), "belong to one table"),
+        (lambda r: tr.Theme().section_labels(own_column=["A"]), "belong to one table"),
+    ],
+)
+def test_the_old_words_show_the_new_ones(write, message):
+    with pytest.raises(tr.ReportError, match=message):
+        write(lab())
+
+
+def test_an_object_with_an_old_word_gets_the_new_one():
+    told = Told(pd.DataFrame(LAB), steps=[("column_headings", [], {"n_text": "{n}"})])
+    with pytest.raises(tr.ReportError, match=r"The word here is \.column_labels\(\)"):
+        tr.Report(told)
+
+
+def test_the_label_above_the_row_labels():
+    data = pd.DataFrame({"row_labels": ["a"], "p": ["1"]})
+    report = tr.Report(data, row_labels="row_labels")
+    assert column_labels(report.column_labels(row_labels="Event")) == [["Event", "p"]]
+    # A column that is called so is named in the dictionary, as any other column.
+    named = report.column_labels({"p": "Placebo", "row_labels": "Term"})
+    assert column_labels(named) == [["Term", "Placebo"]]
+    # It names no column, so all columns are printed, and {n} still reaches them.
+    counted = report.column_labels(row_labels="Event", n={"p": 5})
+    assert column_labels(counted) == [["Event", "p\n(N=5)"]]
+    # A list hands it down to a table with labels of its own.
+    listed = tr.Report([report.column_labels({"p": "Placebo"})])
+    listed = listed.column_labels({"p": "P"}, row_labels="Event")
+    assert column_labels(listed) == [["Event", "Placebo"]]

@@ -2,18 +2,18 @@
 
 ## See also
 
-- [`Report.title`](title.md), [`Report.add_footnote`](add_footnote.md) and [`Report.column_headings`](column_headings.md) take such text.
+- [`Report.title`](title.md), [`Report.add_footnote`](add_footnote.md) and [`Report.column_labels`](column_labels.md) take such text.
 
 ## Examples
 
-### Format a title, a heading and a footnote
+### Format a title, a label and a footnote
 
 ```python
 import pandas as pd
 import tabreport as tr
 
 pk = pd.DataFrame({"name": ["C~max~", "AUC~0-24~"], "value": ["12.4", "101.7"]})
-report = tr.Report(pk, row_labels="name").column_headings(
+report = tr.Report(pk, row_labels="name").column_labels(
     {"value": tr.markdown("**Value** (mg/m^2^)")}
 )
 

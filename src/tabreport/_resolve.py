@@ -13,8 +13,8 @@ from ._bands import bands
 from ._conditions import Mask
 from ._frame import Frame
 from ._header import (
-    Heading,
-    headings,
+    Label,
+    column_labels,
     label_look,
     levels,
     rows,
@@ -66,8 +66,8 @@ from ._row_counts import behind
 from ._settings import Settings, Spanner
 from ._text import Markdown, line, merge, pieces, swapped
 
-HEADING = Look(bold=True, align="left")
-"""The heading of a section."""
+SECTION = Look(bold=True, align="left")
+"""The label of a section."""
 INDENT = "  "
 """One level of indent, as text of the base font."""
 FEWEST, MOST = 2, 4
@@ -104,7 +104,7 @@ class _Column:
     """The number of subjects stands below the label."""
     head: Look
     above: list[tuple[str, Look]] = field(default_factory=list)
-    """Texts that stand in this column in the headings of sections."""
+    """Texts that stand in this column in the labels of sections."""
     room: float = 0
     """How wide its lined up numbers are, as in `Cell`."""
     lined: bool = False
@@ -113,7 +113,7 @@ class _Column:
 
 @dataclass(frozen=True, slots=True)
 class _Section:
-    """Rows ``start`` to ``stop`` under one heading, or the whole table."""
+    """Rows ``start`` to ``stop`` under one label, or the whole table."""
 
     start: int
     stop: int
@@ -126,13 +126,13 @@ class _Rows:
     """What each row is, in the order in which the rows are printed."""
 
     texts: list[list[str]]
-    """For each section that has headings, the section of the row."""
+    """For each section that has labels, the section of the row."""
     starts: list[list[bool]]
-    """For each of them, whether a heading stands above the row."""
+    """For each of them, whether a label stands above the row."""
     run: list[int]
     """The number of the block. Between two of them stands the empty line."""
     flat: list[bool]
-    """The row prints its section itself, so it needs no heading."""
+    """The row prints its section itself, so it needs no label."""
     keep: list[bool]
     above: list[tuple[int, ...]]
     """The rows that this row is indented under."""
@@ -208,7 +208,7 @@ def resolve(
     panels = _panels(says, shown, sizes.firm, limit if divides else None)
     every = range(len(sections))
     heads = [
-        [headings(says, [shown[i] for i in some], marks, at) for at in every]
+        [column_labels(says, [shown[i] for i in some], marks, at) for at in every]
         for some in panels
     ]
     widths = (
@@ -411,7 +411,7 @@ def _divided(
     firm: Sequence[float],
     room: float,
 ) -> list[list[int]]:
-    """The columns on as many pages as they need. A heading keeps its columns."""
+    """The columns on as many pages as they need. A label keeps its columns."""
     if sum(firm[i] for i in some) <= room + 1e-6:
         return [list(some)]
     over = {name: spanner.path for spanner in spanners for name in spanner.columns()}
@@ -532,7 +532,7 @@ def _column(
         indent=[indent[i] for i in order],
         own_indent=host and says.indent is not None,
         labels=[
-            pieces(_whole_level(with_n(label, n)), f"the heading of column {name!r}")
+            pieces(_whole_level(with_n(label, n)), f"the label of column {name!r}")
             for n in lines
         ],
         broken="\n" in label,
@@ -605,7 +605,7 @@ def _rows(
             pairs = zip(column.texts, starts[column.name], strict=True)
             column.texts = [text if start else "" for text, start in pairs]
     host = next(column for column in columns if column.name == says.host)
-    above = [_named(says, name, texts[name], order) for name in says.headings]
+    above = [_named(says, name, texts[name], order) for name in says.in_rows]
     flat = [row in says.one_line for row in order]
     for i in (i for i, alone in enumerate(flat) if alone):
         host.texts[i] = above[0][i]
@@ -616,12 +616,12 @@ def _rows(
             and bool(own[i].strip() or any(_beside(says, columns, name, order[i])))
             for i in range(height)
         ]
-        for name, own in zip(says.headings, above, strict=True)
+        for name, own in zip(says.in_rows, above, strict=True)
     ]
-    for name, own, printed in zip(says.headings, above, heads, strict=True):
+    for name, own, printed in zip(says.in_rows, above, heads, strict=True):
         for i in (i for i, start in enumerate(printed) if start):
             beside = _beside(says, columns, name, order[i])
-            look = _group_look(says, HEADING, name, order[i])
+            look = _group_look(says, SECTION, name, order[i])
             for column, text in zip(columns, beside, strict=True):
                 if text:
                     column.above.append((text, look))
@@ -849,7 +849,7 @@ class _Sizes:
     least: list[float]
     """Every word on one line, but a word wider than the page."""
     better: list[float]
-    """Lines of the headings, and a date with its time, stay whole."""
+    """Lines of the labels, and a date with its time, stay whole."""
     firm: list[float]
     """Every number on one line, and else every word."""
     fixed: list[bool]
@@ -897,7 +897,7 @@ def _sizes(columns: Sequence[_Column], page: Page, marks: Marks) -> _Sizes:
             return max(max(points, head) / 1000 / 72, MIN_WIDTH)
 
         wide = inches(widest_line)
-        lines = _heading_lines(column, page)
+        lines = _label_lines(column, page)
         width = column.width
         if isinstance(width, str):
             width = float(width[:-1]) / 100 * page.available
@@ -921,7 +921,7 @@ def _widths(
     says: Settings,
     sizes: _Sizes,
     panels: Sequence[Sequence[int]],
-    heads: Sequence[Sequence[Sequence[Sequence[Heading]]]],
+    heads: Sequence[Sequence[Sequence[Sequence[Label]]]],
     grows: bool,
     divides: bool,
 ) -> list[tuple[float, ...]]:
@@ -976,7 +976,7 @@ def _label_width(labels: Sequence[str], look: Look, page: Page) -> float:
     return widest_part(labels, font, bold, italic, most) * size
 
 
-def _heading_lines(column: _Column, page: Page) -> float:
+def _label_lines(column: _Column, page: Page) -> float:
     """The width that a label needs, in inches.
 
     Its own line breaks stay, and so does the line of the number of subjects. A label
@@ -1027,18 +1027,18 @@ def _fewer_lines(
 
 
 def _make_room(
-    level: Sequence[Heading], page: Page, fixed: Sequence[bool], *widths: list[float]
+    level: Sequence[Label], page: Page, fixed: Sequence[bool], *widths: list[float]
 ) -> None:
-    """Widen the columns under a heading whose longest word needs more room."""
+    """Widen the columns under a label whose longest word needs more room."""
     at = 0
-    for heading in level:
-        here = range(at, at + len(heading.columns))
-        at += len(heading.columns)
+    for label in level:
+        here = range(at, at + len(label.columns))
+        at += len(label.columns)
         loose = [i for i in here if not fixed[i]]
-        if not heading.text:
+        if not label.text:
             continue
-        points = _label_width([_plain(heading.text)], heading.look, page) / 1000
-        need = (points + _pads(heading.look, page)) / 72
+        points = _label_width([_plain(label.text)], label.look, page) / 1000
+        need = (points + _pads(label.look, page)) / 72
         for sizes in widths:
             more = max(0.0, need - sum(sizes[i] for i in here))
             for i in loose:
@@ -1069,7 +1069,7 @@ def _empty(sides: Sequence[Align | None], lines: Mapping[str, Border]) -> Row:
 
 
 def _nothing(says: Settings, count: int, bare: bool) -> Row:
-    """The words of a page without data. ``bare``: it has no headings and no lines."""
+    """The words of a page without data. ``bare``: it has no labels and no lines."""
     sides = () if bare else ("bottom", "left", "right")
     look = lined(Look(align="center"), **{side: says.lines.get(side) for side in sides})
     text = pieces(says.empty_text, "no_data()")
@@ -1125,10 +1125,10 @@ def _body(
     again: dict[int, Row] = {}
     """Rows that others are indented under, as they are printed on the next page."""
     open_: dict[int, Row] = {}
-    """The same for the headings, by level."""
+    """The same for the labels, by level."""
 
     def under(i: int, level: int) -> tuple[Row, ...]:
-        """What is printed again above a row, or above a heading of this level."""
+        """What is printed again above a row, or above a label of this level."""
         if more is None or found.flat[i]:
             return ()
         levels = enumerate(found.texts[:level])
@@ -1137,7 +1137,7 @@ def _body(
     def cells_of(i: int) -> tuple[Cell, ...]:
         looks = [column.looks[i] for column in columns]
         if grouped and found.flat[i]:
-            name = says.headings[0]
+            name = says.in_rows[0]
             looks = [
                 replace(_group_look(says, look, name, order[i]), align=look.align)
                 if column is not host
@@ -1181,12 +1181,12 @@ def _body(
                 again[k] = continued(row, more, at)
         return tuple(again[k] for k in found.above[i])
 
-    def heading_of(
+    def label_of(
         i: int, level: int, text: Text, alone: bool = False
     ) -> tuple[Cell, ...]:
         """The name of a section, and beside it the texts that belong to it."""
-        name = says.headings[level]
-        look = _group_look(says, HEADING, name, order[i])
+        name = says.in_rows[level]
+        look = _group_look(says, SECTION, name, order[i])
         depth = sum(bool(own[i].strip()) for own in found.texts[:level])
         said = [] if alone else _beside(says, columns, name, order[i])
         beside = [pieces(one, "") for one in said]
@@ -1211,13 +1211,13 @@ def _body(
             out.append(replace(_empty(sides, lines), keep=found.keep[i - 1]))
         for level, starts in enumerate(found.starts):
             if starts[i]:
-                name = says.headings[level]
+                name = says.in_rows[level]
                 text = pieces(found.texts[level][i], f"column {name!r}")
                 text = marks.add(text, "group", level, i)
-                cells = heading_of(i, level, text)
+                cells = label_of(i, level, text)
                 row = Row(cells, "group", True, under=under(i, level))
                 if more is not None:
-                    row_ = replace(row, cells=heading_of(i, level, text, alone=True))
+                    row_ = replace(row, cells=label_of(i, level, text, alone=True))
                     open_[level] = continued(row_, more)
                 out.append(row)
         over = rows_above(i)

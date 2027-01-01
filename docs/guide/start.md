@@ -17,7 +17,7 @@ Step
     the other.
 
 Page header
-:   The line at the top edge of the paper. It is not the same as the column headings of the
+:   The line at the top edge of the paper. It is not the same as the column labels of the
     table.
 
 ## Install the package
@@ -49,14 +49,13 @@ tr.Report(sales, row_labels="product")
 
 ## 2. Name the columns
 
-Write the name in the data first, then the heading to print. A column that you do not name
+Write the name in the data first, then the label to print. A column that you do not name
 is left out, and the order you write is the order on the page.
 
 ```python
 report = (
     tr.Report(sales, row_labels="product")
-    .row_labels("Product")
-    .column_headings({"units": "Units", "revenue": "Revenue"})
+    .column_labels({"units": "Units", "revenue": "Revenue"}, row_labels="Product")
 )
 report
 ```
@@ -106,7 +105,7 @@ on each page of the files.
 
 ## Where to go next
 
-- [Columns and numbers](columns.md) is about headings, widths, decimals and missing values.
+- [Columns and numbers](columns.md) is about labels, widths, decimals and missing values.
 - [Examples](../examples/index.md) has finished clinical tables. Start from the one that is
   closest to yours.
 - [Use with an AI assistant](../skill.md) has prompts to copy, if Claude Code, Codex or another assistant

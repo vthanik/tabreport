@@ -33,7 +33,7 @@ def test_decimals_as_in_r(case, layout_as_in_r):
     data = pd.DataFrame({"g": list("aabb"), "l": list("abcd"), "x": case["cells"]})
     sections = "g" if case["grouped"] else None
     report = tr.Report(data, row_labels="l", sections=sections)
-    report = report.column_headings({"x": "x"}).cells(columns="x", align="decimal")
+    report = report.column_labels({"x": "x"}).cells(columns="x", align="decimal")
     report = report.theme(font(case["font"]))
     table = table_of(report)
     got = [row.cells[-1].plain for row in table.body if row.kind == "body"]
@@ -58,7 +58,7 @@ def test_no_gap_stands_before_a_closing_bracket():
         }
     )
     names = ["n", "p", "ci", "e"]
-    report = tr.Report(data).column_headings({name: name for name in ["l", *names]})
+    report = tr.Report(data).column_labels({name: name for name in ["l", *names]})
     report = report.cells(columns=names, align="decimal")
     assert cells(report, 1) == [
         "123 (100)___",
@@ -263,11 +263,11 @@ def column_a(report):
 )
 @pytest.mark.parametrize("said", [True, False])
 def test_mixed_values_are_centered_except_in_a_typewriter_font(steps, lined_up, said):
-    # Cells that look like numbers, or numbers of subjects below the heading.
+    # Cells that look like numbers, or numbers of subjects below the label.
     if said:
         report = tr.Report(MIXED, row_labels="label")
     else:
-        report = tr.Report(MIXED).column_headings({"label": "", "a": "A"}, n={"A": 9})
+        report = tr.Report(MIXED).column_labels({"label": "", "a": "A"}, n={"A": 9})
     texts, sides = column_a(steps(report))
     assert sides == {"center"}
     assert (texts != list(MIXED["a"])) is lined_up
@@ -276,7 +276,7 @@ def test_mixed_values_are_centered_except_in_a_typewriter_font(steps, lined_up, 
 def in_a_journal(values):
     data = pd.DataFrame({"label": [str(i) for i in range(len(values))], "a": values})
     report = tr.Report(data, row_labels="label")
-    return column_a(report.column_headings({"a": "A"}, n={"A": 9}).theme("journal"))
+    return column_a(report.column_labels({"a": "A"}, n={"A": 9}).theme("journal"))
 
 
 def begins(text, sign):
@@ -291,7 +291,7 @@ def test_a_journal_lines_up_the_brackets():
     at = [begins(text, sign) for text, sign in zip(texts, "([(((", strict=False)]
     assert max(at) - min(at) <= 0.5  # half a digit is the smallest space
     assert not texts[3].startswith((NBSP, FIGURE))  # the widest before its bracket
-    # All are equally wide, so the numbers stand as one block below the heading.
+    # All are equally wide, so the numbers stand as one block below the label.
     wide = [in_digits(text, "Times New Roman") for text in (*texts[:6], texts[8])]
     assert max(wide) - min(wide) <= 1
     assert [text.strip(SPACES) for text in texts[:5]] == values

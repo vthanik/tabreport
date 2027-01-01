@@ -84,8 +84,7 @@ numbers = pd.DataFrame(
 )
 table = (
     tr.Report(numbers, row_labels="visit")
-    .row_labels("Visit")
-    .column_headings({"mean": "Mean (mmHg)"})
+    .column_labels({"mean": "Mean (mmHg)"}, row_labels="Visit")
 )
 
 page = tr.one_page([plot, table]).title("Figure 2", "Mean Diastolic Blood Pressure")

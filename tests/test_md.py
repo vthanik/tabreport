@@ -85,7 +85,7 @@ def test_blanks_stay(made):
     "note",
     ["# Percent", "> 3 x ULN", "- no", "+ yes", "1. one", "2) two", "---", "- - -"],
 )
-def test_a_note_that_starts_with_a_sign_is_not_a_heading_or_list(note, made):
+def test_a_note_that_starts_with_a_sign_is_not_a_label_or_list(note, made):
     text = made(small().add_footnote(note), "md").decode("utf-8")
     last = READER.parse(text)[-3:]
     assert [t.type for t in last] == ["paragraph_open", "inline", "paragraph_close"]
@@ -105,8 +105,9 @@ def test_each_page_is_a_table_with_its_label_above_it_and_its_own_counts(made):
     report = (
         tr.Report(data, row_labels="stat", pages="sex")
         .title("T")
-        .row_labels("Statistic")
-        .column_headings({"sex": "Sex", "p": "Placebo", "q": "Drug"}, n=n)
+        .column_labels(
+            {"sex": "Sex", "p": "Placebo", "q": "Drug"}, n=n, row_labels="Statistic"
+        )
         .cells(columns=["p", "q"], align="left")
     )
     assert lines(report, made)[3:] == [

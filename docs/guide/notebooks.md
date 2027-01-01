@@ -14,8 +14,9 @@ footnotes:
     ```{.text .no-copy}
     >>> import tabreport as tr
     >>> demo = tr.data.demographics().head(5)
-    >>> report = tr.Report(demo, row_labels="stat_label").row_labels("Age")
-    >>> report = report.column_headings({"placebo": "Placebo", "drug_50": "Drug 50"})
+    >>> report = tr.Report(demo, row_labels="stat_label")
+    >>> names = {"placebo": "Placebo", "drug_50": "Drug 50"}
+    >>> report = report.column_labels(names, row_labels="Age")
     >>> report
     ───────────────────────────────────
     Age          Placebo      Drug 50
@@ -36,9 +37,9 @@ footnotes:
 
     In [2]: demo = tr.data.demographics().head(5)
 
-    In [3]: report = tr.Report(demo, row_labels="stat_label").row_labels("Age")
+    In [3]: names = {"placebo": "Placebo", "drug_50": "Drug 50"}
 
-    In [4]: report = report.column_headings({"placebo": "Placebo", "drug_50": "Drug 50"})
+    In [4]: report = tr.Report(demo, row_labels="stat_label").column_labels(names, row_labels="Age")
 
     In [5]: report
     Out[5]:
@@ -64,7 +65,7 @@ demo = tr.data.demographics()
 report = (
     tr.Report(demo, row_labels="stat_label", sections="variable")
     .title("Table 1", "Demographics")
-    .column_headings(
+    .column_labels(
         {"placebo": "Placebo", "drug_50": "Drug 50"}, n={"Placebo": 86, "Drug 50": 96}
     )
     .add_footnote({"SD": "standard deviation"})
@@ -90,7 +91,7 @@ demo = tr.data.demographics()
 (
     tr.Report(demo, row_labels="stat_label", sections="variable")
     .title("Demographics")
-    .column_headings(
+    .column_labels(
         {"placebo": "Placebo", "drug_50": "Drug 50"}, n={"Placebo": 86, "Drug 50": 96}
     )
 )
@@ -107,7 +108,7 @@ A table that is wider than the screen can be moved sideways. It shows no scrollb
 ## A long table
 
 A table of up to 100 rows is shown whole. If it has more, you see 50 rows at a time, with
-buttons below them. The title, the column headings and the footnotes stay where they are:
+buttons below them. The title, the column labels and the footnotes stay where they are:
 
 ```python
 import pandas as pd
@@ -122,7 +123,7 @@ subjects = pd.DataFrame(
 (
     tr.Report(subjects)
     .title("Subjects")
-    .column_headings({"subject": "Subject", "arm": "Treatment", "age": "Age"})
+    .column_labels({"subject": "Subject", "arm": "Treatment", "age": "Age"})
 )
 ```
 
@@ -130,7 +131,7 @@ This is only the view on a screen: a file that you save always has all rows.
 
 - **With the keyboard:** press <kbd>Tab</kbd> until a page number has a blue frame. The arrow
   keys then turn the pages.
-- **Sections:** if a page starts inside a section, it starts with its heading and `(continued)`.
+- **Sections:** if a page starts inside a section, it starts with its label and `(continued)`.
 - **With `pages=`,** each value starts a new page.
 - **On paper:** if you print the notebook, all rows are printed.
 - **A notebook from someone else:** JupyterLab shows no buttons until you trust the notebook. You
@@ -178,7 +179,7 @@ Write the same code in a Python cell. What arrives depends on the kind of docume
 | a web page | the view above, always with all rows |
 | Word | a real Word table that you can edit, with bold text, colours and indents |
 | PDF, with `format: typst` | a table with bold text, colours and lines, but without indents |
-| PDF, with `format: pdf` (LaTeX) | words, headings and lines only, and a warning |
+| PDF, with `format: pdf` (LaTeX) | words, labels and lines only, and a warning |
 
 A [figure](figures.md) arrives as a picture in all of them, with its titles and footnotes.
 

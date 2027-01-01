@@ -29,7 +29,7 @@ outliers = pd.DataFrame(
 figure = tr.Report(plot).add_footnote("Symbols: means.")
 table = (
     tr.Report(outliers)
-    .column_headings({"subject": "Subject", "visit": "Visit", "alt": "ALT (U/L)"})
+    .column_labels({"subject": "Subject", "visit": "Visit", "alt": "ALT (U/L)"})
     .add_footnote("Subjects with a value above 60 U/L.")
 )
 

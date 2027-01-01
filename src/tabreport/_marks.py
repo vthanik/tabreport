@@ -37,9 +37,9 @@ class Body:
     order: Sequence[int]
     sections: Sequence[tuple[int, int]]
     starts: Sequence[Sequence[bool]]
-    """For each level of groups: whether a heading stands above the row."""
+    """For each level of groups: whether a label stands above the row."""
     flat: Sequence[bool]
-    """Rows that print their group instead of a heading."""
+    """Rows that print their group instead of a label."""
 
 
 def find_marks(
@@ -99,7 +99,7 @@ def _places(
     levels: Sequence[Sequence[tuple[Spanner | None, tuple[str, ...]]]],
     body: Body,
 ) -> Iterator[Place]:
-    """The headings from the top, then the rows with the names of their sections."""
+    """The labels from the top, then the rows with the names of their sections."""
     if note.part in ("header", "spanner"):
         yield from _in_header(note, shown, levels)
     else:
@@ -129,9 +129,9 @@ def _in_header(
 def _in_row(
     note: Note, says: Settings, shown: Sequence[str], body: Body, number: int, i: int
 ) -> Iterator[Place]:
-    count = len(says.headings)
+    count = len(says.in_rows)
     if note.part == "group":
-        for level, name in enumerate(says.headings):
+        for level, name in enumerate(says.in_rows):
             if note.columns is None or name in note.columns:
                 if body.starts[level][i]:
                     yield (2, number, i, level), ("group", level, i)

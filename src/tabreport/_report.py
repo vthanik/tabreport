@@ -65,7 +65,7 @@ class Report(LookSteps):
             - a list of these: one after another in one file, each on a page of its own
         row_labels: The column that names the rows. It is the first column.
         indent: The column that says how far each row label is indented: 0, 1, 2.
-        sections: The column whose values stand as headings above their rows, or a list
+        sections: The column whose values stand as labels above their rows, or a list
             of columns, from the outer to the inner one. The rows of a section are
             printed together, in the order of the data.
         pages: The column whose values each start on a new page, or a list of columns.
@@ -91,7 +91,7 @@ class Report(LookSteps):
         ...     }
         ... )
         >>> report = tr.Report(events, row_labels="term", indent="level")
-        >>> report.column_headings({"placebo": "Placebo"}).title("Table 1")
+        >>> report.column_labels({"placebo": "Placebo"}).title("Table 1")
                 Table 1
         ───────────────────────
                         Placebo
@@ -178,9 +178,9 @@ class Report(LookSteps):
         if isinstance(given, Several):
             inside = self._has_row_n()
             anywhere = inside or self._has_n()
-            if not anywhere and any(says_text(one, "column_headings") for one in steps):
+            if not anywhere and any(says_text(one, "column_labels") for one in steps):
                 warn(NO_N)
-            if not inside and any(says_text(one, "section_headings") for one in steps):
+            if not inside and any(says_text(one, "section_labels") for one in steps):
                 warn(_row_counts.NO_N)
             pages = self._pages() or [one._below(steps) for one in given.reports]
             return [ready for page in pages for ready in page._ready()]
@@ -240,8 +240,8 @@ class Report(LookSteps):
                 for one in steps
                 if one.name in known and not {"rows", "columns"} & set(one.words)
             ]
-        if any("headings" in one.words for one in self._steps):
-            fits = [one for one in fits if "headings" not in one.words]
+        if any("labels" in one.words for one in self._steps):
+            fits = [new for one in fits if (new := _for_own_labels(one))]
         if (
             isinstance(given, Source)
             and not given.holds_n
@@ -384,9 +384,16 @@ def _without(steps: Sequence[Step], word: str) -> list[Step]:
     return [one for one in less if one.words or one.args]
 
 
+def _for_own_labels(one: Step) -> Step | None:
+    """A step of a list, for a table that names its columns itself."""
+    if "labels" not in one.words or "row_labels" not in one.words:
+        return None if "labels" in one.words else one
+    return one._replace(words={"row_labels": one.words["row_labels"]})
+
+
 def _for_rows(one: Step, given: Source) -> Step | None:
     """A step of a list, without the words that this table has no rows for."""
-    if one.name != "section_headings":
+    if one.name != "section_labels":
         return one
     words = {
         word: value

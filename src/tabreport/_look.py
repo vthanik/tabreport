@@ -116,7 +116,7 @@ class Steps:
     ) -> Self:
         """Add a note below the table.
 
-        Each call adds more lines. A note for a row, a heading or a cell gets a mark:
+        Each call adds more lines. A note for a row, a label or a cell gets a mark:
         a, b, c, in the order in which people read the table.
 
         Args:
@@ -126,9 +126,9 @@ class Steps:
                 column ``SEX`` in a note without a mark, and ``{{`` prints a curly
                 bracket.
             rows: The row that gets the mark: its printed text, or a condition such as
-                ``{"PARAM": "Creatinine"}``. The text of a section marks its heading.
-            columns: The column that gets the mark, by its name or its heading. With
-                ``rows=`` the cell gets it, and without ``rows=`` the heading.
+                ``{"PARAM": "Creatinine"}``. The text of a section marks its label.
+            columns: The column that gets the mark, by its name or its label. With
+                ``rows=`` the cell gets it, and without ``rows=`` the label.
             bold: Whether the text is bold.
             italic: Whether the text is italic.
             underline: Whether the text is underlined.
@@ -311,10 +311,11 @@ class Steps:
         return self
 
     @step
-    def column_headings(
+    def column_labels(
         self,
-        headings: Mapping[str, Any] | None = None,
+        labels: Mapping[str, Any] | None = None,
         *,
+        row_labels: str | None = None,
         columns: str | Sequence[str] | None = None,
         n: Any = None,
         n_text: str | None = None,
@@ -331,16 +332,17 @@ class Steps:
         """Name the columns, and print the number of subjects below the names.
 
         The first dictionary also says which columns are printed, and in which order.
-        A later call changes only the headings that it names.
+        A later call changes only the labels that it names.
 
         Args:
-            headings: The heading of each column: ``{"placebo": "Placebo"}``. A
-                dictionary inside is a heading over several columns:
+            labels: The label of each column: ``{"placebo": "Placebo"}``. A
+                dictionary inside is a label over several columns:
                 ``{"Placebo": {"p_mild": "Mild", "p_severe": "Severe"}}``.
                 ``"Placebo (N={n})"`` prints the number on the same line.
-            columns: The headings that the look, ``n=`` and ``n_text=`` are for, by the
-                name of the column or by the printed heading. Default: all.
-            n: The number of subjects below each heading.
+            row_labels: The text above the row labels, such as ``"Characteristic"``.
+            columns: The labels that the look, ``n=`` and ``n_text=`` are for, by the
+                name of the column or by the printed label. Default: all.
+            n: The number of subjects below each label.
 
                 - The subject data of tabsummary count them, for each page.
                 - ``{"Placebo": 86, "Drug": 96}``: your own numbers. With pages, write
@@ -359,14 +361,14 @@ class Steps:
             background: Colour behind the text.
             fontsize: Size of the text in points.
             align: Where the text stands: ``"left"``, ``"center"`` or ``"right"``.
-            valign: ``"top"``, ``"middle"`` or ``"bottom"`` of the heading row.
-            visible: ``False`` prints no headings.
+            valign: ``"top"``, ``"middle"`` or ``"bottom"`` of the label row.
+            visible: ``False`` prints no column labels.
 
         Returns:
-            A new report with these headings.
+            A new report with these labels.
 
         Raises:
-            ReportError: If a column does not exist, or if a heading has no number.
+            ReportError: If a column does not exist, or if a label has no number.
 
         Examples:
             >>> import pandas as pd
@@ -379,7 +381,7 @@ class Steps:
             ...     }
             ... )
             >>> report = tr.Report(age, row_labels="stat")
-            >>> report.column_headings(
+            >>> report.column_labels(
             ...     {"drug": "Drug A", "placebo": "Placebo"},
             ...     n={"Drug A": 90, "Placebo": 88},
             ... )
@@ -391,11 +393,13 @@ class Steps:
             Median     64.0        61.0
             ─────────────────────────────────
         """
-        if headings is not None:
-            _check_headings(headings)
+        if labels is not None:
+            _check_labels(labels)
+        if row_labels is not None:
+            text(row_labels, "column_labels(): row_labels=")
         if n is True or (n is not None and isinstance(n, int | str) and n is not False):
             raise InputError(
-                'column_headings(): n= needs a number for each heading: {"Placebo": '
+                'column_labels(): n= needs a number for each label: {"Placebo": '
                 '86, "Drug": 96}. Subject data of tabsummary count them for you.'
             )
         return self
@@ -403,7 +407,6 @@ class Steps:
     @step
     def row_labels(
         self,
-        heading: str | None = None,
         *,
         bold: bool | None = None,
         italic: bool | None = None,
@@ -415,10 +418,11 @@ class Steps:
         width: float | str | None = None,
         wrap: bool | None = None,
     ) -> Self:
-        """Set the heading and the look of the first column, which names the rows.
+        """Set the look and the width of the first column, which names the rows.
+
+        ``column_labels(row_labels=)`` sets the text above it.
 
         Args:
-            heading: The text above the row labels.
             bold: Whether the text is bold.
             italic: Whether the text is italic.
             underline: Whether the text is underlined.
@@ -446,23 +450,21 @@ class Steps:
             ...     }
             ... )
             >>> report = tr.Report(age, row_labels="stat")
-            >>> report.row_labels("Age (years)")
-            ───────────────────────────────────
-            Age (years)     drug      placebo
-            ───────────────────────────────────
-            Mean (SD)    63.3 (9.1)  61.1 (8.9)
-            Median       64.0        61.0
-            ───────────────────────────────────
+            >>> report.row_labels(align="right")
+            ─────────────────────────────────
+                          drug      placebo
+            ─────────────────────────────────
+            Mean (SD)  63.3 (9.1)  61.1 (8.9)
+               Median  64.0        61.0
+            ─────────────────────────────────
         """
-        if heading is not None:
-            text(heading, "row_labels(): heading=")
         return self
 
     @step
-    def section_headings(
+    def section_labels(
         self,
-        place: Literal["row", "column"] | Mapping[str, str] | None = None,
         *,
+        own_column: bool | str | Sequence[str] | None = None,
         sections: str | Sequence[str] | None = None,
         n: bool | None = None,
         n_text: str | None = None,
@@ -478,15 +480,16 @@ class Steps:
         """Say where the names of the sections stand, and how they look.
 
         Args:
-            place: ``"row"`` prints each name in a row above its rows. ``"column"``
-                prints the names in a column of their own. A dictionary says it for each
-                section: ``{"PARAM": "row", "VISIT": "column"}``. Default: ``"row"``.
-            sections: The headings that the look is for: a column of the sections, or
+            own_column: ``True`` prints the names in a column of their own, and
+                ``False`` prints each name in a row above its rows. With several
+                sections, name those with a column: ``["VISIT"]``. The others stand in
+                rows. Default: ``False``.
+            sections: The labels that the look is for: a column of the sections, or
                 the printed text of one section. Default: all.
             n: ``False`` prints no number of subjects beside the names, as in
                 "Women (N=53)". Only a table that counted them has these numbers.
             n_text: The text with this number, such as ``"N = {n}"`` or ``"{n}"``.
-                Default: the same as in the column headings.
+                Default: the same as in the column labels.
             bold: Whether the text is bold.
             italic: Whether the text is italic.
             underline: Whether the text is underlined.
@@ -514,7 +517,7 @@ class Steps:
             ...     }
             ... )
             >>> report = tr.Report(pressure, row_labels="stat", sections="visit")
-            >>> report.section_headings("column")
+            >>> report.section_labels(own_column=True)
             ─────────────────────
             visit           drug
             ─────────────────────
@@ -525,15 +528,10 @@ class Steps:
                       Mean  138.0
             ─────────────────────
         """
-        for one in place.values() if isinstance(place, Mapping) else (place,):
-            if one not in ("row", "column", None):
-                raise InputError(
-                    f'section_headings(): the place is "row" or "column", not {one!r}.'
-                )
         for word, value in (("n_text", n_text), ("n", n)):
             if sections is not None and value is not None:
                 raise InputError(
-                    f"section_headings(): {word}= is for all sections. Write it in a "
+                    f"section_labels(): {word}= is for all sections. Write it in a "
                     "step of its own, without sections=."
                 )
         return self
@@ -565,9 +563,9 @@ class Steps:
             rows: The rows: the printed row label, the text of a section, or a condition
                 on any column of the data: ``{"level": 0}``, ``{"day": ">=2"}``. Several
                 conditions must all hold. ``None`` means missing.
-            columns: The columns, by their name or their heading. Of a heading with
+            columns: The columns, by their name or their label. Of a label with
                 several lines the first one is enough. ``"Placebo > Mild"`` is the
-                heading Mild below Placebo.
+                label Mild below Placebo.
             when: The cells by their own number: ``">=160"``, or ``{"percent": ">=20"}``
                 for a cell with several numbers. ``"zero"`` is a count of nobody; for
                 a data frame, name its columns or rows too. ``"missing"`` is an empty
@@ -645,9 +643,10 @@ class Steps:
         """Draw, change or remove lines.
 
         Args:
-            where: The lines of the table: ``"above headings"``, ``"between headings"``,
-                ``"below headings"``, ``"between rows"``, ``"between columns"``,
-                ``"below table"``, ``"above footnotes"``, ``"left"``, ``"right"``,
+            where: The lines of the table: ``"above column labels"``,
+                ``"between column labels"``, ``"below column labels"``,
+                ``"between rows"``, ``"between columns"``, ``"below table"``,
+                ``"above footnotes"``, ``"left"``, ``"right"``,
                 ``"around"`` or ``"all"``. With ``rows=`` or ``columns=``: ``"above"``,
                 ``"below"``, ``"left"``, ``"right"`` or ``"around"``. Without a place,
                 all lines that the table has.
@@ -676,7 +675,7 @@ class Steps:
             ...     }
             ... )
             >>> report = tr.Report(age, row_labels="stat")
-            >>> report = report.borders("below headings", linestyle="double")
+            >>> report = report.borders("below column labels", linestyle="double")
             >>> report.borders("below", rows="Mean (SD)", linestyle="dotted")
             ─────────────────────────────────
                           drug      placebo
@@ -751,8 +750,8 @@ class Steps:
 
         Args:
             changes: The printed text and the new one. The text can be a whole cell, a
-                row label, a heading, one line of a heading or a footnote,
-                or ``"(continued)"`` for a table that goes on on the next page. An empty
+                row label, a column label or one line of it, a footnote, or
+                ``"(continued)"`` for a table that goes on on the next page. An empty
                 text takes a footnote away. All changes of one call are made at the same
                 time, so two texts can change places. A table of tabsummary explains its
                 short forms, such as ``"NE"``. They also change inside a cell,
@@ -814,7 +813,7 @@ class Steps:
         text: str | None = None,
         *,
         valign: Literal["top", "middle"] | None = None,
-        column_headings: bool | None = None,
+        column_labels: bool | None = None,
     ) -> Self:
         """Say what a page without data prints, and where.
 
@@ -825,14 +824,14 @@ class Steps:
         Args:
             text: The words on the page. They go on in the next line where the page
                 ends. Default: ``"No data"``. A table of tabsummary prints them also
-                below the heading of a part or section that has no records.
-            valign: ``"top"`` puts the text directly below the column headings.
+                below the label of a part or section that has no records.
+            valign: ``"top"`` puts the text directly below the column labels.
                 ``"middle"`` puts it in the middle of the free room, between the column
-                headings and the footnotes. It is for PDF, Word and RTF files: in Excel,
+                labels and the footnotes. It is for PDF, Word and RTF files: in Excel,
                 HTML, Markdown, LaTeX and PNG files, in notebooks and in a part of
                 ``one_page()`` there is no page to fill, so there the text always stands
                 directly below. Default: ``"top"``.
-            column_headings: ``False`` leaves out the column headings and the lines of
+            column_labels: ``False`` leaves out the column labels and the lines of
                 the table on such a page. Titles, the page label, footnotes, page header
                 and page footer stay. Default: ``True``.
 
@@ -880,7 +879,7 @@ class Steps:
                 ``"{:.1f} %"`` for text around it, or a function that gets the number
                 and returns the text. It is for columns of numbers.
             rows: The rows, as in ``cells()``. Default: all.
-            columns: The columns, by their name or their heading. Default: all.
+            columns: The columns, by their name or their label. Default: all.
             statistics: For a table that knows the numbers behind its cells, such as one
                 of tabsummary: the statistic and its format, such as ``mean=".2f"``.
                 An underscore stands for a space: ``geometric_mean=".3g"``.
@@ -983,16 +982,16 @@ class Steps:
     ) -> Self:
         """Say where a long or wide table goes on on the next page.
 
-        Without this step a page ends where it is full, and never below a heading. Of
-        a section or indented rows, at least two rows stand on a page, if they are four
-        or more. A table that is too wide goes on on the next page, and its row labels
-        are printed again.
+        Without this step a page ends where it is full, and never directly below the
+        label of a section. Of a section or indented rows, at least two rows stand on a
+        page, if they are four or more. A table that is too wide goes on on the next
+        page, and its row labels are printed again.
 
         Args:
             keep_together: ``True`` never divides a section, or a block of indented
                 rows, between two pages. A column keeps the rows with the same value
                 together. Only a block that is longer than a page is divided.
-            column_groups: The columns of each page, by their name or their heading:
+            column_groups: The columns of each page, by their name or their label:
                 ``[["placebo", "low"], ["high", "total"]]``.
             repeat_columns: Columns that are printed on each of these pages. Default:
                 the row labels, or else the first column. ``[]`` repeats none.
@@ -1247,28 +1246,28 @@ def _check_band(where: str, *sides: Any) -> None:
     as_band(said, where)
 
 
-def _check_headings(headings: Any) -> None:
+def _check_labels(labels: Any) -> None:
     """A dictionary of texts, with dictionaries or lists of columns inside."""
-    if not isinstance(headings, Mapping) or not headings:
+    if not isinstance(labels, Mapping) or not labels:
         raise InputError(
-            'column_headings() takes a dictionary: {"placebo": "Placebo", "drug": '
-            '"Drug"}. A dictionary inside is a heading over several columns.'
+            'column_labels() takes a dictionary: {"placebo": "Placebo", "drug": '
+            '"Drug"}. A dictionary inside is a label over several columns.'
         )
-    for name, under in headings.items():
-        text(name, "column_headings():")
+    for name, under in labels.items():
+        text(name, "column_labels():")
         if isinstance(under, Mapping | list | tuple) and not name.strip():
             raise InputError(
-                "column_headings(): a heading over several columns needs a text."
+                "column_labels(): a label over several columns needs a text."
             )
         if isinstance(under, Mapping):
-            _check_headings(under)
+            _check_labels(under)
         elif isinstance(under, list | tuple):
             for one in under:
-                text(one, f"column_headings(): {name!r}")
+                text(one, f"column_labels(): {name!r}")
             if not under:
-                raise InputError(f"column_headings(): {name!r} has no columns.")
+                raise InputError(f"column_labels(): {name!r} has no columns.")
         elif under is not None:
-            text(under, f"column_headings(): {name!r}")
+            text(under, f"column_labels(): {name!r}")
 
 
 def check_format(value: Any) -> None:

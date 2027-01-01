@@ -27,10 +27,10 @@ data = pd.DataFrame(
 report = (
     tr.Report(data, row_labels="stat", sections="variable")
     .title("Table 14.1.8", "Exposure to Study Drug", "Safety Population")
-    .row_labels("Parameter\n  Statistic")
-    .column_headings(
+    .column_labels(
         {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"},
         n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72},
+        row_labels="Parameter\n  Statistic",
     )
 )
 

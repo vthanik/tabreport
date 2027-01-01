@@ -14,7 +14,7 @@
 import tabreport as tr
 
 demo = tr.data.demographics().head(5)
-report = tr.Report(demo, row_labels="stat_label").column_headings(
+report = tr.Report(demo, row_labels="stat_label").column_labels(
     {"placebo": "Placebo", "drug_50": "Drug 50"}
 )
 
@@ -59,7 +59,7 @@ pressure = tr.data.blood_pressure_by_sex().query("paramcd == 'SYSBP'").groupby("
 (
     tr.Report(pressure, row_labels="stat_label", pages="sex")
     .title("Systolic blood pressure, {sex}")
-    .column_headings({"placebo": "Placebo", "drug_50": "Drug 50"})
+    .column_labels({"placebo": "Placebo", "drug_50": "Drug 50"})
     .texts({"F": "women", "M": "men"})
 )
 ```

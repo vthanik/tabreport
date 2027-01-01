@@ -3,7 +3,7 @@
 ## See also
 
 - [`Report.cells`](cells.md) changes the text of cells that you choose by a condition.
-- [`Report.column_headings`](column_headings.md) names the columns.
+- [`Report.column_labels`](column_labels.md) names the columns.
 - [`Report.precision`](precision.md) sets the decimals.
 - [`Report.no_data`](no_data.md) sets the words of a table without rows.
 
@@ -18,7 +18,7 @@ demo = tr.data.demographics()
 report = (
     tr.Report(demo, row_labels="stat_label", sections="variable")
     .title("Demographics")
-    .column_headings({"placebo": "Placebo", "drug_50": "Drug 50"})
+    .column_labels({"placebo": "Placebo", "drug_50": "Drug 50"})
 )
 
 report.texts({"Age (years)": "Age at first dose (years)", "Mean (SD)": "Mean ± SD"})
@@ -33,8 +33,8 @@ If a section goes on on the next page, its name is printed again with `(continue
 report.texts({"(continued)": "(cont.)"})
 ```
 
-An empty text prints nothing in this place: `.texts({"(continued)": ""})` leaves only the name. In a heading of several
-lines, the line goes and leaves no gap. So `.texts({"n (%)": ""})` takes "n (%)" out of all headings of the columns.
+An empty text prints nothing in this place: `.texts({"(continued)": ""})` leaves only the name. In a label of several
+lines, the line goes and leaves no gap. So `.texts({"n (%)": ""})` takes "n (%)" out of all labels of the columns.
 
 ### A decimal comma
 

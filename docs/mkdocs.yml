@@ -61,7 +61,7 @@ nav:
       - The table:
           - guide/columns.md
           - guide/groups.md
-          - guide/headings.md
+          - guide/labels.md
           - guide/notes.md
           - guide/placeholders.md
           - guide/styling.md

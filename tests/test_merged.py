@@ -195,7 +195,7 @@ def test_pdf_draws_no_line_through_a_merged_cell():
     down = [line["x0"] == line["x1"] for line in lines[:-1]]
     assert down == sorted(down)
     assert any(down)
-    # The heading over q1 and q2 stands in the middle of both.
+    # The label over q1 and q2 stands in the middle of both.
     middle = (words["Quarter"]["x0"] + words["Quarter"]["x1"]) / 2
     assert middle == pytest.approx(x + (edges[2] + edges[4]) / 2, abs=0.5)
 

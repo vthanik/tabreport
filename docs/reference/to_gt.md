@@ -14,7 +14,7 @@ demo = tr.data.demographics()
 report = (
     tr.Report(demo, row_labels="stat_label", sections="variable")
     .title("Demographics")
-    .column_headings({"placebo": "Placebo", "drug_50": "Drug 50"})
+    .column_labels({"placebo": "Placebo", "drug_50": "Drug 50"})
 )
 
 table = report.to_gt().opt_stylize(style=1)

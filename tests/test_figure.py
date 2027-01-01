@@ -274,8 +274,8 @@ def test_a_house_style_for_tables_works_on_a_figure(made):
 @pytest.mark.parametrize(
     ("step", "words"),
     [
-        (lambda r: r.column_headings({"a": "A"}), "column_headings()"),
-        (lambda r: r.row_labels("A"), "row_labels()"),
+        (lambda r: r.column_labels({"a": "A"}), "column_labels()"),
+        (lambda r: r.row_labels(bold=True), "row_labels()"),
         (lambda r: r.cells(bold=True), "cells()"),
         (lambda r: r.precision(".1f"), "precision()"),
         (lambda r: r.add_footnote("x", rows="a"), "rows="),

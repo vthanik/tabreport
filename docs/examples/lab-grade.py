@@ -30,10 +30,10 @@ data = pd.DataFrame(
 report = (
     tr.Report(data, row_labels="grade", sections="test")
     .title("Table 14.3.4.3", "Laboratory Results by Worst Grade", "Safety Population")
-    .row_labels("Lab Test\n  Worst Grade")
-    .column_headings(
+    .column_labels(
         {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"},
         n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72},
+        row_labels="Lab Test\n  Worst Grade",
     )
     .cells(rows="Any grade ≥ 1", bold=True)
 )

@@ -27,13 +27,13 @@ report = (
         "Laboratory Shift from Baseline to Worst Value after Baseline",
         "Safety Population",
     )
-    .row_labels("Lab Test\n  Baseline")
-    .column_headings(
+    .column_labels(
         {
             "Placebo": {"p_low": "Low", "p_norm": "Normal", "p_high": "High"},
             "Drug 100": {"d_low": "Low", "d_norm": "Normal", "d_high": "High"},
         },
         n={"Placebo": 86, "Drug 100": 72},
+        row_labels="Lab Test\n  Baseline",
     )
     .add_footnote(
         "Low, Normal and High refer to the normal range of the laboratory.",

@@ -27,8 +27,10 @@ def listing(rows=254, n=None, **words):
             "value": range(rows),
         }
     )
-    report = tr.Report(data, row_labels="subject", **words).row_labels("Subject")
-    report = report.column_headings({"value": "Value"}, n=n or {"Value": rows})
+    report = tr.Report(data, row_labels="subject", **words).column_labels(
+        row_labels="Subject"
+    )
+    report = report.column_labels({"value": "Value"}, n=n or {"Value": rows})
     return report.title("Listing 1").add_footnote("End.")
 
 
@@ -203,7 +205,7 @@ def test_a_page_that_starts_with_a_group():
     data["g"] = "G" + data["g"].astype(str)
     data["x"] = "S" + (data["x"] + 1).astype(str)
     screen = Screen(tr.Report(data, sections="g")._repr_html_())
-    # No empty line at the top, and no heading alone at the bottom.
+    # No empty line at the top, and no label alone at the bottom.
     assert screen.text(2)[:3] == ["x", "G1", "S51"]
     assert screen.text(1)[-1] == "S50"
     whole = screen.text(whole=True)

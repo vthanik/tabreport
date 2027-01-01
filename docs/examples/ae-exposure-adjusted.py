@@ -28,13 +28,13 @@ report = (
         "Exposure-Adjusted Rates of Adverse Events",
         "Safety Population",
     )
-    .row_labels("System organ class\n  Preferred term")
-    .column_headings(
+    .column_labels(
         {
             "Placebo\nN=86, PY=34.8": {"placebo_n": "n", "placebo_rate": "Rate"},
             "Drug 50\nN=96, PY=22.6": {"drug_50_n": "n", "drug_50_rate": "Rate"},
             "Drug 100\nN=72, PY=22.1": {"drug_100_n": "n", "drug_100_rate": "Rate"},
-        }
+        },
+        row_labels="System organ class\n  Preferred term",
     )
     .add_footnote(
         "PY = patient-years of exposure.",

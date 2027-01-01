@@ -10,15 +10,26 @@ of them.
 | Page header | Lines at the top edge of the paper, on every page | [`.page_header()`](pages.md#page-header-and-footer) |
 | Title | One or more lines above the table | [`.title()`](notes.md) |
 | Page label | The value this page is about. Each value starts a new page | [`pages=`](groups.md#one-page-for-each-value) |
-| Heading over columns | A heading over several columns | [`.column_headings()`](headings.md) |
-| Column heading | The name of a column, as the reader sees it | [`.column_headings()`](columns.md) |
-| Number of subjects | How many people are in this column | [`.column_headings(n=)`](headings.md#the-number-of-subjects) |
-| Section heading | A line above the rows that belong together | [`sections=`](groups.md) |
+| Label over columns | A label over several columns | [`.column_labels()`](labels.md) |
+| Column label | The name of a column, as the reader sees it | [`.column_labels()`](columns.md) |
+| Number of subjects | How many people are in this column | [`.column_labels(n=)`](labels.md#the-number-of-subjects) |
+| Section label | A line above the rows that belong together | [`sections=`](groups.md) |
 | Row labels | The first column, which says what each row is | [`row_labels=`](columns.md) and `.row_labels()` |
 | Cells | Your data. Bold, colours and alignment | [`.cells()`](styling.md) |
 | Borders | The lines | [`.borders()`](styling.md#lines) |
 | Footnote | A line below the table | [`.add_footnote()`](notes.md) |
 | Page footer | Lines at the bottom edge of the paper | [`.page_footer()`](pages.md#page-header-and-footer) |
+
+Every text that names something is a **label**: a column label, a row label, the label of a section. People who know
+another package look for other words:
+
+| Here | `great_tables` | What it is |
+|---|---|---|
+| `.row_labels()` | stub | The texts at the left |
+| `.column_labels(row_labels=)` | stubhead | The text above them |
+| `.column_labels()` | column labels, spanner | The texts above the numbers |
+| `.section_labels()` | row group labels | The line above a group of rows |
+| `.cells()` | body | The numbers |
 
 ## The code for this table
 
@@ -44,14 +55,14 @@ subjects = {
 (
     tr.Report(pressure, row_labels="stat_label", sections="visit", pages="sex")
     .title("Table 14.3.7", "Systolic Blood Pressure (mmHg)")
-    .row_labels("Statistic")
-    .column_headings(
+    .column_labels(
         {
             "sex": "Sex",
             "placebo": "Placebo",
             "Active drug": {"drug_50": "50 mg", "drug_100": "100 mg"},
         },
         n=subjects,
+        row_labels="Statistic",
     )
     .cells(rows="Mean (SD)", bold=True)
     .add_footnote("SD = standard deviation.")

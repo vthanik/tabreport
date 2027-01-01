@@ -43,7 +43,7 @@ def as_in_r(report, apart=None):
     """
     given = report._given
     if apart is None:
-        named = any("place" in words for _, _, words in report._steps)
+        named = any("own_column" in words for _, _, words in report._steps)
         apart = bool(getattr(given, "sections", ())) and not named
     return with_n_text(report, "N={n}").blank_lines(visible=apart)
 
@@ -51,15 +51,14 @@ def as_in_r(report, apart=None):
 def with_n_text(report, text):
     """Only for a table with an N: else a warning says that it changes nothing."""
     has_n = any("n" in words for _, _, words in report._steps)
-    return report.column_headings(n_text=text) if has_n else report
+    return report.column_labels(n_text=text) if has_n else report
 
 
 def sales(frame=pd.DataFrame):
     return (
         tr.Report(_strict(frame, SALES), row_labels="product")
         .title("Sales by product")
-        .row_labels("Product")
-        .column_headings({"units": "Units", "revenue": "Revenue"})
+        .column_labels({"units": "Units", "revenue": "Revenue"}, row_labels="Product")
         .precision(",.2f", columns="revenue")
         .cells(rows="Total", bold=True)
     )
@@ -69,8 +68,7 @@ def demo():
     return as_in_r(
         tr.Report(tr.data.demographics(), row_labels="stat_label", sections="variable")
         .title("Table 14.1.1", "Demographics", "Safety Population")
-        .row_labels("Statistic")
-        .column_headings(ARMS, n=SAFETY)
+        .column_labels(ARMS, n=SAFETY, row_labels="Statistic")
         .add_footnote("Percentages are based on the number of subjects in each arm.")
     )
 
@@ -86,7 +84,7 @@ def styled(frame=pd.DataFrame):
     }
     return (
         tr.Report(_strict(frame, STYLED))
-        .column_headings(labels)
+        .column_labels(labels)
         .title("Colours, signs & <brackets>")
         .add_footnote("First note: \u2265 65 {{years}}.", "Second note \\ backslash.")
         .cells(columns="mid", align="center")
@@ -115,7 +113,7 @@ def marked(frame=pd.DataFrame):
     data = frame({"text": MARKED, "plain": MARKED})
     return (
         tr.Report(data)
-        .column_headings({"text": md("*Text*^1^"), "plain": "Plain"})
+        .column_labels({"text": md("*Text*^1^"), "plain": "Plain"})
         .title(md("Table *1* [link](https://example.org)"))
         .add_footnote(md("Note^a^ with **bold** and [mail](mailto:a@example.org)"))
         .precision(md, columns="text")
@@ -133,8 +131,7 @@ def ae():
             "Adverse Events by SOC and Preferred Term",
             "Safety Population",
         )
-        .row_labels("SOC / Preferred Term")
-        .column_headings(ARMS, n=SAFETY)
+        .column_labels(ARMS, n=SAFETY, row_labels="SOC / Preferred Term")
         .cells(rows={"row_type": "soc"}, bold=True)
         .page_breaks(keep_together=True)
         .add_footnote("A subject is counted once in each row.")
@@ -148,8 +145,11 @@ def spans():
     return as_in_r(
         tr.Report(tr.data.demographics(), row_labels="stat_label", sections="variable")
         .title("Table 14.1.1", "Demographics", "Safety Population")
-        .row_labels("Statistic")
-        .column_headings({"Treatment": treatment, "Total": "Total"}, n=subjects)
+        .column_labels(
+            {"Treatment": treatment, "Total": "Total"},
+            n=subjects,
+            row_labels="Statistic",
+        )
     )
 
 
@@ -157,8 +157,7 @@ def wide():
     return as_in_r(
         tr.Report(tr.data.demographics(), row_labels="stat_label", sections="variable")
         .title("Table 14.1.1", "Demographics", "Safety Population")
-        .row_labels("Statistic")
-        .column_headings(ARMS)
+        .column_labels(ARMS, row_labels="Statistic")
         .page_breaks(column_groups=[["placebo", "drug_50"], ["drug_100", "Total"]])
         .add_footnote("Percentages are based on the number of subjects in each arm.")
     )
@@ -186,8 +185,7 @@ def by_sex():
     return as_in_r(
         tr.Report(pressure(), row_labels="stat_label", sections="visit", pages="sex")
         .title("Table 14.3.7", "Systolic Blood Pressure by Sex", "Safety Population")
-        .row_labels("Statistic")
-        .column_headings({"sex": "Sex", **ARMS}, n=SEXES)
+        .column_labels({"sex": "Sex", **ARMS}, n=SEXES, row_labels="Statistic")
         .add_footnote("SD: standard deviation.")
     )
 

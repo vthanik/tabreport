@@ -21,14 +21,14 @@ lab = pd.DataFrame(
         "drug": [4.2035, 0.3921, 41.02, 3.1174],
     }
 )
-report = tr.Report(lab, row_labels="label").column_headings(
+report = tr.Report(lab, row_labels="label").column_labels(
     {"placebo": "Placebo", "drug": "Drug"}
 )
 
 report.precision(".2f")
 ```
 
-Without `columns=` the decimals are for all columns. With it, by the heading or the name, only for these:
+Without `columns=` the decimals are for all columns. With it, by the label or the name, only for these:
 
 ```python
 report.precision(".2f", columns="Placebo").precision(".3f", columns="drug")

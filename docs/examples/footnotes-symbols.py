@@ -16,14 +16,14 @@ report = (
         "Demographic and Baseline Characteristics",
         tr.markdown("*Safety Population*"),
     )
-    .row_labels("Parameter\n  Statistic")
-    .column_headings(
+    .column_labels(
         {
             "placebo": "Placebo",
             "drug_50": "Drug 50",
             "drug_100": "Drug 100",
             "Total": "Total",
-        }
+        },
+        row_labels="Parameter\n  Statistic",
     )
     .add_footnote(
         tr.markdown("Body mass index is given in kg/m^2^. Age is ≥ 50 years.")

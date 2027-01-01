@@ -96,7 +96,7 @@ MENU = {
     "listing-ecg": "ECG results",
     "listing-pages": "Subjects on one page",
     "column-pages": "Columns on each page",
-    "spanning-headers": "Headings over columns",
+    "spanning-headers": "Labels over columns",
     "footnotes-symbols": "Footnotes and symbols",
     "header-line": "One line under the headers",
     "wide-table": "A wide table",
@@ -117,10 +117,10 @@ REFERENCE = {
         "Set the title, the footnotes and the lines at the edge of the paper.",
         "title add_footnote page_header page_footer",
     ),
-    "headings": (
-        "Headings",
+    "labels": (
+        "Labels",
         "Name the columns, the rows and the sections.",
-        "column_headings row_labels section_headings",
+        "column_labels row_labels section_labels",
     ),
     "look": (
         "Cells and lines",

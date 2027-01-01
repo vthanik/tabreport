@@ -1,7 +1,7 @@
 """Two studies side by side
 
-The heading "Active" stands twice, once for each study. In `n=`, the name of the study
-stands first. `columns=` takes the name of a column or the text of a heading.
+The label "Active" stands twice, once for each study. In `n=`, the name of the study
+stands first. `columns=` takes the name of a column or the text of a label.
 """
 
 import pandas as pd
@@ -26,17 +26,17 @@ subjects = {
 report = (
     tr.Report(data, row_labels="stat_label")
     .title("Table 14.1.10", "Age by Study")
-    .row_labels("Statistic")
-    .column_headings(
+    .column_labels(
         {
             "Study 1": {"a1": "Active", "p1": "Placebo"},
             "Study 2": {"a2": "Active", "p2": "Placebo"},
         },
         n=subjects,
+        row_labels="Statistic",
     )
-    .column_headings(columns=["a1", "p1", "a2", "p2"], italic=True)
-    .column_headings(columns="Study 1", color="navy")
-    .column_headings(columns="Study 2", color="darkred")
+    .column_labels(columns=["a1", "p1", "a2", "p2"], italic=True)
+    .column_labels(columns="Study 1", color="navy")
+    .column_labels(columns="Study 2", color="darkred")
     .add_footnote("Dose reduced after week 4.", columns="a2")
 )
 

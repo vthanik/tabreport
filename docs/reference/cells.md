@@ -22,7 +22,7 @@ scores = pd.DataFrame(
         "y2023": [4.0, None, 6.125, 10.125],
     }
 )
-report = tr.Report(scores, row_labels="country").column_headings(
+report = tr.Report(scores, row_labels="country").column_labels(
     {"y2022": "2022", "y2023": "2023"}
 )
 
@@ -71,7 +71,7 @@ report.cells(when="missing", text="NE")
 ```python
 races = tr.data.demographics().tail(4)
 
-tr.Report(races, row_labels="stat_label").column_headings(
+tr.Report(races, row_labels="stat_label").column_labels(
     {"placebo": "Placebo", "drug_50": "Drug 50"}
 ).cells(columns=["Placebo", "Drug 50"], when="zero", text="0")
 ```
@@ -100,7 +100,7 @@ font Arial, texts such as `75.2 (8.59)` are centred until you ask for it:
 ```{.python .pages}
 age = tr.Report(
     tr.data.demographics().head(5), row_labels="stat_label"
-).column_headings({"placebo": "Placebo", "drug_50": "Drug 50"})
+).column_labels({"placebo": "Placebo", "drug_50": "Drug 50"})
 arial = tr.Theme().font("Arial")
 
 age.theme(arial).cells(columns="Placebo", align="decimal")

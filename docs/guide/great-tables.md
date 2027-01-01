@@ -24,7 +24,7 @@ timetable](../examples/timetable.md).
 !!! tip "Keep each group on one page"
 
     In a long table, `.page_breaks(keep_together=True)` keeps each group on one page. Without it, a page
-    can end inside a group. The next page of a PDF then starts with the heading of the group and
+    can end inside a group. The next page of a PDF then starts with the label of the group and
     `(continued)`.
 
 ## What is kept, and what is not
@@ -53,7 +53,7 @@ of them were lost.
 
 ```python
 demo = tr.data.demographics().head(5)
-report = tr.Report(demo, row_labels="stat_label").column_headings({"placebo": "Placebo"})
+report = tr.Report(demo, row_labels="stat_label").column_labels({"placebo": "Placebo"})
 
 print(type(report.to_gt()).__name__)
 ```
@@ -73,12 +73,12 @@ Put the file where the table belongs in your article:
 \input{table1.tex}
 ```
 
-Or copy the text of the file into the article. The titles, headings, indents and notes are kept. Signs such as ≤ and μ are
+Or copy the text of the file into the article. The titles, labels, indents and notes are kept. Signs such as ≤ and μ are
 written so that every LaTeX program can print them. If `pages=` gives each page another title, note or number of
 subjects, each page is a table of its own in the file. Bold text stays bold. Colours of cells are lost, and a warning
 says so. Most medical journals want a Word file: `.save("table1.docx")`.
 
-If a section has a number of subjects for each treatment, its name is a row with these numbers below the headings of the
+If a section has a number of subjects for each treatment, its name is a row with these numbers below the labels of the
 treatments:
 
 ```latex
@@ -86,7 +86,7 @@ treatments:
 \hspace*{1em}Any event & 40 (75.5) & 33 (94.3) \\
 ```
 
-The table uses the font of your article and is as wide as its words. If it runs over the margin, make the headings
+The table uses the font of your article and is as wide as its words. If it runs over the margin, make the labels
 shorter, or write `\small` behind `\centering` in the file. LaTeX stops at some signs, such as ✓. A warning names them when you
 save.
 

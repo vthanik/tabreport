@@ -18,9 +18,9 @@ description: What tabreport does not do, such as calculating, sorting and Arabic
 - Chinese, Japanese and Korean work in a PDF that is made on a Mac. On Windows and Linux, name a
   font that has these characters, with `.theme(tr.Theme().font("..."))`. Otherwise the PDF shows `?`, and a warning
   names the characters.
-- In Word and RTF files, Word decides where a page ends. The heading of a section is not printed again there with
+- In Word and RTF files, Word decides where a page ends. The label of a section is not printed again there with
   `(continued)`, as it is in a PDF. `.page_breaks(keep_together=True)` keeps short sections on one page.
-- In an Excel file, two headings side by side over several columns have one line below them, without a gap.
+- In an Excel file, two labels side by side over several columns have one line below them, without a gap.
   Excel draws a line only as wide as the cell.
 - PDF files have no marks for screen readers. Give readers who need them the Word file.
 - In Word and RTF files, a plot is a picture with 300 dots per inch. In a PDF it is made of lines and

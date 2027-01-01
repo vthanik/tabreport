@@ -41,7 +41,7 @@ def groups(*sizes):
 
 def rows_of(data):
     """Only the column with the names of the rows."""
-    return tr.Report(data).column_headings({"x": "x"})
+    return tr.Report(data).column_labels({"x": "x"})
 
 
 # ---- rows on a page ---------------------------------------------------------
@@ -290,8 +290,8 @@ def test_labels_can_come_from_the_data():
     data = groups(1).assign(x="a longer text")
     data.attrs["labels"] = {"x": "Row name", "n": None, "zzz": "Not here"}
     assert pdf_lines(made(tr.Report(data)))[0][0] == "g Row name n"
-    # A heading of your own wins.
-    own = tr.Report(data).column_headings({"x": "Mine"})
+    # A label of your own wins.
+    own = tr.Report(data).column_labels({"x": "Mine"})
     assert pdf_lines(made(own))[0][0] == "Mine"
 
 
@@ -352,7 +352,7 @@ NUMBERS = pd.DataFrame(
 
 def counted():
     report = tr.Report(NUMBERS, row_labels="row")
-    return report.column_headings({"a": "a"}, n={"a": 86})
+    return report.column_labels({"a": "a"}, n={"a": 86})
 
 
 def in_font(report, name):
@@ -396,7 +396,7 @@ def test_all_numbers_of_a_column_start_at_one_place_on_a_screen():
 
     values = ["86", "75.2 (8.59)", "53 (61.6%)", ""]
     report = tr.Report(pd.DataFrame({"x": list("abcd"), "a": values}), row_labels="x")
-    report = report.column_headings({"a": "a"}, n={"a": 86})
+    report = report.column_labels({"a": "a"}, n={"a": 86})
     rooms = re.findall(
         r"display:inline-block;min-width:([0-9.]+)ch", report._repr_html_()
     )
@@ -487,7 +487,7 @@ def test_a_line_between_rows_takes_its_width_from_the_page():
 
 def test_a_thick_line_below_the_header_moves_the_rows_down():
     report = rows_of(groups(3))
-    thick = report.borders("below headings", linewidth=3)
+    thick = report.borders("below column labels", linewidth=3)
     first = [
         next(w["top"] for w in pdf_words(made(one))[0] if w["text"].startswith("row"))
         for one in (report, thick)
@@ -517,9 +517,9 @@ def test_the_centre_of_a_page_header_is_the_middle_of_the_page(sides) -> None:
     assert places[len(places) // 2] == "center"
 
 
-def test_an_unknown_heading_of_n_lists_only_headings_with_a_text() -> None:
+def test_an_unknown_label_of_n_lists_only_labels_with_a_text() -> None:
     data = tr.data.demographics().head(5)
-    report = tr.Report(data, row_labels="stat_label").column_headings(
+    report = tr.Report(data, row_labels="stat_label").column_labels(
         {"placebo": "Placebo", "drug_50": "Drug 50"},
         n={"Placebo": 86, "Drug 50": 96, "X": 1},
     )

@@ -10,7 +10,7 @@ from pathlib import Path
 import pandas as pd
 import polars as pl
 import pytest
-from seen import headings, looks, notes, pages, table_of, texts, titles
+from seen import column_labels, looks, notes, pages, table_of, texts, titles
 from tables import demo
 
 import tabreport as tr
@@ -32,10 +32,10 @@ def small(**columns):
 # ---- what is given ----------------------------------------------------------
 
 
-def test_a_dictionary_picks_the_columns_their_order_and_headings():
+def test_a_dictionary_picks_the_columns_their_order_and_labels():
     report = tr.Report(pd.DataFrame(SCORES))
-    report = report.column_headings({"2023": "Now", "country": "Land"})
-    assert headings(report) == [["Now", "Land"]]
+    report = report.column_labels({"2023": "Now", "country": "Land"})
+    assert column_labels(report) == [["Now", "Land"]]
     assert texts(report)[0] == ["4", "A"]
     assert "not shown: 2022, 2024" in repr(report)
 
@@ -45,7 +45,7 @@ def test_wrong_names_say_what_was_meant():
     with pytest.raises(ValueError, match="Did you mean 'placebo'"):
         tr.Report(data, row_labels="placbo")
     with pytest.raises(tr.ReportError, match="Did you mean 'placebo'"):
-        repr(tr.Report(data).column_headings({"placbo": "Placebo"}))
+        repr(tr.Report(data).column_labels({"placbo": "Placebo"}))
     with pytest.raises(tr.ReportError, match="Known are: 'a'"):
         tr.Report(pd.DataFrame({"a": [1]}), sections="zzzz")
 
@@ -185,7 +185,7 @@ def test_every_step_returns_a_new_report():
     first = small()
     before = table_of(first)
     first.title("t").cells(bold=True).page(fontsize=8).add_footnote("n")
-    first.column_headings({"a": "A"}).borders("all").theme("journal")
+    first.column_labels({"a": "A"}).borders("all").theme("journal")
     assert table_of(first) == before
 
 
@@ -205,7 +205,7 @@ def test_numbers_stay_on_one_line_while_words_can_wrap():
 
     def widths(a):
         report = small(a=a, b=["199 (78.3)"], c=["52 (60.5)"])
-        report = report.column_headings(columns=["b", "c"], n={"b": 254, "c": 86})
+        report = report.column_labels(columns=["b", "c"], n={"b": 254, "c": 86})
         report = report.theme("journal")
         return table_of(report).widths
 
@@ -236,7 +236,7 @@ def test_an_address_and_a_fraction_stay_in_one_piece():
 
 def test_numbers_wrap_when_nothing_else_makes_the_table_fit():
     many = {f"c{i}": ["100 (100.0)"] for i in range(9)}
-    report = small(**many).column_headings(n=dict.fromkeys(many, 100))
+    report = small(**many).column_labels(n=dict.fromkeys(many, 100))
     report = report.page_breaks(column_groups=[list(many)]).theme("journal")
     assert sum(table_of(report).widths) == pytest.approx(6.5, abs=0.01)
 
@@ -298,11 +298,11 @@ def lines_of(report, name):
 def test_the_line_breaks_of_a_label_say_how_wide_it_is():
     label = "Unique identifier/\nDay of the visit"
     report = small(day=["2026-04-07"], n=["1"])
-    report = report.column_headings({"day": label, "n": "N"})
+    report = report.column_labels({"day": label, "n": "N"})
     assert lines_of(report, "day") == ["Unique identifier/", "Day of the visit"]
     # Then other columns wrap, not the label.
     long = pd.DataFrame({"day": ["1"], "a": ["many words " * 30], "b": ["more " * 50]})
-    full = tr.Report(long).column_headings({"day": label, "a": "A", "b": "B"})
+    full = tr.Report(long).column_labels({"day": label, "a": "A", "b": "B"})
     assert lines_of(full, "day") == ["Unique identifier/", "Day of the visit"]
     assert sum(table_of(full).widths) == pytest.approx(9.0)
 
@@ -312,9 +312,9 @@ def test_numbers_stay_whole_where_the_labels_cannot():
     data = pd.DataFrame({f"t{i}": ["some words " * 9] for i in range(5)})
     data["n"] = ["199 (78.3)"]
     report = tr.Report(data)
-    report = report.column_headings({name: label for name in data} | {"n": "N"})
+    report = report.column_labels({name: label for name in data} | {"n": "N"})
     report = report.cells(columns="n", align="center")
-    report = report.column_headings(columns="n", n={"N": 254})
+    report = report.column_labels(columns="n", n={"N": 254})
     table = table_of(report)
     assert sum(table.widths) == pytest.approx(9.0)
     need = (em("199 (78.3)", "Courier New") * 9 / 1000 + 10.8) / 72
@@ -325,26 +325,26 @@ def test_numbers_stay_whole_where_the_labels_cannot():
 def test_a_long_label_takes_free_room():
     label = "First day on which the subject felt well again"
     data = pd.DataFrame({"day": ["2026-04-07"], "n": ["1"], "c": ["x"]})
-    report = tr.Report(data).column_headings({"day": label, "n": "N", "c": "C"})
+    report = tr.Report(data).column_labels({"day": label, "n": "N", "c": "C"})
     assert len(lines_of(report, "day")) == 2
     # With less room there are more lines, but no wrapped text.
     data["c"] = ["x" * 75]
-    less = table_of(tr.Report(data).column_headings({"day": label, "n": "N", "c": "C"}))
+    less = table_of(tr.Report(data).column_labels({"day": label, "n": "N", "c": "C"}))
     alone = table_of(tr.Report(data[["c"]])).widths[0]
     assert sum(less.widths) <= 9.0 and less.widths[2] >= alone - 1 / 72
     # Also if other text must wrap for it, it has no more than four.
     data["c"] = ["many words " * 30]
-    full = tr.Report(data).column_headings({"day": label, "n": "N", "c": "C"})
+    full = tr.Report(data).column_labels({"day": label, "n": "N", "c": "C"})
     assert len(lines_of(full, "day")) == 4
     # A short label does not make its column wider than the text.
-    short = tr.Report(data).column_headings({"day": "Day", "n": "N", "c": "C"})
+    short = tr.Report(data).column_labels({"day": "Day", "n": "N", "c": "C"})
     assert table_of(short).widths[0] < 1.1
 
 
 def test_the_line_of_the_numbers_never_breaks():
     data = pd.DataFrame({"a": ["x"], "n": ["1"]})
-    report = tr.Report(data).column_headings({"a": "", "n": "Drug"})
-    report = report.column_headings(columns="n", n={"Drug": 1234}, n_text="(N = {n})")
+    report = tr.Report(data).column_labels({"a": "", "n": "Drug"})
+    report = report.column_labels(columns="n", n={"Drug": 1234}, n_text="(N = {n})")
     assert lines_of(report, "n") == ["Drug", "(N = 1234)"]
 
 
@@ -510,9 +510,9 @@ def test_importing_loads_neither_reportlab_nor_a_data_library():
 @pytest.mark.parametrize(
     "wrong",
     [
-        lambda: small().column_headings({}),
-        lambda: small().column_headings({"a": 1}),
-        lambda: small().column_headings(["a"]),
+        lambda: small().column_labels({}),
+        lambda: small().column_labels({"a": 1}),
+        lambda: small().column_labels(["a"]),
         lambda: small().title(3),
         lambda: small().cells(rows=True, bold=True),
     ],
@@ -535,21 +535,21 @@ def test_a_letter_outside_the_width_table_gets_a_near_width(text, width):
 
 
 def test_a_name_above_the_number_of_subjects_stays_on_one_line_if_there_is_room():
-    report = small(low=["1 (1.0)"], high=["0"]).column_headings(
+    report = small(low=["1 (1.0)"], high=["0"]).column_labels(
         {"low": "Low Dose", "high": "High Dose"}, n={"Low Dose": 96, "High Dose": 72}
     )
     assert lines_of(report, "low") == ["Low Dose", "(N=96)"]
     assert lines_of(report, "high") == ["High Dose", "(N=72)"]
     names = {f"c{i}": f"Treatment number {i} of the trial" for i in range(9)}
     many = small(**{name: ["1"] for name in names})
-    many = many.column_headings(names, n=dict.fromkeys(names.values(), 5))
+    many = many.column_labels(names, n=dict.fromkeys(names.values(), 5))
     assert len(lines_of(many, "c0")) > 2  # no room: the names wrap as before
     assert sum(table_of(many).widths) <= 9.0 + 1e-6
 
 
 def test_the_level_of_an_interval_stays_beside_ci():
     label = "Mean ratio (90% CI)"
-    report = small(ratio=["1.07 (1.01, 1.14)"]).column_headings({"ratio": label})
+    report = small(ratio=["1.07 (1.01, 1.14)"]).column_labels({"ratio": label})
     found = [line.replace("\u00a0", " ") for line in lines_of(report, "ratio")]
     assert found == ["Mean ratio", "(90% CI)"]
 
@@ -563,5 +563,5 @@ def test_texts_change_a_note_or_take_it_away():
 
     assert notes(report.texts(new)) == ["Each injection counts once.", "Second."]
     assert notes(report.texts({"Second.": ""})) == ["Each subject counts once."]
-    with pytest.raises(tr.ReportError, match="no cell, heading or note"):
+    with pytest.raises(tr.ReportError, match="no cell, label or note"):
         table_of(report.texts({"Third.": "x"}))

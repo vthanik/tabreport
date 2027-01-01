@@ -107,20 +107,20 @@ def test_letters_have_room_below_them_in_word():
 BLUE = Border("solid", 0.5, "#0000FF")
 
 
-def headings(**more):
-    """Two headings side by side, each with a line below it."""
+def column_labels(**more):
+    """Two labels side by side, each with a line below it."""
     look = Look(align="center", pad_bottom=3, border_bottom=BLUE, **more)
     cells = [Cell((Piece(text),), look, 2) for text in ("Alone", "Together")]
     return Table(Page(), (1.0,) * 4, header=(Row(tuple(cells), "spanner"),))
 
 
-def test_the_lines_below_two_headings_do_not_touch():
+def test_the_lines_below_two_labels_do_not_touch():
     """The line of a cell runs into the next cell, that of a paragraph does not."""
-    text = rtf.render([headings()]).decode()
+    text = rtf.render([column_labels()]).decode()
     assert "\\clbrdrb\\brdrs" not in text
     assert text.count("\\brdrb\\brdrs\\brdrw10\\brsp60\\brdrcf1") == 2
     assert "\\clpadb0\\" in text
-    word = docx_parts(docx.render([headings()]))["word/document.xml"]
+    word = docx_parts(docx.render([column_labels()]))["word/document.xml"]
     line = 'w:val="single" w:sz="4" w:color="0000FF"'
     assert f'<w:pBdr><w:bottom w:space="3" {line}/></w:pBdr>' in word
     assert word.count("<w:pBdr>") == 2
@@ -128,7 +128,7 @@ def test_the_lines_below_two_headings_do_not_touch():
     assert '<w:bottom w:w="0" w:type="dxa"/>' in word
 
 
-def test_the_lines_below_headings_stand_at_one_height():
+def test_the_lines_below_labels_stand_at_one_height():
     look = Look(pad_bottom=3, border_bottom=BLUE)
     cells = [Cell((Piece(text),), look, 2) for text in ("One", "Two\nlines")]
     one = Table(Page(), (1.0,) * 4, header=(Row(tuple(cells), "spanner"),))
@@ -138,17 +138,17 @@ def test_the_lines_below_headings_stand_at_one_height():
 
 
 @pytest.mark.parametrize("more", [{"border_left": BLUE}, {"rotate": 90}])
-def test_a_line_below_a_heading_that_stays_with_the_cell(more):
+def test_a_line_below_a_label_that_stays_with_the_cell(more):
     """It meets a line between the columns, and turned text has no line below it."""
-    text = rtf.render([headings(**more)]).decode()
+    text = rtf.render([column_labels(**more)]).decode()
     assert "\\clbrdrb\\brdrs" in text
     assert "\\brdrb\\" not in text.replace("\\clbrdrb", "")
-    word = docx_parts(docx.render([headings(**more)]))["word/document.xml"]
+    word = docx_parts(docx.render([column_labels(**more)]))["word/document.xml"]
     assert "pBdr" not in word
     assert "tcBorders" in word
 
 
-def test_a_large_space_above_the_line_of_a_heading():
+def test_a_large_space_above_the_line_of_a_label():
     """Word knows no more than 31 pt between a text and its line."""
     look = Look(pad_bottom=40, border_bottom=BLUE)
     one = Table(Page(), (1.0,), header=(Row((Cell((Piece("x"),), look),), "spanner"),))

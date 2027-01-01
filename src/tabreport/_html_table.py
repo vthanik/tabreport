@@ -58,7 +58,7 @@ class HtmlRow:
     height: float
     cells: list[HtmlCell]
     inset: bool = False
-    """The line below a heading does not reach the edges of its cell."""
+    """The line below a label does not reach the edges of its cell."""
     grand: bool = False
     """A summary of all rows, which is in no group."""
 

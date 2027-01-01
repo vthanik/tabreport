@@ -3,7 +3,7 @@
 A demographics table has one block for each characteristic and one column for each arm.
 The numbers under the arm names are the subjects in the population.
 
-`sections="variable"` turns the column `variable` into headings and indents the rows
+`sections="variable"` turns the column `variable` into labels and indents the rows
 below them.
 """
 
@@ -16,8 +16,7 @@ report = (
     .title(
         "Table 14.1.5", "Demographic and Baseline Characteristics", "Safety Population"
     )
-    .row_labels("Parameter\n  Statistic")
-    .column_headings(
+    .column_labels(
         {
             "placebo": "Placebo",
             "drug_50": "Drug 50",
@@ -25,6 +24,7 @@ report = (
             "Total": "Total",
         },
         n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72, "Total": 254},
+        row_labels="Parameter\n  Statistic",
     )
     .add_footnote("Percentages are based on the number of subjects in each arm.")
 )

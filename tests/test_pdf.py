@@ -35,8 +35,7 @@ def long_report(rows=200, group=7):
     )
     return (
         tr.Report(data, row_labels="x", sections="g")
-        .row_labels("Label")
-        .column_headings({"n": "Value"})
+        .column_labels({"n": "Value"}, row_labels="Label")
         .title("Long table", "Second line")
         .add_footnote("The note.")
     )
@@ -71,7 +70,7 @@ def test_lines_of_the_table_are_as_wide_as_the_columns(made):
         assert line["x1"] - line["x0"] == pytest.approx(edges[-1] / 20, abs=0.01)
 
 
-def test_no_row_is_lost_and_no_heading_stands_alone(made):
+def test_no_row_is_lost_and_no_label_stands_alone(made):
     pages = pdf_lines(made(long_report(), "pdf"))
     assert len(pages) > 3
     seen = []

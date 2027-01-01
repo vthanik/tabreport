@@ -13,7 +13,7 @@
 import tabreport as tr
 
 demo = tr.data.demographics().head(5)
-report = tr.Report(demo, row_labels="stat_label").column_headings(
+report = tr.Report(demo, row_labels="stat_label").column_labels(
     {"placebo": "Placebo", "drug_50": "Drug 50"}
 )
 

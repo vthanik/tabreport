@@ -27,7 +27,7 @@ Part = Literal[
     "page_footer",
 ]
 Path = tuple[str, ...]
-"""The texts of a heading and of those above it, from the top."""
+"""The texts of a label and of those above it, from the top."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,7 +41,7 @@ class Style:
     cells: Mapping[str, Mask] | None = None
     part: Part = "body"
     paths: tuple[Path, ...] = ()
-    """The headings over several columns that are meant."""
+    """The labels over several columns that are meant."""
 
     def hits(self, column: str) -> Mask | bool:
         if self.cells is not None:
@@ -64,12 +64,12 @@ class Note:
 
 @dataclass(frozen=True, slots=True)
 class Spanner:
-    """A heading over columns, or over other headings."""
+    """A label over columns, or over other labels."""
 
     path: Path
     parts: tuple[str | Spanner, ...]
     n: tuple[str, ...] = ()
-    """The line with the number of subjects, for each page, or the whole heading."""
+    """The line with the number of subjects, for each page, or the whole label."""
 
     @property
     def label(self) -> str:
@@ -89,7 +89,7 @@ class Leaf:
 
     rows: tuple[int, ...]
     label: str = ""
-    """The line above the column headings, such as ``Sex: F``."""
+    """The line above the column labels, such as ``Sex: F``."""
     values: Mapping[str, str] = field(default_factory=dict)
     """The values of the page columns, for ``{SEX}`` in a title or a file name."""
     whole: str = ""
@@ -101,7 +101,7 @@ class Settings:
     """Everything that the layout must know."""
 
     columns: tuple[tuple[str, str], ...] = ()
-    """The columns that are printed, from left to right, with their headings."""
+    """The columns that are printed, from left to right, with their labels."""
     texts: Mapping[str, list[str]] = field(default_factory=dict)
     """The printed text of every row, for each column that is printed or a section."""
     kinds: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
@@ -109,11 +109,11 @@ class Settings:
     sides: Mapping[str, str] = field(default_factory=dict)
     """How each column stands if the user says nothing."""
     n: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
-    """The line with the number of subjects of a column, for each page. If the heading
-    has ``{n}`` itself, the whole heading."""
+    """The line with the number of subjects of a column, for each page. If the label
+    has ``{n}`` itself, the whole label."""
     spanners: tuple[Spanner, ...] = ()
     headed: bool = True
-    """Are the headings printed?"""
+    """Are the labels printed?"""
     leaves: tuple[Leaf, ...] = (Leaf(()),)
     indent: tuple[int, ...] | None = None
     groups: tuple[str, ...] = ()
@@ -165,12 +165,12 @@ class Settings:
     empty_place: Literal["top", "middle"] = "top"
     """Where it stands on such a page of a file."""
     empty_headed: bool = True
-    """Does such a page have the column headings?"""
+    """Does such a page have the column labels?"""
     numbers: Literal["decimal", "bracket"] = "decimal"
     """What stands below each other in columns of numbers if the user says nothing."""
 
     @property
-    def headings(self) -> tuple[str, ...]:
+    def in_rows(self) -> tuple[str, ...]:
         """The sections whose values are printed as rows above their rows."""
         hidden = self.in_column | self.unseen
         return tuple(name for name in self.groups if name not in hidden)

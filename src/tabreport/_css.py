@@ -314,7 +314,7 @@ def look(css: Css, parent: Style, lose: Lose) -> Style:
         variables = {**variables, **own}
     css = {name: _known(value, variables) for name, value in css.items()}
     out: dict[str, Any] = {"variables": variables}
-    # A heading cell is bold until something says otherwise.
+    # A label cell is bold until something says otherwise.
     if css.get("font-weight") == "initial":
         css["font-weight"] = "normal"
     css = {n: v for n, v in css.items() if v.lower() not in _NOTHING}

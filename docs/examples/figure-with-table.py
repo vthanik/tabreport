@@ -27,8 +27,11 @@ axes.legend(frameon=False)
 figure = tr.Report(plot).add_footnote("Symbols: means at each visit.")
 table = (
     tr.Report(data, row_labels="stat_label", sections="visit")
-    .row_labels("Visit\n  Statistic")
-    .column_headings(arms, n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72})
+    .column_labels(
+        arms,
+        n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72},
+        row_labels="Visit\n  Statistic",
+    )
     .add_footnote({"n": "number of subjects with a value", "SD": "standard deviation"})
 )
 

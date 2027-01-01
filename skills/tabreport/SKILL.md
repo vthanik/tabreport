@@ -3,7 +3,7 @@ name: tabreport
 description: >
   Lay out finished tables and figures on real pages in Python with tabreport, and save them as PDF, Word
   (docx), RTF, Excel (xlsx), HTML or Markdown. Use it for tables, listings and figures of a clinical study report or a
-  journal article: titles, footnotes with marks, page headers with page numbers, headings that repeat on the next
+  journal article: titles, footnotes with marks, page headers with page numbers, labels that repeat on the next
   page, wide tables over several pages, several outputs in one file. Input is a pandas, Polars or PyArrow
   data frame, a great_tables table, a tabsummary table or a plot. Also use it when existing code imports
   tabreport. It does not calculate: for counts, means and tests use the tabsummary skill first.
@@ -46,7 +46,7 @@ demo = tr.data.demographics()  # an example data frame of the package
 report = (
     tr.Report(demo, row_labels="stat_label", sections="variable")
     .title("Table 14.1.1", "Demographics", "Safety population")
-    .column_headings(
+    .column_labels(
         {
             "placebo": "Placebo",
             "Active drug": {"drug_50": "Drug 50", "drug_100": "Drug 100"},
@@ -60,9 +60,9 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demogr
 ```
 
 - **`tr.Report()` says what the columns are for**: `row_labels=` names the rows, `indent=` holds 0, 1, 2 for the indent,
-  `sections=` stand as headings above their rows, `pages=` start a new page for each value.
-- **The first dictionary of `.column_headings()` chooses, orders and names** the other columns. A column that is not
-  named is left out. A dictionary inside is a heading over several columns. `\n` starts a new line.
+  `sections=` stand as labels above their rows, `pages=` start a new page for each value.
+- **The first dictionary of `.column_labels()` chooses, orders and names** the other columns. A column that is not
+  named is left out. A dictionary inside is a label over several columns. `\n` starts a new line.
 - **Every step gives a new report.** `report.title("...")` alone changes nothing: write
   `report = report.title("...")`.
 - The ending of the file name decides the format.
@@ -75,22 +75,22 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demogr
 | A footnote | `.add_footnote("Text.")` |
 | A footnote with a mark at a cell | `.add_footnote("Text.", rows="Mean (SD)", columns="Placebo")` |
 | Abbreviations in one line | `.add_footnote({"SD": "standard deviation"})` |
-| N below the headings | `n={"Placebo": 86}` in `.column_headings()`, or `n=safety`, the subject data of `tabsummary` |
+| N below the column labels | `n={"Placebo": 86}` in `.column_labels()`, or `n=safety`, the subject data of `tabsummary` |
 | N for each page | `n={("F", "Placebo"): 53}`, the value of the page first |
 | Other words around N, or none | `n_text="N = {n}"`, `n=False`; with `columns=` for some columns, in `tr.Theme()` for all tables |
-| The same for N inside the table, "Women (N=53)" | it follows the headings; only there: `.section_headings(n_text="{n}")`, `.section_headings(n=False)` |
-| N behind the name, on one line | `{"placebo": "Placebo (N={n})"}` in `.column_headings()` |
-| A heading above the row labels | `.row_labels("Statistic")` |
-| Names of the sections in a column of their own | `.section_headings("column")` |
+| The same for N inside the table, "Women (N=53)" | it follows the column labels; only there: `.section_labels(n_text="{n}")`, `.section_labels(n=False)` |
+| N behind the name, on one line | `{"placebo": "Placebo (N={n})"}` in `.column_labels()` |
+| A label above the row labels | `.column_labels(row_labels="Statistic")` |
+| Names of the sections in a column of their own | `.section_labels(own_column=True)` |
 | Bold, colour or other text in some cells | `.cells(rows={"row_type": "soc"}, bold=True)`, `.cells(when="missing", text="NE")` |
 | Colour by the number in the cell | `.cells(columns=["week_8"], when=">=160", color="firebrick")` |
 | Decimals | `.precision(".2f", columns="mean")`, `.precision(".1f", rows={"PARAMCD": "K"})` |
 | A decimal comma, 1,5 | `.texts(decimal_mark=",")`, for numbers and tables of `tabsummary`, not for finished text |
 | Hide a row or a column | `.cells(rows="Other", visible=False)` |
-| A line | `.borders("below headings", linewidth=1)`, `.borders("above", rows="Total")` |
+| A line | `.borders("below column labels", linewidth=1)`, `.borders("above", rows="Total")` |
 | No empty lines, or other ones | `.blank_lines(visible=False)`, `.blank_lines(after="PARAM")` |
 | Other words than the package prints | `.texts({"(continued)": "(cont.)"})` |
-| Words on a page without data, also in the middle of the page | `.no_data("No subject had an event.", valign="middle")`, `column_headings=False` leaves out the headings |
+| Words on a page without data, also in the middle of the page | `.no_data("No subject had an event.", valign="middle")`, `column_labels=False` leaves out the column labels |
 | Paper, margins, size of the text, width | `.page(orientation="portrait", fontsize=8, width="100%")` |
 | Lines at the edge of the paper | `.page_header(left=, center=, right=)`, `.page_footer(...)` |
 | Page breaks | `.page_breaks(keep_together=True)`, see `references/pages.md` |
@@ -109,7 +109,7 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demogr
 or not: `{"SEX": "F"}`, `{"SEX": ["F", "U"]}`, `{"day": ">=2"}`, `{"race": None}` for missing. Not a function and not a
 comparison that was calculated before.
 
-`columns=` takes the name of a column or its printed heading, or a list of them. `when=` looks at the number in each
+`columns=` takes the name of a column or its printed label, or a list of them. `when=` looks at the number in each
 cell itself.
 
 ## Common mistakes

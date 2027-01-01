@@ -21,13 +21,13 @@ data = pd.DataFrame(
 report = (
     tr.Report(data, row_labels="model")
     .title("Table 14.2.3", "Treatment Difference by Model", "Full Analysis Set")
-    .row_labels("Model")
-    .column_headings(
+    .column_labels(
         {
             "estimate": "Estimate",
             "95% CI": {"lower_ci": "Lower", "upper_ci": "Upper"},
             "p_value": "p-value",
-        }
+        },
+        row_labels="Model",
     )
     .precision(".2f")
     .precision(lambda p: "<0.001" if p < 0.001 else f"{p:.3f}", columns="p_value")

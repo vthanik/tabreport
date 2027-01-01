@@ -38,7 +38,7 @@ def looks(report, name):
     return [[getattr(c.look, name) for c in row.cells] for row in table_of(report).body]
 
 
-def headings(report):
+def column_labels(report):
     """The texts above the columns, from the top."""
     return [
         [cell.plain for cell in row.cells]
@@ -48,7 +48,7 @@ def headings(report):
 
 
 def labels(report):
-    """The line above the headings of each page, such as "Sex: F"."""
+    """The line above the labels of each page, such as "Sex: F"."""
     return [
         row.cells[0].plain
         for table in pages(report)

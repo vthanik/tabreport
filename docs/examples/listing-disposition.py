@@ -1,7 +1,7 @@
 """Listing of disposition
 
 One line for each subject: the dates of the treatment and the end of the study, each below
-a heading of its own. The records are some of a public pilot study.
+a label of its own. The records are some of a public pilot study.
 """
 
 import pandas as pd
@@ -30,7 +30,7 @@ data = pd.DataFrame(
 report = (
     tr.Report(data)
     .title("Listing 16.2.1.1", "Disposition of Subjects", "Randomised Population")
-    .column_headings(
+    .column_labels(
         {
             "subject": "Subject",
             "arm": "Treatment",

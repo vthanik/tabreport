@@ -18,7 +18,7 @@ import tabreport as tr
 report = (
     tr.Report(tr.data.demographics(), row_labels="stat_label", sections="variable")
     .title("Demographics")
-    .column_headings({"placebo": "Placebo", "Total": "All"})
+    .column_labels({"placebo": "Placebo", "Total": "All"})
 )
 report.save("demo.docx", "demo.rtf", Path("demo.pdf"), "demo.xlsx")
 ```

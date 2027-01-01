@@ -1,4 +1,4 @@
-"""The headings a row stands under, and how they are printed on the next page."""
+"""The labels a row stands under, and how they are printed on the next page."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from ._text import pieces
 
 
 def words(says: Settings) -> Text:
-    """What stands after a heading that is printed again."""
+    """What stands after a label that is printed again."""
     return pieces(says.continued, "texts()") if says.continued else ()
 
 
@@ -22,7 +22,7 @@ def parents(
     """For each row, the rows above it that it belongs to, from the outside in.
 
     These are the nearest rows above with a smaller indent. ``starts`` are the rows
-    that belong to nothing above them. A row without a depth is never a heading.
+    that belong to nothing above them. A row without a depth is never a label.
     """
     out: list[tuple[int, ...]] = []
     open_: list[tuple[float, int]] = []
@@ -43,10 +43,10 @@ def blanks(text: str) -> int:
 
 
 def continued(row: Row, more: Text, at: int = 0) -> Row:
-    """A heading as it is printed again: with ``more``, and without its numbers.
+    """A label as it is printed again: with ``more``, and without its numbers.
 
     The text may run over the columns of the numbers, unless one looks different.
-    ``at`` is the cell of the heading. Names of sections can stand before it.
+    ``at`` is the cell of the label. Names of sections can stand before it.
     """
     before, first, others = row.cells[:at], row.cells[at], [*row.cells[at + 1 :]]
     text = joined((*first.text, Piece(" "), *more)) if more else first.text

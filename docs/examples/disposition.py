@@ -27,13 +27,13 @@ data = pd.DataFrame(
 report = (
     tr.Report(data, row_labels="row", indent="level")
     .title("Table 14.1.2", "Subject Disposition", "All Randomised Subjects")
-    .row_labels("Status\n  Reason")
-    .column_headings(
+    .column_labels(
         {
             "placebo": "Placebo\nn (%)",
             "drug_50": "Drug 50\nn (%)",
             "drug_100": "Drug 100\nn (%)",
-        }
+        },
+        row_labels="Status\n  Reason",
     )
 )
 

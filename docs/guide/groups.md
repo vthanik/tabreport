@@ -5,14 +5,14 @@ the blocks:
 
 | You write | What you see |
 |---|---|
-| `sections="visit"` | A heading above the rows of each visit |
-| `sections="visit"` and `.section_headings("column")` | The visit stands in a column of its own, printed once |
+| `sections="visit"` | A label above the rows of each visit |
+| `sections="visit"` and `.section_labels(own_column=True)` | The visit stands in a column of its own, printed once |
 | `indent="level"` | The names are rows of the table, and the rows below them are indented |
 
 The rows must already be in order: tabreport does not sort. Only if the rows of a section stand in several places, they
 are printed together where the section begins, in the order that they have in the data.
 
-## A heading above each block
+## A label above each block
 
 `sections=` names the column that holds the blocks.
 
@@ -22,35 +22,35 @@ import tabreport as tr
 demo = tr.data.demographics()
 arms = {"placebo": "Placebo", "drug_50": "Drug 50"}
 
-tr.Report(demo, row_labels="stat_label", sections="variable").column_headings(arms)
+tr.Report(demo, row_labels="stat_label", sections="variable").column_labels(arms)
 ```
 
-The rows below a heading are indented, and there is
+The rows below such a label are indented, and there is
 [an empty line](#empty-lines) between two sections. With two columns, the first one is the outer section:
 
 ```python
 vitals = tr.data.vital_signs().query("visit in ['Baseline', 'Week 8']").head(8)
 
 report = tr.Report(vitals, row_labels="stat_label", sections=["param", "visit"])
-report.column_headings(arms)
+report.column_labels(arms)
 ```
 
 ## Each name printed once
 
-`.section_headings("column")` puts the names in columns. Here only the visit has a column, and the test keeps its
-heading:
+`.section_labels(own_column=True)` puts the names in columns. Here only the visit has a column, and the test keeps its
+label:
 
 ```python
-report.section_headings({"param": "row", "visit": "column"}).row_labels(
-    "Statistic"
-).column_headings({"visit": "Visit", **arms})
+report.section_labels(own_column=["visit"]).column_labels(
+    {"visit": "Visit", **arms}, row_labels="Statistic"
+)
 ```
 
 If a page of a PDF ends inside a section, the next page starts with the names again.
 
 Names in rows are the default, because a long name has the whole line there and the table is narrower. Columns are better
 for listings, and for two or more sections with short names, such as "Dose 1" and "Dose 2". If all tables of a study need
-columns, write it once in a [theme](house-style.md): `tr.Theme().section_headings("column")`.
+columns, write it once in a [theme](house-style.md): `tr.Theme().section_labels(own_column=True)`.
 
 ## A listing
 
@@ -70,8 +70,8 @@ events = pd.DataFrame(
 
 (
     tr.Report(events, sections="subject")
-    .section_headings("column")
-    .column_headings(
+    .section_labels(own_column=True)
+    .column_labels(
         {"subject": "Subject", "term": "Term", "start": "Start", "end": "End"}
     )
     .cells(columns="end", when="missing", text="Ongoing")
@@ -81,7 +81,7 @@ events = pd.DataFrame(
 To print the subject in every row, for somebody who sorts or filters the table in Excel, leave out `sections=`:
 
 ```python
-tr.Report(events).column_headings({"subject": "Subject", "term": "Term"})
+tr.Report(events).column_labels({"subject": "Subject", "term": "Term"})
 ```
 
 ## Levels in one column
@@ -94,8 +94,7 @@ ae = tr.data.adverse_events().head(9)
 
 (
     tr.Report(ae, row_labels="term", indent="indent_level")
-    .row_labels("Class\n  Term")
-    .column_headings(arms)
+    .column_labels(arms, row_labels="Class\n  Term")
     .cells(rows={"indent_level": 0}, bold=True)
 )
 ```
@@ -122,8 +121,8 @@ two = (
 
 (
     tr.Report(two, row_labels="stat_label", sections=["param", "visit"])
-    .section_headings("column")
-    .column_headings({"param": "Parameter", "visit": "Visit", **arms})
+    .section_labels(own_column=True)
+    .column_labels({"param": "Parameter", "visit": "Visit", **arms})
     .blank_lines(after="param")
 )
 ```
@@ -145,7 +144,7 @@ bp = tr.data.blood_pressure_by_sex().query("visit == 'Baseline' and paramcd == '
 (
     tr.Report(bp, row_labels="stat_label", pages="sex")
     .title("Diastolic blood pressure at baseline")
-    .column_headings({"sex": "Sex", **arms})
+    .column_labels({"sex": "Sex", **arms})
     .texts({"F": "Female", "M": "Male"})
 )
 ```

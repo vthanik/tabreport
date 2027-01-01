@@ -33,14 +33,14 @@ report = (
         "Alanine Aminotransferase (U/L): Value and Change from Baseline",
         "Safety Population",
     )
-    .row_labels("Visit\n  Statistic")
-    .column_headings(
+    .column_labels(
         {
             "Placebo": {"placebo_value": "Value", "placebo_change": "Change"},
             "Drug 50": {"drug_50_value": "Value", "drug_50_change": "Change"},
             "Drug 100": {"drug_100_value": "Value", "drug_100_change": "Change"},
         },
         n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72},
+        row_labels="Visit\n  Statistic",
     )
 )
 

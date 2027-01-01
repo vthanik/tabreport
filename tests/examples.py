@@ -4,7 +4,7 @@ Each file in docs/examples/ runs by itself. tools/make_examples.R stores R's fil
 for the same tables in tests/examples/. There is none for the timetable, which is made
 with great_tables, for tables that R splits over pages in another way, for the listings
 that the R package has no article for, for the two with figures, which
-tests/test_figure.py compares, and for the two studies side by side, whose headings
+tests/test_figure.py compares, and for the two studies side by side, whose labels
 R writes in another way. R has no page with several parts.
 """
 

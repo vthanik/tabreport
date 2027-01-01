@@ -1,4 +1,4 @@
-"""The column headings: headings over columns, and the labels under them."""
+"""The column labels: labels over columns, and the labels under them."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ BASE = Look(bold=True, align="center", valign="bottom", pad_top=3.0, pad_bottom=
 
 
 @dataclass(frozen=True, slots=True)
-class Heading:
+class Label:
     """One cell above the labels. Without a text it is only room."""
 
     text: Text
@@ -35,13 +35,13 @@ def every(spanners: Sequence[str | Spanner]) -> Iterator[Spanner]:
 
 
 def side_by_side(spanners: Sequence[Spanner], shown: Sequence[str]) -> None:
-    """Stop at a heading with a column of another one between its columns."""
+    """Stop at a label with a column of another one between its columns."""
     for spanner in every(spanners):
         at = sorted(shown.index(name) for name in spanner.columns() if name in shown)
         if at and at[-1] - at[0] >= len(at):
             between = [shown[i] for i in range(at[0], at[-1]) if i not in at]
             raise InputError(
-                f"column_headings(): the columns under {spanner.label!r} do not stand "
+                f"column_labels(): the columns under {spanner.label!r} do not stand "
                 f"side by side. {between[0]!r} is between them. Name the columns in "
                 "one call, in the order in which they are printed."
             )
@@ -50,13 +50,13 @@ def side_by_side(spanners: Sequence[Spanner], shown: Sequence[str]) -> None:
 def levels(
     says: Settings, names: Sequence[str]
 ) -> list[list[tuple[Spanner | None, tuple[str, ...]]]]:
-    """Rows of headings from the top, each with the columns under it."""
+    """Rows of labels from the top, each with the columns under it."""
     out = []
     level = list(says.spanners)
     above: dict[str, Spanner] = {}
     while level:
         over = {name: spanner for spanner in level for name in spanner.columns()}
-        # Columns without a heading are one empty cell if they have the same parent.
+        # Columns without a label are one empty cell if they have the same parent.
         keys = [(n, over.get(n), None if n in over else above.get(n)) for n in names]
         cells = [
             (spanner, tuple(name for name, *_ in some))
@@ -69,9 +69,9 @@ def levels(
     return out
 
 
-def headings(
+def column_labels(
     says: Settings, names: Sequence[str], marks: Marks, at: int
-) -> list[list[Heading]]:
+) -> list[list[Label]]:
     """``at``: the page, which can have numbers of subjects of its own."""
     out = []
     for level in levels(says, names):
@@ -80,9 +80,9 @@ def headings(
             text: Text = ()
             if spanner:
                 label = with_n(spanner.label, spanner.n[at] if spanner.n else "")
-                text = pieces(label, "column_headings()")
+                text = pieces(label, "column_labels()")
                 text = marks.add(text, "spanner", *spanner.path)
-            cells.append(Heading(text, columns, _look(says, spanner), spanner))
+            cells.append(Label(text, columns, _look(says, spanner), spanner))
         out.append(cells)
     return out
 
@@ -103,12 +103,12 @@ _AROUND = re.compile(
 
 
 def holds_n(label: str) -> bool:
-    """Does the heading say itself where N stands? ``{{n}}`` prints ``{n}``."""
+    """Does the label say itself where N stands? ``{{n}}`` prints ``{n}``."""
     return _INSIDE.search(label) is not None
 
 
 def filled(label: str, n: str) -> str:
-    """The heading with its number."""
+    """The label with its number."""
     new = _WITH_NAME.sub(
         lambda found: found[0].replace(" ", "\u00a0").replace("{n}", n), label
     )
@@ -116,14 +116,14 @@ def filled(label: str, n: str) -> str:
 
 
 def without_n(label: str) -> str:
-    """The name in a heading: "Placebo" of ``Placebo (N={n})``."""
+    """The name in a label: "Placebo" of ``Placebo (N={n})``."""
     return like(label, _AROUND.sub("", label).strip()) if holds_n(label) else label
 
 
 def with_n(label: str, n: str) -> str:
-    """A heading with the line of the number of subjects below it.
+    """A label with the line of the number of subjects below it.
 
-    If the number stands in the heading itself, ``n`` is the whole heading.
+    If the number stands in the label itself, ``n`` is the whole label.
     """
     if holds_n(label):
         return n or without_n(label)
@@ -150,7 +150,7 @@ def label_look(says: Settings, name: str, side: str) -> Look:
 
 
 def rows(
-    above: Sequence[Sequence[Heading]],
+    above: Sequence[Sequence[Label]],
     labels: Sequence[tuple[Text, Look]],
     lines: Mapping[str, Border],
 ) -> tuple[Row, ...]:

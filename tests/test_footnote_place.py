@@ -20,7 +20,7 @@ def table(rows=5):
     data["value"] = range(100, 100 + rows)
     return (
         tr.Report(data)
-        .column_headings({"id": "Subject", "value": "ALT"})
+        .column_labels({"id": "Subject", "value": "ALT"})
         .title("T")
         .add_footnote("Source: ADLB.")
         .add_footnote("Unit: U/L.", columns="value")

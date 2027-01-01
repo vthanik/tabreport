@@ -1,6 +1,6 @@
 """Listing of laboratory values with the normal range
 
-Each test has pages of its own. A heading stands over the two limits of the normal range,
+Each test has pages of its own. A label stands over the two limits of the normal range,
 and a flag says if a value is outside of it. The values are text, so that 4.0 keeps
 its zero. The records are some of a public pilot study.
 """
@@ -57,8 +57,8 @@ data.loc[numbers["value"] > numbers["high"], "flag"] = "High"
 report = (
     tr.Report(data, sections=["subject", "arm"], pages="test")
     .title("Listing 16.2.8.1", "Laboratory Values", "Safety Population")
-    .section_headings("column")
-    .column_headings(
+    .section_labels(own_column=True)
+    .column_labels(
         {
             "test": "",
             "subject": "Subject",

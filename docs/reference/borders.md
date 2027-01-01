@@ -13,12 +13,12 @@
 import tabreport as tr
 
 demo = tr.data.demographics().head(5)
-report = tr.Report(demo, row_labels="stat_label").column_headings(
+report = tr.Report(demo, row_labels="stat_label").column_labels(
     {"placebo": "Placebo", "drug_50": "Drug 50"}
 )
 
-report.borders("above headings", "below table", linewidth=1.5).borders(
-    "below headings", linestyle="double"
+report.borders("above column labels", "below table", linewidth=1.5).borders(
+    "below column labels", linestyle="double"
 )
 ```
 

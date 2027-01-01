@@ -39,8 +39,8 @@ def rows(table):
 
 def test_everything_that_has_a_place_is_there():
     one = report(sections="soc").title("Table 1", "Events").add_footnote("Safety.")
-    one = one.row_labels("Preferred term")
-    one = one.column_headings({"Study drug": {"p": "Placebo", "d": "Drug"}})
+    one = one.column_labels(row_labels="Preferred term")
+    one = one.column_labels({"Study drug": {"p": "Placebo", "d": "Drug"}})
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         table = one.to_gt()
@@ -60,7 +60,7 @@ def test_everything_that_has_a_place_is_there():
 
 def test_looks_indents_and_numbers_of_subjects():
     one = report(indent="level").cells(rows="Any", columns="p", background="#FFEE00")
-    one = one.column_headings({"p": "Placebo", "d": "Drug"}, n={"p": 86, "d": 96})
+    one = one.column_labels({"p": "Placebo", "d": "Drug"}, n={"p": 86, "d": 96})
     table = one.to_gt()
     assert rows(table)[0] == ["", "Placebo (N=86)", "Drug (N=96)"]
     cells = [n for n in read(table.as_raw_html()).walk() if n.tag in ("td", "th")]
@@ -71,7 +71,7 @@ def test_looks_indents_and_numbers_of_subjects():
 
 
 def test_pages_become_groups():
-    one = report(pages="sex").column_headings({"sex": "Sex", "p": "P", "d": "D"})
+    one = report(pages="sex").column_labels({"sex": "Sex", "p": "P", "d": "D"})
     assert rows(one.to_gt()) == [
         ["", "P", "D"],
         ["Sex: F"],
@@ -101,7 +101,7 @@ def test_a_warning_says_what_is_lost(change, lost):
 
 def test_numbers_that_differ_between_the_pages_are_lost():
     n = {("F", "p"): 53, ("F", "d"): 55, ("M", "p"): 33, ("M", "d"): 41}
-    one = report(pages="sex").column_headings({"p": "Placebo", "d": "Drug"}, n=n)
+    one = report(pages="sex").column_labels({"p": "Placebo", "d": "Drug"}, n=n)
     with pytest.warns(tr.ReportWarning, match="numbers of subjects"):
         table = one.to_gt()
     assert rows(table)[0] == ["", "Placebo", "Drug"]
@@ -132,8 +132,8 @@ def test_only_one_table_of_a_data_frame(plot):
             one.to_gt()
 
 
-def test_latex_keeps_the_indent_and_the_lines_of_a_heading():
-    one = report(indent="level").column_headings({"p": "Placebo\n(N=53)", "d": "Drug"})
+def test_latex_keeps_the_indent_and_the_lines_of_a_label():
+    one = report(indent="level").column_labels({"p": "Placebo\n(N=53)", "d": "Drug"})
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         text = one.to_gt().as_latex()

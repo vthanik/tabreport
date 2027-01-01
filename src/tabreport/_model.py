@@ -126,7 +126,7 @@ class Cell:
 class Row:
     """One row. ``keep``: it stays on the page of the next row.
 
-    In the header, ``"spanner"`` is a row of headings over several columns and
+    In the header, ``"spanner"`` is a row of labels over several columns and
     ``"section"`` the line that names a section. ``"title"`` is a title that is part
     of the table, as ``great_tables`` has it. A ``"figure"`` is a row with one cell
     that holds a plot, and is all that stands in the body. ``"nothing"`` is the one row
@@ -140,7 +140,7 @@ class Row:
     """Least height in points. None is one line of the font of the page. A figure has
     this height exactly."""
     under: tuple[Row, ...] = field(default=(), repr=False, compare=False)
-    """The headings to print again if this row starts a page."""
+    """The labels to print again if this row starts a page."""
     first: Row | None = field(default=None, repr=False, compare=False)
     """The same row with the names of its groups, if it needs them to start a page."""
 

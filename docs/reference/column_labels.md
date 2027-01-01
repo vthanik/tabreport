@@ -2,8 +2,8 @@
 
 ## See also
 
-- [`Report.row_labels`](row_labels.md) sets the heading above the row labels.
-- [Headings and numbers of subjects](../guide/headings.md) in the guide.
+- [`Report.row_labels`](row_labels.md) sets the look and the width of the row labels.
+- [Column labels and numbers of subjects](../guide/labels.md) in the guide.
 
 ## Examples
 
@@ -13,39 +13,47 @@
 import tabreport as tr
 
 demo = tr.data.demographics().head(5)
-report = tr.Report(demo, row_labels="stat_label").column_headings(
+report = tr.Report(demo, row_labels="stat_label").column_labels(
     {"drug_50": "Drug 50", "placebo": "Placebo"}
 )
 report
 ```
 
-A later call changes only the headings that it names:
+A later call changes only the labels that it names:
 
 ```python
-report.column_headings({"placebo": "Placebo\n(all sites)"})
+report.column_labels({"placebo": "Placebo\n(all sites)"})
 ```
 
-### Put a heading over several columns
+### Put a label over several columns
 
 ```python
-report = tr.Report(demo, row_labels="stat_label").column_headings(
+report = tr.Report(demo, row_labels="stat_label").column_labels(
     {"placebo": "Placebo", "Active drug": {"drug_50": "50 mg", "drug_100": "100 mg"}}
 )
 report
 ```
 
-### `n=`: print the numbers of subjects
+### `row_labels=`: the text above the row labels
 
-`n=` takes the numbers by the printed heading. Without `n_text=` they look like "(N=86)":
+It stands above a column too, so it is a column label. Alone, it changes nothing else:
 
 ```python
-report.column_headings(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})
+report.column_labels(row_labels="Characteristic")
 ```
 
-A heading over several columns can have the number:
+### `n=`: print the numbers of subjects
+
+`n=` takes the numbers by the printed label. Without `n_text=` they look like "(N=86)":
 
 ```python
-report.column_headings(n={"Placebo": 86, "Active drug": 168})
+report.column_labels(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})
+```
+
+A label over several columns can have the number:
+
+```python
+report.column_labels(n={"Placebo": 86, "Active drug": 168})
 ```
 
 ### `n_text=`: write N in another way
@@ -66,56 +74,56 @@ report.column_headings(n={"Placebo": 86, "Active drug": 168})
 The examples below start from this table:
 
 ```python
-counted = report.column_headings(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})
+counted = report.column_labels(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})
 counted
 ```
 
 N = 86, without brackets:
 
 ```python
-counted.column_headings(n_text="N = {n}")
+counted.column_labels(n_text="N = {n}")
 ```
 
 n=86, with a small letter:
 
 ```python
-counted.column_headings(n_text="n={n}")
+counted.column_labels(n_text="n={n}")
 ```
 
 86 subjects, in words:
 
 ```python
-counted.column_headings(n_text="{n} subjects")
+counted.column_labels(n_text="{n} subjects")
 ```
 
 N in italics, as many journals want it:
 
 ```python
-counted.column_headings(n_text=tr.markdown("*N* = {n}"))
+counted.column_labels(n_text=tr.markdown("*N* = {n}"))
 ```
 
 With `columns=`, the text is only for the columns that you name:
 
 ```python
-counted.column_headings(columns="Placebo", n_text="all {n}")
+counted.column_labels(columns="Placebo", n_text="all {n}")
 ```
 
-To print the name and the number on one line, write `{n}` in the heading itself. This column then has no other line with N:
+To print the name and the number on one line, write `{n}` in the label itself. This column then has no other line with N:
 
 ```python
-counted.column_headings({"placebo": "Placebo (N={n})"})
+counted.column_labels({"placebo": "Placebo (N={n})"})
 ```
 
 `n=False` prints no number. With `columns=` it is only for the columns that you name:
 
 ```python
-counted.column_headings(n=False)
+counted.column_labels(n=False)
 ```
 
 For the same text in all your tables, write it once in a [theme](own_theme.md):
 
 ```python
-ours = tr.Theme().column_headings(n_text="N = {n}")
+ours = tr.Theme().column_labels(n_text="N = {n}")
 counted.theme(ours)
 ```
 
@@ -136,7 +144,7 @@ adsl = pd.DataFrame(
 )
 table = ts.subject_data(adsl, id="id", by="arm").table().add_count("sex")
 
-no_numbers = tr.Theme().column_headings(n=False)
+no_numbers = tr.Theme().column_labels(n=False)
 print(table.theme(no_numbers))
 ```
 
@@ -151,7 +159,7 @@ M    1 (33.3)  1 (50.0)
 ```
 
 The numbers inside the table, such as "Women (N=53)", take the same text. `n=False` does not remove them, because they are
-the 100% of the rows below them. [`.section_headings()`](section_headings.md) changes or removes only these numbers.
+the 100% of the rows below them. [`.section_labels()`](section_labels.md) changes or removes only these numbers.
 
 ### Print other numbers on each page
 
@@ -160,7 +168,7 @@ With `pages=`, write the value of the page first, here for women and for men:
 ```python
 pressure = tr.data.blood_pressure_by_sex().query("paramcd == 'SYSBP'").groupby("sex").head(4)
 
-tr.Report(pressure, row_labels="stat_label", pages="sex").column_headings(
+tr.Report(pressure, row_labels="stat_label", pages="sex").column_labels(
     {"sex": "Sex", "placebo": "Placebo", "drug_50": "Drug 50"},
     n={
         ("F", "Placebo"): 53,
@@ -172,53 +180,53 @@ tr.Report(pressure, row_labels="stat_label", pages="sex").column_headings(
 ```
 
 `("all", "Placebo"): 86` prints the same number on every page. All ways to give the numbers, also counted from your
-subject data, are in [Headings and numbers of subjects](../guide/headings.md#all-the-ways).
+subject data, are in [Column labels and numbers of subjects](../guide/labels.md#all-the-ways).
 
 ### Change the look
 
-Without `columns=` the look is for all headings. They are bold by default, so `bold=False` makes them plain:
+Without `columns=` the look is for all column labels. They are bold by default, so `bold=False` makes them plain:
 
 ```python
-report.column_headings(bold=False, underline=True, fontsize=9)
+report.column_labels(bold=False, underline=True, fontsize=9)
 ```
 
-`columns=` chooses a heading, by its text or by the name of the column:
+`columns=` chooses a label, by its text or by the name of the column:
 
 ```python
-report.column_headings(columns="Active drug", color="navy", italic=True).column_headings(
+report.column_labels(columns="Active drug", color="navy", italic=True).column_labels(
     columns="placebo", background="#e8eef6"
 )
 ```
 
-### Move the headings
+### Move the column labels
 
-`align=` moves a heading to the left, the middle or the right of its column. `valign=` is for a heading that has fewer
+`align=` moves a label to the left, the middle or the right of its column. `valign=` is for a label that has fewer
 lines than the others: at the `"top"`, in the `"middle"` or at the `"bottom"`, where it stands without this word:
 
 ```python
-tr.Report(demo, row_labels="stat_label").column_headings(
+tr.Report(demo, row_labels="stat_label").column_labels(
     {"placebo": "Placebo", "drug_50": "Drug 50\nonce a day\nfor 24 weeks"},
     align="left",
     valign="top",
 )
 ```
 
-### Print no headings
+### Print no column labels
 
 The table starts with its first row:
 
 ```python
-report.column_headings(visible=False)
+report.column_labels(visible=False)
 ```
 
-### When a heading has no number
+### When a label has no number
 
 ```{.python .error}
-report.column_headings(n={"Placebo": 86})._repr_html_()
+report.column_labels(n={"Placebo": 86})._repr_html_()
 ```
 
-A heading with `{n}` needs a number too:
+A label with `{n}` needs a number too:
 
 ```{.python .error}
-report.column_headings({"placebo": "Placebo (N={n})"})._repr_html_()
+report.column_labels({"placebo": "Placebo (N={n})"})._repr_html_()
 ```

@@ -36,8 +36,8 @@ class Signs(NamedTuple):
 
     bold: tuple[str, str] = "<b>", "</b>"
     line: str = " <br>"
-    heading: tuple[str, str] | None = None
-    """Around a heading of several lines. The side follows the first: ``"c"``."""
+    label: tuple[str, str] | None = None
+    """Around a label of several lines. The side follows the first: ``"c"``."""
     raised: tuple[str, str] | None = None
     """Around raised words. Else they are letters such as "ᵃ", which HTML has."""
     leaning: tuple[str, str] | None = None
@@ -70,7 +70,7 @@ HTML = Signs()
 
 
 def convert(one: Ready, steps: Collection[str], signs: Signs = HTML) -> GT:
-    """The printed values, their headings, sections, titles, notes and colours.
+    """The printed values, their labels, sections, titles, notes and colours.
 
     ``steps`` are the names of the steps that the report has.
     """
@@ -218,13 +218,13 @@ def _headed(
     out: GT, table: Table, says: Settings, names: Sequence[str], stub: str | None,
     signs: Signs,
 ) -> GT:  # fmt: skip
-    """With titles, headings and notes."""
+    """With titles, labels and notes."""
     from great_tables import html
 
     def lines(text: str, side: str = "center") -> Any:
         out = escape(text).replace("\n", signs.line)
-        if signs.heading and "\n" in text:
-            out = signs.heading[0] + side[0] + out + signs.heading[1]
+        if signs.label and "\n" in text:
+            out = signs.label[0] + side[0] + out + signs.label[1]
         return html(out)
 
     titles = [_marked(line, signs) for line in table.titles]

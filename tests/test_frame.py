@@ -37,8 +37,7 @@ def lab(frame=pd.DataFrame):
     return (
         tr.Report(frame(LAB), row_labels="stat", sections="test")
         .title("Table 1")
-        .row_labels("Statistic")
-        .column_headings({"code": "Code", "n": "Placebo\nMean"})
+        .column_labels({"code": "Code", "n": "Placebo\nMean"}, row_labels="Statistic")
         .precision(".1f", columns="n")
         .cells(columns="n", when="missing", text="NE")
         .add_footnote("A note.", rows={"stat": "SD"}, columns="n")
@@ -66,7 +65,7 @@ def test_numbers_have_no_spaces_that_line_them_up():
     assert not any("\u00a0" in cell for row in rows(got) for cell in row)
 
 
-def test_the_upper_headings_stand_before_the_lower_ones():
+def test_the_upper_labels_stand_before_the_lower_ones():
     assert list(spans().frame.columns) == [
         "Statistic",
         *("Treatment | Placebo N=86", "Treatment | Active drug | 50 mg N=96"),
@@ -77,7 +76,7 @@ def test_the_upper_headings_stand_before_the_lower_ones():
 def test_labels_that_are_the_same_get_a_number():
     data = pd.DataFrame({"a": ["1"], "b": ["2"], "c": ["3"], "d": ["4"]})
     names = {"a": "n", "b": "n", "c": "n (2)", "d": "n"}
-    report = tr.Report(data).column_headings(names)
+    report = tr.Report(data).column_labels(names)
     assert list(report.frame.columns) == ["n", "n (2)", "n (2) (2)", "n (3)"]
 
 

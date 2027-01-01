@@ -16,8 +16,7 @@ arms = {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"}
 (
     tr.Report(ae.head(9), row_labels="term", indent="indent_level")
     .title("Table 14.3.2", "Adverse events")
-    .row_labels("Class\n  Term")
-    .column_headings(arms)
+    .column_labels(arms, row_labels="Class\n  Term")
     .page(size="a4", orientation="portrait", margins=0.75, fontsize=8)
 )
 ```
@@ -31,8 +30,7 @@ arms = {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"}
 report = (
     tr.Report(ae, row_labels="term", indent="indent_level")
     .title("Table 14.3.2", "Adverse events")
-    .row_labels("Class\n  Term")
-    .column_headings(arms)
+    .column_labels(arms, row_labels="Class\n  Term")
     .page_header(left="Study ABC-123", right="Page {page} of {pages}")
     .page_footer(left="Draft", right="{datetime}")
 )
@@ -47,11 +45,11 @@ brackets](placeholders.md) explains all such words.
 
 It goes on over several pages by itself, as in the pictures above:
 
-- Titles, column headings and footnotes are printed on every page, and every page ends with the bottom line of the
+- Titles, column labels and footnotes are printed on every page, and every page ends with the bottom line of the
   table.
-- If a page ends inside a section or a block of indented rows, the next page starts with its heading and
+- If a page ends inside a section or a block of indented rows, the next page starts with its label and
   `(continued)`. If a page starts with a new block, nothing is repeated.
-- A heading never stands alone at the bottom of a page. A section, or a block of indented rows, with four rows or more
+- A label never stands alone at the bottom of a page. A section, or a block of indented rows, with four rows or more
   never leaves only one of its rows on a page.
 
 To print another word instead of `(continued)`, or none:
@@ -60,12 +58,12 @@ To print another word instead of `(continued)`, or none:
 report.texts({"(continued)": "(cont.)"})
 ```
 
-`.texts({"(continued)": ""})` prints only the heading.
+`.texts({"(continued)": ""})` prints only the label.
 
 !!! note "No (continued) in Word and RTF files"
 
-    There, Word itself decides where a page ends. It repeats the titles and the column headings, and it follows
-    `keep_together=`, but it cannot print the heading of a block again.
+    There, Word itself decides where a page ends. It repeats the titles and the column labels, and it follows
+    `keep_together=`, but it cannot print the label of a block again.
 
 ## Where a page may end
 
@@ -93,7 +91,7 @@ demo = tr.data.demographics()
 wide = (
     tr.Report(demo.head(9), row_labels="stat_label", sections="variable")
     .title("Table 14.1.1", "Demographics")
-    .column_headings({**arms, "Total": "Total"})
+    .column_labels({**arms, "Total": "Total"})
 )
 wide.page_breaks(column_groups=[["placebo", "drug_50"], ["drug_100", "Total"]])
 ```
@@ -121,20 +119,20 @@ wide.page(width="100%")
 
 ## A table without rows
 
-A data frame without rows prints the headings and the words `No data`. Your own words:
+A data frame without rows prints the column labels and the words `No data`. Your own words:
 
 ```python
-nobody = tr.Report(ae.head(0), row_labels="term").column_headings(arms)
+nobody = tr.Report(ae.head(0), row_labels="term").column_labels(arms)
 nobody.no_data("No subject had an adverse event.")
 ```
 
-`valign="middle"` puts them in the middle of the page, and `column_headings=False` leaves out the headings:
+`valign="middle"` puts them in the middle of the page, and `column_labels=False` leaves out the column labels:
 
 ```{.python .pages}
 nobody.no_data(
-    "No subject had an adverse event.", valign="middle", column_headings=False
+    "No subject had an adverse event.", valign="middle", column_labels=False
 )
 ```
 
 This is for PDF, Word and RTF files. Excel, HTML, Markdown and PNG files have no page to fill, so there the words stand
-directly below the headings or the titles. If only one of several pages has no data, only that page prints the words.
+directly below the column labels or the titles. If only one of several pages has no data, only that page prints the words.

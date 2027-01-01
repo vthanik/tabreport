@@ -126,13 +126,13 @@ _NOT_HERE: tuple[tuple[Rule, str], ...] = (
         "a footnote belongs to one table: tr.Report(data).add_footnote(...).",
     ),
     (
-        lambda name, args, words: "headings" in words or "heading" in words,
-        "headings belong to one table: tr.Report(data).column_headings(...).",
+        lambda name, args, words: "labels" in words or "row_labels" in words,
+        "labels belong to one table: tr.Report(data).column_labels(...).",
     ),
     (
-        lambda name, args, words: name == "column_headings"
+        lambda name, args, words: name == "column_labels"
         and words.get("n", False) is not False,
-        "the number of subjects belongs to one table: .column_headings(n=...).",
+        "the number of subjects belongs to one table: .column_labels(n=...).",
     ),
     (
         lambda name, args, words: (name != "no_data"
@@ -143,7 +143,7 @@ _NOT_HERE: tuple[tuple[Rule, str], ...] = (
                 "column_groups", "repeat_columns",
             )
         ))
-        or isinstance(words.get("place"), dict)
+        or not isinstance(words.get("own_column", True), bool)
         or (name == "page_breaks" and not isinstance(words["keep_together"], bool)),
         "rows and columns belong to one table. Write this step on the report.",
     ),

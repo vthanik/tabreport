@@ -262,7 +262,7 @@ def _named(
 
 
 def _over(spanners: Sequence[Spanner | str], path: Path = ()) -> dict[str, Path]:
-    """The headings above each column, from the top."""
+    """The labels above each column, from the top."""
     out: dict[str, Path] = {}
     for one in spanners:
         out |= {one: path} if isinstance(one, str) else _over(one.parts, one.path)
@@ -270,7 +270,7 @@ def _over(spanners: Sequence[Spanner | str], path: Path = ()) -> dict[str, Path]
 
 
 def _with_names(says: Settings) -> Settings:
-    """If a number in a heading differs between the pages, its name above it.
+    """If a number in a label differs between the pages, its name above it.
 
     So the column keeps its name, and each page has its own number.
     """

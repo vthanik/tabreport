@@ -37,8 +37,8 @@ report = (
         "Adverse Events by System Organ Class, Preferred Term and Grade Group",
         "Safety Population",
     )
-    .row_labels("System organ class\n  Preferred term", width=2.1)
-    .column_headings(
+    .row_labels(width=2.1)
+    .column_labels(
         {
             "Placebo": {
                 "placebo_any": "Any grade",
@@ -57,6 +57,7 @@ report = (
             },
         },
         n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72},
+        row_labels="System organ class\n  Preferred term",
     )
     .cells(columns=["Placebo", "Drug 50", "Drug 100"], width=0.75)
     .page(fontsize=8)

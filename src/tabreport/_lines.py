@@ -1,4 +1,4 @@
-"""The lines of a table: ``"below headings"``, and those around single cells."""
+"""The lines of a table: ``"below column labels"``, and those around single cells."""
 
 from __future__ import annotations
 
@@ -16,9 +16,9 @@ OFF = Border(width=0.0)
 
 STYLES = ("solid", "dashed", "dotted", "double", "dashdot")
 WHERE: Mapping[str, tuple[str, ...]] = {
-    "above headings": ("top",),
-    "between headings": ("spanner",),
-    "below headings": ("header",),
+    "above column labels": ("top",),
+    "between column labels": ("spanner",),
+    "below column labels": ("header",),
     "between rows": ("rows",),
     "between columns": ("columns",),
     "below table": ("bottom",),
@@ -68,6 +68,9 @@ def check_where(where: Sequence[Any], cells: bool) -> None:
                 f"borders(): {name!r} of what? Add rows= or columns=, or name a line "
                 f"of the table: {', '.join(map(repr, WHERE))}."
             )
+        if name.endswith(" headings"):
+            new = name.replace("headings", "column labels")
+            raise InputError(f"borders(): {name!r} is called {new!r} here.")
         raise InputError(
             f"borders(): there is no line {name!r}. {nearest(name, known)}"
         )

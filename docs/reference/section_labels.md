@@ -8,7 +8,7 @@
 
 ## Examples
 
-### Print the names in columns
+### `own_column=`: print the names in columns
 
 ```python
 import tabreport as tr
@@ -16,15 +16,17 @@ import tabreport as tr
 vitals = tr.data.vital_signs().query("visit in ['Baseline', 'Week 8']").head(8)
 report = tr.Report(
     vitals, row_labels="stat_label", sections=["param", "visit"]
-).column_headings({"placebo": "Placebo", "drug_50": "Drug 50"})
+).column_labels({"placebo": "Placebo", "drug_50": "Drug 50"})
 
-report.section_headings("column")
+report.section_labels(own_column=True)
 ```
 
 ### One in a row, one in a column
 
+Name the sections with a column of their own. The others stand in rows:
+
 ```python
-report.section_headings({"param": "row", "visit": "column"})
+report.section_labels(own_column=["visit"])
 ```
 
 ### Change the look
@@ -32,7 +34,7 @@ report.section_headings({"param": "row", "visit": "column"})
 `sections=` names a column of the sections, or one name by its text. Without it the look is for all names:
 
 ```python
-report.section_headings(sections="param", color="navy").section_headings(
+report.section_labels(sections="param", color="navy").section_labels(
     sections="Week 8", italic=True
 )
 ```
@@ -40,17 +42,17 @@ report.section_headings(sections="param", color="navy").section_headings(
 The names are bold by default, so `bold=False` makes them plain:
 
 ```python
-report.section_headings(bold=False, underline=True, fontsize=9)
+report.section_labels(bold=False, underline=True, fontsize=9)
 ```
 
 ```python
-report.section_headings(sections="param", align="center", background="#e8eef6")
+report.section_labels(sections="param", align="center", background="#e8eef6")
 ```
 
 ### `n_text=`: write N beside a name in another way
 
 A table of [`tabsummary`](https://github.com/vthanik/tabsummary) prints the number of subjects beside the name of a
-section, or beside the name of a subgroup. The number has the same text as in the column headings. So one step changes
+section, or beside the name of a subgroup. The number has the same text as in the column labels. So one step changes
 both:
 
 ```{.python .skip}
@@ -68,7 +70,7 @@ people = pd.DataFrame(
 study = ts.subject_data(people, id="id", by="arm", labels={"sex": "Sex", "rash": "Rash"})
 table = study.table(sections="sex").add_count("rash")
 
-print(table.column_headings(n_text="N = {n}"))
+print(table.column_labels(n_text="N = {n}"))
 ```
 
 ```text
@@ -97,7 +99,7 @@ Women     N = 2      N = 1
 | No number | `n=False` |
 
 ```{.python .skip}
-print(table.section_headings(n_text="{n}"))
+print(table.section_labels(n_text="{n}"))
 ```
 
 ```text
@@ -124,7 +126,7 @@ write the step in a [theme](own_theme.md).
 `n=False` leaves out the numbers inside the table:
 
 ```{.python .skip}
-print(table.section_headings(n=False))
+print(table.section_labels(n=False))
 ```
 
 ```text
@@ -143,7 +145,7 @@ Women
 ────────────────────────────
 ```
 
-`.column_headings(n=False)` leaves out only the numbers in the headings. The number beside "Women" stays, because it is
+`.column_labels(n=False)` leaves out only the numbers in the column labels. The number beside "Women" stays, because it is
 the 100% of the rows below it. A reader needs it to understand "1 (50.0)".
 
 ### Print no names
@@ -151,11 +153,11 @@ the 100% of the rows below it. A reader needs it to understand "1 (50.0)".
 The rows stay in their groups, with the empty lines between them:
 
 ```python
-report.section_headings(visible=False)
+report.section_labels(visible=False)
 ```
 
 ### When there is no such section
 
 ```{.python .error}
-report.section_headings(sections="Week 9", italic=True)._repr_html_()
+report.section_labels(sections="Week 9", italic=True)._repr_html_()
 ```

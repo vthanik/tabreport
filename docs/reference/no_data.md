@@ -9,7 +9,7 @@
 
 ### Your own words
 
-They stand below the column headings:
+They stand below the column labels:
 
 ```python
 import pandas as pd
@@ -19,7 +19,7 @@ deaths = pd.DataFrame({"term": [], "placebo": [], "drug": []})
 report = (
     tr.Report(deaths, row_labels="term")
     .title("Table 14.3.1.9", "Adverse Events Leading to Death")
-    .column_headings({"placebo": "Placebo", "drug": "Drug"})
+    .column_labels({"placebo": "Placebo", "drug": "Drug"})
     .add_footnote("Safety population.")
 )
 
@@ -34,14 +34,14 @@ This is what PDF, Word and RTF files print:
 report.no_data("No subject had an event.", valign="middle")
 ```
 
-Excel, HTML, Markdown and PNG files have no page to fill. There the words stand directly below the headings.
+Excel, HTML, Markdown and PNG files have no page to fill. There the words stand directly below the column labels.
 
-### Without the column headings
+### Without the column labels
 
-The headings go, and with them the lines of the table. Titles and footnotes stay where they are:
+The column labels go, and with them the lines of the table. Titles and footnotes stay where they are:
 
 ```{.python .pages}
-report.no_data("No subject had an event.", valign="middle", column_headings=False)
+report.no_data("No subject had an event.", valign="middle", column_labels=False)
 ```
 
 ### For several tables

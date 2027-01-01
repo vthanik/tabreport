@@ -1,13 +1,13 @@
-# Headings and numbers of subjects
+# Column labels and numbers of subjects
 
-`.column_headings()` names the columns. A heading over several columns is a dictionary inside the dictionary.
+`.column_labels()` names the columns. A label over several columns is a dictionary inside the dictionary.
 
 ```python
 import tabreport as tr
 
 demo = tr.data.demographics().head(5)
 
-report = tr.Report(demo, row_labels="stat_label").column_headings(
+report = tr.Report(demo, row_labels="stat_label").column_labels(
     {
         "placebo": "Placebo",
         "Active drug": {"drug_50": "50 mg", "drug_100": "100 mg"},
@@ -20,13 +20,13 @@ A dictionary inside that one makes a third level.
 
 ## The number of subjects
 
-`n=` prints the number of subjects below each heading. Write the headings as they are printed:
+`n=` prints the number of subjects below each label. Write the labels as they are printed:
 
 ```python
-report.column_headings(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})
+report.column_labels(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})
 ```
 
-If a heading stands over several columns, it gets the number, and the columns below it do not have to:
+If a label stands over several columns, it gets the number, and the columns below it do not have to:
 
 ```python
 import pandas as pd
@@ -41,7 +41,7 @@ events = pd.DataFrame(
     }
 )
 
-tr.Report(events, row_labels="term").column_headings(
+tr.Report(events, row_labels="term").column_labels(
     {
         "Placebo": {"p_subjects": "n (%)", "p_events": "Events"},
         "Drug 50": {"d_subjects": "n (%)", "d_events": "Events"},
@@ -59,7 +59,7 @@ import tabsummary as ts
 
 safety = ts.subject_data(adsl, id="USUBJID", by="TRT01A", where={"SAFFL": "Y"})
 
-tr.Report(data, row_labels="stat", pages="SEX").column_headings(
+tr.Report(data, row_labels="stat", pages="SEX").column_labels(
     {"placebo": "Placebo", "drug_50": "Drug 50"}, n=safety
 )
 ```
@@ -82,8 +82,8 @@ The numbers are counted again for each page, here for women and for men.
 `n_text=` is the text with the number. Without it, you get "(N=86)":
 
 ```python
-counted = report.column_headings(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})
-counted.column_headings(n_text="N = {n}")
+counted = report.column_labels(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})
+counted.column_labels(n_text="N = {n}")
 ```
 
 | You want | You write |
@@ -95,19 +95,19 @@ counted.column_headings(n_text="N = {n}")
 | Another text for one column only | `columns="Placebo", n_text="all {n}"` |
 | Placebo (N=86) on one line | `{"placebo": "Placebo (N={n})"}` |
 | No number | `n=False` |
-| The same in all your tables | `tr.Theme().column_headings(n_text="N = {n}")`, and `.theme()` with it on each table |
+| The same in all your tables | `tr.Theme().column_labels(n_text="N = {n}")`, and `.theme()` with it on each table |
 
 Each of them has an example on the page of
-[`.column_headings()`](../reference/column_headings.md#n_text-write-n-in-another-way).
+[`.column_labels()`](../reference/column_labels.md#n_text-write-n-in-another-way).
 
 A table of tabsummary can have numbers inside the table too, such as "Women (N=53)". They take the same text.
-[`.section_headings()`](../reference/section_headings.md#n_text-write-n-beside-a-name-in-another-way) gives them a text of
+[`.section_labels()`](../reference/section_labels.md#n_text-write-n-beside-a-name-in-another-way) gives them a text of
 their own, or removes them.
 
 ### When a number is missing
 
-A heading without a number is an error, and so is a number whose heading does not exist. Nothing is left out in
-silence. If you give a heading a new name later, it keeps its number, and a column that `.cells(visible=False)` hides needs
+A column label without a number is an error, and so is a number whose label does not exist. Nothing is left out in
+silence. If you give a column a new label later, it keeps its number, and a column that `.cells(visible=False)` hides needs
 none.
 
 !!! warning "What no program can see"
@@ -117,7 +117,7 @@ none.
 
 ## Two studies side by side
 
-The same label can stand under two headings. A look for one heading names it in `columns=`:
+The same label can stand under two labels. A look for one label names it in `columns=`:
 
 ```python
 age = pd.DataFrame(
@@ -132,24 +132,24 @@ age = pd.DataFrame(
 
 (
     tr.Report(age, row_labels="stat")
-    .column_headings(
+    .column_labels(
         {
             "Study 1": {"a1": "Active", "p1": "Placebo"},
             "Study 2": {"a2": "Active", "p2": "Placebo"},
         }
     )
-    .column_headings(columns="Study 1", color="seagreen")
+    .column_labels(columns="Study 1", color="seagreen")
 )
 ```
 
 For one column below it, write the whole way: `columns="Study 1 > Active"`. `columns="Active"` means both of them. If a
-heading has several lines, its first line is enough: `"Mild"` finds `"Mild\nn (%)"`. This is the same in every step that has
+label has several lines, its first line is enough: `"Mild"` finds `"Mild\nn (%)"`. This is the same in every step that has
 `columns=`.
 
-## The heading above the row labels
+## The label above the row labels
 
-`.row_labels("Statistic")` sets it. Without it, the place stays empty.
+`.column_labels(row_labels="Statistic")` sets it, because it stands above a column too. Without it, the place stays empty.
 
 ```python
-report.row_labels("Statistic")
+report.column_labels(row_labels="Statistic")
 ```

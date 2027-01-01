@@ -309,7 +309,7 @@ def _band(row: Row, edges: Sequence[float], table: Table, least: float) -> Band:
 
 
 def _nested(table: Table, edges: Sequence[float], least: float) -> list[Band]:
-    """The rows of the body, each with the headings that a new page repeats."""
+    """The rows of the body, each with the labels that a new page repeats."""
     known: dict[int, Band] = {}
     out = []
     for row, after in zip(table.body, (*table.body[1:], None), strict=True):
@@ -403,7 +403,7 @@ def _inside(band: Band, over: Box, first: bool, last: bool) -> Band:
 def _pages(rows: Sequence[Band], room: float) -> list[tuple[Band, ...]]:
     """Rows by page. A row that ``keep`` marks stands with the next row.
 
-    A page that starts inside a group has the headings of the group first. They are
+    A page that starts inside a group has the labels of the group first. They are
     left out if they leave no room for a row.
     """
     needed = max(_smallest(row) for row in rows)
@@ -426,7 +426,7 @@ def _pages(rows: Sequence[Band], room: float) -> list[tuple[Band, ...]]:
         current, left, again = [], room, 0
 
     def begin(row: Band) -> Band:
-        """Print the headings again that are still open above ``row``.
+        """Print the labels again that are still open above ``row``.
 
         In a listing, give the row the names of its groups instead.
         """
@@ -459,7 +459,7 @@ def _pages(rows: Sequence[Band], room: float) -> list[tuple[Band, ...]]:
                 continue
             row = begin(row)
             # The last row of a block longer than a page does not stand alone, and no
-            # heading does.
+            # label does.
             stop = k + 1
             while block[stop - 1].heads:
                 stop += 1

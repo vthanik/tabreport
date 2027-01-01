@@ -64,7 +64,7 @@ class Source:
     row_n: _row_counts.Numbers = field(default_factory=dict)
     """The N that stands in a row of the data, behind the text of this column."""
     labels: Mapping[str, str] = field(default_factory=dict)
-    """The headings of columns, pages and sections, if no step says another one."""
+    """The labels of columns, pages and sections, if no step says another one."""
     told: bool = False
     """An object said what its columns are for, also those that are not printed."""
     mark: str = "."
@@ -224,15 +224,15 @@ class Draft(Around):
 
     source: Source = field(kw_only=True)
     labels: dict[str, str] = field(default_factory=dict)
-    """The headings that were said, by column. Also those of pages and sections."""
+    """The labels that were said, by column. Also those of pages and sections."""
     paths: dict[str, Path] = field(default_factory=dict)
-    """The headings above a column, from the top."""
+    """The labels above a column, from the top."""
     order: list[str] | None = None
     """The columns that are printed, if a dictionary said so."""
     renamed: list[Mapping[str, str]] = field(default_factory=list)
     """What each ``texts()`` changes."""
     met: list[set[str]] = field(default_factory=list)
-    """The texts of each ``texts()`` that a heading or a note has."""
+    """The texts of each ``texts()`` that a label or a note has."""
     words: list[Mapping[str, str]] = field(default_factory=list)
     """What each ``texts()`` changes inside the cells: short forms of the table."""
     said_n: str = ""
@@ -248,7 +248,7 @@ class Draft(Around):
     gone_columns: set[str] = field(default_factory=set)
     counts: list[_counts.Counts | _counts.Said] = field(default_factory=list)
     then: list[_counts.Names] = field(default_factory=list)
-    """The headings at the time of each ``n=``."""
+    """The labels at the time of each ``n=``."""
     row_text: tuple[str, ...] = _counts.LINES
     """How N prints inside the table. Empty: not at all."""
     after: tuple[str, ...] | None = None
@@ -294,7 +294,7 @@ class Draft(Around):
         return [n for n in self.printed if n != host and n not in self.in_column]
 
     def label(self, name: str, said: bool = True) -> str:
-        """The heading of a column. Without ``said``: the one that no step changed."""
+        """The label of a column. Without ``said``: the one that no step changed."""
         if said and name in self.labels:
             return self.labels[name]
         if name in self.source.labels:
@@ -307,7 +307,7 @@ class Draft(Around):
     def named(
         self, name: str, step: str, hidden: bool = False
     ) -> tuple[list[str], list[Path]]:
-        """The columns of a name or a heading, and the headings of several columns.
+        """The columns of a name or a label, and the labels of several columns.
 
         With ``hidden``, also the columns that ``cells()`` hides.
         """
@@ -335,8 +335,7 @@ class Draft(Around):
                     f"{nearest(name, known)}"
                 )
             raise InputError(
-                f"{step}: there is no column or heading {name!r}. "
-                f"{nearest(name, known)}"
+                f"{step}: there is no column or label {name!r}. {nearest(name, known)}"
             )
         over = sorted(path for path in paths if found in called(path))
         if over:
@@ -400,7 +399,7 @@ class Draft(Around):
         return tuple(out)
 
     def by_text(self, name: str, step: str) -> tuple[list[bool], str | None]:
-        """The rows with this printed text, and the section if it is a heading.
+        """The rows with this printed text, and the section if it is a label.
 
         ``texts()`` can change a text: a step can use the new one and the old one.
         """
@@ -455,7 +454,7 @@ def _last(path: Path) -> set[str]:
 
 
 def _short(path: Path) -> set[str]:
-    """Other ways to write a heading: its first line, or ``Placebo > Mild``.
+    """Other ways to write a label: its first line, or ``Placebo > Mild``.
 
     ``Placebo (N={n})`` is called "Placebo" too.
     """
@@ -468,24 +467,24 @@ def _short(path: Path) -> set[str]:
 # Those that say which columns and rows there are come first.
 
 
-def _headings(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
-    if "headings" in words:
-        _new_headings(draft, words["headings"])
+def _labels(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
+    if "labels" in words:
+        _new_labels(draft, words["labels"])
     if "n" in words:
         draft.then.append(_counts.Names(dict(draft.labels), dict(draft.paths)))
 
 
-def _new_headings(draft: Draft, headings: Mapping[str, Any]) -> None:
+def _new_labels(draft: Draft, labels: Mapping[str, Any]) -> None:
     new: dict[str, tuple[str | None, Path]] = {}
-    _flat(draft, headings, (), new)
+    _flat(draft, labels, (), new)
     source = draft.source
     for name, (label, path) in new.items():
         if label is not None:
             draft.labels[name] = label
         if name in (*source.pages, *source.sections) and path:
             raise InputError(
-                f"column_headings(): {name!r} is a page or a section, so no other "
-                f"heading can stand above it, and {path[-1]!r} does."
+                f"column_labels(): {name!r} is a page or a section, so no other "
+                f"label can stand above it, and {path[-1]!r} does."
             )
         if path:
             draft.paths[name] = path
@@ -497,28 +496,28 @@ def _new_headings(draft: Draft, headings: Mapping[str, Any]) -> None:
 
 def _flat(
     draft: Draft,
-    headings: Mapping[str, Any],
+    labels: Mapping[str, Any],
     above: Path,
     out: dict[str, tuple[str | None, Path]],
 ) -> None:
-    """Each column with its heading and the headings above it."""
-    for name, under in headings.items():
+    """Each column with its label and the labels above it."""
+    for name, under in labels.items():
         if isinstance(under, Mapping):
             _flat(draft, under, (*above, name), out)
             continue
         many = isinstance(under, list | tuple)
         for column in under if many else (name,):
-            draft.frame.check(column, "column_headings()")
+            draft.frame.check(column, "column_labels()")
             if column in out:
                 raise InputError(
-                    f"column_headings(): the column {column!r} is named twice."
+                    f"column_labels(): the column {column!r} is named twice."
                 )
             out[column] = (None, (*above, name)) if many else (under, above)
 
 
 def _row_label(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
-    if "heading" in words:
-        draft.labels[draft.host] = words["heading"]
+    if "row_labels" in words:
+        draft.labels[draft.host] = words["row_labels"]
 
 
 def _places(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
@@ -527,27 +526,28 @@ def _places(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> No
         return
     if not sections:
         raise InputError(
-            "section_headings(): this table has no sections. Name their column first: "
+            "section_labels(): this table has no sections. Name their column first: "
             'tr.Report(data, sections="VISIT").'
         )
-    place = words.get("place")
-    if isinstance(place, str):
-        place = dict.fromkeys(sections, place)
-    for name, where in (place or {}).items():
+    said = words.get("own_column")
+    if isinstance(said, bool):
+        said = sections if said else ()
+    if said is not None:
+        draft.in_column = {said} if isinstance(said, str) else {*said}
+    for name in draft.in_column:
         if name not in sections:
             raise InputError(
-                f"section_headings(): {name!r} is not a section. "
+                f"section_labels(): {name!r} is not a section. "
                 f"{nearest(name, sections)}"
             )
-        (draft.in_column.add if where == "column" else draft.in_column.discard)(name)
     seen = [name not in draft.in_column for name in sections]
     if seen != sorted(seen, reverse=True):
         inner = sections[len(seen) - 1 - seen[::-1].index(True)]
         outer = sections[seen.index(False)]
         raise InputError(
-            f"section_headings(): {outer!r} stands in a column, so {inner!r} inside it "
-            f'cannot stand in a row. Write {{"{outer}": "row", "{inner}": "column"}}, '
-            'or "column" for both.'
+            f"section_labels(): {outer!r} has a column of its own, so {inner!r} inside "
+            f'it cannot stand in a row. Write own_column=["{inner}"], or '
+            "own_column=True for both."
         )
 
 
@@ -816,10 +816,8 @@ def _marked(draft: Draft, words: Mapping[str, Any]) -> list[tuple[Any, ...]]:
     return out
 
 
-def _heading_look(
-    draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]
-) -> None:
-    step = "column_headings()"
+def _label_look(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
+    step = "column_labels()"
     named: list[str] | None = None
     paths: list[Path] = []
     if "columns" in words:
@@ -827,9 +825,9 @@ def _heading_look(
         for name in (said,) if isinstance(said, str) else said:
             columns, over = draft.named(name, step)
             paths += over
-            # The name of a heading over columns does not mean those below it.
+            # The name of a label over columns does not mean those below it.
             named += [] if over else columns
-    _heading_n(draft, words, step)
+    _label_n(draft, words, step)
     if look := look_of(words):
         if named is None or named:
             where = None if named is None else tuple(named)
@@ -840,30 +838,30 @@ def _heading_look(
     if "visible" in words:
         if named is not None:
             raise InputError(
-                f"{step}: visible= hides all headings. To print one column without a "
-                'heading, name it: {"placebo": ""}.'
+                f"{step}: visible= hides all column labels. To print one column "
+                'without a label, name it: {"placebo": ""}.'
             )
         draft.hide("header", words)
 
 
-def _heading_n(draft: Draft, words: Mapping[str, Any], step: str) -> None:
+def _label_n(draft: Draft, words: Mapping[str, Any], step: str) -> None:
     """What a step says about the number of subjects. ``n=False`` is its last word."""
     if "n_text" in words:
         named = draft.columns(words, step)
         lines = _renamed_below(draft, lines_of(words["n_text"]))
         where = None if named is None else frozenset(named)
         draft.counts.append(_counts.Said(tuple(lines), where))
-    if held := _holding_n(draft, words.get("headings", {})):
+    if held := _holding_n(draft, words.get("labels", {})):
         draft.counts.append(_counts.Said(columns=held))
     if "n" in words:
         then = draft.then.pop(0)
         draft.counts.append(_counts.Counts(words["n"], then, _counted(draft, words)))
 
 
-def _holding_n(draft: Draft, headings: Mapping[str, Any]) -> frozenset[str]:
-    """The columns with ``{n}`` in their own new heading, or in one above them."""
+def _holding_n(draft: Draft, labels: Mapping[str, Any]) -> frozenset[str]:
+    """The columns with ``{n}`` in their own new label, or in one above them."""
     new: dict[str, tuple[str | None, Path]] = {}
-    _flat(draft, headings, (), new)
+    _flat(draft, labels, (), new)
     return frozenset(
         name
         for name, (label, path) in new.items()
@@ -881,11 +879,11 @@ def _renamed_below(draft: Draft, lines: Sequence[str]) -> Sequence[str]:
 
 
 def _counted(draft: Draft, words: Mapping[str, Any]) -> frozenset[str] | None:
-    """The columns whose headings a call names. None for all of them."""
-    out: set[str] = set(draft.columns(words, "column_headings()") or ())
-    if "headings" in words:
+    """The columns whose labels a call names. None for all of them."""
+    out: set[str] = set(draft.columns(words, "column_labels()") or ())
+    if "labels" in words:
         new: dict[str, tuple[str | None, Path]] = {}
-        _flat(draft, words["headings"], (), new)
+        _flat(draft, words["labels"], (), new)
         out |= set(new)
     aside = {draft.source.row_labels, *draft.source.sections, *draft.source.pages}
     out -= {one for one in aside if one}
@@ -905,7 +903,7 @@ def _row_look(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> 
 def _section_look(
     draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]
 ) -> None:
-    sections, step = draft.source.sections, "section_headings()"
+    sections, step = draft.source.sections, "section_labels()"
     said = words.get("sections")
     places: list[tuple[str, Mask | None]] = [(name, None) for name in sections]
     if said is not None:
@@ -952,17 +950,17 @@ def _blank_lines(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) 
         draft.after = draft.after if "after" in words else None
 
 
-def _texts_of_headings(
+def _texts_of_labels(
     draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]
 ) -> None:
-    """The headings get their new texts first, so every other step knows them."""
+    """The labels get their new texts first, so every other step knows them."""
     inside = draft.words[len(draft.renamed)]
     new = {k: v for k, v in words.get("changes", {}).items() if k.strip() not in inside}
     draft.renamed.append({k.strip(): v for k, v in new.items() if k not in FIXED})
     known = {*draft.frame.names, *draft.printed}
     labels = {name: draft.label(name) for name in known}
     parts = {one for path in draft.paths.values() for one in path}
-    lines = {x.strip() for one in _headings_of(draft) for x in one.split("\n")}
+    lines = {x.strip() for one in _labels_of(draft) for x in one.split("\n")}
     draft.met.append({*labels.values(), *parts, *lines, *draft.said_notes} & set(new))
     changed = {name: _line_by_line(old, new) for name, old in labels.items()}
     draft.labels |= {n: one for n, one in changed.items() if one != labels[n]}
@@ -972,17 +970,17 @@ def _texts_of_headings(
     }
 
 
-def _headings_of(draft: Draft) -> list[str]:
-    """The headings that print, with the text below N."""
+def _labels_of(draft: Draft) -> list[str]:
+    """The labels that print, with the text below N."""
     over = [one for path in draft.paths.values() for one in path]
     return [*map(draft.label, draft.printed), *over, draft.said_n]
 
 
-def _line_by_line(heading: str, new: Mapping[str, str]) -> str:
-    """The new text of a heading, or of single lines of it."""
-    if heading in new:
-        return new[heading]
-    return "\n".join(_lines(heading.split("\n"), new))
+def _line_by_line(label: str, new: Mapping[str, str]) -> str:
+    """The new text of a label, or of single lines of it."""
+    if label in new:
+        return new[label]
+    return "\n".join(_lines(label.split("\n"), new))
 
 
 def _lines(lines: Sequence[str], new: Mapping[str, str]) -> list[str]:
@@ -995,7 +993,7 @@ def _short_forms(draft: Draft, steps: Sequence[Step]) -> list[Step]:
     """Find the short forms that ``texts()`` changes, and explain the new ones.
 
     The object explains what stands in its cells. So "NE" is a word there, also in
-    ``61.0 (NE)``, and a row or a heading called "NE", such as a state, is something
+    ``61.0 (NE)``, and a row or a label called "NE", such as a state, is something
     else. Nobody knows this about a plain data frame.
     """
     cells = [str(x) for name in draft.values for x in draft.frame.columns[name]]
@@ -1075,13 +1073,13 @@ def _texts(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> Non
                 f"{new_ or RIGHT['no_data']}."
             )
         if not draft.source.bare:
-            some = _headings_of(draft)
+            some = _labels_of(draft)
             some += [x.strip() for one in some for x in one.split("\n")]
             some += [t.strip() for n in draft.printed for t in draft.texts[n]]
             some += draft.said_notes
             some = [one for one in dict.fromkeys((*FIXED, *some)) if one]
             raise InputError(
-                f"texts(): no cell, heading or note is {old!r}. {nearest(old, some)}"
+                f"texts(): no cell, label or note is {old!r}. {nearest(old, some)}"
             )
     for name in names:
         draft.texts[name] = _renamed(draft.texts[name], new)
@@ -1120,7 +1118,7 @@ def _no_data(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> N
     fields = {
         "text": "empty_text",
         "valign": "empty_place",
-        "column_headings": "empty_headed",
+        "column_labels": "empty_headed",
     }
     draft.change(**{fields[word]: value for word, value in words.items()})
 
@@ -1128,9 +1126,9 @@ def _no_data(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> N
 Apply = Callable[[Any, tuple[Any, ...], Mapping[str, Any]], None]
 THEN: Mapping[str, Apply] = {
     **EVERY,
-    "column_headings": _heading_look,
+    "column_labels": _label_look,
     "row_labels": _row_look,
-    "section_headings": _section_look,
+    "section_labels": _section_look,
     "add_footnote": _add_footnote,
     "borders": _borders,
     "blank_lines": _blank_lines,
@@ -1164,9 +1162,9 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
     draft.comma = (decimal_mark(steps) or source.mark) == ","
     if base == "journal":
         journal(draft)
-    # The line with N itself is for column_headings(n_text=).
+    # The line with N itself is for column_labels(n_text=).
     draft.said_n = "\n".join((*_below_n(source.own_steps), *_below_n([*theme, *rest])))
-    own = [one for one in own if one.name != "section_headings" or source.sections]
+    own = [one for one in own if one.name != "section_labels" or source.sections]
     ordered = [*own, *rest]
 
     def run(known: Mapping[str, Apply]) -> None:
@@ -1174,23 +1172,23 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
             if name in known:
                 known[name](draft, args, words)
 
-    # An object with headings of its own, such as "8 persons", has its N in them.
+    # An object with labels of its own, such as "8 persons", has its N in them.
     unsaid = not own and not has_n(ordered) and not source.holds_n
-    if unsaid and any(_row_counts.says_text(one, "column_headings") for one in rest):
+    if unsaid and any(_row_counts.says_text(one, "column_labels") for one in rest):
         warn(NO_N)
-    in_rows = any(_row_counts.says_text(one, "section_headings") for one in rest)
+    in_rows = any(_row_counts.says_text(one, "section_labels") for one in rest)
     if in_rows and not source.holds_n:
         warn(_row_counts.NO_N)
-    run({"column_headings": _headings, "section_headings": _places})
+    run({"column_labels": _labels, "section_labels": _places})
     if not draft.printed:
         raise InputError(
-            "column_headings() names no column that can be printed."
+            "column_labels() names no column that can be printed."
             if draft.order is not None
             else "Report(): no column is left to print. Every column is in sections=, "
             "pages= or indent=."
         )
     ordered = _short_forms(draft, ordered)
-    run({"row_labels": _row_label, "texts": _texts_of_headings})
+    run({"column_labels": _row_label, "texts": _texts_of_labels})
     for name in source.frame.names:
         draft.texts[name] = _row_counts.texts(data, name, source.row_n, draft.row_text)
     if draft.comma:
@@ -1233,23 +1231,23 @@ def _commas(draft: Draft, asked: bool) -> None:
 
 
 NO_N = (
-    "column_headings(): n_text= says how N is printed, and nothing says N, so it "
+    "column_labels(): n_text= says how N is printed, and nothing says N, so it "
     'changes nothing. Add n=, such as n={"Placebo": 86}.'
 )
 
 
 def has_n(steps: Sequence[Step]) -> bool:
-    return any(one.name == "column_headings" and "n" in one.words for one in steps)
+    return any(one.name == "column_labels" and "n" in one.words for one in steps)
 
 
 def _below_n(steps: Sequence[Step]) -> list[str]:
     """The lines below N of the last ``n_text=``, such as "n (%)".
 
-    An ``n_text=`` for some headings leaves the lines of the others.
+    An ``n_text=`` for some labels leaves the lines of the others.
     """
     out: list[str] = []
     for step in steps:
-        if not _row_counts.says_text(step, "column_headings"):
+        if not _row_counts.says_text(step, "column_labels"):
             continue
         words = step.words
         lines = [one for one in lines_of(words["n_text"]) if "{n}" not in one]
@@ -1281,7 +1279,7 @@ def _finished(draft: Draft) -> Settings:
     named = _named(draft, leaves, beside)
     alone = _alone(draft, leaves, named, beside)
     below = _renamed_below(draft, _below_n(source.own_steps))
-    spanners, n, of_pages = _counts.headings(draft, leaves, below)
+    spanners, n, of_pages = _counts.below_labels(draft, leaves, below)
     titled = [text for text in says.titles]
     empty = {*source.empty_rows}
     leaves = [one if {*one.rows} - empty else replace(one, rows=()) for one in leaves]
@@ -1364,22 +1362,22 @@ def _below(
         texts = list(dict.fromkeys(own[i] for own in cells.values() if own[i]))
         if len(texts) > 1 and not draft.gone_rows[i]:
             raise InputError(
-                f"section_headings(): the section {name!r} has {texts[0]!r} for one "
+                f"section_labels(): the section {name!r} has {texts[0]!r} for one "
                 f"column and {texts[1]!r} for another, and in a column of its own "
-                'there is room for one. Write .section_headings("row").'
+                "there is room for one. Write .section_labels(own_column=False)."
             )
         out.append(texts[0] if texts else "")
     return out
 
 
 def _check_labels(draft: Draft) -> None:
-    """A heading for a section that prints its names in rows would never be seen."""
+    """A label for a section that prints its names in rows would never be seen."""
     for name in draft.source.sections:
         if name in draft.labels and name not in draft.in_column:
             raise InputError(
-                f"column_headings(): {name!r} is a section whose names stand in rows, "
-                "so its heading is not printed. For a column of its own, add "
-                '.section_headings("column").'
+                f"column_labels(): {name!r} is a section whose names stand in rows, "
+                "so its label is not printed. For a column of its own, add "
+                ".section_labels(own_column=True)."
             )
 
 

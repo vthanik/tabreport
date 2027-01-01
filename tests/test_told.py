@@ -9,7 +9,7 @@ import pytest
 from great_tables import GT
 from openpyxl import load_workbook
 from readers import docx_rows, html_rows, pdf_lines, rtf_rows
-from seen import Told, headings, labels, notes, pages, table_of, texts, titles
+from seen import Told, column_labels, labels, notes, pages, table_of, texts, titles
 
 import tabreport as tr
 from tabreport._look import LookSteps
@@ -37,7 +37,7 @@ def events(**words):
     said = {
         "row_labels": "term",
         "pages": "page",
-        "column_headings": {"Arm": {"placebo": "Placebo", "drug": "Drug"}},
+        "column_labels": {"Arm": {"placebo": "Placebo", "drug": "Drug"}},
         "numbers": NUMBERS,
     }
     return tr.Report(Told(EVENTS, **said, **words))
@@ -59,7 +59,7 @@ def test_every_argument_and_every_step_has_its_name_as_a_key():
             indent="level",
             sections=["soc"],
             pages=["page"],
-            column_headings={"Arm": {"placebo": "Placebo", "drug": "Drug"}},
+            column_labels={"Arm": {"placebo": "Placebo", "drug": "Drug"}},
             title=["Table 2", "Events"],
             add_footnote=["Safety population."],
             page_header={"left": "ABC"},
@@ -68,7 +68,7 @@ def test_every_argument_and_every_step_has_its_name_as_a_key():
         )
     )
     assert titles(report) == ["Table 2. Events"]
-    assert headings(report) == [["", "Arm"], ["", "Placebo", "Drug"]]
+    assert column_labels(report) == [["", "Arm"], ["", "Placebo", "Drug"]]
     assert labels(report) == ["page: F", "page: M"]
     first = pages(report)[0]
     *rows, note = first.body
@@ -235,7 +235,7 @@ def test_every_number_in_the_file_has_a_name_of_its_own(tmp_path):
         data, row_labels="row", sections="part", indent="level", numbers=numbers
     )
     heads = {"x": "Drug\n(N=5)", "p1": "p-value", "p2": "p-value"}
-    tr.Report(told).column_headings(heads).save(tmp_path / "a.html", data=True)
+    tr.Report(told).column_labels(heads).save(tmp_path / "a.html", data=True)
     found = pd.read_csv(tmp_path / "a-numbers.csv")
     assert found.drop(columns="statistic").to_numpy().tolist() == [
         ["A", "Age", "p-value", 0.1],
@@ -269,8 +269,8 @@ STEPS = (
     lambda t: t.title("Table 1"),
     lambda t: t.add_footnote("One.").add_footnote("Two.", rows="F"),
     lambda t: t.page_header(left="ABC").page_footer(right="{page}"),
-    lambda t: t.column_headings({"n": "Number"}, n={"Number": 86}),
-    lambda t: t.row_labels("Sex"),
+    lambda t: t.column_labels({"n": "Number"}, n={"Number": 86}),
+    lambda t: t.column_labels(row_labels="Sex"),
     lambda t: t.cells(rows="F", bold=True).precision(str, columns="n"),
     lambda t: t.borders("around").blank_lines(visible=False),
     lambda t: t.texts({"F": "Women"}).theme("journal"),
@@ -351,7 +351,7 @@ def test_a_text_for_the_column_of_the_sections_stands_behind_the_name():
     assert "Week 4 (N=53)" in made.to_gt().as_raw_html()
 
 
-def test_the_heading_of_a_section_shows_its_numbers_of_subjects():
+def test_the_label_of_a_section_shows_its_numbers_of_subjects():
     first, second = pages(visits())
     assert rows(first) == [
         ["Week 4", "(N=53)", "(N=55)"],
@@ -362,15 +362,15 @@ def test_the_heading_of_a_section_shows_its_numbers_of_subjects():
         ["n", "48", "49"],
     ]
     assert rows(second)[0] == ["Week 4", "(N=33)", "(N=41)"]
-    heading = first.body[0]
-    assert heading.kind == "group"
-    assert [cell.look.align for cell in heading.cells] == ["left", "center", "center"]
-    assert all(cell.look.bold for cell in heading.cells)
+    label = first.body[0]
+    assert label.kind == "group"
+    assert [cell.look.align for cell in label.cells] == ["left", "center", "center"]
+    assert all(cell.look.bold for cell in label.cells)
     # Without any text there, the name still has the whole width.
     assert [cell.columns for cell in first.body[4].cells] == [3]
 
 
-def test_a_heading_that_goes_on_leaves_its_numbers_out():
+def test_a_label_that_goes_on_leaves_its_numbers_out():
     mean = pages(visits())[0].body[2]
     assert [[c.plain for c in row.cells] for row in mean.under] == [
         ["Week 4 (continued)"]
@@ -391,11 +391,11 @@ def test_a_section_without_a_name_keeps_its_numbers():
     assert rows(table_of(report)) == [["", "(N=33)", "(N=41)"], ["n", "30", "31"]]
 
 
-def test_the_look_of_the_heading_is_also_that_of_its_numbers():
-    report = visits().section_headings(color="red", align="right")
-    heading = table_of(report).body[0]
-    assert {cell.look.color for cell in heading.cells} == {"#FF0000"}
-    assert [cell.look.align for cell in heading.cells] == ["right", "center", "center"]
+def test_the_look_of_the_label_is_also_that_of_its_numbers():
+    report = visits().section_labels(color="red", align="right")
+    label = table_of(report).body[0]
+    assert {cell.look.color for cell in label.cells} == {"#FF0000"}
+    assert [cell.look.align for cell in label.cells] == ["right", "center", "center"]
 
 
 def test_the_lines_beside_the_numbers_of_a_section():
@@ -435,11 +435,11 @@ def test_the_name_of_a_section_reaches_to_the_first_number():
             pages=["sex"],
             sections=["soc", "visit"],
             section_cells={"soc": cells},
-            section_headings={"place": {"soc": "row", "visit": "column"}},
+            section_labels={"own_column": ["visit"]},
         )
     )
-    heading = table_of(report).body[0]
-    got = [(cell.plain, cell.columns) for cell in heading.cells]
+    label = table_of(report).body[0]
+    got = [(cell.plain, cell.columns) for cell in label.cells]
     assert got == [("Skin", 2), ("(N=9)", 1), ("(N=9)", 1)]
     # In a data frame each number stands in the column that it belongs to.
     assert list(report.frame.iloc[1]) == ["Skin", "", "(N=9)", "(N=9)"]
@@ -452,7 +452,7 @@ def test_a_terminal_shows_the_numbers_of_a_section_below_each_other():
     said = {"row_labels": "stat", "sections": ["soc", "week"]}
     said["section_cells"] = {"soc": {"p": ["(N=53)"]}}
     report = tr.Report(Told(data, **said))
-    report = report.section_headings({"soc": "row", "week": "column"})
+    report = report.section_labels(own_column=["week"])
     lines = repr(report).splitlines()
     name = next(line for line in lines if "A long name" in line)
     value = next(line for line in lines if "50" in line)
@@ -472,15 +472,15 @@ def test_name_and_number_share_a_cell_if_the_page_has_no_row_labels():
 
 def test_a_section_in_a_column_has_its_number_beside_the_name():
     same = {"p": WEEKS["p"], "d": WEEKS["p"]}
-    report = visits(cells=same, section_headings="column")
+    report = visits(cells=same, section_labels=True)
     first, second = pages(report)
     assert rows(first)[0] == ["Week 4 (N=53)", "n", "50", "52"]
     assert rows(first)[1][0] == "" and rows(first)[3][0] == "Week 8"
     assert rows(second)[0][0] == "Week 4 (N=33)"
     with pytest.raises(
-        tr.ReportError, match=r"(?s)'Week 4'.*'\(N=53\)'.*'\(N=55\)'.*\"row\""
+        tr.ReportError, match=r"(?s)'Week 4'.*'\(N=53\)'.*'\(N=55\)'.*own_column=False"
     ):
-        pages(visits().section_headings("column"))
+        pages(visits().section_labels(own_column=True))
 
 
 @pytest.mark.parametrize(
@@ -540,9 +540,11 @@ def test_the_names_of_pages_and_sections():
     names = {"sex": "Sex", "visit": "Visit"}
     report = visits(cells={}, labels=names)
     assert labels(report) == ["Sex: F", "Sex: M"]
-    assert headings(report) == [["", "p", "d"]]
-    assert headings(report.section_headings("column")) == [["Visit", "", "p", "d"]]
-    mine = report.column_headings({"sex": "Women or men", "p": "P", "d": "D"})
+    assert column_labels(report) == [["", "p", "d"]]
+    assert column_labels(report.section_labels(own_column=True)) == [
+        ["Visit", "", "p", "d"]
+    ]
+    mine = report.column_labels({"sex": "Women or men", "p": "P", "d": "D"})
     assert labels(mine)[0] == "Women or men: F"
     with pytest.raises(tr.ReportError, match=r"labels.*'seks'.*'sex'"):
         visits(labels={"seks": "Sex"})
@@ -558,16 +560,18 @@ def test_an_empty_name_of_a_page_leaves_only_its_value():
     want = ["F, Age: >=65", "M, Age: >=65"]
     assert labels(ages(labels={"sex": "", "age": "Age"})) == want
     named = ages(labels={"sex": "Sex", "age": "Age"})
-    assert labels(named.column_headings({"sex": "", "p": "Placebo"})) == want
+    assert labels(named.column_labels({"sex": "", "p": "Placebo"})) == want
     assert labels(ages(labels={"sex": "", "age": ""})) == ["F, >=65", "M, >=65"]
     # Nothing said is something else: then the name of the column stands there.
     assert labels(ages()) == ["sex: F, age: >=65", "sex: M, age: >=65"]
 
 
-def test_an_empty_name_of_a_column_prints_no_heading():
+def test_an_empty_name_of_a_column_prints_no_label():
     report = visits(cells={}, labels={"visit": "", "p": "", "d": "Drug"})
-    assert headings(report) == [["", "", "Drug"]]
-    assert headings(report.section_headings("column")) == [["", "", "", "Drug"]]
+    assert column_labels(report) == [["", "", "Drug"]]
+    assert column_labels(report.section_labels(own_column=True)) == [
+        ["", "", "", "Drug"]
+    ]
 
 
 @pytest.mark.parametrize(
@@ -594,14 +598,14 @@ def test_no_line_about_columns_that_are_not_printed():
     data = VISITS.assign(order=1)
     names = {"p": "Placebo", "d": "Drug"}
     own = tr.Report(data, row_labels="stat", sections="visit", pages="sex")
-    assert "Columns not shown: order" in repr(own.column_headings(names))
-    report = visits(data, {}, column_headings=names)
+    assert "Columns not shown: order" in repr(own.column_labels(names))
+    report = visits(data, {}, column_labels=names)
     assert "not shown" not in repr(report)
     # They can still say which rows are meant.
     assert texts(report.cells(rows={"order": 1}, text="x"))[1][1] == "x"
 
 
-# ---- headings with several lines ----------------------------------------------
+# ---- labels with several lines ----------------------------------------------
 
 GRADES = {
     "Placebo": {"a": "Mild\nn (%)", "b": "Severe\nn (%)"},
@@ -612,7 +616,7 @@ GRADES = {
 def grades():
     data = pd.DataFrame({"row": ["Rash"], "a": ["1"], "b": ["2"], "c": ["3"]})
     data = data.assign(d="4")
-    return tr.Report(Told(data, row_labels="row", column_headings=GRADES))
+    return tr.Report(Told(data, row_labels="row", column_labels=GRADES))
 
 
 @pytest.mark.parametrize(
@@ -626,12 +630,12 @@ def grades():
         ("Drug", [0, 0, 1, 1]),
     ],
 )
-def test_a_heading_is_found_by_its_first_line_and_by_its_path(name, wanted):
+def test_a_label_is_found_by_its_first_line_and_by_its_path(name, wanted):
     assert bold(grades().cells(columns=name, bold=True)) == [wanted]
 
 
-def test_every_step_finds_a_heading_by_its_first_line():
-    head = table_of(grades().column_headings(columns="Drug > Severe", italic=True))
+def test_every_step_finds_a_label_by_its_first_line():
+    head = table_of(grades().column_labels(columns="Drug > Severe", italic=True))
     assert [bool(c.look.italic) for c in head.header[-1].cells] == [0, 0, 0, 0, 1]
     noted = table_of(grades().add_footnote("One.", columns="Placebo > Severe"))
     assert [c.plain for c in noted.header[-1].cells][2] == "Severe\nn (%)a"
@@ -642,22 +646,22 @@ def test_every_step_finds_a_heading_by_its_first_line():
     assert [rows(part)[0] for part in parts] == [["Rash", "1", "3"], ["Rash", "2", "4"]]
 
 
-def test_the_whole_heading_comes_before_its_first_line():
+def test_the_whole_label_comes_before_its_first_line():
     data = pd.DataFrame({"row": ["Rash"], "a": ["1"], "b": ["2"]})
     report = tr.Report(data, row_labels="row")
-    report = report.column_headings({"a": "Mild", "b": "Mild\nn (%)"})
+    report = report.column_labels({"a": "Mild", "b": "Mild\nn (%)"})
     assert bold(report.cells(columns="Mild", bold=True)) == [[1, 0]]
 
 
-def test_a_path_can_name_a_heading_over_columns():
+def test_a_path_can_name_a_label_over_columns():
     weeks = {"Week 4": {"Placebo": {"a": "Mild\nn"}, "Drug": {"b": "Mild\nn"}}}
     weeks["Week 8"] = {"Placebo": {"c": "Mild\nn"}, "Drug": {"d": "Mild\nn"}}
-    report = grades().column_headings(weeks)
+    report = grades().column_labels(weeks)
     assert bold(report.cells(columns="Week 8 > Placebo", bold=True)) == [[0, 0, 1, 0]]
     assert bold(report.cells(columns="Placebo > Mild", bold=True)) == [[1, 0, 1, 0]]
-    head = table_of(report.column_headings(columns="Week 8 > Placebo", italic=True))
+    head = table_of(report.column_labels(columns="Week 8 > Placebo", italic=True))
     assert [bool(c.look.italic) for c in head.header[1].cells] == [0, 0, 0, 1, 0]
-    with pytest.raises(tr.ReportError, match="no column or heading 'Week 9 > Drug'"):
+    with pytest.raises(tr.ReportError, match="no column or label 'Week 9 > Drug'"):
         pages(report.cells(columns="Week 9 > Drug", bold=True))
 
 
@@ -676,7 +680,7 @@ SHORT = {"CI": "confidence interval", "NE": "not estimable"}
 
 def times(*notes, frame=TIMES):
     said = {"placebo": "Placebo\nn (%)", "drug": "NE\nn (%)"}
-    steps = {"column_headings": said, "add_footnote": [*notes, SHORT]}
+    steps = {"column_labels": said, "add_footnote": [*notes, SHORT]}
     return tr.Report(Told(frame, row_labels="label", **steps))
 
 
@@ -688,7 +692,7 @@ def test_a_short_form_changes_inside_the_cells_and_in_its_explanation():
         ["NE", "3 (60.0)", "NEW"],  # a row called NE, such as a state, stays
         ["DONE", "NR", "0"],
     ]
-    assert headings(report) == [["", "Placebo\nn (%)", "NE\nn (%)"]]
+    assert column_labels(report) == [["", "Placebo\nn (%)", "NE\nn (%)"]]
     said = "Abbreviations: CI, confidence interval; NR, not estimable."
     assert notes(report) == [said]
     # What the user explains wins, and a second call goes on.
@@ -728,15 +732,19 @@ def test_the_cells_of_a_plain_data_frame_change_only_as_a_whole():
     ]
 
 
-# ---- texts(): one line of a heading --------------------------------------------
+# ---- texts(): one line of a label --------------------------------------------
 
 
-def test_one_line_of_a_heading_is_a_text():
+def test_one_line_of_a_label_is_a_text():
     report = times().texts({"n (%)": "Patients, n (%)"})
-    assert headings(report) == [["", "Placebo\nPatients, n (%)", "NE\nPatients, n (%)"]]
+    assert column_labels(report) == [
+        ["", "Placebo\nPatients, n (%)", "NE\nPatients, n (%)"]
+    ]
     # Every step still finds the column.
     assert texts(report.cells(columns="Placebo", rows="DONE", text="9"))[3][1] == "9"
-    assert headings(times().texts({"Placebo": "Control"}))[0][1] == "Control\nn (%)"
+    assert (
+        column_labels(times().texts({"Placebo": "Control"}))[0][1] == "Control\nn (%)"
+    )
 
 
 def test_a_line_below_n_and_a_line_above_the_rows_are_texts():
@@ -745,16 +753,16 @@ def test_a_line_below_n_and_a_line_above_the_rows_are_texts():
         TIMES[["label", "placebo"]],
         row_labels="label",
         steps=[
-            ("column_headings", ({"placebo": "Placebo"},), {}),
-            ("column_headings", (), n),
-            ("row_labels", (), {"heading": "Class\n  Term"}),
+            ("column_labels", ({"placebo": "Placebo"},), {}),
+            ("column_labels", (), n),
+            ("column_labels", (), {"row_labels": "Class\n  Term"}),
         ],
     )
     report = tr.Report(said)
-    assert headings(report) == [["Class\n  Term", "Placebo\n(N=5)\nn (%)"]]
+    assert column_labels(report) == [["Class\n  Term", "Placebo\n(N=5)\nn (%)"]]
     new = report.texts({"n (%)": "n {%}", "Term": "Preferred term"})
-    assert headings(new) == [["Class\n  Preferred term", "Placebo\n(N=5)\nn {%}"]]
-    with pytest.raises(tr.ReportError, match=r"no cell, heading or note is '\(N="):
+    assert column_labels(new) == [["Class\n  Preferred term", "Placebo\n(N=5)\nn {%}"]]
+    with pytest.raises(tr.ReportError, match=r"no cell, label or note is '\(N="):
         pages(report.texts({"(N={n})": "n={n}"}))
 
 
@@ -779,80 +787,82 @@ ARMS = pd.DataFrame(
 
 
 def arms(*steps):
-    """A table that prints N and the name of its statistic below its headings."""
-    headings = {"placebo": "Placebo", "drug": "Drug"}
+    """A table that prints N and the name of its statistic below its labels."""
+    labels = {"placebo": "Placebo", "drug": "Drug"}
     n = {"n": {"Placebo": 5, "Drug": 6}, "n_text": "(N={n})\nMean (SD)"}
-    own = [("column_headings", (headings,), {}), ("column_headings", (), n)]
+    own = [("column_labels", (labels,), {}), ("column_labels", (), n)]
     return Told(ARMS, row_labels="label", own_steps=own, steps=[*steps])
 
 
 def test_without_n_the_line_below_it_stays():
     plain = [["", "Placebo\nMean (SD)", "Drug\nMean (SD)"]]
     for report in (
-        tr.Report(arms(("column_headings", (), {"n": False}))),
-        tr.Report(arms()).column_headings(n=False),
-        tr.Report([arms()]).column_headings(n=False),
+        tr.Report(arms(("column_labels", (), {"n": False}))),
+        tr.Report(arms()).column_labels(n=False),
+        tr.Report([arms()]).column_labels(n=False),
     ):
-        assert headings(report) == plain
-    some = tr.Report(arms()).column_headings(n=False, columns="Drug")
-    assert headings(some) == [["", "Placebo\n(N=5)\nMean (SD)", "Drug\nMean (SD)"]]
-    new = tr.Report(arms()).column_headings(n=False).texts({"Mean (SD)": "Average"})
-    assert headings(new) == [["", "Placebo\nAverage", "Drug\nAverage"]]
+        assert column_labels(report) == plain
+    some = tr.Report(arms()).column_labels(n=False, columns="Drug")
+    assert column_labels(some) == [["", "Placebo\n(N=5)\nMean (SD)", "Drug\nMean (SD)"]]
+    new = tr.Report(arms()).column_labels(n=False).texts({"Mean (SD)": "Average"})
+    assert column_labels(new) == [["", "Placebo\nAverage", "Drug\nAverage"]]
 
 
 def test_another_text_for_n_keeps_the_line_below_it():
     want = [["", "Placebo\n5 subjects\nMean (SD)", "Drug\n6 subjects\nMean (SD)"]]
-    said = ("column_headings", (), {"n_text": "{n} subjects"})
+    said = ("column_labels", (), {"n_text": "{n} subjects"})
     for report in (
         tr.Report(arms(said)),
-        tr.Report(arms()).column_headings(n_text="{n} subjects"),
-        tr.Report([arms()]).column_headings(n_text="{n} subjects"),
-        tr.Report(arms()).column_headings(n_text="{n} subjects\nMean (SD)"),
+        tr.Report(arms()).column_labels(n_text="{n} subjects"),
+        tr.Report([arms()]).column_labels(n_text="{n} subjects"),
+        tr.Report(arms()).column_labels(n_text="{n} subjects\nMean (SD)"),
     ):
-        assert headings(report) == want
+        assert column_labels(report) == want
 
 
 def test_a_theme_keeps_the_line_below_n_too():
-    ours = tr.Theme("journal").column_headings(n_text="N = {n}")
+    ours = tr.Theme("journal").column_labels(n_text="N = {n}")
     want = [["", "Placebo\nN = 5\nMean (SD)", "Drug\nN = 6\nMean (SD)"]]
-    assert headings(tr.Report(arms()).theme(ours)) == want
-    assert headings(tr.Report([arms()]).theme(ours)) == want
+    assert column_labels(tr.Report(arms()).theme(ours)) == want
+    assert column_labels(tr.Report([arms()]).theme(ours)) == want
     new = tr.Report(arms()).theme(ours).texts({"Mean (SD)": "Average"})
-    assert headings(new)[0][1] == "Placebo\nN = 5\nAverage"
+    assert column_labels(new)[0][1] == "Placebo\nN = 5\nAverage"
 
 
-def test_a_text_for_one_heading_keeps_the_line_below_n():
-    report = tr.Report(arms()).column_headings(columns="Drug", n_text="all {n}")
+def test_a_text_for_one_label_keeps_the_line_below_n():
+    report = tr.Report(arms()).column_labels(columns="Drug", n_text="all {n}")
     want = [["", "Placebo\n(N=5)\nMean (SD)", "Drug\nall 6\nMean (SD)"]]
-    assert headings(report) == want
+    assert column_labels(report) == want
 
 
-def test_a_heading_with_n_keeps_the_line_below_it():
-    report = tr.Report(arms()).column_headings({"placebo": "Placebo (N={n})"})
+def test_a_label_with_n_keeps_the_line_below_it():
+    report = tr.Report(arms()).column_labels({"placebo": "Placebo (N={n})"})
     want = [["", "Placebo (N=5)\nMean (SD)", "Drug\n(N=6)\nMean (SD)"]]
-    assert headings(report) == want
+    assert column_labels(report) == want
 
 
 def test_a_theme_can_print_no_n_in_any_table():
-    none = tr.Theme().column_headings(n=False)
+    none = tr.Theme().column_labels(n=False)
     report = tr.Report(arms()).theme(none)
-    assert headings(report) == [["", "Placebo\nMean (SD)", "Drug\nMean (SD)"]]
+    assert column_labels(report) == [["", "Placebo\nMean (SD)", "Drug\nMean (SD)"]]
     # What a table says itself wins, wherever its step stands.
-    said = tr.Report(arms()).column_headings(n_text="N={n}").theme(none)
-    assert headings(said) == [["", "Placebo\nN=5\nMean (SD)", "Drug\nN=6\nMean (SD)"]]
-    own = report.column_headings(n={"Placebo": 7}, columns="Placebo")
-    assert headings(own) == [["", "Placebo\n(N=7)\nMean (SD)", "Drug\nMean (SD)"]]
-    inside = report.column_headings({"drug": "Drug, N={n}"})
-    assert headings(inside) == [["", "Placebo\nMean (SD)", "Drug, N=6\nMean (SD)"]]
+    said = tr.Report(arms()).column_labels(n_text="N={n}").theme(none)
+    assert column_labels(said) == [
+        ["", "Placebo\nN=5\nMean (SD)", "Drug\nN=6\nMean (SD)"]
+    ]
+    own = report.column_labels(n={"Placebo": 7}, columns="Placebo")
+    assert column_labels(own) == [["", "Placebo\n(N=7)\nMean (SD)", "Drug\nMean (SD)"]]
+    inside = report.column_labels({"drug": "Drug, N={n}"})
+    assert column_labels(inside) == [["", "Placebo\nMean (SD)", "Drug, N=6\nMean (SD)"]]
     plain = tr.Report(ARMS, row_labels="label").theme(none)
-    assert headings(plain) == [["", "placebo", "drug"]]
+    assert column_labels(plain) == [["", "placebo", "drug"]]
     with pytest.raises(tr.ReportError, match="belongs to one table"):
-        tr.Theme().column_headings(n={"Placebo": 5})
+        tr.Theme().column_labels(n={"Placebo": 5})
 
 
 def test_a_step_of_a_list_wins_over_what_the_object_does_by_itself():
-    own = ("column_headings", (), {"n_text": "n={n}"})
-    both = tr.Report([arms(own), arms()]).column_headings(n_text="{n} subjects")
+    own = ("column_labels", (), {"n_text": "n={n}"})
+    both = tr.Report([arms(own), arms()]).column_labels(n_text="{n} subjects")
     one, two = (page.says for page in both._ready())
     assert one.n["placebo"] == ("n=5\nMean (SD)",)  # it said so itself
     assert two.n["placebo"] == ("5 subjects\nMean (SD)",)
@@ -877,11 +887,11 @@ def test_a_wrong_step_names_the_object_that_gave_it(step, right):
 
 
 def test_a_plain_data_frame_has_no_line_of_its_own_below_n():
-    report = tr.Report(ARMS, row_labels="label").column_headings(
+    report = tr.Report(ARMS, row_labels="label").column_labels(
         n={"placebo": 5, "drug": 6}, n_text="(N={n})\nMean (SD)"
     )
-    assert headings(report.column_headings(n_text="{n}"))[0][1] == "placebo\n5"
-    assert headings(report.column_headings(n=False))[0][1] == "placebo"
+    assert column_labels(report.column_labels(n_text="{n}"))[0][1] == "placebo\n5"
+    assert column_labels(report.column_labels(n=False))[0][1] == "placebo"
 
 
 # ---- rows by the names that the object knows --------------------------------------

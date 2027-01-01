@@ -14,7 +14,7 @@ from ._great_tables import Styled, from_great_tables
 from ._look import LookSteps
 from ._table import USES, Source
 from ._theme import Step
-from ._words import RIGHT, names, one_of
+from ._words import CALLED, RIGHT, names, one_of
 
 if TYPE_CHECKING:
     from ._report import Report
@@ -137,8 +137,8 @@ def _told(given: Any, said: Mapping[str, Any], mark: str | None = None) -> Read:
 
 _LINES = ("title", "add_footnote", "borders")
 _FIRST = {
-    "column_headings": "headings",
-    "section_headings": "place",
+    "column_labels": "labels",
+    "section_labels": "own_column",
     "blank_lines": "after",
     "texts": "changes",
     "no_data": "text",
@@ -159,7 +159,7 @@ def _as_step(name: str, value: Any, where: str) -> Step:
     if name in _LINES:
         many = isinstance(value, list | tuple)
         return _checked((name, tuple(value) if many else (value,), {}), where)
-    if name in ("column_headings", "texts") or not isinstance(value, Mapping):
+    if name in ("column_labels", "texts") or not isinstance(value, Mapping):
         return _checked((name, (), {_FIRST.get(name, name): value}), where)
     return _checked((name, (), dict(value)), where)
 
@@ -186,7 +186,9 @@ def _checked(one: Any, where: str) -> Step:
     name, args, words = one
     if name not in RIGHT or name in ("font", "save"):  # Those belong to others.
         known = [step for step in RIGHT if step not in ("font", "save")]
-        raise InputError(f"{where}: there is no step {name!r}. {nearest(name, known)}")
+        called = CALLED.get(name)
+        hint = f"The word here is {called}." if called else nearest(name, known)
+        raise InputError(f"{where}: there is no step {name!r}. {hint}")
     try:
         checker = _Checker()
         getattr(checker, name)(*args, **words)

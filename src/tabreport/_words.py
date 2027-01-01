@@ -21,11 +21,11 @@ RIGHT = {
     "add_footnote": '.add_footnote("Safety population.")',
     "page_header": '.page_header(left="Protocol ABC", right="Page {page} of {pages}")',
     "page_footer": '.page_footer(left="{program}", right="{datetime}")',
-    "column_headings": '.column_headings({"placebo": "Placebo"}, n=safety)',
-    "row_labels": '.row_labels("Preferred term")',
-    "section_headings": '.section_headings("column")',
+    "column_labels": '.column_labels({"placebo": "Placebo"}, n=safety)',
+    "row_labels": ".row_labels(width=2.5)",
+    "section_labels": ".section_labels(own_column=True)",
     "cells": '.cells(rows="Rash", bold=True)',
-    "borders": '.borders("below headings", linewidth=1)',
+    "borders": '.borders("below column labels", linewidth=1)',
     "blank_lines": '.blank_lines(after="VISIT")',
     "texts": '.texts({"(continued)": "(cont.)"})',
     "no_data": '.no_data("No subject had an event.")',
@@ -37,6 +37,25 @@ RIGHT = {
     "save": '.save("table.docx")',
 }
 """One right line for each step, for the errors."""
+ABOVE_ROWS = (
+    "the text above the row labels stands above a column too: "
+    '.column_labels(row_labels="Preferred term")'
+)
+CALLED = {
+    "column_headings": ".column_labels()",
+    "headings": ".column_labels()",
+    "cols_label": ".column_labels()",
+    "section_headings": ".section_labels()",
+    "row_group_labels": ".section_labels()",
+    "row_headings": ".row_labels()",
+    "stub": ".row_labels()",
+    "stubhead": '.column_labels(row_labels="Preferred term")',
+    "tab_stubhead": '.column_labels(row_labels="Preferred term")',
+    "tab_header": ".title()",
+    "tab_source_note": ".add_footnote()",
+    "tab_footnote": ".add_footnote()",
+}
+"""Steps that have another name here: older ones, and those of ``great_tables``."""
 _THEME = 'the font belongs to the theme: .theme(tr.Theme().font("Arial"))'
 MEANT = {
     "font_size": "write fontsize=8",
@@ -56,7 +75,7 @@ MEANT = {
     "font_name": _THEME,
     "titles": 'write .title("Table 1", "Adverse events")',
     "footnotes": 'write .add_footnote("Safety population.")',
-    "spanners": 'write .column_headings({"Drug": {"drug_mild": "Mild"}})',
+    "spanners": 'write .column_labels({"Drug": {"drug_mild": "Mild"}})',
     "groups": "write sections=",
     "group_by": "write sections=",
     "split_by": "write pages=",
@@ -68,7 +87,12 @@ MEANT = {
     "dpi": 'write .save("figure.png", dpi=600)',
     "missing": 'write .cells(when="missing", text="NE")',
     "format": 'write .precision(".1f", columns=)',
-    "spanner": "a heading over several columns is a name in columns=",
+    "spanner": "a label over several columns is a name in columns=",
+    "heading": ABOVE_ROWS,
+    "row_labels.label": ABOVE_ROWS,
+    "headings": "write labels=",
+    "column_headings": "the word here is column_labels=",
+    "place": "write own_column=True",
     "part": "each part of a table has a step of its own, such as .title(bold=False)",
 }
 """Words that people know from elsewhere."""
@@ -80,12 +104,12 @@ WRONG = {
     "add_note": "add_footnote",
     "note": "add_footnote",
     "add_footnotes": "add_footnote",
-    "header": "column_headings",
-    "columns": "column_headings",
-    "cols": "column_headings",
-    "labels": "column_headings",
-    "show_n": "column_headings",
-    "add_n": "column_headings",
+    "header": "column_labels",
+    "columns": "column_labels",
+    "cols": "column_labels",
+    "labels": "column_labels",
+    "show_n": "column_labels",
+    "add_n": "column_labels",
     "titles": "title",
     "add_title": "title",
     "caption": "title",
@@ -104,13 +128,14 @@ WRONG = {
 }
 """Steps as people write them who know another package, and ours."""
 _OVER = (
-    "a heading over several columns is a dictionary in the dictionary: "
-    '.column_headings({"Drug": {"drug_mild": "Mild"}})'
+    "a label over several columns is a dictionary in the dictionary: "
+    '.column_labels({"Drug": {"drug_mild": "Mild"}})'
 )
 SAID = {
     "spanner": _OVER,
     "spanners": _OVER,
     "add_spanner": _OVER,
+    "tab_spanner": _OVER,
     "split_by": 'say it where the report is made: tr.Report(data, pages="SEX")',
     "page_by": 'say it where the report is made: tr.Report(data, pages="SEX")',
     "pages": 'say it where the report is made: tr.Report(data, pages="SEX")',
@@ -133,6 +158,10 @@ class WrongStepError(InputError, AttributeError):
 
 def wrong_step(name: str, known: Sequence[str]) -> WrongStepError:
     """The error for a step that does not exist. It shows the right line."""
+    if name in CALLED:
+        return WrongStepError(
+            f"There is no step .{name}(): the word here is {CALLED[name]}."
+        )
     if name in SAID:
         return WrongStepError(f"There is no step .{name}(): {SAID[name]}.")
     if name in WRONG:
@@ -160,10 +189,10 @@ def known_word(step: str, word: str, words: Sequence[str]) -> InputError:
     """The error for a word that the step does not have."""
     if step == "Report" and word == "columns":
         return InputError(
-            'Report(): there is no columns=, write .column_headings({"placebo": '
+            'Report(): there is no columns=, write .column_labels({"placebo": '
             '"Placebo"}). It names the columns and says which are printed.'
         )
-    hint = MEANT.get(word)
+    hint = MEANT.get(f"{step}.{word}") or MEANT.get(word)
     if hint is None or (hint.startswith("write ") and hint[6:].split("=")[0] == word):
         return InputError(f"{step}(): there is no {word}=. {nearest(word, words)}")
     return InputError(f"{step}(): there is no {word}=, {hint}.")
@@ -214,6 +243,8 @@ def step(function: F) -> F:
             _all_known(name, said, words)
         if not many:
             if len(args) > len(places):
+                if name == "row_labels" and isinstance(args[0], str):
+                    raise InputError(f"row_labels(): {ABOVE_ROWS}.")
                 raise InputError(
                     f"{name}(): a value needs its word before it, such as "
                     f"{RIGHT[name]}."
@@ -253,7 +284,6 @@ FEW: Mapping[str, Sequence[str]] = {
     "valign": ("top", "middle", "bottom"),
     "size": ("letter", "a4"),
     "orientation": ("landscape", "portrait"),
-    "section_headings.place": ("row", "column"),
     "linestyle": STYLES,
     "borders": (*WHERE, *CELL_LINES),
     "theme": BASES,
@@ -370,6 +400,11 @@ def _names_or_none(value: Any, where: str) -> None:
         names(value, where)
 
 
+def _own_column(value: Any, where: str) -> None:
+    if not isinstance(value, bool):
+        _names_or_none(value, where)
+
+
 def _groups(value: Any, where: str) -> None:
     good = isinstance(value, list | tuple) and all(
         isinstance(one, list | tuple) and one for one in value
@@ -425,10 +460,11 @@ CHECKS: Mapping[str, Callable[[Any, str], object]] = {
     "rows": _rows,
     "when": _when,
     "n_text": _n_text,
-    "section_headings.n": yes_or_no,
+    "section_labels.n": yes_or_no,
+    "section_labels.own_column": _own_column,
     "no_data.text": text,
     "no_data.valign": one_of("top", "middle"),
-    "no_data.column_headings": yes_or_no,
+    "no_data.column_labels": yes_or_no,
     "margins": as_margins,
     "keep_together": _together,
     "column_groups": _groups,

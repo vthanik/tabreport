@@ -12,7 +12,7 @@ demo = tr.data.demographics()
 tr.Report(demo, row_labels="stat_labl")
 ```
 
-The message suggests the nearest name. The same happens with rows, headings and steps. To see the names of all columns,
+The message suggests the nearest name. The same happens with rows, labels and steps. To see the names of all columns,
 write `print(tr.Report(demo))`.
 
 ## A step that has another name here

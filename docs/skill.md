@@ -67,7 +67,7 @@ Keep the rows of one <system organ class> on one page.
 Name the page and the place. "It looks wrong" leaves the assistant guessing:
 
 ```text
-On page <2>, the heading <"Nervous system disorders"> is missing above its rows.
+On page <2>, the label <"Nervous system disorders"> is missing above its rows.
 Repeat it with the word <"(cont.)">.
 ```
 
@@ -77,7 +77,7 @@ A program can run without an error and still give an ugly page:
 
 ```text
 Make a picture of each page of <table.pdf> and look at it.
-Is a column cut off, or a heading alone at the end of a page?
+Is a column cut off, or a label alone at the end of a page?
 ```
 
 ## Make it the rule in a project

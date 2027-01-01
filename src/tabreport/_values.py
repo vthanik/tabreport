@@ -30,7 +30,7 @@ class Values:
 def of_tables(tables: Sequence[Table]) -> Values:
     """Of one table, or of its pages. The label of a page becomes a row.
 
-    What only this page has in its headings, such as its number of subjects, stands in
+    What only this page has in its labels, such as its number of subjects, stands in
     this row too.
     """
     heads = [
@@ -73,7 +73,7 @@ def _shared(texts: Sequence[str]) -> str:
 
 
 def _own(head: Sequence[Sequence[str]], labels: Sequence[Sequence[str]]) -> list[str]:
-    """For each column, the lines of its headings that not every page has."""
+    """For each column, the lines of its labels that not every page has."""
     levels = [
         [
             [line for line in text.split("\n") if line not in label.split("\n")]

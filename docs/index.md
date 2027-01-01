@@ -8,7 +8,7 @@ title: Tables and figures on paper, from Python
 # Tables and figures on paper, from Python
 
 Give it a data frame, a `great_tables` table or a plot. You get PDF, Word, RTF and Excel files with
-titles, column headings and footnotes, on every page if the table is long.
+titles, column labels and footnotes, on every page if the table is long.
 
 <div class="go" markdown>
 [Get started](guide/start.md){ .md-button .md-button--primary }
@@ -27,7 +27,7 @@ subjects = {"Placebo": 86, "Drug 50": 96, "Drug 100": 72}
 (
     tr.Report(demo, row_labels="stat_label", sections="variable")
     .title("Table 14.1.1", "Demographics", "Safety Population")
-    .column_headings(arms, n=subjects)
+    .column_labels(arms, n=subjects)
     .add_footnote({"SD": "standard deviation"})
 )
 ```
@@ -71,7 +71,7 @@ A report is one chain. Each step adds one thing. The new lines are marked.
 
     ```{.python .skip hl_lines="2 3 4 5 6"}
     (
-        tr.Report(demo, row_labels="stat_label").column_headings(
+        tr.Report(demo, row_labels="stat_label").column_labels(
             {
                 "placebo": "Placebo",
                 "drug_50": "Drug 50",
@@ -87,7 +87,7 @@ A report is one chain. Each step adds one thing. The new lines are marked.
     <div markdown>
 
     ```{.python .quiet}
-    tr.Report(demo.head(8), row_labels="stat_label").column_headings(arms)
+    tr.Report(demo.head(8), row_labels="stat_label").column_labels(arms)
     ```
 
     </div>
@@ -102,14 +102,14 @@ A report is one chain. Each step adds one thing. The new lines are marked.
     (
         tr.Report(
             demo, row_labels="stat_label", sections="variable"
-        ).column_headings(
+        ).column_labels(
             {...},
             n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72},
         )
     )
     ```
 
-    Each section gets a heading. The number of subjects stands below the name of its column, and
+    Each section gets a label. The number of subjects stands below the name of its column, and
     the decimal points are lined up.
 
     </div>
@@ -117,7 +117,7 @@ A report is one chain. Each step adds one thing. The new lines are marked.
 
     ```{.python .quiet}
     step = tr.Report(demo, row_labels="stat_label", sections="variable")
-    step = step.column_headings(arms, n=subjects)
+    step = step.column_labels(arms, n=subjects)
     step
     ```
 
@@ -132,7 +132,7 @@ A report is one chain. Each step adds one thing. The new lines are marked.
     ```{.python .skip hl_lines="4 5 6"}
     (
         tr.Report(demo, row_labels="stat_label", sections="variable")
-        .column_headings({...}, n={...})
+        .column_labels({...}, n={...})
         .title("Table 14.1.1", "Demographics")
         .add_footnote("Source: the public CDISC pilot study.")
         .add_footnote("Standard deviation.", rows="Mean (SD)")
@@ -164,11 +164,11 @@ A report is one chain. Each step adds one thing. The new lines are marked.
     ```{.python .skip hl_lines="6 7 8"}
     (
         tr.Report(demo, row_labels="stat_label", sections="variable")
-        .column_headings({...}, n={...})
+        .column_labels({...}, n={...})
         .title("Table 14.1.1", "Demographics")
         .add_footnote(...)
         .theme(tr.Theme().font("Arial", fontsize=9))
-        .section_headings(color="seagreen")
+        .section_labels(color="seagreen")
         .cells(columns="Drug 100", background="honeydew")
     )
     ```
@@ -181,7 +181,7 @@ A report is one chain. Each step adds one thing. The new lines are marked.
     ```{.python .quiet}
     step = (
         step.theme(tr.Theme().font("Arial", fontsize=9))
-        .section_headings(color="seagreen")
+        .section_labels(color="seagreen")
         .cells(columns="Drug 100", background="honeydew")
     )
     step

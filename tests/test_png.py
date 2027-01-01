@@ -80,7 +80,7 @@ def test_a_wide_table_is_not_cut_at_the_edge_of_the_paper(
     recwarn: pytest.WarningsRecorder,
 ) -> None:
     def columns(count: int, half: bool = False) -> Image.Image:
-        names = [f"A rather long heading {i:02}" for i in range(count)]
+        names = [f"A rather long label {i:02}" for i in range(count)]
         report = tr.Report(pd.DataFrame({name: ["1234567 (12.3)"] for name in names}))
         report = report.cells(align="decimal")
         return picture(two_pages(report, names) if half else report)

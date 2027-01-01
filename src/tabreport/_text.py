@@ -60,7 +60,7 @@ def markdown(text: str) -> Markdown:
         ...     }
         ... )
         >>> columns = {"drug": "Drug", "placebo": tr.markdown("Placebo^a^")}
-        >>> tr.Report(age, row_labels="stat").column_headings(columns)
+        >>> tr.Report(age, row_labels="stat").column_labels(columns)
         ─────────────────────────────────
                       Drug      Placeboᵃ
         ─────────────────────────────────

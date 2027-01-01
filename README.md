@@ -22,7 +22,7 @@
 tabreport turns a data frame into pages for a clinical study report or a journal article. You write one
 chain of steps and save it as PDF, Word, RTF and Excel. Key features are:
 
-- **Real pages**: titles, column headings and footnotes on every page, and groups of rows that stay together
+- **Real pages**: titles, column labels and footnotes on every page, and groups of rows that stay together
 - **Many formats**: `.pdf`, `.docx`, `.rtf`, `.xlsx`, `.html`, `.md`, `.tex` and `.png` from the same report
 - **Nothing else to install**: no Word, LaTeX or browser is needed. Only `.png` needs one more package, `pypdfium2`
 - **Measured columns**: columns are as wide as their text, and decimals line up
@@ -50,7 +50,7 @@ demo = tr.data.demographics()  # a small data frame that comes with the package
 report = (
     tr.Report(demo, row_labels="stat_label", sections="variable")
     .title("Table 14.1.1", "Demographics", "Safety Population")
-    .column_headings(
+    .column_labels(
         {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"},
         n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72},
     )
@@ -63,7 +63,7 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demogr
 
 ### Long tables
 
-Every page has the headings again, and `keep_together=True` ends a page only between two groups:
+Every page has the column labels again, and `keep_together=True` ends a page only between two groups:
 
 ```python
 events = tr.data.adverse_events()
@@ -71,10 +71,10 @@ events = tr.data.adverse_events()
 report = (
     tr.Report(events, row_labels="term", indent="indent_level")
     .title("Table 14.3.2", "Adverse Events", "Safety Population")
-    .row_labels("System Organ Class\n  Preferred Term")
-    .column_headings(
+    .column_labels(
         {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"},
         n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72},
+        row_labels="System Organ Class\n  Preferred Term",
     )
     .cells(rows={"row_type": "soc"}, bold=True)
     .add_footnote("A subject is counted once in each row.")
@@ -83,7 +83,7 @@ report = (
 )
 ```
 
-<img src="https://vthanik.github.io/tabreport/readme/adverse-events.png" width="880" alt="The first two pages of an adverse event table, side by side. Both have the title, the column headings and the footnote. The page number stands at the top right.">
+<img src="https://vthanik.github.io/tabreport/readme/adverse-events.png" width="880" alt="The first two pages of an adverse event table, side by side. Both have the title, the column labels and the footnote. The page number stands at the top right.">
 
 ### Figures
 

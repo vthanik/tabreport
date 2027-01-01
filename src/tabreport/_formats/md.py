@@ -57,7 +57,7 @@ def _table(sections: list[Table]) -> list[str]:
     ]
     if titles:
         out += [""] * first.gaps.title_above
-        # A heading is bold by itself.
+        # A label is bold by itself.
         out += ["# " + _text(text, replace(look, bold=None)) for text, look in titles]
         # Without titles of our own no gap is set, but a table needs one.
         out += [""] * (first.gaps.title_below if first.titles else 1)

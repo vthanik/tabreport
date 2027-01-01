@@ -23,10 +23,10 @@ data = pd.DataFrame(
 report = (
     tr.Report(data, row_labels="row", sections="block")
     .title("Table 14.2.2", "Time to First Event", "Full Analysis Set")
-    .row_labels("Parameter\n  Statistic")
-    .column_headings(
+    .column_labels(
         {"placebo": "Placebo", "drug_100": "Drug 100"},
         n={"Placebo": 86, "Drug 100": 72},
+        row_labels="Parameter\n  Statistic",
     )
     .cells(columns=["placebo", "drug_100"], align="center")
     .add_footnote(

@@ -22,8 +22,7 @@ data = pd.DataFrame(
 report = (
     tr.Report(data, row_labels="row", indent="level")
     .title("Table 14.3.2.1", "Summary of Deaths", "Safety Population")
-    .row_labels("Category\n  Cause of death")
-    .column_headings(
+    .column_labels(
         {
             "placebo": "Placebo",
             "drug_50": "Drug 50",
@@ -31,6 +30,7 @@ report = (
             "Total": "Total",
         },
         n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72, "Total": 254},
+        row_labels="Category\n  Cause of death",
     )
     .cells(columns=["placebo", "drug_50", "drug_100", "Total"], width=0.9)
 )

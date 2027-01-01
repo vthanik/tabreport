@@ -91,7 +91,7 @@ def _widths(rows: Sequence[Row], count: int) -> list[int]:
             at = 0
             for cell in row.cells:
                 end = at + cell.columns
-                # The heading of a group may be longer than the table.
+                # The label of a group may be longer than the table.
                 counts = len(row.cells) > 1 or row.kind == "nothing"
                 if (cell.columns > 1) == wide and (not wide or counts):
                     need = max(map(len, _split(cell)))
@@ -119,7 +119,7 @@ def _row(row: Row, width: Sequence[int]) -> list[str]:
 
 
 def _under(row: Row, width: Sequence[int]) -> str:
-    """The line below a heading over several columns."""
+    """The line below a label over several columns."""
     out, at = [], 0
     for cell in row.cells:
         end = at + cell.columns

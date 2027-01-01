@@ -160,8 +160,8 @@ def test_a_note_of_a_list_stands_below_those_of_each_report():
 
 
 def test_a_list_keeps_the_number_of_subjects_of_each_report():
-    one = events().column_headings({"n": "Drug"}, n={"Drug": 90})
-    other = events().column_headings({"n": "Drug"}, n={"Drug": 50})
+    one = events().column_labels({"n": "Drug"}, n={"Drug": 90})
+    other = events().column_labels({"n": "Drug"}, n={"Drug": 50})
     found = [t.header[0].cells[1].plain for t in pages(tr.Report([one, other]))]
     assert found == ["Drug\n(N=90)", "Drug\n(N=50)"]
 

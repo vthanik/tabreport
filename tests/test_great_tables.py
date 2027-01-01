@@ -134,7 +134,7 @@ def test_mixed_text_in_one_cell(made):
 DATE = pd.DataFrame({"x": [1]})
 
 
-def test_a_long_heading_makes_its_columns_wider():
+def test_a_long_label_makes_its_columns_wider():
     data = pd.DataFrame({"a": [1], "b": [2]})
     plain_, wide_ = (
         sum(finished(GT(data).tab_spanner(name, ["a", "b"])).widths)
@@ -347,9 +347,9 @@ def test_a_look_can_be_used_twice(sales):
 
 
 STEPS = {
-    "column_headings": lambda r: r.column_headings({"units": "Units"}),
-    "row_labels": lambda r: r.row_labels("Product"),
-    "section_headings": lambda r: r.section_headings(bold=False),
+    "column_labels": lambda r: r.column_labels({"units": "Units"}),
+    "row_labels": lambda r: r.row_labels(bold=True),
+    "section_labels": lambda r: r.section_labels(bold=False),
     "cells": lambda r: r.cells(columns="units", bold=True),
     "precision": lambda r: r.precision(".1f"),
     "borders": lambda r: r.borders("all"),
@@ -491,7 +491,7 @@ def test_groups_stay_whole_on_a_page(beside):
     loose = tr.Report(table).page(orientation="landscape", fontsize=10)
     whole = loose.page_breaks(keep_together=True)
     body = saved(whole)[0].body
-    size = 8 if beside else 9  # with its heading
+    size = 8 if beside else 9  # with its label
     free = [i for i, row in enumerate(body, 1) if not row.keep]
     assert free[:9] == [size * k for k in range(1, 10)]
     file = io.BytesIO()

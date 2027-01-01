@@ -11,8 +11,7 @@ arms = {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"}
 report = (
     tr.Report(events, row_labels="term", indent="indent_level")
     .title("Table 14.3.2", "Adverse events")
-    .row_labels("System organ class\n  Preferred term")
-    .column_headings(arms)
+    .column_labels(arms, row_labels="System organ class\n  Preferred term")
 )
 ```
 
@@ -33,13 +32,13 @@ Courier New, Arial and Times New Roman.
 
 ## Long tables
 
-Titles, column headings and footnotes are printed on every page.
+Titles, column labels and footnotes are printed on every page.
 
 | The user wants | Write |
 |---|---|
 | Sections, or a row with its indented rows, that stay on one page | `.page_breaks(keep_together=True)` |
 | Rows with the same value that stay together | `.page_breaks(keep_together="subject")` |
-| The heading of the block again on the next page | Automatic in a PDF, with `(continued)` |
+| The label of the block again on the next page | Automatic in a PDF, with `(continued)` |
 | Your own word in place of `(continued)` | `.texts({"(continued)": "(cont.)"})` |
 
 A block that is longer than the page is divided. In Word and RTF files, Word decides where a page ends, so `(continued)`
@@ -69,14 +68,14 @@ The row labels are on every page. `repeat_columns=` names all columns that are r
 
 ## One table for each value
 
-`pages=` starts a new page for each value of a column and prints the value above the table. The heading of that column names
+`pages=` starts a new page for each value of a column and prints the value above the table. The label of that column names
 it:
 
 ```python
 pressure = tr.data.blood_pressure_by_sex().query("visit == 'Baseline' and paramcd == 'DIABP'")
 (
     tr.Report(pressure, row_labels="stat_label", pages="sex")
-    .column_headings(
+    .column_labels(
         {"sex": "Sex", "placebo": "Placebo", "drug_50": "Drug 50"},
         n={
             ("F", "Placebo"): 53,

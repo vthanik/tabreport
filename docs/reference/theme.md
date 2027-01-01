@@ -18,7 +18,7 @@ demo = tr.data.demographics()
 report = (
     tr.Report(demo, row_labels="stat_label", sections="variable")
     .title("Table 1", "Demographics")
-    .column_headings({"placebo": "Placebo", "drug_50": "Drug 50"})
+    .column_labels({"placebo": "Placebo", "drug_50": "Drug 50"})
 )
 
 report.theme("journal")
@@ -29,13 +29,13 @@ report.theme("journal")
 It does not matter which of the two you write first:
 
 ```python
-report.section_headings(bold=False).theme("journal")
+report.section_labels(bold=False).theme("journal")
 ```
 
 ### Your own theme
 
 ```python
-ours = tr.Theme("journal").column_headings(color="navy")
+ours = tr.Theme("journal").column_labels(color="navy")
 
 report.theme(ours)
 ```

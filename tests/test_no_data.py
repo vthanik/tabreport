@@ -58,7 +58,7 @@ def middle(line):
 # ---- the words ----------------------------------------------------------------
 
 
-def test_the_words_stand_below_the_headings_by_default():
+def test_the_words_stand_below_the_labels_by_default():
     report = tr.Report(NOBODY, row_labels="term")
     (row,) = table_of(report).body
     assert [(c.plain, c.columns) for c in row.cells] == [("No data", 3)]
@@ -69,9 +69,9 @@ def test_the_words_stand_below_the_headings_by_default():
 
 @pytest.mark.parametrize("kind", ["docx", "pdf", "rtf", "xlsx", "html", "md", "png"])
 @pytest.mark.parametrize("valign", ["top", "middle"])
-@pytest.mark.parametrize("headings", [True, False])
-def test_every_file_has_the_words(made, kind, valign, headings):
-    raw = made(nobody(valign=valign, column_headings=headings), kind)
+@pytest.mark.parametrize("labels", [True, False])
+def test_every_file_has_the_words(made, kind, valign, labels):
+    raw = made(nobody(valign=valign, column_labels=labels), kind)
     if kind == "png":
         assert raw[:4] == b"\x89PNG"
         return
@@ -90,15 +90,15 @@ def test_every_file_has_the_words(made, kind, valign, headings):
         rows = {"docx": docx_rows, "rtf": rtf_rows}[kind](raw)
         text = [t.strip() for row in rows for t in row]
     assert WORDS in text
-    assert ("placebo" in text) == headings
+    assert ("placebo" in text) == labels
 
 
 def test_a_second_call_changes_only_what_it_names():
-    report = nobody(valign="middle").no_data("Nobody.").no_data(column_headings=False)
+    report = nobody(valign="middle").no_data("Nobody.").no_data(column_labels=False)
     table = table_of(report)
     assert table.header == () and table.body[0].cells[0].plain == "Nobody."
     assert table.body[0].height > 100
-    assert table_of(report.no_data(column_headings=True)).header
+    assert table_of(report.no_data(column_labels=True)).header
 
 
 def test_words_with_marks_and_line_breaks(made):
@@ -115,7 +115,7 @@ def test_words_with_marks_and_line_breaks(made):
         ({"text": "  "}, "text is empty"),
         ({"text": 3}, "takes text, not 3"),
         ({"valign": "bottom"}, "must be one of 'top', 'middle'"),
-        ({"column_headings": "no"}, "must be True or False"),
+        ({"column_labels": "no"}, "must be True or False"),
         ({}, r'says nothing.*\.no_data\("No subject had an event\."\)'),
     ],
 )
@@ -140,7 +140,7 @@ def test_texts_no_longer_has_these_words():
 
 
 def test_a_theme_and_an_object_can_say_it(plot):
-    ours = tr.Theme().no_data("Nobody.", valign="middle", column_headings=False)
+    ours = tr.Theme().no_data("Nobody.", valign="middle", column_labels=False)
     table = table_of(tr.Report(NOBODY).theme(ours))
     assert table.body[0].cells[0].plain == "Nobody." and not table.header
     assert table_of(nobody().theme(ours)).body[0].cells[0].plain == WORDS
@@ -167,7 +167,7 @@ def test_a_list_says_it_for_those_that_did_not(plot):
 def test_pages_with_rows_stay_as_they_are(made):
     data = pd.DataFrame({"term": ["Rash"] * 70, "n": ["1"] * 70})
     report = tr.Report(data).title("Table 1")
-    said = report.no_data(WORDS, valign="middle", column_headings=False)
+    said = report.no_data(WORDS, valign="middle", column_labels=False)
     for kind in ("pdf", "docx", "rtf", "xlsx", "html", "md"):
         if kind != "xlsx":
             assert made(said, kind) == made(report, kind)
@@ -184,7 +184,7 @@ def test_one_empty_page_among_others(made):
     assert men.header[1:] == women.header[1:]
     short = pages(report.no_data("0"))
     assert short[1].widths == women.widths  # Only words that need more make it wider.
-    done = report.no_data(valign="middle", column_headings=False)
+    done = report.no_data(valign="middle", column_labels=False)
     assert pages(done)[0] == women and len(pages(done)[1].header) == 1
     assert len(pdf_lines(made(done, "pdf"))) == 2
 
@@ -235,15 +235,15 @@ def test_two_page_columns(made):
 
 
 @pytest.mark.parametrize("kind", ["pdf", "docx", "rtf"])
-def test_a_wide_table_without_its_headings_says_it_once(made, kind):
+def test_a_wide_table_without_its_labels_says_it_once(made, kind):
     wide = pd.DataFrame({f"{i} {'x' * 30}": [] for i in range(8)})
     report = tr.Report(wide).no_data(WORDS)
     assert len(pages(report)) > 1
-    assert len(pages(report.no_data(column_headings=False))) == 1
+    assert len(pages(report.no_data(column_labels=False))) == 1
 
 
 def test_values_are_those_of_the_printed_page():
-    report = by_sex().no_data(WORDS, column_headings=False)
+    report = by_sex().no_data(WORDS, column_labels=False)
     assert report.frame.iloc[:, 0].tolist() == [
         "sex: F",
         "Rash",
@@ -261,9 +261,9 @@ def test_values_are_those_of_the_printed_page():
 @pytest.mark.parametrize("orientation", ["landscape", "portrait"])
 @pytest.mark.parametrize("notes", [0, 1, 9])
 @pytest.mark.parametrize("edges", [False, True])
-@pytest.mark.parametrize("headings", [True, False])
-def test_the_middle_of_the_free_room(made, size, orientation, notes, edges, headings):
-    report = nobody(valign="middle", column_headings=headings)
+@pytest.mark.parametrize("labels", [True, False])
+def test_the_middle_of_the_free_room(made, size, orientation, notes, edges, labels):
+    report = nobody(valign="middle", column_labels=labels)
     report = report.page(size=size, orientation=orientation)
     if notes:
         report = report.add_footnote(*(f"Note {i}." for i in range(notes)))
@@ -279,8 +279,8 @@ def test_the_middle_of_the_free_room(made, size, orientation, notes, edges, head
     height = PAPER[size, orientation]
     # The line of a footer or note is 1.13 times its letters high, as in Word.
     end = height - 72 - (10.2 if edges else 0) - 10.2 * notes
-    end -= 0 if headings or not notes else 10.2  # An empty line, where no line is.
-    if headings:
+    end -= 0 if labels or not notes else 10.2  # An empty line, where no line is.
+    if labels:
         _, below, closing = rules
         assert closing == pytest.approx(end, abs=2)
         assert middle((top, bottom)) == pytest.approx((below + closing) / 2, abs=2)
@@ -327,7 +327,7 @@ def test_the_row_of_word_and_rtf_fills_the_page(
 
 
 @pytest.mark.parametrize("kind", ["xlsx", "html", "md"])
-def test_files_without_a_page_have_the_words_below_the_headings(made, kind):
+def test_files_without_a_page_have_the_words_below_the_labels(made, kind):
     top = nobody()
     low = top.no_data(valign="middle")
     if kind == "xlsx":
@@ -349,37 +349,37 @@ def test_a_picture_is_as_high_as_its_text(made):
     assert top[16:24] == low[16:24]
 
 
-def test_the_lines_of_a_table_without_headings_go_too(made):
-    report = nobody(column_headings=False).borders("around")
+def test_the_lines_of_a_table_without_labels_go_too(made):
+    report = nobody(column_labels=False).borders("around")
     ((lines, rules),) = seen(made(report, "pdf"))
     assert rules == [] and [one["text"] for one in lines][-1] == WORDS
-    hidden = nobody().column_headings(visible=False)
+    hidden = nobody().column_labels(visible=False)
     assert seen(made(hidden, "pdf"))[0][1] == []
 
 
-def test_the_parts_of_one_page_have_the_words_below_their_headings(made, plot):
+def test_the_parts_of_one_page_have_the_words_below_their_labels(made, plot):
     page = tr.one_page([nobody(), [nobody(), plot]]).no_data(valign="middle")
     (lines,) = pdf_lines(made(page, "pdf"))
     assert sum(WORDS in line for line in lines) == 2
     assert rows_high(made(page, "docx"), "docx") == []
-    bare = tr.one_page([nobody(), plot]).no_data(column_headings=False)
+    bare = tr.one_page([nobody(), plot]).no_data(column_labels=False)
     assert not any("placebo" in line for line in pdf_lines(made(bare, "pdf"))[0])
 
 
 # ---- the width of the words ---------------------------------------------------
 
 
-@pytest.mark.parametrize("headings", [True, False])
+@pytest.mark.parametrize("labels", [True, False])
 @pytest.mark.parametrize("valign", ["top", "middle"])
-def test_a_narrow_table_makes_room_for_the_words(made, headings, valign):
+def test_a_narrow_table_makes_room_for_the_words(made, labels, valign):
     small = tr.Report(pd.DataFrame({"a": [], "b": []})).add_footnote("Note.")
-    report = small.no_data(valign=valign, column_headings=headings)
+    report = small.no_data(valign=valign, column_labels=labels)
     assert "No data" in pdf_lines(made(report, "pdf"))[0]
     report = report.no_data(WORDS)
     with pdfplumber.open(io.BytesIO(made(report, "pdf"))) as file:
         wide = {round(line["width"]) for line in file.pages[0].lines}
     # 24 letters of 5.4 points, and 5.4 at each side.
-    assert len(wide) == headings and all(140 <= one <= 142 for one in wide)
+    assert len(wide) == labels and all(140 <= one <= 142 for one in wide)
     for kind in ("docx", "rtf"):
         rows = {"docx": docx_rows, "rtf": rtf_rows}[kind](made(report, kind))
         assert any(WORDS in row for row in rows)
@@ -415,8 +415,8 @@ def test_a_screen_and_excel_make_room_for_the_words(made, kind):
 def test_no_page_is_added(made, notes):
     report = by_sex().title("Table 1", LONG).add_footnote(*[LONG] * notes or ["x"])
     for valign in ("top", "middle"):
-        for headings in (True, False):
-            done = report.no_data(LONG, valign=valign, column_headings=headings)
+        for headed in (True, False):
+            done = report.no_data(LONG, valign=valign, column_labels=headed)
             assert len(pdf_lines(made(done, "pdf"))) == 2
 
 
@@ -430,18 +430,18 @@ def test_no_room_for_the_middle(made):
 
 def test_a_great_tables_table_shows_the_words():
     gt = pytest.importorskip("great_tables")
-    bare = nobody(column_headings=False)
-    for report in (nobody(), bare, by_sex().no_data(WORDS, column_headings=False)):
+    bare = nobody(column_labels=False)
+    for report in (nobody(), bare, by_sex().no_data(WORDS, column_labels=False)):
         table = report.to_gt()
         assert isinstance(table, gt.GT) and WORDS in table.as_raw_html()
 
 
-def test_markdown_without_headings(made):
-    text = made(nobody(column_headings=False), "md").decode()
+def test_markdown_without_labels(made):
+    text = made(nobody(column_labels=False), "md").decode()
     words = f'<div align="center">{WORDS}</div>'
     assert text == f"\n# Table 1\n# Events\n\n{words}\n"
     # Each page is a table of its own there.
-    both = by_sex().no_data(WORDS, column_headings=False)
+    both = by_sex().no_data(WORDS, column_labels=False)
     lines = made(both, "md").decode().splitlines()
     assert lines[-3:] == ["**sex: M**", "", words]
     both = by_sex().no_data(WORDS)
@@ -450,11 +450,11 @@ def test_markdown_without_headings(made):
 
 
 def test_a_terminal(made):
-    text = repr(nobody(column_headings=False))
+    text = repr(nobody(column_labels=False))
     assert "─" not in text and WORDS in text and "placebo" not in text
     rules = [x for x in repr(nobody().no_data(LONG)).splitlines() if "─" in x]
     assert {len(x) for x in rules} == {len(LONG)}  # as wide as the words
-    both = repr(by_sex().no_data(WORDS, column_headings=False))
+    both = repr(by_sex().no_data(WORDS, column_labels=False))
     assert "sex: M" in both and WORDS in both
 
 
@@ -463,11 +463,11 @@ def test_a_long_table_on_the_screen_counts_the_page_without_data():
     data = {"term": ["Rash"] * rows + [""], "n": ["1"] * rows + [""]}
     data["sex"] = ["M", *["F"] * rows][::-1]
     told = Told(pd.DataFrame(data), row_labels="term", pages="sex", empty_rows=[rows])
-    report = tr.Report(told).no_data(WORDS, column_headings=False)
+    report = tr.Report(told).no_data(WORDS, column_labels=False)
     page = report._repr_html_()
     assert "Row 151 of 151" in page
     assert "trp-cut{border-bottom:0.75pt solid #212529!important}" in page
-    first = tr.Report([nobody(column_headings=False), report])
+    first = tr.Report([nobody(column_labels=False), report])
     assert "trp-cut{border-bottom:0.75pt" in first._repr_html_()
 
 

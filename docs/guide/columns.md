@@ -1,7 +1,7 @@
 # Columns and numbers
 
-[`.column_headings()`](../reference/column_headings.md) decides which columns are printed, in which order, and under
-which heading. [`row_labels=`](../reference/report.md) names the column that says what each row is.
+[`.column_labels()`](../reference/column_labels.md) decides which columns are printed, in which order, and under
+which label. [`row_labels=`](../reference/report.md) names the column that says what each row is.
 
 ```python
 import pandas as pd
@@ -17,34 +17,35 @@ shops = pd.DataFrame(
     }
 )
 
-report = tr.Report(shops, row_labels="shop").row_labels("Shop")
-report.column_headings({"visitors": "Visitors", "rating": "Rating"})
+report = tr.Report(shops, row_labels="shop")
+report.column_labels({"visitors": "Visitors", "rating": "Rating"}, row_labels="Shop")
 ```
 
-- Without `.column_headings()` every column is printed, under its own name.
+- Without `.column_labels()` every column is printed, under its own name.
 - If your pandas data frame has labels in `df.attrs["labels"]`, a dictionary such as
-  `{"visitors": "Visitors in 2026"}`, they are the headings until you write others.
+  `{"visitors": "Visitors in 2026"}`, they are the labels until you write others.
 
 Print the report to see which columns you left out:
 
 ```python
-print(report.column_headings({"visitors": "Visitors"}))
+print(report.column_labels({"visitors": "Visitors"}))
 ```
 
 Without `row_labels=`, all columns are treated alike, as in a [listing](groups.md#a-listing).
 
-## Headings with two lines
+## Column labels with two lines
 
-`\n` starts a new line. Spaces at the start of a line are kept, so a heading can show the
+`\n` starts a new line. Spaces at the start of a line are kept, so a label can show the
 levels of its column.
 
 ```python
-tr.Report(shops, row_labels="shop").row_labels("City\n  Shop").column_headings(
-    {"visitors": "Visitors\nin 2026"}
+tr.Report(shops, row_labels="shop").column_labels(
+    {"visitors": "Visitors\nin 2026"},
+    row_labels="City\n  Shop",
 )
 ```
 
-A long heading breaks into two lines if the page has room, else into three or four. If you break it
+A long label breaks into two lines if the page has room, else into three or four. If you break it
 yourself with `\n`, each of your lines stays whole.
 
 ## Decimals
@@ -61,7 +62,7 @@ It can also be a function that gets one value and gives back the text.
 
 ```python
 report = (
-    report.column_headings({"visitors": "Visitors", "change": "Change"})
+    report.column_labels({"visitors": "Visitors", "change": "Change"})
     .precision(",.0f", columns="visitors")
     .precision(lambda x: f"{x:+.1%}", columns="change")
     .cells(columns="change", when="missing", text="new shop")
@@ -89,7 +90,7 @@ lab = pd.DataFrame(
 
 (
     tr.Report(lab, row_labels="label")
-    .column_headings({"placebo": "Placebo"})
+    .column_labels({"placebo": "Placebo"})
     .precision(".2f", rows={"PARAMCD": "K"})
     .precision(".1f", rows={"PARAMCD": "ALB"})
 )

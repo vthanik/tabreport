@@ -24,7 +24,7 @@ data = pd.DataFrame(
 report = (
     tr.Report(data)
     .title("Listing 16.2.4.1", "Subjects and Treatment", "Safety Population")
-    .column_headings(
+    .column_labels(
         {
             "subject": "Subject",
             "arm": "Arm",

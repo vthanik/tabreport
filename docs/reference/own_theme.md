@@ -17,12 +17,12 @@ import tabreport as tr
 ours = (
     tr.Theme("journal")
     .font("Arial", fontsize=9)
-    .column_headings(background="#e8eef6")
+    .column_labels(background="#e8eef6")
     .page(size="a4")
 )
 
 demo = tr.data.demographics().head(5)
-report = tr.Report(demo, row_labels="stat_label").column_headings({"placebo": "Placebo"})
+report = tr.Report(demo, row_labels="stat_label").column_labels({"placebo": "Placebo"})
 
 report.theme(ours)
 ```
@@ -36,7 +36,7 @@ bare = tr.Theme().blank_lines(visible=False)
 visits = tr.data.vital_signs().query("visit in ['Baseline', 'Week 8']").head(8)
 table = (
     tr.Report(visits, row_labels="stat_label", sections=["param", "visit"])
-    .column_headings({"placebo": "Placebo", "drug_50": "Drug 50"})
+    .column_labels({"placebo": "Placebo", "drug_50": "Drug 50"})
 )
 
 table.theme(bare)

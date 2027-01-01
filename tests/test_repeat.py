@@ -1,4 +1,4 @@
-"""The headings of a group again on the next page, with "(continued)"."""
+"""The labels of a group again on the next page, with "(continued)"."""
 
 import re
 from itertools import pairwise
@@ -67,7 +67,7 @@ def check(pages):
     assert len(pages) >= 3
     here = {}
     for i, page in enumerate(pages):
-        assert level(page[-1]) == 2, page  # No heading stands alone at the bottom.
+        assert level(page[-1]) == 2, page  # No label stands alone at the bottom.
         lead = 0
         while page[lead].endswith(MORE):
             want = here[level(page[lead])]
@@ -86,7 +86,7 @@ def check(pages):
 def wide(data, width=3, **words):
     """The labels of the rows in one column, and one column of values."""
     report = tr.Report(data, **words).cells(columns=words["row_labels"], width=width)
-    return report.row_labels("Label").column_headings({"n": "N"})
+    return report.column_labels({"n": "N"}, row_labels="Label")
 
 
 def by_sections():
@@ -142,7 +142,7 @@ WAYS += [by_gt_spaces]
 
 
 @pytest.mark.parametrize("make", WAYS)
-def test_the_open_headings_stand_on_the_next_page(make, made):
+def test_the_open_labels_stand_on_the_next_page(make, made):
     check(bodies(made(small(make()), "pdf")))
 
 
@@ -156,7 +156,7 @@ def test_wherever_the_page_ends(lines, made):
 
 
 @pytest.mark.parametrize("lines", range(1, 9))
-def test_no_heading_stands_alone_when_a_kept_group_is_too_long(lines, made):
+def test_no_label_stands_alone_when_a_kept_group_is_too_long(lines, made):
     data = indented(classes=2, terms=9)
     data["soc"] = [i // 37 for i in range(len(data))]
     report = small(wide(data, row_labels="label", indent="level"))
@@ -197,13 +197,13 @@ def test_the_groups_of_a_great_tables_table(made):
     )
 
 
-def test_a_repeated_heading_holds_no_numbers(made):
+def test_a_repeated_label_holds_no_numbers(made):
     for page in bodies(made(small(by_indent()), "pdf"))[1:]:
         for line in page:
             assert not line.endswith(MORE) or line.count(" ") == 2
 
 
-def test_a_group_of_one_row_has_no_heading_to_repeat(made):
+def test_a_group_of_one_row_has_no_label_to_repeat(made):
     # B prints its own name, and the last rows are in no group.
     data = pd.DataFrame(
         {
@@ -220,7 +220,7 @@ def test_a_group_of_one_row_has_no_heading_to_repeat(made):
     assert sum(page.count("B") for page in pages) == 1
 
 
-def test_a_heading_runs_over_the_empty_cells_beside_it(made):
+def test_a_label_runs_over_the_empty_cells_beside_it(made):
     report = wide(indented(), 1.2, row_labels="label", indent="level")
     report = report.cells(columns="n", width=3)
     assert "Class 0" + MORE in str(bodies(made(small(report), "pdf")))
@@ -254,7 +254,7 @@ def test_a_screen_and_files_without_pages_have_no_such_words(made):
     assert "continued" not in by_sections()._repr_html_()
 
 
-def test_a_long_heading_is_counted_with_all_its_lines(made):
+def test_a_long_label_is_counted_with_all_its_lines(made):
     data = nested()
     data["soc"] = data["soc"] + " " + "long words " * 14
     report = wide(data, row_labels="grade", sections=["soc", "term"])
@@ -265,7 +265,7 @@ def test_a_long_heading_is_counted_with_all_its_lines(made):
         assert sum(band.height for band in page) + around <= room + 0.01
 
 
-def test_no_room_for_the_headings_leaves_them_out(made):
+def test_no_room_for_the_labels_leaves_them_out(made):
     data = pd.DataFrame({"g": ["one two three " * 60] * 30, "x": ["y"] * 30})
     report = tr.Report(data, sections="g").cells(columns="x", width=1)
     raw = made(report.page(margins=(3.4, 1, 3.4, 1)), "pdf")
@@ -287,7 +287,7 @@ def test_random_nesting(depths, lines, margin, together):
             "k": [i // 9 for i in range(len(depths))],
         }
     )
-    report = tr.Report(data, row_labels="x", indent="d").column_headings({"x": "x"})
+    report = tr.Report(data, row_labels="x", indent="d").column_labels({"x": "x"})
     report = report.page(margins=(margin, 1, margin, 1)).cells(columns="x", width=3)
     report = report.page_breaks(keep_together="k" if together else False)
     layout = lay_out(table_of(report))
@@ -316,7 +316,7 @@ def test_an_empty_line_starts_no_page(made):
     data = pd.DataFrame({"x": [*"abcdefgh", "i" + "\nx" * 4], "k": 0})
     data["level"] = [0] * 7 + [1, 0]
     report = tr.Report(data, row_labels="x", indent="level")
-    report = report.column_headings({"x": "x"}).page(margins=(3.75, 1, 3.75, 1))
+    report = report.column_labels({"x": "x"}).page(margins=(3.75, 1, 3.75, 1))
     found = pdf_lines(made(report.page_breaks(keep_together="k"), "pdf"))
     assert [page[1:] for page in found] == [[*"abcde"], [*"fgh"], ["i", *"xxxx"]]
 
@@ -326,7 +326,7 @@ def test_an_empty_line_starts_no_page(made):
 
 def listing(classes=2):
     data = nested(classes, terms=4, grades=5)
-    report = tr.Report(data, sections=["soc", "term"]).section_headings("column")
+    report = tr.Report(data, sections=["soc", "term"]).section_labels(own_column=True)
     return small(report.blank_lines(visible=False))
 
 
@@ -353,8 +353,8 @@ def test_the_names_on_the_pages_of_a_notebook():
     )  # the third page starts with a term
 
 
-def test_an_empty_line_does_not_end_a_heading(made):
-    """A hidden group only sets the line: the rows below it keep their heading."""
+def test_an_empty_line_does_not_end_a_label(made):
+    """A hidden group only sets the line: the rows below it keep their label."""
     frame = pd.DataFrame(
         {
             "label": ["High", *(f"P{i}" for i in range(12)), "n", "Mean"],
@@ -365,7 +365,7 @@ def test_an_empty_line_does_not_end_a_heading(made):
     )
     report = (
         wide(frame, row_labels="label", indent="level")
-        .column_headings({"n": "N"})
+        .column_labels({"n": "N"})
         .blank_lines(after="part")
     )
     pages = bodies(made(small(report, margins=(2.65, 1, 2.65, 1)), "pdf"))

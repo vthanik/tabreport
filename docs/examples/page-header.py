@@ -25,14 +25,14 @@ data = pd.DataFrame(
 report = (
     tr.Report(data, row_labels="stat_label")
     .title("Table 14.3.1.8", "Overview of Adverse Events", "Safety Population")
-    .row_labels("Subjects with")
-    .column_headings(
+    .column_labels(
         {
             "placebo": "Placebo",
             "drug_50": "Drug 50",
             "drug_100": "Drug 100",
             "Total": "Total",
-        }
+        },
+        row_labels="Subjects with",
     )
     .page_header(
         left="Protocol: ABC-123", center="Draft", right="Page {page} of {pages}"

@@ -75,7 +75,7 @@ def _rows(table: Table) -> tuple[Row, ...]:
 def _cut(rows: Sequence[Row], size: int) -> Iterator[tuple[int, int, int]]:
     """Start and stop of each page, and how many rows of data it has.
 
-    A heading and an empty line stay with the row below them, and rows that share a
+    A label and an empty line stay with the row below them, and rows that share a
     cell stay together.
     """
     blocks: list[list[int]] = []

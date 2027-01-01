@@ -18,7 +18,7 @@ scores = pd.DataFrame(
 
 report = (
     tr.Report(scores, row_labels="country")
-    .column_headings({"2022": "2022", "2023": "2023", "2024": "2024"})
+    .column_labels({"2022": "2022", "2023": "2023", "2024": "2024"})
     .precision(".1f")
 )
 report
@@ -26,7 +26,7 @@ report
 
 ## Rows and columns
 
-`rows=` takes the printed text of a row, and `columns=` the name or the heading of a column. With both, the look is for
+`rows=` takes the printed text of a row, and `columns=` the name or the label of a column. With both, the look is for
 the cell where they meet:
 
 ```python
@@ -73,7 +73,7 @@ events = pd.DataFrame(
 
 (
     tr.Report(events, row_labels="term")
-    .column_headings({"drug": "Drug"})
+    .column_labels({"drug": "Drug"})
     .cells(rows={"percent": ">=20"}, columns="drug", bold=True, color="firebrick")
 )
 ```
@@ -97,28 +97,29 @@ Each part has its own step, and all of them take the same words: `bold=`, `itali
 ```python
 (
     report.title("Points by country", align="left", fontsize=12)
-    .column_headings(background="darkslategray", color="white")
-    .row_labels("Country", bold=True)
+    .column_labels(background="darkslategray", color="white")
+    .column_labels(row_labels="Country")
+    .row_labels(bold=True)
 )
 ```
 
-To change one heading, name it: `.column_headings(columns="2023", color="navy")`.
+To change one label, name it: `.column_labels(columns="2023", color="navy")`.
 
 ## Lines
 
-A table has three lines: above the headings, below them, and below the table.
+A table has three lines: above the column labels, below them, and below the table.
 [`.borders()`](../reference/borders.md) names a line by its place.
 
 ```python
-report.borders("below headings", linestyle="double").borders(
+report.borders("below column labels", linestyle="double").borders(
     "below table", linewidth=1.5, color="seagreen"
 )
 ```
 
 | Place | Which line |
 |---|---|
-| `"above headings"`, `"below headings"`, `"below table"` | the three lines of every table |
-| `"between headings"` | below a heading that stands over several columns |
+| `"above column labels"`, `"below column labels"`, `"below table"` | the three lines of every table |
+| `"between column labels"` | below a label that stands over several columns |
 | `"between rows"`, `"between columns"` | between all rows, or all columns |
 | `"above footnotes"` | above the footnotes |
 | `"left"`, `"right"` | at the sides of the table |

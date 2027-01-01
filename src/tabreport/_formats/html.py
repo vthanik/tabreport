@@ -227,7 +227,7 @@ def _widths(table: Table) -> list[float]:
 def _parts(table: Table, pages: Sequence[Part]) -> str:
     """The body, with the rows of each page in a part of their own.
 
-    A page starts with the headings that are still open, and without an empty line.
+    A page starts with the labels that are still open, and without an empty line.
     """
     out = []
     for part in pages:
@@ -336,7 +336,7 @@ def _cell(cell: Cell, row: Row, table: Table, tag: str, short: bool) -> str:
         (side if own.pad_left is None else own.pad_left) + cell.indent * table.indent,
     ]
     look = {
-        # marimo gives headings the colour of its page: white, in the dark.
+        # marimo gives labels the colour of its page: white, in the dark.
         **({"color": "#000000"} if tag == "th" else {}),
         "padding": " ".join(f"{pad:g}pt" for pad in pads),
         "border": "0",

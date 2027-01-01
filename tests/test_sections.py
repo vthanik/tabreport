@@ -1,4 +1,4 @@
-"""Headings over columns, pages, groups of columns, rows that stay together."""
+"""Labels over columns, pages, groups of columns, rows that stay together."""
 
 import io
 from itertools import pairwise
@@ -8,7 +8,7 @@ import pdfplumber
 import polars as pl
 import pytest
 from readers import docx_parts, pdf_lines, plain, rtf_rows
-from seen import headings, labels, looks, pages, texts, whole
+from seen import column_labels, labels, looks, pages, texts, whole
 from tables import ae, spans, wide
 
 import tabreport as tr
@@ -31,7 +31,7 @@ def header(table, kind="spanner"):
     ]
 
 
-# ---- headings over columns ----------------------------------------------------
+# ---- labels over columns ----------------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -43,7 +43,7 @@ def header(table, kind="spanner"):
             {"id": "", "A": {"a": "x", "b": "y"}, "B": ["c", "d"]},
             [[("", 1), ("A", 2), ("B", 2)]],
         ),
-        # The same words over two pairs are still two headings.
+        # The same words over two pairs are still two labels.
         (
             {"id": "", "A": {"N": ["a", "b"]}, "B": {"N": ["c", "d"]}},
             [[("", 1), ("A", 2), ("B", 2)], [("", 1), ("N", 2), ("N", 2)]],
@@ -57,13 +57,13 @@ def header(table, kind="spanner"):
         ),
     ],
 )
-def test_where_headings_stand(over, want):
-    (table,) = pages(small().column_headings(over))
+def test_where_labels_stand(over, want):
+    (table,) = pages(small().column_labels(over))
     assert header(table) == want
 
 
 def test_lines_of_the_header():
-    report = small().column_headings({"id": "", "A": ["a", "b"], "c": "c"})
+    report = small().column_labels({"id": "", "A": ["a", "b"], "c": "c"})
     first, below = pages(report)[0].header
     assert all(c.look.border_top for c in first.cells)
     assert [bool(c.look.border_bottom) for c in first.cells] == [0, 1, 0]
@@ -74,8 +74,8 @@ def test_lines_of_the_header():
 
 def test_a_long_word_over_narrow_columns_gets_room():
     word = "W" * 40
-    (alone,) = pages(small().column_headings({"id": "id", "a": "a", "b": "b"}))
-    long = small().column_headings({"id": "id", word: ["a", "b"]})
+    (alone,) = pages(small().column_labels({"id": "id", "a": "a", "b": "b"}))
+    long = small().column_labels({"id": "id", word: ["a", "b"]})
     (table,) = pages(long)
     assert table.widths[0] == alone.widths[0]
     assert table.widths[1] == pytest.approx(table.widths[2])
@@ -99,13 +99,13 @@ def test_a_long_word_over_narrow_columns_gets_room():
         ({}, "takes a dictionary"),
     ],
 )
-def test_wrong_headings(over, message):
+def test_wrong_labels(over, message):
     with pytest.raises(tr.ReportError, match=message):
-        pages(small().column_headings(over))
+        pages(small().column_labels(over))
 
 
-def test_a_line_under_a_heading_in_pdf_does_not_touch_the_next_one(made):
-    report = small().column_headings({"id": "", "A": ["a", "b"], "B": ["c", "d"]})
+def test_a_line_under_a_label_in_pdf_does_not_touch_the_next_one(made):
+    report = small().column_labels({"id": "", "A": ["a", "b"], "B": ["c", "d"]})
     edges = [e / 20 for e in pages(report)[0].edges]
     with pdfplumber.open(io.BytesIO(made(report, "pdf"))) as file:
         lines = file.pages[0].lines
@@ -146,7 +146,7 @@ def body(table):
 @pytest.mark.parametrize("frame", [pd.DataFrame, pl.DataFrame])
 def test_pages_come_as_in_the_data(frame):
     report = tr.Report(frame(SITES), pages="site")
-    report = report.column_headings({"x": "x", "n": "n"})
+    report = report.column_labels({"x": "x", "n": "n"})
     first, second = pages(report)
     assert header(first, "section") == [[("site: s2", 2)]]
     assert header(second, "section") == [[("site: s1", 2)]]
@@ -161,7 +161,7 @@ def test_pages_come_as_in_the_data(frame):
 def test_the_label_of_a_page():
     report = tr.Report(pd.DataFrame(SITES), pages=["site", "city"])
     assert labels(report) == ["site: s2, city: Rome", "site: s1, city: Oslo"]
-    named = report.column_headings({"site": "Site", "city": "City", "x": "X"})
+    named = report.column_labels({"site": "Site", "city": "City", "x": "X"})
     assert labels(named) == ["Site: s2, City: Rome", "Site: s1, City: Oslo"]
     # What the title names is not said twice.
     assert labels(named.title("Events, {site}")) == ["City: Rome", "City: Oslo"]
@@ -195,7 +195,7 @@ def test_a_value_is_never_read_as_markdown_or_as_a_name():
 def test_numbers_of_subjects_by_page():
     n = {("s2", "n"): 9, ("s1", "n"): 5, ("all", "x"): 8}
     report = tr.Report(pd.DataFrame(SITES), pages="site")
-    report = report.column_headings({"x": "x", "n": "n"}, n=n)
+    report = report.column_labels({"x": "x", "n": "n"}, n=n)
     first, second = pages(report)
     assert [c.plain for c in first.header[1].cells] == ["x\n(N=8)", "n\n(N=9)"]
     assert [c.plain for c in second.header[1].cells] == ["x\n(N=8)", "n\n(N=5)"]
@@ -204,12 +204,12 @@ def test_numbers_of_subjects_by_page():
 def test_a_number_of_subjects_that_is_wide_on_one_page_only():
     n = {("s2", "n"): 9, ("s1", "n"): 123456789}
     report = tr.Report(pd.DataFrame(SITES), row_labels="x", pages="site")
-    report = report.column_headings({"n": "n"}, n=n)
+    report = report.column_labels({"n": "n"}, n=n)
     for table in pages(report):
         assert table.widths[1] * 72 >= len("(N=123456789)") * 5.4 + 2 * 5.4
 
 
-def test_the_same_section_on_two_pages_has_two_headings():
+def test_the_same_section_on_two_pages_has_two_labels():
     data = pd.DataFrame({"s": ["a", "b"], "g": ["G", "G"], "x": ["1", "2"]})
     for table in pages(tr.Report(data, sections="g", pages="s")):
         assert [row.kind for row in table.body] == ["group", "body"]
@@ -255,7 +255,7 @@ def test_something_must_be_left_to_print():
 def test_the_text_of_a_report_names_what_is_hidden():
     text = repr(tr.Report(pd.DataFrame(SITES), pages="site"))
     assert "site: s1" in text and "not shown" not in text
-    some = tr.Report(pd.DataFrame(SITES), pages="site").column_headings({"city": "C"})
+    some = tr.Report(pd.DataFrame(SITES), pages="site").column_labels({"city": "C"})
     assert repr(some).endswith("Columns not shown: x, n")
 
 
@@ -303,16 +303,14 @@ def test_wrong_groups_of_columns(groups, message):
         pages(small().page_breaks(column_groups=groups))
 
 
-def test_groups_of_columns_by_their_heading():
+def test_groups_of_columns_by_their_label():
     over = {"id": "id", "Low": ["a", "b"], "High": ["c", "d"]}
-    report = (
-        small().column_headings(over).page_breaks(column_groups=[["High"], ["Low"]])
-    )
+    report = small().column_labels(over).page_breaks(column_groups=[["High"], ["Low"]])
     assert [shown(t) for t in pages(report)] == [["id", "c", "d"], ["id", "a", "b"]]
 
 
-def test_a_heading_goes_over_both_pages():
-    report = small().column_headings({"id": "", "All": ["a", "b", "c", "d"]})
+def test_a_label_goes_over_both_pages():
+    report = small().column_labels({"id": "", "All": ["a", "b", "c", "d"]})
     report = report.page_breaks(column_groups=[["a", "b"], ["c", "d"]])
     assert [header(t) for t in pages(report)] == [[[("", 1), ("All", 2)]]] * 2
 
@@ -467,20 +465,22 @@ def test_page_steps_change_only_what_they_name():
     again = report.page(fontsize=8).page_breaks(repeat_columns="id")
     assert len(pages(again)) == 2
     assert pages(again)[0].page.size == pages(report)[0].page.size
-    assert headings(again)[-1] == ["id", "a", "b"]
+    assert column_labels(again)[-1] == ["id", "a", "b"]
     assert texts(again) == [["x", "1", "2"]]
 
 
 # ---- sections whose rows do not follow each other ----------------------------------
 
 
-@pytest.mark.parametrize("how", ["row", "column"])
-def test_the_rows_of_a_section_are_printed_together(how):
+@pytest.mark.parametrize("own_column", [False, True])
+def test_the_rows_of_a_section_are_printed_together(own_column):
     data = {"region": ["EU", "AS", "EU", "AS"], "city": [*"abcd"], "n": [1, 2, 3, 4]}
     report = tr.Report(pd.DataFrame(data), row_labels="city", sections="region")
-    report = report.section_headings(how).cells(rows={"n": 3}, bold=True)
+    report = report.section_labels(own_column=own_column).cells(
+        rows={"n": 3}, bold=True
+    )
     rows = [[cell for cell in row if cell] for row in texts(report)]
-    if how == "row":
+    if not own_column:
         assert rows == [
             *(["EU"], ["a", "1"], ["c", "3"], []),
             *(["AS"], ["b", "2"], ["d", "4"]),

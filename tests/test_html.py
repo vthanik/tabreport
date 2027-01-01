@@ -175,7 +175,7 @@ def test_quarto_warns_about_latex(quarto):
         demo()._repr_html_()
 
 
-def test_lines_under_two_headings_do_not_touch():
+def test_lines_under_two_labels_do_not_touch():
     report = EXAMPLES["lab-shift"]()
     top = re.search(r"<thead.*?</tr>", report._repr_html_())[0]
     cells = re.findall(r'<th[^>]* style="([^"]*)">(.*?)</th>', top)
@@ -190,7 +190,7 @@ def test_lines_under_two_headings_do_not_touch():
     assert "<div" not in grid
 
 
-def test_the_line_under_a_label_beside_a_heading_is_full():
+def test_the_line_under_a_label_beside_a_label_is_full():
     # In a great_tables table such a label covers both rows of the header.
     gt = GT(SMALL).tab_spanner("Number", ["b"])
     view = tr.Report(gt)._repr_html_()
@@ -213,10 +213,10 @@ def test_the_view_shows_no_scrollbar_and_stands_in_the_middle():
     assert "margin:0 auto;" in table.split(">")[0]
 
 
-def test_a_notebook_with_a_style_of_its_own_changes_no_heading():
-    # marimo gives headings the colour of its page, which is white in dark mode, and
+def test_a_notebook_with_a_style_of_its_own_changes_no_label():
+    # marimo gives labels the colour of its page, which is white in dark mode, and
     # makes a table a block, which then stands on the left.
-    report = tr.Report(SMALL).column_headings(columns="b", color="navy")
+    report = tr.Report(SMALL).column_labels(columns="b", color="navy")
     tags = html_read(report._repr_html_()).tags
     (table,) = [a["style"] for t, a in tags if t == "table"]
     assert table.startswith("display:table;") and "margin:0 auto;" in table

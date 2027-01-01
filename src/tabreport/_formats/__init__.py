@@ -142,9 +142,9 @@ def joined(text: Text) -> Text:
 
 
 def inset(row: Row) -> bool:
-    """Is the line below each heading only as wide as the room for its text?
+    """Is the line below each label only as wide as the room for its text?
 
-    Else the lines below two headings side by side would look like one. A line
+    Else the lines below two labels side by side would look like one. A line
     between the columns would not meet a shorter one, so then they are full.
     """
     lines = any(c.look.border_left or c.look.border_right for c in row.cells)
@@ -152,7 +152,7 @@ def inset(row: Row) -> bool:
 
 
 def under(row: Row, cell: Cell) -> tuple[Border | None, int, Cell]:
-    """The line below a heading in Word and RTF, its distance in twips, and the cell.
+    """The line below a label in Word and RTF, its distance in twips, and the cell.
 
     There the line of a cell always runs into the next cell. That of a paragraph is
     as wide as the room for the text. The cell gives up its line and the space above.

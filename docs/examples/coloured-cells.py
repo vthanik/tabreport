@@ -39,8 +39,7 @@ report = (
         "Systolic Blood Pressure (mmHg) by Subject and Visit",
         "Safety Population",
     )
-    .row_labels("Subject")
-    .column_headings(
+    .column_labels(
         {
             "base": "Baseline",
             "wk2": "Week 2",
@@ -48,7 +47,8 @@ report = (
             "wk8": "Week 8",
             "wk16": "Week 16",
             "wk24": "Week 24",
-        }
+        },
+        row_labels="Subject",
     )
     .add_footnote(
         "Red: 160 mmHg or higher. Grey: no measurement at the visit.",

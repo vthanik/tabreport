@@ -21,7 +21,7 @@ def report(rows: int) -> tr.Report:
     return (
         tr.Report(data, row_labels="label", sections="group")
         .title("Speed")
-        .column_headings(n={"a": 86, "b": 86, "c": 86})
+        .column_labels(n={"a": 86, "b": 86, "c": 86})
     )
 
 

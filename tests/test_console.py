@@ -21,7 +21,7 @@ def test_a_report_prints_its_table() -> None:
     report = (
         tr.Report(SEX, row_labels="row", sections="what")
         .title("Table 1")
-        .column_headings(
+        .column_labels(
             {"Both": {"a": "Placebo", "b": "Drug"}}, n={"Placebo": 86, "Drug": 9}
         )
         .add_footnote("SD: standard deviation.")
@@ -63,7 +63,7 @@ def test_a_long_table_shows_its_first_rows_and_says_so(made) -> None:
     assert "row 199" in made(long, "md").decode()
 
 
-def test_headings_and_empty_lines_are_no_hidden_rows() -> None:
+def test_labels_and_empty_lines_are_no_hidden_rows() -> None:
     data = pd.DataFrame(
         {"visit": [f"Week {i // 2}" for i in range(80)], "n": range(80)}
     )
@@ -100,21 +100,19 @@ def test_a_table_without_rows_or_with_one(rows: int) -> None:
 
 
 def heads(report) -> list[str]:
-    """The lines with the headings."""
+    """The lines with the labels."""
     lines = repr(report).splitlines()
     first, second = [i for i, line in enumerate(lines) if line[:1] == "─"][:2]
     return lines[first + 1 : second]
 
 
-def three_lines(heading):
+def three_lines(label):
     data = pd.DataFrame({"row": ["Women"], "a": ["1 (50.0)"], "b": ["1 (100)"]})
-    report = tr.Report(data, row_labels="row").row_labels(heading)
-    return report.column_headings(
-        {"a": "A\nn (%)", "b": "B\nn (%)"}, n={"a": 2, "b": 1}
-    )
+    report = tr.Report(data, row_labels="row").column_labels(row_labels=label)
+    return report.column_labels({"a": "A\nn (%)", "b": "B\nn (%)"}, n={"a": 2, "b": 1})
 
 
-def test_a_heading_stands_beside_the_last_line_of_the_others() -> None:
+def test_a_label_stands_beside_the_last_line_of_the_others() -> None:
     assert heads(three_lines("sex")) == [
         "          A         B",
         "        n (%)     n (%)",
@@ -127,8 +125,8 @@ def test_a_heading_stands_beside_the_last_line_of_the_others() -> None:
     ]
 
 
-def test_a_heading_at_the_top_or_in_the_middle() -> None:
-    top = heads(three_lines("sex").column_headings(columns="sex", valign="top"))
+def test_a_label_at_the_top_or_in_the_middle() -> None:
+    top = heads(three_lines("sex").column_labels(columns="sex", valign="top"))
     assert [line.startswith("sex") for line in top] == [True, False, False]
-    middle = heads(three_lines("sex").column_headings(columns="sex", valign="middle"))
+    middle = heads(three_lines("sex").column_labels(columns="sex", valign="middle"))
     assert [line.startswith("sex") for line in middle] == [False, True, False]

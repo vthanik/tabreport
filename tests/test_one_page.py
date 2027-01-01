@@ -42,7 +42,7 @@ def plot():
 
 def table(rows=5, **page):
     data = pd.concat([DATA] * (rows // 5 + 1)).head(rows)
-    report = tr.Report(data).column_headings({"id": "Subject", "value": "ALT"})
+    report = tr.Report(data).column_labels({"id": "Subject", "value": "ALT"})
     return report.page(**page) if page else report
 
 

@@ -3,7 +3,7 @@
 This table lists the limits that matter for liver safety. Each cell gives the subjects
 above the limit and the subjects tested. The numbers come from the public CDISC pilot study.
 
-`.section_headings("column")` prints each test once, in its own column, and leaves the
+`.section_labels(own_column=True)` prints each test once, in its own column, and leaves the
 repeats blank.
 """
 
@@ -28,15 +28,15 @@ data = pd.DataFrame(
 report = (
     tr.Report(data, row_labels="criterion", sections="test")
     .title("Table 14.3.4.4", "Marked Laboratory Abnormalities", "Safety Population")
-    .section_headings("column")
-    .row_labels("Limit")
-    .column_headings(
+    .section_labels(own_column=True)
+    .column_labels(
         {
             "test": "Lab Test",
             "placebo": "Placebo",
             "drug_50": "Drug 50",
             "drug_100": "Drug 100",
-        }
+        },
+        row_labels="Limit",
     )
     .add_footnote(
         "Each cell shows subjects above the limit / subjects with a result after baseline.",

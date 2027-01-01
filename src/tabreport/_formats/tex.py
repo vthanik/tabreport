@@ -42,7 +42,7 @@ SIGNS = (
     ("\ue005", "\ue001"),
     ("\ue006", "\ue001"),
 )
-"""Nobody types them: around bold words, a new line, around a heading of several lines,
+"""Nobody types them: around bold words, a new line, around a label of several lines,
 around raised words, and around words in italics. Here they become commands."""
 _SIGNS = {ord(sign): f"${name}$" for sign, name in _NAMED.items()} | {
     0x2002: r"\enspace{}", 0x2003: r"\quad{}", 0x2007: r"\phantom{0}",
