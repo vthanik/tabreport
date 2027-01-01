@@ -7,8 +7,8 @@ title: Tables and figures on paper, from Python
 
 # Tables and figures on paper, from Python
 
-Give it a data frame, a `great_tables` table or a plot. You get PDF, Word and RTF files with real
-pages: titles, column headings and footnotes on every one. A table can also be an Excel sheet.
+Give it a data frame, a `great_tables` table or a plot. You get PDF, Word, RTF and Excel files with
+titles, column headings and footnotes, on every page if the table is long.
 
 <div class="go" markdown>
 [Get started](guide/start.md){ .md-button .md-button--primary }
