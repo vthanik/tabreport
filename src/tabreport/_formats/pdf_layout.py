@@ -567,11 +567,12 @@ def _pages(
             while block[stop - 1].heads:
                 stop += 1
             stop += len(block) > 2 and k == len(block) - 2 and not row.heads
-            # A row longer than a page begins below its labels, or on a new page.
-            above = all(one.heads for one in current[again:])
-            needed = least(row) if above else row.height
-            needed += sum(map(least, block[k + 1 : stop]))
-            if needed > left + 1e-6 and len(current) > again:
+            needed = _height(block[k:stop])
+            if needed > room - _height(row.under) and not row.heads:
+                needed = row.height  # No page has room for both.
+            # A page with nothing but labels is not full, however long the row is.
+            begun = not all(one.heads for one in current[again:])
+            if needed > left + 1e-6 and begun:
                 turn()
                 if row.blank:
                     continue

@@ -15,7 +15,7 @@ from readers import docx_parts, rtf_rows
 from seen import pages as pages_of_file
 from seen import table_of
 from test_repeat import MORE, WAYS, by_indent, by_sections, listing, nested, small
-from word_height import WordFile, rows_of
+from word_height import W, WordFile, rows_of
 
 import tabreport as tr
 from tabreport._formats import docx, pdf_fonts, rtf
@@ -55,8 +55,26 @@ def drawn(report):
 
 
 def fits(raw):
-    """How much of each page is free. Less than 0: Word would add a page."""
-    return [free - high for free, high, _ in WordFile(raw).pages()]
+    """How much of each page is free. Less than 0: Word would add a page.
+
+    A page with a row that Word may divide is left out: it must be full.
+    """
+    out = []
+    for free, high, table in WordFile(raw).pages():
+        if divided(table):
+            assert high > free - 5
+        else:
+            out.append(free - high)
+    return out
+
+
+def divided(table):
+    """Does it have a row that Word may divide?"""
+    return any(
+        row.find(f"{W}trPr/{W}cantSplit") is None
+        and row.find(f"{W}trPr/{W}tblHeader") is None
+        for row in table.findall(W + "tr")
+    )
 
 
 def long(rows=130, each=7):
@@ -364,6 +382,61 @@ def test_no_word_is_cut_in_a_listing_wider_than_the_page(made):
         for band in (band for page in pages for band in page):
             for cell, box in zip(band.row.cells, band.boxes, strict=True):
                 assert len(box.lines) <= max(len(cell.plain.split()), 1)
+
+
+def test_no_word_is_cut_in_a_table_that_fills_the_page_exactly(made):
+    """One line less in the long text makes the room that the others need."""
+    term = [f"a long term of the subject {i:03} with words" for i in range(120)]
+    data = long(120).assign(term=term)
+    data = data.assign(
+        **{f"c{j}": [f"v{j}.{i:03}" for i in range(120)] for j in range(7)}
+    )
+    width = sum(table_of(subjects(data[["id", "term"]])).widths)
+    for free in range(40):
+        margin = (11 - width - 7 * (6 * 5.4 + 10.8) / 72 - free / 720) / 2 + 2 / 72
+        table = table_of(subjects(data).page(margins=(1, margin, 1, margin)))
+        pages = lay_out(table, Word(False, False)).pages
+        for band in (band for page in pages for band in page):
+            for cell, box in zip(band.row.cells, band.boxes, strict=True):
+                assert len(box.lines) <= max(len(cell.plain.split()) - 4, 1), free
+
+
+@pytest.mark.parametrize("words", [500, 600, 650, 700, 750, 800, 900])
+def test_no_page_has_only_labels(words, made):
+    """A record nearly as long as a page cannot stand with the row before it."""
+    for at in (10, 11, 12, 13):
+        rows = [("S-0", f"r{i:04} term") for i in range(10)]
+        rows += [("S-1", f"r{i:04} term") for i in range(10, 14)]
+        rows += [("S-2", f"r{i:04} term") for i in range(14, 20)]
+        rows[at] = ("S-1", f"r{at:04} " + "w " * words)
+        data = pd.DataFrame(rows, columns=["id", "term"]).assign(n="1")
+        report = tr.Report(data, row_labels="term", sections="id").title("T")
+        report = report.cells(columns="term", width=3)
+        for pages in (sheets(made(report, "docx")), drawn(report)):
+            seen = [row[0][:5] for page in pages for row in page if row[0][:1] == "r"]
+            assert list(dict.fromkeys(seen)) == [f"r{i:04}" for i in range(20)]
+            assert all("term" in str(page) or "w w" in str(page) for page in pages)
+        assert names(rtf_sheets(made(report, "rtf"))) == names(
+            sheets(made(report, "docx"))
+        )
+
+
+def test_the_labels_stand_again_after_a_record_that_word_divides(made):
+    """Word cannot print them on a page that it ends itself, so a new one begins."""
+    rows = [("S-0", "r00 " + "w " * 1500, "1")]
+    rows += [("S-0", f"r{i:02} term", "1") for i in range(1, 30)]
+    data = pd.DataFrame(rows, columns=["id", "term", "n"])
+    report = tr.Report(data, sections="id").cells(columns="term", width=3)
+    for one in (report, report.section_labels(own_column=True)):
+        pages = sheets(made(one, "docx"))
+        assert all(page[0][0].startswith("S-0") for page in pages)
+        assert "r01 term" in str(pages[1][:2])
+        assert "r01" not in str(pages[0]) and "r29" in str(pages[-1])
+        assert names(rtf_sheets(made(one, "rtf"))) == names(pages)
+
+
+def names(pages):
+    return [[row[0] for row in page] for page in pages]
 
 
 def test_a_record_longer_than_a_page_follows_its_labels(made):

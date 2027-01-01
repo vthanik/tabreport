@@ -44,9 +44,9 @@ _NO_NAME = re.compile(r"[\\{}<>;,$%#&~^`|\[\]'\"\x00-\x1f]")
 SCRIPT_SIZE = 0.65
 """Raised and lowered text, as a part of the normal size."""
 MIN_WIDTH = 0.3
+"""Narrowest measured column in inches."""
 HAIR = 0.2 / 72
 """A column is at least so much wider than its text. Else Word breaks the text."""
-"""Narrowest measured column in inches."""
 
 
 def generic(font: str) -> tuple[str, str] | None:
@@ -261,7 +261,7 @@ def fit(
             _too_wide(sum(out), available, full)
         return tuple(out)
     remaining = available - sum(out[i] for i, f in enumerate(fixed) if f)
-    if sum(out[i] for i in loose) > remaining:
+    if sum(out[i] + HAIR for i in loose) > remaining:
         low = [min(least[i], out[i]) for i in loose]
         more = _more(low, remaining)
         low = [wide + more for wide in low]

@@ -11,6 +11,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from contextlib import suppress
 from dataclasses import replace
+from itertools import dropwhile
 from typing import TYPE_CHECKING
 
 from .._errors import ReportError
@@ -79,13 +80,16 @@ def _joined(pages: Sequence[Sequence[Band]]) -> list[tuple[Row, ...]]:
             out.append(rows)
             ends.append(page[-1])
         else:
+            # The rows after it get a page of their own, with the labels on top.
             long.add(id(last))
-            out[-1] += rows[at + 1 :]
-            ends[-1] = page[-1]
-    out = [
-        [replace(row, divided=True) if id(row) in long else row for row in some]
-        for some in out
-    ]
+            after = [*dropwhile(lambda row: row.kind == "blank", rows[at + 1 :])]
+            if after:
+                out.append([*rows[:at], after[0].first or after[0], *after[1:]])
+                ends.append(page[-1])
+    for some in out:
+        for i, row in enumerate(some):
+            if id(row) in long:
+                some[i] = replace(row, divided=True, keep=False)
     for some, end in zip(out[:-1], ends, strict=False):
         some[-1] = _last(some[-1], end)
     return [tuple(some) for some in out]
