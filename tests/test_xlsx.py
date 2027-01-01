@@ -81,6 +81,18 @@ def test_a_lone_number_is_a_number_and_looks_as_printed() -> None:
     assert cells[8].number_format.count("\u00a0") > 0
 
 
+def test_commas_between_thousands_are_a_number_if_the_column_shows_it() -> None:
+    sales = pd.DataFrame({"What": ["a", "b", "c"], "v": [5988, 1234567.891, -1200.5]})
+    one = sheet(tr.Report(sales).precision(",.2f", columns="v"))
+    cells = [one[f"B{row}"] for row in (2, 3, 4)]
+    assert [cell.value for cell in cells] == [5988, 1234567.89, -1200.5]
+    assert all("#,##0.00" in cell.number_format for cell in cells)
+    # Here the comma can be a decimal comma, and then 1,234 is not 1234.
+    german = pd.DataFrame({"What": ["a", "b"], "v": ["1,234", "0,5"]})
+    texts = [cell.value for cell in sheet(tr.Report(german))["B"][1:]]
+    assert [text.strip("\u00a0") for text in texts] == ["1,234", "0,5"]
+
+
 @pytest.mark.parametrize(
     "text",
     ["001", "<0.001", "12 (34.5)", "1-2", "1e5", "-0.0", "1,234", "2024-05-01", "34.5%",

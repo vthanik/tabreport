@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import re
 import sys
 import warnings
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 
 _HERE = str(Path(__file__).parent)
@@ -30,8 +34,26 @@ class ReportWarning(UserWarning):
     """
 
 
+_SAID: ContextVar[set[str] | None] = ContextVar("said", default=None)
+
+
+@contextmanager
+def once() -> Iterator[None]:
+    """Inside of it a warning comes once, also if each file has widths of its own."""
+    token = _SAID.set(set())
+    try:
+        yield
+    finally:
+        _SAID.reset(token)
+
+
 def warn(message: str) -> None:
     """Warn at the line of the user, not at a line of this package."""
+    said = _SAID.get()
+    if said is not None:
+        if (short := re.sub(r"[0-9.]+ in\b", "", message)) in said:
+            return
+        said.add(short)
     level = 2
     frame = sys._getframe(1)
     while frame.f_back is not None and frame.f_code.co_filename.startswith(_HERE):

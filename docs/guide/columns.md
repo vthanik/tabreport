@@ -113,8 +113,11 @@ exact. In other fonts a number with a minus sign or a `<` can stand up to about 
 ## Widths
 
 A column is as wide as its longest text. If the table does not fit on the page, text columns
-are wrapped. Numbers, and a date with its time, are wrapped last. A word is never broken to make a table fit.
+are wrapped. Numbers, and a date with its time, are wrapped last.
 If the table is still too wide, it [goes on on the next page](pages.md#a-table-that-is-too-wide).
+
+Words stay whole. Only a word that has no room on a whole page, such as a long link or the path of a file, goes on in
+the next line, so that no column is lost.
 
 You can also set a width yourself, in inches or as text such as `"40mm"` or `"15%"`, a share of the width between
 the margins:

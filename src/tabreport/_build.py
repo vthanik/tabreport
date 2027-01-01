@@ -140,10 +140,12 @@ def _page(draft: Around, args: tuple[Any, ...], words: Mapping[str, Any]) -> Non
     draft.change(page=page)
     if "width" in words:
         width = as_width(words["width"], "page(): width=")
-        if isinstance(width, float) and width > page.available + 0.005:
+        most = page.available
+        wide = float(width[:-1]) / 100 * most if isinstance(width, str) else width
+        if wide > most + 0.005:
             raise InputError(
                 f"page(): width={words['width']!r} is more than the "
-                f"{page.available:.2f} in between the margins."
+                f"{most:.2f} in between the margins."
             )
         draft.change(width=width)
     if "align" in words:

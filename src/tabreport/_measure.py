@@ -8,6 +8,7 @@ import unicodedata
 from collections.abc import Sequence
 from functools import lru_cache
 from importlib.resources import files
+from math import inf
 from typing import Any
 
 from ._errors import InputError, warn
@@ -150,17 +151,25 @@ def _kind(font: str) -> str | None:
     return known[1] if known else None
 
 
-def widest_line(texts: Sequence[str], font: str, bold: bool, italic: bool) -> float:
+def widest_line(
+    texts: Sequence[str], font: str, bold: bool, italic: bool, most: float = inf
+) -> float:
+    """A text wider than ``most`` will be broken, and needs a quarter of that."""
     lines = {line for text in texts for line in text.split("\n")}
-    return max((em(line, font, bold, italic) for line in lines), default=0)
+    widths = (em(line, font, bold, italic) for line in lines)
+    return max((w if w <= most else most / 4 for w in widths), default=0)
 
 
-def widest_word(texts: Sequence[str], font: str, bold: bool, italic: bool) -> float:
+def widest_word(
+    texts: Sequence[str], font: str, bold: bool, italic: bool, most: float = inf
+) -> float:
     words = {word for text in texts for word in text.replace("\t", " ").split(" ")}
-    return widest_line(list(words), font, bold, italic)
+    return widest_line(list(words), font, bold, italic, most)
 
 
-def widest_part(labels: Sequence[str], font: str, bold: bool, italic: bool) -> float:
+def widest_part(
+    labels: Sequence[str], font: str, bold: bool, italic: bool, most: float = inf
+) -> float:
     """As `widest_word` for labels, where Word breaks a line only at one space.
 
     Spaces at the ends, and all but the last of several, stay with their word.
@@ -171,13 +180,15 @@ def widest_part(labels: Sequence[str], font: str, bold: bool, italic: bool) -> f
         for line in label.split("\n")
         for part in re.sub(r"(?<=[^ ])( *) (?=[^ ])", r"\1\n", line).split("\n")
     }
-    return widest_line(list(parts), font, bold, italic)
+    return widest_line(list(parts), font, bold, italic, most)
 
 
-def widest_value(texts: Sequence[str], font: str, bold: bool, italic: bool) -> float:
+def widest_value(
+    texts: Sequence[str], font: str, bold: bool, italic: bool, most: float = inf
+) -> float:
     """As `widest_word`, but a date and its time, "2026-04-07 13:05", are one word."""
     joined = [re.sub(r"(?<=[0-9]) (?=[0-9])", "\u00a0", text) for text in texts]
-    return widest_word(joined, font, bold, italic)
+    return widest_word(joined, font, bold, italic, most)
 
 
 def in_lines(text: str, most: int, font: str, bold: bool, italic: bool) -> float:
@@ -197,6 +208,22 @@ def in_lines(text: str, most: int, font: str, bold: bool, italic: bool) -> float
 
     least = widest_part([text], font, bold, italic)
     return next(w for w in sorted(parts) if w >= least and lines(w) <= most)
+
+
+def squeeze(
+    widths: Sequence[float], breaks: Sequence[bool], room: float
+) -> list[float]:
+    """Make the widest columns that can break a word so narrow that all have room.
+
+    Without room for that, the widths stay as they are.
+    """
+    out = list(widths)
+    free = room - sum(w for w, can in zip(widths, breaks, strict=True) if not can)
+    loose = sorted((i for i, can in enumerate(breaks) if can), key=lambda i: out[i])
+    for k, i in enumerate(loose):
+        out[i] = min(out[i], free / (len(loose) - k))
+        free -= out[i]
+    return out if min((out[i] for i in loose), default=0) >= MIN_WIDTH else [*widths]
 
 
 def _more(widths: Sequence[float], available: float) -> float:
@@ -224,7 +251,7 @@ def fit(
     loose = [i for i, f in enumerate(fixed) if not f]
     if not loose:
         if sum(out) > available + 1e-6:
-            _too_wide(sum(out), available)
+            _too_wide(sum(out), available, full)
         return tuple(out)
     remaining = available - sum(out[i] for i, f in enumerate(fixed) if f)
     if sum(out[i] for i in loose) > remaining:
@@ -236,7 +263,7 @@ def fit(
         spare = [out[i] - low[k] for k, i in enumerate(loose)]
         free = remaining - sum(low)
         if free < -1e-6:
-            _too_wide(available - free, available)
+            _too_wide(available - free, available, full)
         share = max(0.0, free) / sum(spare) if sum(spare) > 0 else 0.0
         for k, i in enumerate(loose):
             out[i] = low[k] + spare[k] * share
@@ -253,7 +280,15 @@ def fit(
     return tuple(out)
 
 
-def _too_wide(needs: float, available: float) -> None:
+def _too_wide(needs: float, available: float, said: bool) -> None:
+    """``said``: the user wrote how wide the table is."""
+    if said:
+        warn(
+            f"The table is wider than width= of .page() allows, even with its text "
+            f"wrapped: it needs {needs:.2f} in, and width= gives {available:.2f} in. "
+            "Write a larger width=, or use a smaller font or fewer columns."
+        )
+        return
     warn(
         f"The table is wider than the page, even with its text wrapped: it needs "
         f"{needs:.2f} in, the page has {available:.2f} in. Use a smaller font, "

@@ -9,8 +9,10 @@ from collections.abc import Callable, Mapping, Sequence
 from typing import Any, TypeVar, cast
 
 from ._colors import as_hex
-from ._conditions import check_when, nearest
+from ._conditions import WORDS, check_when, nearest
 from ._errors import InputError
+from ._lines import SIDES as CELL_LINES
+from ._lines import STYLES, WHERE
 
 F = TypeVar("F", bound=Callable[..., Any])
 
@@ -137,6 +139,20 @@ def wrong_step(name: str, known: Sequence[str]) -> WrongStepError:
     return WrongStepError(f"There is no step .{name}(). {nearest(name, known)}")
 
 
+_OF_MODULE = {
+    "save": 'tr.Report([first, second]).save("all.pdf")',
+    "figure": "tr.Report(plot)",
+    "journal": 'tr.Report(data).theme("journal")',
+}
+
+
+def wrong_name(name: str, known: Sequence[str]) -> WrongStepError:
+    """The error for a name that the package does not have."""
+    if name in _OF_MODULE:
+        return WrongStepError(f"There is no tr.{name}. Write {_OF_MODULE[name]}.")
+    return WrongStepError(f"There is no tr.{name}. {nearest(name, known)}")
+
+
 def known_word(step: str, word: str, words: Sequence[str]) -> InputError:
     """The error for a word that the step does not have."""
     if step == "Report" and word == "columns":
@@ -196,13 +212,16 @@ def step(function: F) -> F:
         if not many:
             if len(args) > len(places):
                 raise InputError(
-                    f"{name}(): write the names of the words, such as {RIGHT[name]}."
+                    f"{name}(): a value needs its word before it, such as "
+                    f"{RIGHT[name]}."
                 )
             said, args = {**dict(zip(places, args, strict=False)), **said}, ()
         said = {
-            word: copied(value) for word, value in said.items() if value is not None
+            word: in_small(copied(value), FEW.get(f"{name}.{word}", FEW.get(word, ())))
+            for word, value in said.items()
+            if value is not None
         }
-        args = tuple(map(copied, args))
+        args = tuple(in_small(copied(one), FEW.get(name, ())) for one in args)
         if not args and not said:
             raise InputError(
                 f"{name}() says nothing. Write, for example, {RIGHT[name]}."
@@ -221,6 +240,31 @@ def copied(value: Any) -> Any:
     if type(value) is dict:
         return {key: copied(one) for key, one in value.items()}
     return [copied(one) for one in value] if type(value) is list else value
+
+
+SIDES = ("left", "center", "right")
+BASES = ("clinical", "journal")
+FEW: Mapping[str, Sequence[str]] = {
+    "align": SIDES,
+    "cells.align": (*SIDES, "decimal"),
+    "valign": ("top", "middle", "bottom"),
+    "size": ("letter", "a4"),
+    "orientation": ("landscape", "portrait"),
+    "section_headings.place": ("row", "column"),
+    "linestyle": STYLES,
+    "borders": (*WHERE, *CELL_LINES),
+    "theme": BASES,
+    "when": WORDS,
+}
+"""What can be written where only a few words are allowed."""
+
+
+def in_small(value: Any, allowed: Sequence[str]) -> Any:
+    """``"A4"`` as ``"a4"``, if that is allowed. Capitals do not count."""
+    if allowed and type(value) is dict:
+        return {key: in_small(one, allowed) for key, one in value.items()}
+    small = value.strip().lower() if isinstance(value, str) else None
+    return small if small in allowed else value
 
 
 # ---- one check for each word ------------------------------------------------
@@ -352,15 +396,15 @@ def _n_text(value: Any, where: str) -> None:
         raise InputError(f'{where} needs {{n}}, and no other bracket: "(N={{n}})".')
 
 
-SIDES = ("left", "center", "right")
 CHECKS: Mapping[str, Callable[[Any, str], object]] = {
     **dict.fromkeys(("bold", "italic", "underline", "visible", "wrap"), yes_or_no),
     "color": _colour,
     "background": _colour,
     "fontsize": above_zero,
-    "align": one_of(*SIDES),
-    "cells.align": one_of(*SIDES, "decimal"),
-    "valign": one_of("top", "middle", "bottom"),
+    **{
+        word: one_of(*FEW[word])
+        for word in ("align", "cells.align", "valign", "size", "orientation")
+    },
     "width": as_width,
     "columns": names,
     "sections": names,
@@ -368,8 +412,6 @@ CHECKS: Mapping[str, Callable[[Any, str], object]] = {
     "rows": _rows,
     "when": _when,
     "n_text": _n_text,
-    "size": one_of("letter", "a4"),
-    "orientation": one_of("landscape", "portrait"),
     "margins": as_margins,
     "keep_together": _together,
     "column_groups": _groups,

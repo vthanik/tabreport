@@ -784,6 +784,24 @@ def test_a_step_of_a_list_wins_over_what_the_object_does_by_itself():
     assert two.n["placebo"] == ("5 subjects\nMean (SD)",)
 
 
+@pytest.mark.parametrize(
+    ("step", "right"),
+    [
+        (("titel", ("Table 1",), {}), "no step 'titel'. Did you mean 'title'"),
+        (("save", ("t.pdf",), {}), "no step 'save'"),
+        (("title", "Table 1"), "a step is its name, a list of texts and a dictionary"),
+        (("title", ("Table 1",), None), "a step is its name"),
+        ("title", "a step is its name"),
+    ],
+)
+def test_a_wrong_step_names_the_object_that_gave_it(step, right):
+    for words in ({"steps": [step]}, {"own_steps": [step]}):
+        with pytest.raises(tr.ReportError) as error:
+            tr.Report(Told(ARMS, row_labels="label", **words))
+        assert str(error.value).startswith("__tabreport__() of 'Told': ")
+        assert right in str(error.value)
+
+
 def test_a_plain_data_frame_has_no_line_of_its_own_below_n():
     report = tr.Report(ARMS, row_labels="label").column_headings(
         n={"placebo": 5, "drug": 6}, n_text="(N={n})\nMean (SD)"

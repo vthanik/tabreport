@@ -14,7 +14,7 @@ from ._great_tables import Styled, from_great_tables
 from ._look import LookSteps
 from ._table import Source
 from ._theme import Step
-from ._words import names
+from ._words import RIGHT, names
 
 if TYPE_CHECKING:
     from ._report import Report
@@ -151,8 +151,17 @@ class _Checker(LookSteps):
 
 
 def _checked(one: Any, where: str) -> Step:
+    good = isinstance(one, list | tuple) and len(one) == 3
+    if not (good and isinstance(one[1], list | tuple) and isinstance(one[2], Mapping)):
+        raise InputError(
+            f"{where}: a step is its name, a list of texts and a dictionary of words, "
+            f'such as ("title", ["Table 1"], {{}}), not {one!r}.'
+        )
+    name, args, words = one
+    if name not in RIGHT or name in ("font", "save"):  # Those belong to others.
+        known = [step for step in RIGHT if step not in ("font", "save")]
+        raise InputError(f"{where}: there is no step {name!r}. {nearest(name, known)}")
     try:
-        name, args, words = one
         checker = _Checker()
         getattr(checker, name)(*args, **words)
     except InputError as error:
@@ -212,10 +221,9 @@ def _with(held: Given, said: Mapping[str, Any]) -> Given:
             )
         return _figure.sized(held, said)
     what = "a great_tables table" if isinstance(held, Styled) else "a list of reports"
-    raise InputError(
-        f"Report(): {next(iter(said))}= is for a data frame or a picture, and this is "
-        f"{what}."
-    )
+    word = next(iter(said))
+    kind = "picture" if word in PICTURE else "data frame"
+    raise InputError(f"Report(): {word}= is for a {kind}, and this is {what}.")
 
 
 def rows_of_page(parts: Sequence[Any]) -> tuple[tuple[Any, ...], ...]:

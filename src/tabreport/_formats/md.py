@@ -1,7 +1,7 @@
-"""Markdown as GitHub, Quarto and Pandoc read it. One table with bars, no pages.
+"""Markdown as GitHub, Quarto and Pandoc read it. A table with bars for each page value.
 
-It is the same text as R's ``backend_md.R`` writes. Markdown has no colours, fonts,
-borders or merged cells, so those are left out.
+Without pages it is the same text as R's ``backend_md.R`` writes. Markdown has no
+colours, fonts, borders or merged cells, so those are left out.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ _COLONS = {"left": ":---", "center": ":---:", "right": "---:"}
 
 
 def render(tables: Sequence[Table]) -> bytes:
-    """Sections of one table become one table, with a line above each section."""
+    """The pages of one table share their titles and notes."""
     parts = _parts(tables)
     lines = parts[0]
     for part in parts[1:]:
@@ -67,17 +67,13 @@ def _table(sections: list[Table]) -> list[str]:
         return out + _end(first)
     if any(row.kind == "figure" for row in first.body):
         return [*out, *_figure(first.body[0].cells[0]), *_end(first)]
-    heads = [_labels(table) for table in sections]
-    # A number of subjects for each section stands in the section, not above all.
-    same = [_common(column) for column in zip(*heads, strict=True)]
-    out += [_bars("<br/>".join(c[:n]) for c, n in zip(heads[0], same, strict=True))]
-    out += [_bars(_COLONS[align] for align in _aligns(first))]
-    for table, head in zip(sections, heads, strict=True):
+    for table in sections:
         for row in table.header:
             if row.kind == "section":
-                out.append(_start(_text(row.cells[0].text, row.cells[0].look)))
-        rest = ["<br/>".join(c[n:]) for c, n in zip(head, same, strict=True)]
-        out += [_bars(rest)] if any(rest) else []
+                out += [""] if out and out[-1] else []
+                out += [_start(_text(row.cells[0].text, row.cells[0].look)), ""]
+        out.append(_bars(map("<br/>".join, _labels(table))))
+        out.append(_bars(_COLONS[align] for align in _aligns(table)))
         gaps = [row for row in table.header if row.kind == "blank"]
         out += [_row(row, len(table.widths)) for row in gaps]
         if _is_empty(table):
@@ -169,16 +165,6 @@ def _labels(table: Table) -> list[list[str]]:
                 column += text.split("<br/>") if text else []
             at += cell.columns
     return out
-
-
-def _common(heads: Sequence[Sequence[str]]) -> int:
-    """How many lines are the same in all."""
-    count = 0
-    for lines in zip(*heads, strict=False):
-        if len(set(lines)) > 1:
-            break
-        count += 1
-    return count
 
 
 def _aligns(table: Table) -> list[str]:

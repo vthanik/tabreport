@@ -553,9 +553,10 @@ class Steps:
                 several lines the first one is enough. ``"Placebo > Mild"`` is the
                 heading Mild below Placebo.
             when: The cells by their own number: ``">=160"``, or ``{"percent": ">=20"}``
-                for a cell with several numbers. ``"zero"`` is a count of nobody,
-                ``"missing"`` an empty cell and ``"not missing"`` the others. It looks
-                at the value in the data, not at the rounded or changed text.
+                for a cell with several numbers. ``"zero"`` is a count of nobody; for
+                a data frame, name its columns or rows too. ``"missing"`` is an empty
+                cell and ``"not missing"`` the others. It looks at the value in the
+                data, not at the rounded or changed text.
             text: Print this text instead.
             bold: Whether the text is bold.
             italic: Whether the text is italic.

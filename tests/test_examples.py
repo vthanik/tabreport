@@ -60,6 +60,7 @@ def test_markdown_is_the_same_as_r(folder, made, layout_as_in_r):
     if folder.name == "wide-table":
         assert theirs.count("*Panel 1*<br/>") == 2
         theirs = re.sub(r"\*Panel \d\*<br/>", "", theirs)
+    theirs = same.table_for_each_page(theirs)
     # The name of the program and the time.
     stamp = r"(?m)^\S+ \d{2}[A-Z]{3}\d{4} \d\d:\d\d:\d\d"
     assert re.sub(stamp, "", ours) == re.sub(stamp, "", theirs)

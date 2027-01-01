@@ -24,6 +24,37 @@ def unnumbered(text: str) -> str:
     return re.sub(r"\b(Table|Listing|Figure) \d+(\.\d+)+", r"\1 0", text)
 
 
+def table_for_each_page(text: str) -> str:
+    """R prints the label of a page, and its counts, as lines inside one table.
+
+    Markdown ends a table there, so here each page has a table of its own.
+    """
+    out: list[str] = []
+    head: list[str] = []
+    lines = text.split("\n")
+    at = 0
+    while at < len(lines):
+        now, after = lines[at], lines[at + 1 : at + 3]
+        if len(after) == 2 and after[0].startswith("| :") and after[1][:2] == "**":
+            head = [now, after[0]]
+            at += 2
+        elif head and now.startswith("**"):
+            out += [*([""] if out[-1] else []), now, ""]
+            counts = after[0].startswith("|  |")
+            cells = zip(_cells(head[0]), _cells(after[0]), strict=True)
+            named = ["<br/>".join(filter(None, both)) for both in cells]
+            out += [f"| {' | '.join(named)} |" if counts else head[0], head[1]]
+            at += 2 if counts else 1
+        else:
+            out.append(now)
+            at += 1
+    return "\n".join(out)
+
+
+def _cells(line: str) -> list[str]:
+    return line[2:-2].split(" | ")
+
+
 def open_ended(text: str) -> str:
     """Without the things in which the files differ on purpose.
 

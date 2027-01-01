@@ -12,7 +12,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from html import escape
 
-from .._measure import FAMILIES, SYSTEM, family, generic
+from .._measure import FAMILIES, SYSTEM, family, generic, widest_word
 from .._model import (
     BESIDE,
     Border,
@@ -345,6 +345,8 @@ def _cell(cell: Cell, row: Row, table: Table, tag: str, short: bool) -> str:
         "white-space": "pre-wrap",
         **_look(own),
     }
+    if _too_long(cell, table.page):
+        look["overflow-wrap"] = "anywhere"
     if row.height:
         look["height"] = f"{row.height:g}pt"
     elif row.height is None and (row.kind == "blank" or not cell.text):
@@ -355,6 +357,9 @@ def _cell(cell: Cell, row: Row, table: Table, tag: str, short: bool) -> str:
         spans += f' scope="{"colgroup" if cell.columns > 1 else "col"}"'
     text = _text(cell.text, own)
     if cell.room and own.align == "center" and cell.plain.strip():
+        if cell.text[0].script and not cell.text[0].text.strip():
+            # The room before a number with a mark: here all numbers begin at the left.
+            text = _text(cell.text[1:], own)
         # Numbers that line up stay on one line, however narrow the window.
         room = f"display:inline-block;min-width:{cell.room:g}ch;text-align:left"
         room += ";white-space:pre"
@@ -367,6 +372,16 @@ def _cell(cell: Cell, row: Row, table: Table, tag: str, short: bool) -> str:
         look["vertical-align"] = "bottom"
         text = f'<div style="{_css(line)}">{text}</div>'
     return f'<{tag}{spans} style="{_css(look)}">{text}</{tag}>'
+
+
+def _too_long(cell: Cell, page: Page) -> bool:
+    """A word that is wider than the page breaks, as in a file."""
+    own = cell.look
+    size, most = own.size or page.font_size, page.available * 72 * 1000
+    if len(cell.plain) * size * 1200 < most:  # No letter is wider than that.
+        return False
+    font = own.font or page.font, bool(own.bold), bool(own.italic)
+    return widest_word([cell.plain], *font) * size > most
 
 
 # ---- looks ------------------------------------------------------------------
