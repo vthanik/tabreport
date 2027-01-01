@@ -7,7 +7,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from typing import IO, TYPE_CHECKING, Any, Literal, cast
 
-from . import _figure, _one_page, _row_counts
+from . import _dates, _figure, _one_page, _row_counts
 from ._build import EVERY, LINES, STYLED, around
 from ._errors import ALONE, InputError, TablesError, each, warn
 from ._great_tables import Styled, from_html
@@ -210,7 +210,7 @@ class Report(LookSteps):
         )
         own = [
             one
-            for one in _without(steps, "decimal_mark")
+            for one in _without(_without(steps, "decimal_mark"), "dates")
             if (one.name in LINES or one.name == "theme")
             and not {"rows", "columns"} & set(one.words)
         ]
@@ -268,6 +268,7 @@ class Report(LookSteps):
             isinstance(given, Source) and (given.ask or given.numeric)
         ):  # So is the mark of the numbers.
             fits = _without(fits, "decimal_mark")
+        fits = [new for one in fits for new in _with_dates(one, given)]
         before = [one for one in fits if one.name != "add_footnote"]
         after = [one for one in fits if one.name == "add_footnote"]
         return _new(given, (*before, *self._steps, *after))
@@ -403,6 +404,21 @@ def _without(steps: Sequence[Step], word: str) -> list[Step]:
         for one in steps
     ]
     return [one for one in less if one.words or one.args]
+
+
+def _with_dates(one: Step, given: Given) -> list[Step]:
+    """A step of a list. Its ``dates=`` is for the tables with such dates."""
+    wanted = one.words.get("dates")
+    if (
+        wanted is None
+        or isinstance(given, Several | OnePage)
+        or (
+            isinstance(given, Source)
+            and _dates.fit(given.frame.columns.values(), wanted)
+        )
+    ):
+        return [one]
+    return _without([one], "dates")
 
 
 def _for_own_labels(one: Step) -> Step | None:

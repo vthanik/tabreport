@@ -9,7 +9,7 @@ from functools import partial
 from itertools import accumulate, pairwise, product
 from typing import Any
 
-from . import _counts, _row_counts
+from . import _counts, _dates, _row_counts
 from ._build import (
     EVERY,
     FIXED,
@@ -1224,8 +1224,14 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
         )
     ordered = _short_forms(draft, ordered)
     run({"column_labels": _row_label, "texts": _texts_of_labels})
+    dates = [words["dates"] for _, _, words in ordered if "dates" in words]
     for name in source.frame.names:
-        draft.texts[name] = _row_counts.texts(data, name, source.row_n, draft.row_text)
+        draft.texts[name] = _row_counts.texts(
+            data, name, source.row_n, draft.row_text, dates
+        )
+    for one in rest:
+        if "dates" in one.words and not source.bare:
+            _dates.check_use(data.columns, one.words["dates"])
     if draft.comma:
         _commas(draft, asked=any("decimal_mark" in one.words for one in rest))
     for i in source.empty_rows:  # Only no_data() says what they print.
@@ -1760,6 +1766,8 @@ def _side(draft: Draft, name: str, n: Mapping[str, Any]) -> str:
         return draft.says.numbers
     if name in n:
         return "auto"
+    if _dates.fit([draft.frame.columns[name]], str):
+        return "left"
     if draft.source.row_labels is None or name not in draft.values:
         return "left"
     if any(n is not None for n in draft.source.row_n.get(name, ())):

@@ -92,6 +92,7 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demogr
 | Hide a row or a column | `.cells(rows="Other", visible=False)` |
 | A line | `.borders("below column labels", linewidth=1)`, `.borders("above", rows="Total")` |
 | No empty lines, or other ones | `.blank_lines(visible=False)`, `.blank_lines(after="PARAM")` |
+| Dates as 02Jan2027 | `.texts(dates="%d%b%Y")`, with the time `.texts(dates="%d%b%Y %H:%M")`, also in a theme; only for real dates, so use `pd.to_datetime()` for text |
 | Other words than the package prints | `.texts({"(continued)": "(cont.)"})` |
 | Words on a page without data, also in the middle of the page | `.no_data("No subject had an event.", valign="middle")`, `column_labels=False` leaves out the column labels |
 | Paper, margins, size of the text, width | `.page(orientation="portrait", fontsize=8, width="100%")` |

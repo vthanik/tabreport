@@ -280,4 +280,9 @@ def around(
             "texts(): decimal_mark= is for the numbers of a table, and this is "
             f"{what}. Write its numbers with a comma where you make it."
         )
+    if any("dates" in one.words for one in rest):
+        raise InputError(
+            f"texts(): dates= is for the cells of a table, and this is {what}. Write "
+            "its dates as they must print where you make it."
+        )
     return finish(draft)

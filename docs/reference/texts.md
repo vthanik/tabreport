@@ -61,6 +61,44 @@ A table of `tabsummary` takes the same step, before or after `tr.Report(table)`.
 `45,1; 80,2`. For all tables of a study, write the step into [your own theme](own_theme.md):
 `tr.Theme().texts(decimal_mark=",")`. A figure has to say it itself, `figure.texts(decimal_mark=",")`.
 
+### Dates in another format
+
+Dates print as `2027-01-02`. `dates=` prints them as your study does:
+
+```python
+listing = pd.DataFrame(
+    {
+        "subject": ["101", "102"],
+        "start": pd.to_datetime(["2027-01-02", "2027-01-15"]),
+        "dose": pd.to_datetime(["2027-01-02 09:05", "2027-01-15 14:30"]),
+    }
+)
+
+tr.Report(listing).texts(dates="%d%b%Y").texts(dates="%d%b%Y %H:%M")
+```
+
+| You write | It prints |
+|---|---|
+| `"%d%b%Y"` | 02Jan2027 |
+| `"%d %B %Y"` | 02 January 2027 |
+| `"%-d.%-m.%Y"` | 2.1.2027, the minus takes the zero away |
+| `"%d%b%Y %H:%M"` | 02Jan2027 09:05 |
+| `lambda day: day.strftime("%d%b%Y").upper()` | 02JAN2027 |
+
+- A format without a time changes the columns of dates. A format with a time changes the columns with a time of day. So
+  a time never gets lost, and a table with both takes two calls, as above.
+- The names of months and days are English on every computer.
+- For one column alone, use [`.precision()`](precision.md) with a function.
+- In a theme, the format is for all tables of the study: `tr.Theme().texts(dates="%d%b%Y")`. A table without dates stays
+  as it is.
+
+Dates that are text in the data stay as they are. Make dates of them first:
+
+```{.python .error}
+text = pd.DataFrame({"subject": ["101"], "start": ["2027-01-02"]})
+tr.Report(text).texts(dates="%d%b%Y")._repr_html_()
+```
+
 ### When the cells are finished text
 
 The report cannot know which of these texts are numbers, so it changes none:

@@ -7,6 +7,7 @@ from copy import copy
 from typing import Any
 
 from ._counts import LINES, with_number
+from ._dates import Format
 from ._errors import InputError
 from ._frame import Frame, as_texts
 from ._text import joined, lines_of
@@ -57,9 +58,15 @@ def behind(text: str, more: str) -> str:
     return joined([one for one in (text, more) if one], " ")
 
 
-def texts(frame: Frame, name: str, numbers: Numbers, lines: Sequence[str]) -> list[str]:
+def texts(
+    frame: Frame,
+    name: str,
+    numbers: Numbers,
+    lines: Sequence[str],
+    dates: Sequence[Format] = (),
+) -> list[str]:
     """The texts of a column, each with the N of its row."""
-    own = as_texts(frame.columns[name], name)
+    own = as_texts(frame.columns[name], name, dates)
     return [
         behind(text, printed(n, lines))
         for text, n in zip(own, numbers.get(name, (None,) * len(own)), strict=True)

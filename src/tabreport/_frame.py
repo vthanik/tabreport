@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import datetime as dt
 import math
 from collections.abc import Mapping, Sequence
 from decimal import Decimal
@@ -11,6 +10,7 @@ from typing import Any
 
 import narwhals as nw
 
+from . import _dates
 from ._conditions import nearest
 from ._errors import InputError
 from ._text import Markdown, clean
@@ -176,16 +176,11 @@ def plain(value: Any) -> Any:
     return value
 
 
-def as_texts(values: Sequence[Any], name: str) -> list[str]:
+def as_texts(
+    values: Sequence[Any], name: str, dates: Sequence[_dates.Format] = ()
+) -> list[str]:
     """The text of every value of a column. A missing one is empty."""
-    midnight = all(
-        isinstance(v, dt.datetime) and v.time() == dt.time() and v.tzinfo is None
-        for v in values
-        if v is not None
-    )
-    return [
-        "" if v is None else as_text(v.date() if midnight else v, name) for v in values
-    ]
+    return [as_text(_dates.as_said(v, dates), name) for v in _dates.days(values)]
 
 
 def _without_exponent(text: str) -> str:

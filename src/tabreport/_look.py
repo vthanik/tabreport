@@ -752,8 +752,9 @@ class Steps:
         changes: Mapping[str, str] | None = None,
         *,
         decimal_mark: Literal[".", ","] | None = None,
+        dates: str | Callable[[Any], str] | None = None,
     ) -> Self:
-        """Print another text, or a decimal comma.
+        """Print another text, a decimal comma, or dates in another format.
 
         Args:
             changes: The printed text and the new one. The text can be a whole cell, a
@@ -768,13 +769,21 @@ class Steps:
                 of a table of tabsummary. Two numbers then have a semicolon between
                 them, ``45,1; 80,2``, and thousands have a point. Text in your data
                 stays as it is, such as ``"10.5% cream"``. Excel still gets numbers.
+            dates: How the dates in the data are printed: ``"%d%b%Y"`` prints
+                02Jan2027, and ``"%d%b%Y %H:%M"`` prints 02Jan2027 09:05. The letters
+                are those of Python's ``strftime``, and months and days are always
+                English. A format without a time changes the columns of dates, and one
+                with a time the columns with a time of day, so no time gets lost. It
+                can also be a function that gets the date and gives the text. Dates
+                that are text in your data stay as they are.
 
         Returns:
             A new report with the new texts.
 
         Raises:
             ReportError: If nothing in the table has this text, or if the table has
-                only finished text and no numbers for ``decimal_mark=``.
+                only finished text and no numbers for ``decimal_mark=``, or no dates
+                for ``dates=``.
 
         Examples:
             >>> import pandas as pd
@@ -802,6 +811,13 @@ class Steps:
             Day 1   2,5
             Day 8  10,0
             ───────────
+            >>> starts = pd.DataFrame({"start": pd.to_datetime(["2027-01-02"])})
+            >>> tr.Report(starts).texts(dates="%d%b%Y")
+            ─────────
+            start
+            ─────────
+            02Jan2027
+            ─────────
         """
         if changes is None:
             return self

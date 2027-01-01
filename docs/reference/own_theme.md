@@ -72,6 +72,19 @@ tr.Report(visits, row_labels="visit").theme(dashes)
 
 Rows and columns belong to one table, so `rows=` and `columns=` stop in a theme.
 
+### Dates as your study prints them
+
+Every table with dates gets the format, and every other table stays as it is:
+
+```python
+study = tr.Theme().texts(dates="%d%b%Y")
+starts = pd.DataFrame({"subject": ["101", "102"], "start": pd.to_datetime(["2027-01-02", "2027-01-15"])})
+
+tr.Report(starts).theme(study)
+```
+
+[`texts()`](texts.md#dates-in-another-format) lists the formats.
+
 ### A theme without empty lines
 
 The body of the table then has no empty line, in every table with this theme:

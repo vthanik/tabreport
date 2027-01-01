@@ -8,6 +8,7 @@ import re
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any, TypeVar, cast
 
+from . import _dates
 from ._colors import as_hex
 from ._conditions import WORDS, check_when, nearest
 from ._errors import InputError
@@ -453,6 +454,7 @@ CHECKS: Mapping[str, Callable[[Any, str], object]] = {
             "decimal_mark",
         )
     },
+    "dates": _dates.check,
     "width": as_width,
     "columns": names,
     "sections": names,
