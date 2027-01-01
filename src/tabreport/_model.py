@@ -318,6 +318,11 @@ class Table:
         return max(0, round(free * part))
 
     @property
+    def label_above(self) -> int:
+        """The empty lines above the label of a page. That of a title is enough."""
+        return 0 if self.titles and self.gaps.title_below else self.gaps.section_above
+
+    @property
     def notes_start(self) -> int:
         """The notes begin below the left edge of the table, and may go on beside it.
 

@@ -107,7 +107,7 @@ def above(table: Table, continued: bool = False) -> list[Line | Row]:
                 (cell,) = row.cells
                 text = joined((*cell.text, Piece(" " + table.continued)))
                 row = replace(row, cells=(replace(cell, text=text),))
-            out += [*[blank] * gaps.section_above, row, *[blank] * gaps.section_below]
+            out += [*[blank] * table.label_above, row, *[blank] * gaps.section_below]
     return out
 
 

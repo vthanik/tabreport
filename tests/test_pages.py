@@ -13,6 +13,7 @@ from readers import docx_parts, pdf_lines, pdf_words
 from seen import pages, table_of
 
 import tabreport as tr
+from tabreport._formats import above
 
 
 def made(report, kind="pdf"):
@@ -533,3 +534,17 @@ def test_a_note_without_a_mark_prints_the_value_of_the_page():
     notes = [table.notes[0].text[0].text for table in pages(report)]
     assert notes == ["Only F.", "Only M."]
     assert "{SEX}" in (tr.Report.add_footnote.__doc__ or "")
+
+
+def test_one_empty_line_stands_between_the_title_and_the_label_of_the_page():
+    def printed(report):
+        rows = [getattr(x, "cells", [x])[0] for x in above(table_of(report))]
+        return ["".join(piece.text for piece in row.text) for row in rows]
+
+    data = pd.DataFrame({"sex": ["F", "M"], "term": ["Rash", "Rash"], "n": ["1", "2"]})
+    report = tr.Report(data, row_labels="term", pages="sex")
+    titled = printed(report.title("Table 1", "Safety population"))
+    assert titled == ["", "Table 1", "Safety population", "", "sex: F", ""]
+    # Each of them alone keeps its empty lines.
+    assert printed(report) == ["", "sex: F", ""]
+    assert printed(tr.Report(data).title("Table 1")) == ["", "Table 1", ""]
