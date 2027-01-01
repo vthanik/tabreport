@@ -277,6 +277,20 @@ def copied(value: Any) -> Any:
     return [copied(one) for one in value] if type(value) is list else value
 
 
+_NOT_IN_A_NAME = re.compile(r'[\\/:*?"<>|\x00-\x1f]+|[. ]+$')
+_DEVICE = re.compile(r"^(con|prn|aux|nul|com\d|lpt\d)(?=\.|$)", re.IGNORECASE)
+
+
+def check_name(name: str, where: str) -> None:
+    """Stop at the name of a file that Windows refuses, such as ``CON.pdf``."""
+    good = _DEVICE.sub(r"\1_1", _NOT_IN_A_NAME.sub("_", name)) or "t_1"
+    if good != name:
+        raise InputError(
+            f"{where}: {name!r} cannot be the name of a file on Windows. Write another "
+            f"name, such as {good!r}."
+        )
+
+
 SIDES = ("left", "center", "right")
 BASES = ("clinical", "journal")
 FEW: Mapping[str, Sequence[str]] = {

@@ -211,6 +211,14 @@ tr.Report(study).save("{name}.pdf", "all.pdf")
 If one file cannot be replaced, for example because it is open in Word, all others keep their old content too. The message
 names the file: close it and run the program again.
 
+Some names stop before any file is written. The message shows a name that works:
+
+- A name that Windows refuses, such as `CON` or `t:1`, also on a Mac. So the program runs on every computer.
+- Two names that differ only in capital letters, such as `all.pdf` and `ALL.pdf`. On Windows and on a Mac they are one
+  file, and one table would be lost.
+
+`{name}` is always the name in the dictionary, also if a table has a page column called `name`.
+
 With `data="qc/{name}.csv"`, the [printed values](#the-printed-values-to-check-the-table) get the same names.
 
 A list puts tables and [figures](figures.md) into **one** file:

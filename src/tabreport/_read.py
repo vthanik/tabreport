@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, Protocol
@@ -15,7 +14,7 @@ from ._great_tables import Styled, from_great_tables
 from ._look import LookSteps
 from ._table import USES, Source
 from ._theme import Step
-from ._words import CALLED, RIGHT, names, one_of
+from ._words import CALLED, RIGHT, check_name, names, one_of
 
 if TYPE_CHECKING:
     from ._report import Report
@@ -230,9 +229,6 @@ def _plain(given: Any) -> Given:
     return Source(Frame(given))
 
 
-_NO_FILE = re.compile(r'[\\/:*?"<>|\n\r\t]')
-
-
 def _with_names(given: Mapping[str, Any]) -> Several:
     """A dictionary of reports. Each name can stand in the name of a file."""
     from ._report import Report
@@ -253,13 +249,11 @@ def _with_names(given: Mapping[str, Any]) -> Several:
                 f"Report(): {name!r} is not a name. Write text, such as "
                 '{"t_14_1_1": table}.'
             )
-        if _NO_FILE.search(name) or not name.strip():
-            raise InputError(
-                f"Report(): the name {name!r} cannot be the name of a file."
-            )
+        check_name(name, "Report()")
         if name.lower() in seen:
             raise InputError(
-                f"Report(): {seen[name.lower()]!r} and {name!r} would be the same file."
+                f"Report(): {seen[name.lower()]!r} and {name!r} would be the same "
+                "file. Write another name for one of them."
             )
         seen[name.lower()] = name
     made, failed = each(given, Report)

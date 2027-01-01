@@ -222,11 +222,52 @@ def test_a_file_that_cannot_be_put_back_is_named(tmp_path, monkeypatch, error):
         ({"a/b": AGE}, "'a/b'.*file"),
         ({" ": AGE}, "' '.*file"),
         ({"T_1": AGE, "t_1": AGE}, "'T_1' and 't_1'"),
+        ({"t_1": AGE, "T_1": AGE}, "'t_1' and 'T_1'.*Write another name"),
+        ({"a/b": AGE}, "Write another name, such as 'a_b'"),
+        ({"CON": AGE}, "Windows.*such as 'CON_1'"),
+        ({"lpt1.x": AGE}, r"Windows.*such as 'lpt1_1\.x'"),
+        ({"a\x07b": AGE}, "such as 'a_b'"),
     ],
 )
 def test_wrong_names(given, message):
     with pytest.raises(tr.ReportError, match=message):
         tr.Report(given)
+
+
+@pytest.mark.parametrize(
+    ("names", "said"),
+    [
+        (("{name}.md", "ALL.md"), r"'.*all\.md' and '.*ALL\.md'.*Change one"),
+        (("T.rtf", "{name}.md", "t.rtf"), r"T\.rtf' and '.*t\.rtf'"),
+        (("CON.md",), r"'CON\.md'.*Windows.*such as 'CON_1\.md'"),
+        (("a?.md",), r"'a\?\.md'.*such as 'a_\.md'"),
+    ],
+)
+def test_two_names_for_one_file_and_names_for_windows(tmp_path, names, said):
+    report = tr.Report({"all": age(), "b": sex()})
+    with pytest.raises(tr.ReportError, match=said):
+        report.save(*(tmp_path / one for one in names))
+    assert files(tmp_path) == []
+
+
+def test_a_page_value_that_is_no_name_on_windows_stops(tmp_path):
+    data = pd.DataFrame({"arm": ["AUX", "B"], "x": ["1", "2"]})
+    report = tr.Report(data, pages="arm")
+    with pytest.raises(tr.ReportError, match=r"'AUX\.md'.*Windows"):
+        report.save(tmp_path / "{arm}.md")
+    report.save(tmp_path / "t_{arm}.md")
+    assert files(tmp_path) == ["t_AUX.md", "t_B.md"]
+
+
+def test_the_printed_values_of_two_tables_are_not_one_file(tmp_path):
+    report = tr.Report({"all-b": age(), "b": sex()})
+    for name in ("all.rtf", "ALL.rtf"):  # Its second table is all-b.csv too.
+        with pytest.raises(tr.ReportError, match=r"named twice.*-b\.csv"):
+            report.save(tmp_path / "{name}.md", tmp_path / name, data=True)
+    assert files(tmp_path) == []
+    one = tr.Report({"all": age()})
+    one.save(tmp_path / "{name}.md", tmp_path / "ALL.rtf", data=True)
+    assert files(tmp_path) == ["ALL.rtf", "all.csv", "all.md"]
 
 
 def test_name_without_names_says_how_to_give_them(tmp_path):

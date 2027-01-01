@@ -19,6 +19,7 @@ from ._conditions import nearest
 from ._errors import InputError, ReportError, TablesError, each, once, warn
 from ._model import Table
 from ._ready import Ready
+from ._words import check_name
 
 File = str | os.PathLike[str] | IO[bytes]
 ENDINGS = (".docx", ".pdf", ".rtf", ".xlsx", ".html", ".md", ".tex", ".png")
@@ -58,9 +59,7 @@ def _save(
     if dpi is not None:
         reports = [_in_dots(one, dpi) for one in reports]
     jobs = [job for file in files for job in _jobs(file, format, reports)]
-    paths = [job.target.resolve() for job in jobs if isinstance(job.target, Path)]
-    if len(set(paths)) < len(paths):
-        raise InputError("save(): the same file is named twice.")
+    _check_names([job.target for job in jobs])
     made: dict[Any, Any] = {}
     try:
         beside = _beside(data, jobs, reports)
@@ -72,6 +71,7 @@ def _save(
         if "" not in named and (failed := failing(named, files, format)):
             raise TablesError(failed, named) from None
         raise
+    _check_names([target for target, _ in (*done, *beside)])
     _write([*done, *beside])
 
 
@@ -180,6 +180,21 @@ def _page_values(
                 )
             out[tuple((name, known[name]) for name in names)] = None
     return list(out)
+
+
+def _check_names(targets: Sequence[Path | IO[bytes]]) -> None:
+    """Stop at a name that Windows refuses, and at two names of one file."""
+    seen: dict[str, Path] = {}
+    for one in targets:
+        if not isinstance(one, Path):
+            continue
+        check_name(one.name, "save()")
+        other = seen.setdefault(str(one.resolve()).lower(), one)
+        if other is not one:
+            raise InputError(
+                f"save(): the same file is named twice: {str(other)!r} and "
+                f"{str(one)!r}. Change one of the names. Capital letters do not count."
+            )
 
 
 def _in_name(value: str) -> str:
@@ -327,14 +342,17 @@ def _beside(
             "save(): data=True puts the data beside a file, and only files in "
             "memory are named. Give it a name: data='table.csv'."
         )
-    out: dict[Path, bytes] = {}
+    plans: dict[tuple[str, Any], tuple[Path, Sequence[Ready]]] = {}
     for path, job in named:
         # A name such as "t_14.1" with format= has no ending.
         stem = path.stem if path.suffix.lower() in ENDINGS else path.name
         beside = path.with_name(f"{stem}.csv")
-        if beside not in out:
-            out |= dict(_checked_values(beside, job.reports))
-    return list(out.items())
+        plans.setdefault((str(beside).lower(), job.values), (beside, job.reports))
+    out: dict[tuple[str, bytes], tuple[Path, bytes]] = {}
+    for plan in plans.values():
+        for one, content in _checked_values(*plan):
+            out.setdefault((str(one).lower(), content), (one, content))
+    return list(out.values())
 
 
 def _all(jobs: Sequence[_Job]) -> list[Ready]:
