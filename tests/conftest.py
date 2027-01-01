@@ -59,7 +59,7 @@ def lines_as_in_r(monkeypatch):
 
     Its notes begin at the margin of the page, and not below the edge of the table. Its
     titles are as wide as the table. Two empty lines stand between a title and the label
-    of a page.
+    of a page. Word ends all pages, and repeats no label on them.
     """
     monkeypatch.setattr(Table, "label_above", 1)
     monkeypatch.setattr(Table, "notes_start", 0)
@@ -70,6 +70,7 @@ def lines_as_in_r(monkeypatch):
     )
     for writer in (docx, rtf):
         monkeypatch.setattr(writer, "under", lambda row, cell: (None, 0, cell))
+        monkeypatch.setattr(writer, "pages_of", lambda table, *_: [table])
 
 
 @pytest.fixture

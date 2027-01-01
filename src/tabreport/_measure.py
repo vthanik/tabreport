@@ -120,6 +120,11 @@ def _em(text: str, table: str) -> int:
     return total
 
 
+def letters(kind: str, bold: bool, italic: bool) -> dict[int, float]:
+    """The width of each letter of one of our fonts, which then needs no file."""
+    return {**_load()[_TABLES[kind][bold + 2 * italic]]}
+
+
 def em(text: str, font: str, bold: bool = False, italic: bool = False) -> float:
     """Width of one line of text in 1/1000 of the font size."""
     kind = _kind(font)

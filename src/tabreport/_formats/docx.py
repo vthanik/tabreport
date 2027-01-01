@@ -1,4 +1,7 @@
-"""Write the finished table as a Word file. Word breaks the pages."""
+"""Write the finished table as a Word file.
+
+Word breaks the pages, except for those that begin with what stands once in a group.
+"""
 
 from __future__ import annotations
 
@@ -39,6 +42,7 @@ from . import (
     turned,
     under,
 )
+from .word_pages import parts as pages_of
 
 _XML = '<?xml version="1.0" encoding="UTF-8"?>\n'
 _OFFICE = "http://schemas.openxmlformats.org/officeDocument/2006"
@@ -76,6 +80,8 @@ _VALIGN = {"top": "top", "middle": "center", "bottom": "bottom"}
 
 # Word wants a paragraph after a table. This one is only 1 pt high.
 _THIN = '<w:p><w:pPr><w:spacing w:line="20" w:lineRule="exact"/></w:pPr></w:p>'
+# Between two tables of one section, on top of the page of the second one.
+_NEXT = _THIN.replace("<w:pPr>", "<w:pPr><w:pageBreakBefore/>")
 # The order Word asks for inside <w:rPr>.
 _ORDER = ("rStyle", "rFonts", "b", "i", "strike", "color", "sz", "szCs", "u", "shd")
 _NOT = {"bold": "b", "italic": "i", "strike": "strike", "underline": "u"}
@@ -222,6 +228,9 @@ class _Writer:
         self.mark = ""
         """For a list of tables. It stands in front of the next text."""
         self.pictures = 0
+        self.low = ""
+        """What ends a header or footer if we end the pages. Without it, Word adds an
+        empty line as high as a row behind its last table, and has less room."""
         self.hide = ""
         """What a cell below the last row says to have no line."""
         self.attach: Callable[[bytes], str] | None = None
@@ -286,7 +295,7 @@ class _Writer:
                 parts.append(thin)
             if own and not (parts and table.goes_on):
                 self.mark = _bookmark(f"table_{number}", 2 * number)
-            parts.append(self.one())
+            parts.append(self.in_pages(table))
             section = self.section(table.page)
             end = ""
             if own and self.sizes[number] > 1:
@@ -296,6 +305,21 @@ class _Writer:
         return (
             f"{_XML}<w:document {NAMES}><w:body>{''.join(parts)}</w:body></w:document>"
         )
+
+    def in_pages(self, table: Table) -> str:
+        """One table, or one for each page if the pages repeat a label or a value."""
+        has = {name[:6] for name in self.edges}
+        pages = pages_of(table, "header" in has, "footer" in has)
+        if entry := self.entries.get(id(table)):
+            self.entries[id(pages[0])] = entry
+        if len(pages) > 1:
+            self.low = _THIN
+        out = []
+        for page in pages:
+            self.use(page)
+            out.append(self.one())
+        self.use(table)
+        return self.styled(_NEXT).join(out)
 
     def one(self) -> str:
         table = self.table
@@ -405,7 +429,8 @@ class _Writer:
 
     def header(self) -> str:
         bands = "".join(self.band(b, "bottom") for b in self.table.page_header)
-        return f"{_XML}<w:hdr {NAMES}>{self.styled(bands or '<w:p/>')}</w:hdr>"
+        inner = self.styled(bands + self.low if bands else "<w:p/>")
+        return f"{_XML}<w:hdr {NAMES}>{inner}</w:hdr>"
 
     def footer(self) -> str:
         out = []
@@ -415,7 +440,8 @@ class _Writer:
             out += [self.paragraph("TabularFoot", note) for note in notes]
             if last := notes[-1].look.border_bottom:
                 out += [self.rule(last), _THIN]
-        out += [self.band(band, "top") for band in self.table.page_footer]
+        if bands := self.table.page_footer:
+            out += [*(self.band(band, "top") for band in bands), self.low]
         inner = self.styled("".join(out) or "<w:p/>")
         return f"{_XML}<w:ftr {NAMES}>{inner}</w:ftr>"
 

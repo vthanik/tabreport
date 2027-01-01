@@ -21,7 +21,7 @@ def words(rows):
 
 
 @pytest.mark.parametrize("name", EXAMPLES)
-def test_the_view_has_the_rows_of_the_word_file(name):
+def test_the_view_has_the_rows_of_the_word_file(name, lines_as_in_r):
     report = EXAMPLES[name]()
     raw = io.BytesIO()
     report.save(raw, format="docx")

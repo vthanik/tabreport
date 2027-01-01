@@ -14,6 +14,8 @@ import re
 import struct
 import sys
 from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -24,7 +26,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFError, TTFont, TTFontFile
 
 from .._errors import ReportError, warn
-from .._measure import FAMILIES, FIGURE, generic
+from .._measure import FAMILIES, FIGURE, generic, letters
 
 # Names of the files for normal, bold, italic, and bold italic. Written without
 # case, spaces, "-" and "_".
@@ -152,6 +154,8 @@ class Face:
 
     def check(self, text: str) -> None:
         """Warn about characters that cannot be shown."""
+        if _MEASURING.get():
+            return
         known = self.widths
         lost = [
             char
@@ -170,16 +174,30 @@ class Face:
 
 
 _LOCK = RLock()
-_FACES: dict[tuple[str, bool, bool], Face] = {}
+_FACES: dict[tuple[str, bool, bool, bool], Face] = {}
+_MEASURING: ContextVar[bool] = ContextVar("measuring", default=False)
+
+
+@contextmanager
+def measuring() -> Iterator[None]:
+    """Inside of it, a font is only asked how large its letters are, and not drawn.
+
+    So no warning says what a PDF cannot show, and our three fonts need no file.
+    """
+    token = _MEASURING.set(True)
+    try:
+        yield
+    finally:
+        _MEASURING.reset(token)
 
 
 def face(font: str, bold: bool, italic: bool) -> Face:
     known = generic(font)
-    key = (known[1] if known else font, bold, italic)
+    key = (known[1] if known else font, bold, italic, _MEASURING.get())
     if key not in _FACES:
         with _LOCK:
             if key not in _FACES:
-                _FACES[key] = _load(*key)
+                _FACES[key] = _load(*key[:3])
     return _FACES[key]
 
 
@@ -189,7 +207,12 @@ def _spare(name: str) -> Face | None:
 
 def _load(kind: str, bold: bool, italic: bool) -> Face:
     ours = kind in FAMILIES
-    four = _find(kind) if ours else installed(kind)
+    try:
+        four = _find(kind) if ours else installed(kind)
+    except ReportError:
+        if not _MEASURING.get():
+            raise
+        return Face("", letters(kind, bold, italic), *_HEIGHTS[kind])
     if not four:
         raise ReportError(
             f"A PDF holds its fonts, and this computer has no font {kind!r} in a file "
@@ -197,7 +220,8 @@ def _load(kind: str, bold: bool, italic: bool) -> Face:
             "New Roman' or 'Courier New'."
         )
     path, place = four[bold + 2 * italic]
-    if bold and not ours and (path, place) == four[2 * italic]:
+    thin = bold and not ours and (path, place) == four[2 * italic]
+    if thin and not _MEASURING.get():
         warn(
             f"This computer has no bold form of the font {kind!r}. Bold text is "
             "printed in normal letters in a PDF."

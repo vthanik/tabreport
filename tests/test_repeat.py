@@ -248,7 +248,7 @@ def test_a_page_that_starts_with_such_a_row(rows, made):
 
 
 def test_a_screen_and_files_without_pages_have_no_such_words(made):
-    for kind in ("html", "md", "rtf", "docx"):
+    for kind in ("html", "md", "xlsx"):
         raw = made(by_sections(), kind)
         assert b"continued" not in raw
     assert "continued" not in by_sections()._repr_html_()

@@ -80,12 +80,9 @@ def test_adverse_events(kind, made):
     ]
     rows = _file_rows(kind, made(ae(), kind))
     first = rows.index(want[0])
-    if kind == "pdf":
-        # Everything that is printed again on each page.
-        again = {*rows[:first], "Asubjectiscountedonceineachrow."}
-        rows = [r for r in rows if r not in again]
-        first = 0
-    assert rows[first:] == want
+    # Everything that is printed again on each page.
+    again = {*rows[:first], "Asubjectiscountedonceineachrow."}
+    assert [r for r in rows if r not in again and "(continued)" not in r] == want
 
 
 @pytest.mark.parametrize("kind", ["rtf", "docx", "pdf"])

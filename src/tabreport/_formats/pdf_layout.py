@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import contextlib
 import re
+import unicodedata
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from itertools import chain
+from math import ceil
 from typing import get_args
 
 from .._errors import InputError, ReportError, too_high
@@ -32,6 +34,17 @@ _SLACK = 0.06
 """Points a text may be too wide: column edges are rounded to 1/20 pt."""
 _RULE = 3.0
 """Space between the notes and the line beside them."""
+_HAIR = 0.15
+"""Points that a text in Word must be narrower than its cell, or it is broken."""
+_BESIDE = 5.8
+"""Points at each side of a cell of which the file does not say it, in Word."""
+_RESERVE = 4.0
+"""Points that stay free on a page of Word. The empty lines before and after a table
+have 1 pt each, and 2 pt are for what Word rounds in another way."""
+_EDGE = 36.0
+"""Points from the edge of the paper to a header or footer that is empty in RTF."""
+_LOW = 1.0
+"""Points of the empty line that ends a page header or footer in Word."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -107,6 +120,19 @@ class Band:
     """The next row is part of what this row names, so they stand together."""
     inset: bool = False
     """The rule below each box is as wide as the room for its text."""
+    row: Row | None = field(default=None, repr=False, compare=False)
+    """The row of the table it was made of."""
+
+
+@dataclass(frozen=True, slots=True)
+class Word:
+    """A file in which Word draws the pages."""
+
+    heads: bool = False
+    """Does any table of the file have a page header? Then the others have an empty one,
+    which can be higher than a small margin."""
+    feet: bool = False
+    """The same for notes and the page footer."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -133,21 +159,29 @@ class Layout:
     the left margin and below ``top``."""
 
 
-def lay_out(table: Table) -> Layout:
-    page = table.page
+def lay_out(table: Table, file: Word | None = None) -> Layout:
+    """``file``: for a file in which Word draws the pages. None is higher than there.
+
+    Where nobody can know what Word does to a fraction of a point, it takes the larger
+    height.
+    """
+    page, word = table.page, file is not None
     # As high as its text, as in Word: the pages end at the same rows.
-    least = _band(Row((Cell((), Look()),)), (0.0, 72.0), table, 0.0).height
+    least = _band(Row((Cell((), Look()),)), (0.0, 72.0), table, 0.0, word=word).height
     edges = [0.0, *(edge / 20 for edge in table.edges)]
     space = max(
         (c.look.pad_top or 0.0 for r in table.body[:1] for c in r.cells), default=0
     )
 
+    def title(line: Line | Row) -> Band:
+        row, (begin, end) = title_row(table, line)
+        end -= 2 * max(0.0, _BESIDE - page.pad_side) * word
+        return _band(row, (begin, end), table, least, word=word)
+
     def head(goes_on: bool) -> tuple[Band, ...]:
-        done = [
-            _band(*title_row(table, one), table, least) for one in above(table, goes_on)
-        ]
+        done = [title(one) for one in above(table, goes_on)]
         done += [
-            _band(row, edges, table, least)
+            _band(row, edges, table, least, word=word)
             for row in table.header
             if row.kind != "section"
         ]
@@ -163,23 +197,33 @@ def lay_out(table: Table) -> Layout:
     top, bottom = (page.margin_twips[i] / 20 for i in (0, 2))
     height = page.twips[1] / 20
     start = table.start / 20
-    notes = _notes(table, start, edges[-1])
+    notes = _notes(table, start, edges[-1], word)
     # The page header stands in the margin. If that is too small, the table moves
     # down, as in Word.
     count = len(table.page_header)
-    page_top = max(18.0, top - 1.4 * page.font_size * count)
+    lines = min(1, count) if word else count
+    page_top = max(18.0, top - 1.4 * page.font_size * lines)
+    end = _LOW if word else 0.0
     if count:
-        top = max(top, page_top + _height(page_edge(table, table.page_header)))
-    foot = _height(page_edge(table, table.page_footer))
+        above_ = _height(page_edge(table, table.page_header, word=word))
+        top = max(top, page_top + above_ + end)
+    elif file and file.heads:
+        top = max(top, _EDGE + least)
+    foot = _height(page_edge(table, table.page_footer, word=word))
+    if foot or (table.notes and table.notes[-1].look.border_bottom):
+        foot += end
+    elif file and file.feet and not table.notes:
+        foot = max(_EDGE - bottom, 0.0) + least
     room = height - top - bottom - foot - _height((*later, *notes))
-    room -= _width(table.closing)
+    room -= _width(table.closing) + (_RESERVE if word else 0.0)
     if table.strips:
         parts = _placed(table, _height(first), room, least)
         return Layout(
             first, later, ((),), notes, start, top, page_top, foot, room, parts
         )
-    body = _ruled(_spans(_nested(table, edges, least)), later[-1] if later else None)
-    pages = _closed(_pages(body, room), table.closing)
+    rows = _spans(_nested(table, edges, least, word))
+    body = _ruled(rows, later[-1] if later else None)
+    pages = _closed(_pages(body, room, word), table.closing)
     return Layout(first, later, pages, notes, start, top, page_top, foot, room)
 
 
@@ -226,7 +270,10 @@ def _height(bands: Sequence[Band]) -> float:
 
 
 def page_edge(
-    table: Table, edge: Sequence[Edge], numbers: Mapping[Field, int] | None = None
+    table: Table,
+    edge: Sequence[Edge],
+    numbers: Mapping[Field, int] | None = None,
+    word: bool = False,
 ) -> tuple[Band, ...]:
     """The page header or footer of one page."""
     numbers = numbers or dict.fromkeys(get_args(Field), 9999)
@@ -240,20 +287,22 @@ def page_edge(
                     replace(p, text=str(numbers[p.field]), field=None) if p.field else p
                     for p in text
                 ),
-                replace(_flat(band.look), align=align),
+                replace(_flat(band.look, _BESIDE if word else 0.0), align=align),
             )
             for align, text in slots
         )
         edges = [width * i / len(slots) for i in range(len(slots) + 1)]
-        out.append(_band(Row(cells), edges, table, 0.0))
+        out.append(_band(Row(cells), edges, table, 0.0, word=word))
     return tuple(out)
 
 
-def _flat(look: Look) -> Look:
-    return replace(look, pad_top=0.0, pad_bottom=0.0, pad_left=0.0, pad_right=0.0)
+def _flat(look: Look, side: float = 0.0) -> Look:
+    return replace(look, pad_top=0.0, pad_bottom=0.0, pad_left=side, pad_right=side)
 
 
-def _notes(table: Table, start: float, width: float) -> tuple[Band, ...]:
+def _notes(
+    table: Table, start: float, width: float, word: bool = False
+) -> tuple[Band, ...]:
     """The notes, with the lines above and below them as wide as the table."""
     if not table.notes:
         return ()
@@ -263,7 +312,7 @@ def _notes(table: Table, start: float, width: float) -> tuple[Band, ...]:
 
     def text(line: Line) -> Band:
         look = replace(_flat(line.look), border_top=None, border_bottom=None)
-        return _band(Row((Cell(line.text, look),)), wide, table, 0.0)
+        return _band(Row((Cell(line.text, look),)), wide, table, 0.0, word=word)
 
     def rule(border: Border | None) -> list[Band]:
         if border is None:
@@ -286,12 +335,13 @@ def _band(
     table: Table,
     least: float,
     broken: dict[object, tuple[TextLine, ...]] | None = None,
+    word: bool = False,
 ) -> Band:
     """``broken``: the lines of each text so far. A listing repeats its texts."""
     broken = {} if broken is None else broken
     boxes = []
     at = 0
-    row = even(row)
+    source, row = row, even(row)
     for cell in row.cells:
         look, side = cell.look, table.page.pad_side
         left, right = edges[at], edges[at + cell.columns]
@@ -302,7 +352,8 @@ def _band(
         room = 1e6 if look.rotate else text_right - text_left
         key = (cell.text, look, room)
         if key not in broken:
-            broken[key] = break_lines(cell.text, look, table, room)
+            lines = break_lines(cell.text, look, table, room - _HAIR * word)
+            broken[key] = _as_word(lines, table) if word else lines
         boxes.append(
             Box(
                 look=look,
@@ -318,10 +369,40 @@ def _band(
         )
     least = least if row.height is None else row.height
     height = max(least, *(box.height for box in boxes if box.rows == 1), 0.0)
-    return Band(tuple(boxes), height, row.kind == "blank", row.keep, inset=inset(row))
+    blank = row.kind == "blank"
+    return Band(tuple(boxes), height, blank, row.keep, inset=inset(row), row=source)
 
 
-def _nested(table: Table, edges: Sequence[float], least: float) -> list[Band]:
+def _as_word(lines: Sequence[TextLine], table: Table) -> tuple[TextLine, ...]:
+    """The lines at least as high as in Word, which counts in 1/20 pt.
+
+    The end of a paragraph is as high as the font of the page. A raised sign, and a sign
+    that Word takes from another font, can make its line higher.
+    """
+    page = table.page
+    base = _line((), _span("", Look(), table, None, None)).height
+
+    def high(span: Span) -> float:
+        other = (
+            span.face.name
+            != face(span.font, bool(span.look.bold), bool(span.look.italic)).name
+        )
+        wide = other and any(unicodedata.east_asian_width(c) in "WF" for c in span.text)
+        return span.size * (1.75 if wide else 1.35 if other else 0.0)
+
+    out = []
+    for i, line in enumerate(lines):
+        height = line.height
+        if any(span.script for span in line.spans):
+            height += 0.06 * page.font_size
+        height = max([height, *map(high, line.spans), base * (i == len(lines) - 1)])
+        out.append(replace(line, height=ceil(height * 20 - 1e-6) / 20))
+    return tuple(out)
+
+
+def _nested(
+    table: Table, edges: Sequence[float], least: float, word: bool = False
+) -> list[Band]:
     """The rows of the body, each with the labels that a new page repeats."""
     known: dict[int, Band] = {}
     broken: dict[object, tuple[TextLine, ...]] = {}
@@ -329,13 +410,13 @@ def _nested(table: Table, edges: Sequence[float], least: float) -> list[Band]:
     for row, after in zip(table.body, (*table.body[1:], None), strict=True):
         for one in row.under:
             if id(one) not in known:
-                known[id(one)] = _band(one, edges, table, least, broken)
-        band = _band(row, edges, table, least, broken)
+                known[id(one)] = _band(one, edges, table, least, broken, word)
+        band = _band(row, edges, table, least, broken, word)
         deeper = after is not None and len(after.under) > len(row.under)
         heads = deeper and not band.blank
         under = tuple(known[id(one)] for one in row.under)
         again = row.first
-        first = _band(again, edges, table, least, broken) if again else None
+        first = _band(again, edges, table, least, broken, word) if again else None
         out.append(
             replace(
                 band, keep=band.keep or heads, heads=heads, under=under, first=first
@@ -415,11 +496,14 @@ def _inside(band: Band, over: Box, first: bool, last: bool) -> Band:
 # ---- pages ------------------------------------------------------------------
 
 
-def _pages(rows: Sequence[Band], room: float) -> list[tuple[Band, ...]]:
+def _pages(
+    rows: Sequence[Band], room: float, word: bool = False
+) -> list[tuple[Band, ...]]:
     """Rows by page. A row that ``keep`` marks stands with the next row.
 
     A page that starts inside a group has the labels of the group first. They are
-    left out if they leave no room for a row.
+    left out if they leave no room for a row. Word does not divide a row that fits on a
+    page, and there they need room for a whole one.
     """
     needed = max(_smallest(row) for row in rows)
     if needed > room + 1e-6:
@@ -446,7 +530,8 @@ def _pages(rows: Sequence[Band], room: float) -> list[tuple[Band, ...]]:
         In a listing, give the row the names of its groups instead.
         """
         nonlocal left, again
-        if not current and _height(row.under) + _smallest(row) <= room:
+        least = row.height if word else _smallest(row)
+        if not current and _height(row.under) + least <= room:
             current.extend(row.under)
             again = len(row.under)
             left -= _height(row.under)

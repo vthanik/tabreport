@@ -1,4 +1,7 @@
-"""Write the finished table as RTF. Word breaks the pages."""
+"""Write the finished table as RTF.
+
+Word breaks the pages, except for those that begin with what stands once in a group.
+"""
 
 from __future__ import annotations
 
@@ -37,6 +40,7 @@ from . import (
     turned,
     under,
 )
+from .word_pages import parts as pages_of
 
 _CLASS = {"sans": "fswiss\\fprq2", "serif": "froman\\fprq2", "mono": "fmodern\\fprq1"}
 _ALIGN = {"left": "\\ql", "center": "\\qc", "right": "\\qr"}
@@ -138,12 +142,15 @@ class _Writer:
         """One table in a section of its own. ``end`` is the mark behind it."""
         table = self.table
         out = [self.section(table.page)]
+        pages = pages_of(table, self.heads, self.feet)
+        # Else Word ends a header or footer with an empty line as high as a row.
+        low = [f"{_THIN}\\par"] * (len(pages) > 1)
         nothing = [f"\\pard\\plain{self.size}\\par"]
         if self.heads:
             out.append("{\\header")
             for band in table.page_header:
                 out += self.band(band, "bottom")
-            out += [*([] if table.page_header else nothing), "}"]
+            out += [*(low if table.page_header else nothing), "}"]
         if self.feet:
             out.append("{\\footer")
             if table.notes:
@@ -154,8 +161,16 @@ class _Writer:
                 out += self.rule(table.notes[-1].look.border_bottom)
             for band in table.page_footer:
                 out += self.band(band, "top")
-            out += [*([] if table.notes or table.page_footer else nothing), "}"]
-        return [*out, *self.rows(), f"{_THIN}{end}\\par"]
+            out += [*(low if table.notes or table.page_footer else nothing), "}"]
+        if entry := self.entries.get(id(table)):
+            self.entries[id(pages[0])] = entry
+        for i, page in enumerate(pages):
+            # Between two tables, on top of the page of the second one.
+            out += [f"{_THIN}\\pagebb\\par"] * (i > 0)
+            self.use(page)
+            out += self.rows()
+        self.use(table)
+        return [*out, f"{_THIN}{end}\\par"]
 
     def rows(self) -> list[str]:
         """The titles, the header and the body, or the parts of a page."""
