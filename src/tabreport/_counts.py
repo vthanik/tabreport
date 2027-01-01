@@ -469,10 +469,25 @@ def _from_object(
                 why = why or error
         said = why.args[0] if why and why.args else why
         raise LookupError(
-            f"{WHERE} cannot count the subjects of {label!r}: {said} {_ESCAPE}"
+            f"{WHERE} cannot count the subjects of {label!r}: {said} "
+            f"{_same_on_each_page(n, [label, *others]) if pages else _ESCAPE}"
         )
 
     return find
+
+
+def _same_on_each_page(n: SupportsCounts, texts: Sequence[str]) -> str:
+    """What to write if only the column of the pages is unknown, as for a test."""
+    for text in texts:
+        try:
+            number = n.__counts__({"by": text})
+        except (KeyError, ValueError):
+            continue
+        return (
+            "If each page has the same subjects, write their number once: "
+            f"n={{({EVERY_PAGE!r}, {texts[0]!r}): {number}, ...}}."
+        )
+    return _ESCAPE
 
 
 def _as_key(key: Any) -> tuple[str, ...]:

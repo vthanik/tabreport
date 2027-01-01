@@ -709,3 +709,12 @@ def test_the_values_of_pages_with_n_in_the_heading():
         "Placebo (N=2)",
         "Placebo (N=1)",
     ]
+
+
+def test_a_page_for_each_test_says_how_to_write_the_same_n_on_all_pages():
+    data = pd.DataFrame({"test": ["ALT", "AST"], "Placebo": [1, 2], "Drug": [3, 4]})
+    report = tr.Report(data, pages="test")
+    with pytest.raises(tr.ReportError, match=r"n=\{\('all', 'Placebo'\): 3, \.\.\.\}"):
+        pages(report.column_headings(n=Counted()))
+    same = report.column_headings(n={("all", "Placebo"): 3, ("all", "Drug"): 4})
+    assert headings(same)[0][-2:] == ["Placebo\n(N=3)", "Drug\n(N=4)"]
