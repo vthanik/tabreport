@@ -257,6 +257,8 @@ class Draft(Around):
     repeat: list[str] | None = None
     comma: bool = False
     """Do our numbers have a decimal comma?"""
+    of_theme: bool = False
+    """Is this a step of the theme? What the table does not have is left out then."""
 
     @property
     def frame(self) -> Frame:
@@ -558,7 +560,7 @@ def _precision(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) ->
     own = {k: v for k, v in words.items() if k not in ("format", "rows", "columns")}
     if "format" in words:
         names = named or [n for n in draft.values if n in draft.frame.numeric]
-        if not names:
+        if not names and not draft.of_theme:
             raise InputError(
                 f"{step}: this table has no column of numbers. Its cells are finished "
                 "text, so change them where they are made."
@@ -570,7 +572,7 @@ def _precision(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) ->
             draft.texts[name] = _where(rows, new, old)
             if name in draft.frame.numeric and _parts_thousands(words["format"]):
                 draft.change(thousands=draft.says.thousands | {name})
-    if own:
+    if own and not (draft.of_theme and draft.source.numbers is None):
         if draft.source.numbers is None:
             raise InputError(
                 f"{step}: this data frame does not say which numbers are behind its "
@@ -581,6 +583,8 @@ def _precision(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) ->
         known = {k for name in names for one in draft.stats(name) for k in one or ()}
         # An argument has no space: geometric_mean= is the geometric mean.
         own = {k if k in known else k.replace("_", " "): v for k, v in own.items()}
+        if draft.of_theme:
+            own = {k: v for k, v in own.items() if k in known or _misspelled(k, known)}
         for statistic in own:
             if statistic not in known:
                 raise InputError(
@@ -594,6 +598,18 @@ def _precision(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) ->
             draft.texts[name] = _where(rows, new, old)
             if any(map(_parts_thousands, own.values())):
                 draft.change(thousands=draft.says.thousands | {name})
+
+
+def _misspelled(name: str, known: Collection[str]) -> bool:
+    """Has one of them the same letters, as "maen" and "Mean" have those of "mean"?
+
+    Nobody knows all statistics, and "media" can be one of another table.
+    """
+    return _letters(name) in map(_letters, known)
+
+
+def _letters(name: str) -> list[str]:
+    return sorted(filter(str.isalnum, name.lower()))
 
 
 def _parts_thousands(wanted: Any) -> bool:
@@ -1072,7 +1088,7 @@ def _texts(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> Non
                 f"texts(): {old!r} has a step of its own. Write "
                 f"{new_ or RIGHT['no_data']}."
             )
-        if not draft.source.bare:
+        if not draft.source.bare and not draft.of_theme:
             some = _labels_of(draft)
             some += [x.strip() for one in some for x in one.split("\n")]
             some += [t.strip() for n in draft.printed for t in draft.texts[n]]
@@ -1164,12 +1180,15 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
         journal(draft)
     # The line with N itself is for column_labels(n_text=).
     draft.said_n = "\n".join((*_below_n(source.own_steps), *_below_n([*theme, *rest])))
-    own = [one for one in own if one.name != "section_labels" or source.sections]
+    if not source.sections:
+        own, theme = _without_sections(own), _without_sections(theme)
     ordered = [*own, *rest]
+    of_theme = range(len(own) - len(theme), len(own))
 
     def run(known: Mapping[str, Apply]) -> None:
-        for name, args, words in ordered:
+        for i, (name, args, words) in enumerate(ordered):
             if name in known:
+                draft.of_theme = i in of_theme
                 known[name](draft, args, words)
 
     # An object with labels of its own, such as "8 persons", has its N in them.
@@ -1213,6 +1232,10 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
             )
         draft.together = False
     return _finished(draft)
+
+
+def _without_sections(steps: Sequence[Step]) -> list[Step]:
+    return [one for one in steps if one.name != "section_labels"]
 
 
 def _commas(draft: Draft, asked: bool) -> None:

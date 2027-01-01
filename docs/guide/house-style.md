@@ -72,6 +72,8 @@ report.theme(ours)
 - `tr.Theme("journal")` starts from the theme for a journal.
 - A theme lies below all other steps, wherever you write it: a step of the report that says something else wins.
 - What belongs to one table, such as the words of a title or the names of rows, cannot stand in a theme.
+- What a table does not have is left out: `tr.Theme().precision(mean=".2f")` changes the tables with a mean, and the
+  others stay as they are. The same step on a single table stops if there is no mean.
 - `.theme()` after `tr.Report([...])` or `tr.one_page([...])` sets the look of all tables in it that have no theme of
   their own.
 
