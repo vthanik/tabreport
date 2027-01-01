@@ -8,6 +8,7 @@ from great_tables import GT
 from seen import Told, looks, notes, texts
 
 import tabreport as tr
+from tabreport._conditions import misspelled
 
 MEANS = pd.DataFrame({"stat": ["Mean (SD)"], "drug": ["63.3 (9.1)"]})
 COUNTS = pd.DataFrame({"stat": ["Women"], "drug": ["53 (61.6)"]})
@@ -70,6 +71,7 @@ def test_a_misspelled_statistic_stops_where_the_table_shows_it(name):
         ("medain", "median"),
         ("geometric_maen", "geometric mean"),
         ("colums", "columns"),
+        ("rete", "rate"),
     ],
 )
 def test_a_typing_mistake_in_a_theme_stops_in_every_table(word, meant):
@@ -77,6 +79,27 @@ def test_a_typing_mistake_in_a_theme_stops_in_every_table(word, meant):
     for table in (means(), counts(), tr.Report(COUNTS)):
         with pytest.raises(tr.ReportError, match=f"Did you mean '{meant}'"):
             first(table.theme(ours))
+
+
+@pytest.mark.parametrize(
+    ("name", "other", "wrong"),
+    [
+        ("Drog", "Drug", True),
+        ("Drg", "Drug", True),
+        ("Druk 5 mg", "Drug 5 mg", True),
+        ("Group A", "Group C", False),
+        ("GroupA", "GroupC", False),
+        ("Dose A high", "Dose B high", False),
+        ("Cohort II", "Cohort III", False),
+        ("Day 1", "Day 2", False),
+        ("Week1", "Week2", False),
+        ("Men", "Man", False),
+    ],
+)
+def test_a_wrong_letter_is_a_typing_mistake_and_another_letter_is_not(
+    name, other, wrong
+):
+    assert misspelled(name, [other]) is wrong
 
 
 def test_a_typing_mistake_in_a_condition_of_a_theme_stops_too():
@@ -386,6 +409,27 @@ def test_a_theme_leaves_the_decimals_that_the_table_says():
     assert first(step) != before
     with pytest.raises(tr.ReportError, match="own_decimals has 5 rows"):
         str(tr.Report(Told(MEANS, own_decimals=[{}] * 5, **words)))
+
+
+class Exact:
+    """A table that prints its own numbers with the decimals of a theme."""
+
+    def __init__(self):
+        self.asked = []
+
+    def __tabreport__(self, theme_decimals=()):
+        self.asked.append([*theme_decimals])
+        places = theme_decimals[-1]["format"] if theme_decimals else ".1f"
+        data = pd.DataFrame({"stat": ["Mean"], "drug": [format(63.336, places)]})
+        return {"data": data, "row_labels": "stat", "theme_decimals": theme_decimals}
+
+
+def test_a_table_that_can_follows_the_decimals_of_a_theme_itself():
+    table, ours = Exact(), tr.Theme().precision(".3f")
+    assert first(tr.Report(table)) == "63.3"
+    assert first(tr.Report(table).theme(ours)) == "63.336"
+    assert first(tr.Report(table).theme("journal")) == "63.3"
+    assert [one for one in table.asked if one] == [[{"format": ".3f"}]]
 
 
 def test_the_look_of_journals_replaces_that_of_the_study():

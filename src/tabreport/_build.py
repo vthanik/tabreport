@@ -118,6 +118,11 @@ def stat_labels(steps: Sequence[Step]) -> dict[str, Any]:
     return out
 
 
+def theme_decimals(steps: Sequence[Step]) -> list[dict[str, Any]]:
+    """What the theme says with ``precision()``, one dictionary for each step."""
+    return [one.words for one in in_order(steps)[1] if one.name == "precision"]
+
+
 SAID_STATS: Mapping[str, Any] = {
     "names": {}, "visible": True, "own_column": False, "must": [],
 }  # fmt: skip

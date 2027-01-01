@@ -483,7 +483,8 @@ class Steps:
             names: Other texts, by the statistic or by what prints now:
                 ``{"n (%)": "No. (%)"}``. They stand wherever this name stands.
             visible: ``False`` leaves the name out behind another one and below a
-                treatment: "Severity" in place of "Severity, n (%)".
+                treatment: "Severity" in place of "Severity, n (%)". Of different
+                statistics only the most frequent one goes, and a footnote names it.
             own_column: ``True`` prints the names in a column of their own, beside the
                 row labels. In ``.column_labels()`` and ``.cells()`` this column is
                 called ``"statistic"``.

@@ -21,6 +21,7 @@ from ._build import (
     journal,
     look_of,
     stat_labels,
+    theme_decimals,
     theme_of,
 )
 from ._conditions import (
@@ -86,6 +87,8 @@ class Source:
     """The decimal mark in the texts of the data."""
     stat_labels: Mapping[str, Any] | None = None
     """How the names of the statistics print now, if the object knows them."""
+    theme_decimals: Sequence[Mapping[str, Any]] | None = None
+    """The decimals of a theme that are in the texts now, if the object knows them."""
     stat_column: str | None = None
     """The column with these names. It holds no values."""
     ask: Callable[[Mapping[str, Any]], Source] | None = None
@@ -139,6 +142,9 @@ class Source:
         have = self.stat_labels
         if have is not None and (said := stat_labels(steps)) != {**SAID_STATS, **have}:
             words["stat_labels"] = said
+        done = self.theme_decimals
+        if done is not None and (wanted := theme_decimals(steps)) != [*done]:
+            words["theme_decimals"] = wanted
         if self.ask is None or not words:
             return self, steps
         new = self.ask(words)

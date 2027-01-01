@@ -137,6 +137,9 @@ tr.Report(SexTable()).cells(when={"percent": ">=50"}, bold=True)
   have at the moment: `"."`. Then `.texts(decimal_mark=",")` calls `__tabreport__(decimal_mark=",")`.
 - `"own_decimals"` is not needed. It goes with `"numbers"` and names the statistics whose decimals the user gave to the
   object itself: for each row a dictionary such as `{"placebo": ["mean"]}`. A theme leaves these decimals as they are.
+- `"theme_decimals"` is not needed. It is for an object that can print its numbers again with the decimals of a theme. Give
+  an empty list, `[]`. A theme with `.precision(".3f")` then calls `__tabreport__(theme_decimals=[{"format": ".3f"}])`,
+  with one dictionary for each `.precision()` of the theme. Give back the list that you have followed.
 - `"stat_labels"` is not needed. It is for an object that knows which of its texts are names of statistics. Say how they
   print at the moment: `{"names": {}, "visible": True, "own_column": False}`. Then a step
   [`.stat_labels()`](stat_labels.md) calls `__tabreport__(stat_labels=...)` with the new words. `"stat_column"` is the

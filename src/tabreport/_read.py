@@ -47,7 +47,9 @@ class SupportsReport(Protocol):
     dictionary that also has ``"must"``, the names that have to exist.
     ``"stat_column"`` is the column that holds the names. ``"own_decimals"`` has a
     dictionary for each row, ``{"placebo": ["mean"]}``: the statistics whose decimals
-    a theme leaves as they are.
+    a theme leaves as they are. An object that can follow the decimals of a theme says
+    ``"theme_decimals": []``. It is called with ``theme_decimals=``, the words of each
+    ``.precision()`` of the theme, ``[{"format": ".3f"}]``.
     """
 
     def __tabreport__(self) -> Mapping[str, Any]: ...
@@ -81,6 +83,7 @@ FRAME = (
     "numbers", "lines", "section_cells", "labels", "own_steps", "find_rows",
     "empty_rows", "row_values", "row_n", "decimal_mark", "empty_lines",
     "wide_rows", "stat_labels", "stat_column", "own_decimals",
+    "theme_decimals",
 )  # fmt: skip
 """What only an object of another package can say about its data frame."""
 
@@ -139,7 +142,7 @@ def _told(
         if "decimal_mark" in more:
             more["mark"] = more.pop("decimal_mark")
             one_of(".", ",")(more["mark"], f"{where}: decimal_mark")
-        if "mark" in more or "stat_labels" in more:
+        if {"mark", "stat_labels", "theme_decimals"} & {*more}:
             more["ask"] = lambda words: _told(given, said, words)[0]
         held = replace(held, **{"told": True, "ask": None, **more})
         held.check()

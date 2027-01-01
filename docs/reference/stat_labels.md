@@ -94,7 +94,8 @@ Sex
 ─────────────────────────────────────
 ```
 
-Say in a footnote what the numbers are: `.add_footnote("Sex: n (%).")`.
+If rows with different statistics would lose their names, only the most frequent one goes. The others stay, and a footnote
+of the table names the statistic that is gone: "n (%) where no other statistic is named."
 
 ### `own_column=True`: a column for the names
 
