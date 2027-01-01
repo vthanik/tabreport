@@ -95,6 +95,7 @@ def test_a_pdf_without_courier_new_takes_the_next_font(
     monkeypatch.setattr(pdf_fonts, "_folders", lambda: iter([tmp_path / "fonts"]))
     monkeypatch.setattr(pdf_fonts, "_OF_A_MAC", ())
     assert pdf_fonts._names().keys() == {pdf_fonts._stem(name)}
+    pdf_fonts._FACES.clear()
     raw = made(tr.Report(NUMBERS).title("Title"), "pdf")
     assert pdf_words(raw) == pdf_words(want)
 
