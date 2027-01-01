@@ -1173,7 +1173,7 @@ def _section_cells(
     out: dict[str, dict[str, Sequence[str]]] = {}
     sections = draft.source.sections
     for section, said in draft.source.section_cells.items():
-        cells = {name: said[name] for name in draft.printed if name in said}
+        cells = {name: said[name] for name in (section, *draft.printed) if name in said}
         within = sections[: sections.index(section) + 1]
         for leaf in leaves:
             blocks = _changes(draft, within, leaf.rows)

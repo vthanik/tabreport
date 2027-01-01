@@ -81,10 +81,18 @@ def _kept(says: Settings, steps: Collection[str]) -> Settings:
     if any(len(set(lines)) > 1 for lines in counts):
         lost.append("numbers of subjects, which differ between the pages")
         says = replace(says, n={}, spanners=tuple(map(_without_n, says.spanners)))
-    beside = {name: says.section_cells.get(name, {}) for name in says.headings}
+    # A text directly behind the name of a section stays. Others have no column there.
+    beside = {
+        name: {k: v for k, v in says.section_cells.get(name, {}).items() if k != name}
+        for name in says.headings
+    }
     if any(any(texts) for cells in beside.values() for texts in cells.values()):
         lost.append("numbers of subjects of the sections")
-        kept = {k: v for k, v in says.section_cells.items() if k not in beside}
+        kept = {
+            k: {k: v[k]} if k in beside else v
+            for k, v in says.section_cells.items()
+            if k not in beside or k in v
+        }
         says = replace(says, section_cells=kept)
     if lost:
         warn(f"A great_tables table has no place for: {'; '.join(lost)}.")
