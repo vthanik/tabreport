@@ -135,6 +135,8 @@ tr.Report(SexTable()).cells(when={"percent": ">=50"}, bold=True)
   has one text for each row of the data, and all rows of a section have the same one. If the section stands in a column
   of its own, the text stands there beside its name. This works if all columns have the same text; else tabreport stops
   and asks for sections in rows.
+- `"empty_lines"` is not needed. It says above which rows an empty line stands: `{4: True, 7: False}`. The numbers of the
+  rows begin with 0. For all other rows tabreport decides. `.blank_lines()` and the theme win over it.
 - `"labels"` is not needed. It holds headings by column, also for `pages=` and `sections=`: `{"sex": "Sex"}` prints "Sex: F"
   above a page, and with an empty text only "F".
 - `"own_steps"` is not needed. It holds the steps that your object needs by itself, before every other step, each as

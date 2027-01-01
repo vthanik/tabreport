@@ -28,3 +28,19 @@ report.blank_lines(after="param")
 ```python
 report.blank_lines(visible=False)
 ```
+
+### No empty lines in all your tables
+
+Put the step into your theme. A table that needs the lines switches them on again:
+
+```python
+ours = tr.Theme().blank_lines(visible=False)
+
+report.theme(ours)
+```
+
+```python
+report.theme(ours).blank_lines(visible=True)
+```
+
+The theme `"journal"` has no empty lines either.

@@ -104,6 +104,7 @@ A section with only one row has the line too, unless its name and its row are th
 | You want | You write |
 |---|---|
 | No empty lines | `.blank_lines(visible=False)` |
+| No empty lines in all your tables | [`tr.Theme().blank_lines(visible=False)`](../reference/own_theme.md) |
 | An empty line after each value of a column, and nowhere else | `.blank_lines(after="param")` |
 
 Here the line stands between two tests, and not between two visits. The column `param` does not have to be printed:

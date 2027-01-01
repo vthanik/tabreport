@@ -2,6 +2,7 @@
 
 import io
 import re
+from itertools import pairwise
 
 import pandas as pd
 import pdfplumber
@@ -513,6 +514,47 @@ def test_empty_lines_after_a_column_that_is_not_printed():
     assert kinds(report) == ["body", "body", "body", "blank", "body"]
     with pytest.raises(tr.ReportError, match="'sit'"):
         pages(small().blank_lines(after="sit"))
+
+
+def told(said, level=(0, 0, 1, 0, 0), **more):
+    """An object that says above which of its rows an empty line stands."""
+    data = {"term": list("ABCDE"), "level": list(level), "drug": list("12345")} | more
+    use = {"sections": "part"} if "part" in more else {}
+    words = {"row_labels": "term", "indent": "level", "empty_lines": said, **use}
+    return tr.Report(Told(pd.DataFrame(data), **words))
+
+
+def above(report):
+    """The label of each row with an empty line above it."""
+    body = table_of(report).body
+    return [words(b)[0] for a, b in pairwise(body) if a.kind == "blank"]
+
+
+def test_an_object_says_where_its_empty_lines_stand():
+    assert above(told({})) == ["B", "D"]
+    assert above(told({3: False, 4: True})) == ["B", "E"]
+    # The line stays if the row below it is hidden, and is one line only.
+    hidden = told({2: True, 3: True}).cells(rows="C", visible=False)
+    assert above(hidden) == ["D"]
+    assert above(told({0: True}, level=[0] * 5)) == []
+    # Two sections stay apart.
+    parts = told({1: False}, level=[0] * 5, part=[1, 2, 2, 2, 2])
+    assert kinds(parts)[:4] == ["group", "body", "blank", "group"]
+
+
+def test_the_steps_of_the_user_win_over_the_empty_lines_of_an_object():
+    report = told({3: False, 4: True})
+    bare = tr.Theme().blank_lines(visible=False)
+    assert above(report.blank_lines(visible=False)) == []
+    assert above(report.theme("journal")) == above(report.theme(bare)) == []
+    assert above(report.theme(bare).blank_lines(visible=True)) == ["B", "E"]
+    assert above(report.blank_lines(after="level")) == ["C", "D"]
+
+
+@pytest.mark.parametrize("said", [{9: True}, [1], {1: "yes"}])
+def test_wrong_empty_lines_of_an_object(said):
+    with pytest.raises(tr.ReportError, match="empty_lines"):
+        pages(told(said))
 
 
 def test_an_empty_line_between_blocks_of_indented_rows():

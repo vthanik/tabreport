@@ -79,6 +79,8 @@ class Source:
     empty_rows: Collection[int] = ()
     """The rows that only hold the place of a page or a section without data. They print
     the text of ``no_data()``, and a page that has no other row is an empty page."""
+    empty_lines: Mapping[int, bool] = field(default_factory=dict)
+    """Does an empty line stand above this row? For all other rows we find out."""
 
     @property
     def bare(self) -> bool:
@@ -144,7 +146,18 @@ class Source:
                 f"Report(): empty_rows holds numbers of rows from 0 to "
                 f"{self.frame.height - 1}, not {self.empty_rows!r}."
             )
+        self._check_empty_lines()
         self._check_section_cells()
+
+    def _check_empty_lines(self) -> None:
+        said, rows = self.empty_lines, range(self.frame.height)
+        if not isinstance(said, Mapping) or not all(
+            row in rows and isinstance(line, bool) for row, line in said.items()
+        ):
+            raise InputError(
+                "Report(): empty_lines says for the number of a row if an empty line "
+                f"stands above it, such as {{1: True}}, not {said!r}."
+            )
 
     def _check_indent(self, name: str) -> None:
         values, said = self.frame.columns[name], f"Report(): indent={name!r}"
@@ -1547,7 +1560,15 @@ def _apart(
             ends = above and _changes(draft, _outer(draft, [above]), (before, row))[1]
             if row in named or ends:
                 out.add(row)
+            elif (line := _line_between(draft, before, row)) is not None:
+                (out.add if line else out.discard)(row)
     return frozenset(out)
+
+
+def _line_between(draft: Draft, before: int, row: int) -> bool | None:
+    """What the object says about these two rows, also above a hidden row between."""
+    said = [draft.source.empty_lines.get(i) for i in range(before + 1, row + 1)]
+    return True if True in said else said[-1] if said else None
 
 
 def _outer(draft: Draft, names: Sequence[str]) -> list[str]:

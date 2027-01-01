@@ -27,6 +27,27 @@ report = tr.Report(demo, row_labels="stat_label").column_headings({"placebo": "P
 report.theme(ours)
 ```
 
+### A theme without empty lines
+
+The body of the table then has no empty line, in every table with this theme:
+
+```python
+bare = tr.Theme().blank_lines(visible=False)
+visits = tr.data.vital_signs().query("visit in ['Baseline', 'Week 8']").head(8)
+table = (
+    tr.Report(visits, row_labels="stat_label", sections=["param", "visit"])
+    .column_headings({"placebo": "Placebo", "drug_50": "Drug 50"})
+)
+
+table.theme(bare)
+```
+
+One table can switch the lines on again. Its own step wins over the theme:
+
+```python
+table.theme(bare).blank_lines(visible=True)
+```
+
 ### What belongs to one table
 
 ```{.python .error}
