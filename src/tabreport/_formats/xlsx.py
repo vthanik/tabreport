@@ -134,6 +134,15 @@ class _Sheet:
         ):
             if said := _edge(bands, page.font, page.font_size):
                 put(said)
+        fields = {
+            part.field
+            for band in (*table.page_header, *table.page_footer)
+            for side in (band.left, band.center, band.right)
+            for part in side
+        }
+        # Else Excel goes on counting when it prints all sheets.
+        if "table_page" in fields and "page" not in fields:
+            sheet.set_start_page(1)
 
     # ---- rows ---------------------------------------------------------------
 

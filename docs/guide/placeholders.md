@@ -52,8 +52,12 @@ In a Word or RTF file, Word counts the pages itself. If you add text to the file
 are still right. A Markdown file has no pages, so it prints `Page 1 of 1`. The web view
 shows no page header and no page footer.
 
-Word calculates `{table_page}` and `{table_pages}` too. If they look wrong after you changed the file, open the print preview,
-and Word counts again.
+Word calculates `{table_page}` and `{table_pages}` too, but not always when it opens the file. If every page says 1, or
+the numbers look wrong after a change, open the print preview, and Word counts again.
+
+In an Excel file, each sheet is one table. With `{table_page}`, the pages of each sheet begin at 1. If you also write
+`{page}`, both print the same number. `{pages}` and `{table_pages}` are both the number of pages that Excel prints at one
+time, so print one sheet at a time if you need the total of one table.
 
 ## The number of subjects
 

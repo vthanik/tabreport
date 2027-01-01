@@ -174,6 +174,22 @@ def test_paper_and_page_header_are_those_of_the_report() -> None:
     assert not one.sheet_view.showGridLines
 
 
+@pytest.mark.parametrize(
+    ("said", "again"),
+    [
+        ("Page {table_page}", True),
+        ("Page {page}", False),
+        ("Page {table_page}, {page} of the file", False),
+    ],
+)
+def test_each_sheet_begins_at_page_1_with_table_page(said: str, again: bool) -> None:
+    # Else Excel goes on counting when it prints all sheets of a file.
+    both = book(tr.Report([tr.Report(DATA), tr.Report(DATA)]).page_footer(left=said))
+    for one in both:
+        assert one.page_setup.useFirstPageNumber is (True if again else None)
+        assert one.page_setup.firstPageNumber is None  # which means 1
+
+
 def test_a_long_or_wide_table_is_one_table() -> None:
     data = pd.DataFrame({f"Column {i}": ["1"] * 200 for i in range(30)})
     one = sheet(tr.Report(data))
