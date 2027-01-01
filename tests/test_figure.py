@@ -70,8 +70,8 @@ SAME = {
     "several": tr.Report([WIDE, HIGH]).title("Figure 4").add_footnote("Both."),
 }
 
-LOWER = ("small", "high")
-"""R prints these at the bottom and at the top. Here a picture stands in the middle."""
+# R has an option for the place from top to bottom, so these two tests leave it out.
+# Here a picture stands directly below the title, see the test below.
 
 
 @pytest.mark.parametrize("name", SAME)
@@ -84,14 +84,13 @@ def test_rtf_has_the_picture_where_r_has_it(made, name, size_as_in_r):
         return [
             (
                 high,
-                name in LOWER or re.findall(r"\\clvertal\w", before),
                 wide,
                 re.findall(r"\\q[lcr]", mid)[-1],
                 kind,
                 re.findall(r"goal(\d+)", data),
                 re.sub(r"\\\w+|\s", "", data),
             )
-            for high, before, wide, mid, kind, data in rows
+            for high, _, wide, mid, kind, data in rows
         ]
 
     ours = facts(made(SAME[name], "rtf").decode())
@@ -102,13 +101,11 @@ def test_rtf_has_the_picture_where_r_has_it(made, name, size_as_in_r):
 @pytest.mark.parametrize("name", SAME)
 def test_word_has_the_picture_where_r_has_it(made, name, size_as_in_r):
     def facts(text):
-        text = text.replace('<w:vAlign w:val="top"/>', "")  # As without it.
         rows = re.findall(r"<w:tr>(?:(?!<w:tr>).)*<w:drawing>.*?</w:tr>", text)
         return [
             (
                 re.findall(r'<w:trHeight[^>]*w:val="(\d+)"', row),
                 "exact" in row,
-                name in LOWER or re.findall(r"<w:vAlign[^>]*>", row),
                 re.findall(r"<w:jc[^>]*>", row),
                 re.findall(r'<wp:extent cx="(\d+)" cy="(\d+)"', row),
             )
@@ -194,8 +191,27 @@ def test_the_place_of_the_plot(made):
 
     lefts = [at(side)[0] for side in ("left", "center", "right")]
     assert lefts == [72, 324, 576]
-    # It stands in the middle: two more notes of 13 points move it up by 13.
-    assert at()[1] - at(notes=3)[1] == pytest.approx(13, abs=0.1)
+
+
+@pytest.mark.parametrize("orientation", ["portrait", "landscape"])
+def test_the_plot_stands_directly_below_the_title(made, orientation):
+    def page(notes):
+        report = tr.Report(WIDE, width=3).title("Figure").add_footnote(*["N"] * notes)
+        report = report.page(orientation=orientation, fontsize=10)
+        file = made(report, "pdf")
+        [[(_, top, _, _)]] = pictures(file)
+        with pdfplumber.open(io.BytesIO(file)) as opened:
+            [title] = opened.pages[0].search("Figure")
+        return top, title["bottom"], report
+
+    top, title, report = page(1)
+    assert 0 < top - title < 20  # One empty line at most.
+    assert page(3)[0] == top  # The number of notes does not move it.
+    assert b"\\clvertalt" in made(report, "rtf")
+    assert b"\\clvertalc" not in made(report, "rtf")
+    word = docx_parts(made(report, "docx"))["word/document.xml"]
+    assert "<w:drawing>" in word
+    assert 'w:vAlign w:val="center"' not in word
 
 
 def test_a_full_page_stays_one_page(made):

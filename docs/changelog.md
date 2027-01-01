@@ -6,6 +6,8 @@ What the version on GitHub can do. The newest change is at the top.
 
 ### Tables and pages
 
+- **A figure stands directly below its title**, also on a portrait page. The notes stay at the bottom of
+  the page.
 - **Words for a page without data, also in the middle of the page.** [`.no_data()`](reference/no_data.md) prints your words
   below the headings or, with `valign="middle"`, in the middle of the page of a PDF, Word or RTF file.
   `column_headings=False` leaves out the headings and the lines. Only pages without any row change.

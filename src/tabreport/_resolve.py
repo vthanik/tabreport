@@ -294,7 +294,7 @@ def notes_below(table: Table) -> Table:
         )
         return replace(table, notes=(), strips=(*table.strips, Strip((notes,))))
     last = table.body[-1]
-    if last.kind == "figure":  # It is as high as the page, to stand in the middle.
+    if last.kind == "figure":  # Its row is as high as the page.
         image = last.cells[0].text[0].image
         last = replace(last, height=image.height if image else None)
     body = (*table.body[:-1], replace(last, keep=True), *foot)
