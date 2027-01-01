@@ -60,9 +60,10 @@ def _save(
         reports = [_in_dots(one, dpi) for one in reports]
     jobs = [job for file in files for job in _jobs(file, format, reports)]
     _check_names([job.target for job in jobs])
+    plans = _beside(data, jobs, reports)
     made: dict[Any, Any] = {}
     try:
-        beside = _beside(data, jobs, reports)
+        beside = _values_of(plans)
         done = [(job.target, _made(job, made, dpi)) for job in jobs]
     except Exception:
         named = {
@@ -314,11 +315,12 @@ def _only_named(reports: Sequence[Ready]) -> None:
 
 # ---- the printed values -----------------------------------------------------
 
+_Plan = tuple[Path, Sequence[Ready]]
+"""A file for printed values, and the reports that they come from."""
 
-def _beside(
-    data: Any, jobs: Sequence[_Job], every: Sequence[Ready]
-) -> list[tuple[Path, bytes]]:
-    """The files for the printed values, with their content."""
+
+def _beside(data: Any, jobs: Sequence[_Job], every: Sequence[Ready]) -> list[_Plan]:
+    """The files for the printed values. Nothing is made yet, only checked."""
     if data is False:
         return []
     if data is not True:
@@ -331,27 +333,30 @@ def _beside(
                 ".parquet or .json."
             )
         if not _FIELD.search(path.name):
-            return _checked_values(path, _all(jobs))
-        files: list[tuple[Path, bytes]] = []
-        for one in _for_each_value(path, "", every):
-            files += _checked_values(Path(str(one.target)), one.reports)
-        return files
+            return [(path, _all(jobs))]
+        some = _for_each_value(path, "", every)
+        return [(Path(str(one.target)), one.reports) for one in some]
     named = [(job.target, job) for job in jobs if isinstance(job.target, Path)]
     if not named:
         raise InputError(
             "save(): data=True puts the data beside a file, and only files in "
             "memory are named. Give it a name: data='table.csv'."
         )
-    plans: dict[tuple[str, Any], tuple[Path, Sequence[Ready]]] = {}
+    out: dict[tuple[str, Any], _Plan] = {}
     for path, job in named:
         # A name such as "t_14.1" with format= has no ending.
         stem = path.stem if path.suffix.lower() in ENDINGS else path.name
         beside = path.with_name(f"{stem}.csv")
-        plans.setdefault((str(beside).lower(), job.values), (beside, job.reports))
+        out.setdefault((str(beside).lower(), job.values), (beside, job.reports))
+    return list(out.values())
+
+
+def _values_of(plans: Sequence[_Plan]) -> list[tuple[Path, bytes]]:
+    """The files with their content. What would be written twice is there once."""
     out: dict[tuple[str, bytes], tuple[Path, bytes]] = {}
-    for plan in plans.values():
-        for one, content in _checked_values(*plan):
-            out.setdefault((str(one).lower(), content), (one, content))
+    for plan in plans:
+        for path, content in _checked_values(*plan):
+            out.setdefault((str(path).lower(), content), (path, content))
     return list(out.values())
 
 

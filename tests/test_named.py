@@ -13,6 +13,7 @@ from matplotlib.figure import Figure
 from seen import Told, notes, pages, texts
 
 import tabreport as tr
+from tabreport._ready import Ready
 
 AGE = pd.DataFrame({"stat": ["n", "Mean"], "drug": ["90", "63.3"]})
 SEX = pd.DataFrame(
@@ -292,6 +293,30 @@ def test_steps_and_pages_that_fail_stand_in_one_list(tmp_path):
     # A screen has no page that can be too small.
     with pytest.raises(tr.ReportError, match=r"(?s)1 of 3 .*- b: "):
         report.save(tmp_path / "{name}.html")
+
+
+@pytest.mark.parametrize("data", ["v.txt", "{nme}.csv", 5, "no/v.csv"])
+def test_a_wrong_data_stops_before_any_table_is_laid_out(tmp_path, monkeypatch, data):
+    calls = []
+    monkeypatch.setattr(Ready, "whole", lambda *args, **words: calls.append(args))
+    data = tmp_path / data if isinstance(data, str) else data
+    with pytest.raises(tr.ReportError, match=r"data= |nme|folder"):
+        tr.Report({"a": age(), "b": sex()}).save(tmp_path / "{name}.md", data=data)
+    assert calls == []
+
+
+def test_each_table_is_laid_out_once_for_all_files(tmp_path, monkeypatch):
+    real, calls = Ready.pages, []
+
+    def pages_(self, *args, **words):
+        calls.append(self.name)
+        return real(self, *args, **words)
+
+    monkeypatch.setattr(Ready, "pages", pages_)
+    report = tr.Report({"a": age(), "b": sex()})
+    names = ("{name}.pdf", "{name}.docx", "all.pdf", "all.docx")
+    report.save(*(tmp_path / one for one in names))
+    assert sorted(calls) == ["a", "b"]
 
 
 def test_the_error_can_come_from_another_process():
