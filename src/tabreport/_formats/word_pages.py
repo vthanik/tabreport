@@ -70,6 +70,7 @@ def _joined(pages: Sequence[Sequence[Band]]) -> list[tuple[Row, ...]]:
     """The rows of each page. Word itself divides a row that is longer than a page."""
     out: list[list[Row]] = []
     ends: list[Band] = []
+    long: set[int] = set()
     for page in pages:
         rows = [band.row for band in page if band.row]
         last = out[-1][-1] if out else None
@@ -78,8 +79,13 @@ def _joined(pages: Sequence[Sequence[Band]]) -> list[tuple[Row, ...]]:
             out.append(rows)
             ends.append(page[-1])
         else:
+            long.add(id(last))
             out[-1] += rows[at + 1 :]
             ends[-1] = page[-1]
+    out = [
+        [replace(row, divided=True) if id(row) in long else row for row in some]
+        for some in out
+    ]
     for some, end in zip(out[:-1], ends, strict=False):
         some[-1] = _last(some[-1], end)
     return [tuple(some) for some in out]

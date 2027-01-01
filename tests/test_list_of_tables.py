@@ -83,6 +83,20 @@ def test_the_pages_of_one_table_are_one_entry(made):
     assert in_word(made(named, "docx")) == in_rtf(made(named, "rtf")) == want
 
 
+def test_the_pages_of_a_long_listing_are_one_entry(made):
+    """The pages are tables that live only for a moment, so an ``id`` comes again."""
+    for start in range(12):
+        parts = [
+            pd.DataFrame({"arm": str(k), "id": [i // (2 + k % 7) for i in range(rows)]})
+            for k, rows in enumerate(range(60 + start, 300, 45))
+        ]
+        data = pd.concat(parts).assign(term="a")
+        report = tr.Report(data, pages="arm", sections="id").title("Listing 1")
+        report = report.section_labels(own_column=True).blank_lines(visible=False)
+        assert in_word(made(report, "docx")) == [("T", "Listing 1")]
+        assert in_rtf(made(report, "rtf")) == [("T", "Listing 1")]
+
+
 def test_two_tables_with_the_same_title_are_two_entries(made):
     sexes = tr.Report(SEX, row_labels="stat", pages="sex").title("Table 1")
     wide = pd.DataFrame({f"column {i}": ["a long text " * 2] for i in range(30)})

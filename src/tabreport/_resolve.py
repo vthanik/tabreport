@@ -31,6 +31,7 @@ from ._looks import (
 from ._marks import Body, Marks, find_marks
 from ._measure import (
     FIGURE,
+    HAIR,
     MIN_WIDTH,
     SCRIPT_SIZE,
     SYSTEM,
@@ -208,7 +209,8 @@ def resolve(
         sizes = replace(most, bare=sizes.bare, least=sizes.least)
     limit = _limit(says)
     divides = divides and fitted and not grows
-    panels = _panels(says, shown, sizes.firm, limit if divides else None)
+    firm = [w if f else w + HAIR for w, f in zip(sizes.firm, sizes.fixed, strict=True)]
+    panels = _panels(says, shown, firm, limit if divides else None)
     every = range(len(sections))
     heads = [
         [column_labels(says, [shown[i] for i in some], marks, at) for at in every]
@@ -975,6 +977,7 @@ def _widths(
         low = [sizes.least[i] for i in picked]
         fixed = [sizes.fixed[i] for i in picked]
         parts = [*zip(picked, most, low, fixed, strict=True)]
+        hairs = HAIR * fixed.count(False)
         # Words wrap first, and numbers only if the table still does not fit.
         for firmer in (
             [m if f else better[i] for i, m, _, f in parts],
@@ -982,7 +985,7 @@ def _widths(
             [sizes.bare[i] if f or columns[i].number else w for i, _, w, f in parts],
             [firm[i] for i in picked],
         ):
-            if sum(firmer) <= limit + 1e-6:
+            if sum(firmer) + hairs <= limit + 1e-6:
                 low = firmer
                 break
         else:
@@ -993,9 +996,10 @@ def _widths(
         for page_heads in above:
             for level in reversed(page_heads):
                 _make_room(level, page, fixed, most, low)
-        if divides and sum(low) > page.available:  # Beside the repeated columns.
-            low = squeeze(low, [sizes.breaks[i] for i in picked], page.available)
-        room = max(limit, sum(low)) if grows else limit
+        free = page.available - hairs
+        if divides and sum(low) > free:  # Beside the repeated columns.
+            low = squeeze(low, [sizes.breaks[i] for i in picked], free)
+        room = max(limit, sum(low) + hairs) if grows else limit
         most = _fewer_lines([columns[i] for i in picked], fixed, most, room, page)
         out.append(fit(most, low, fixed, room, says.width is not None))
     return out

@@ -311,7 +311,7 @@ class _Writer:
         has = {name[:6] for name in self.edges}
         pages = pages_of(table, "header" in has, "footer" in has)
         if entry := self.entries.get(id(table)):
-            self.entries[id(pages[0])] = entry
+            self.entries[id(pages[0])] = entry  # Taken out again at once, in `one`.
         if len(pages) > 1:
             self.low = _THIN
         out = []
@@ -323,7 +323,8 @@ class _Writer:
 
     def one(self) -> str:
         table = self.table
-        if entry := self.entries.get(id(table)):
+        # A page is gone after this, and a later one can get its ``id``.
+        if entry := self.entries.pop(id(table), None):
             self.mark += _entry(*entry)
         if table.strips:
             return self.several(table)
@@ -615,7 +616,8 @@ class _Writer:
         height = least(row)
         rule = "exact" if row.kind == "figure" else "atLeast"
         high = f'<w:trHeight w:val="{height}" w:hRule="{rule}"/>' if height else ""
-        says = f"{self.empty_beside(room)}<w:{kind}/>{high}"
+        whole = "" if row.divided else f"<w:{kind}/>"
+        says = f"{self.empty_beside(room)}{whole}{high}"
         return f"<w:tr><w:trPr>{says}</w:trPr>{''.join(out)}</w:tr>"
 
     def cell(self, cell: Cell, width: int, header: bool, row: Row) -> str:

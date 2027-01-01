@@ -44,6 +44,8 @@ _NO_NAME = re.compile(r"[\\{}<>;,$%#&~^`|\[\]'\"\x00-\x1f]")
 SCRIPT_SIZE = 0.65
 """Raised and lowered text, as a part of the normal size."""
 MIN_WIDTH = 0.3
+HAIR = 0.2 / 72
+"""A column is at least so much wider than its text. Else Word breaks the text."""
 """Narrowest measured column in inches."""
 
 

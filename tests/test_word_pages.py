@@ -12,13 +12,14 @@ from great_tables import GT
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 from readers import docx_parts, rtf_rows
+from seen import pages as pages_of_file
 from seen import table_of
 from test_repeat import MORE, WAYS, by_indent, by_sections, listing, nested, small
 from word_height import WordFile, rows_of
 
 import tabreport as tr
 from tabreport._formats import docx, pdf_fonts, rtf
-from tabreport._formats.pdf_layout import lay_out
+from tabreport._formats.pdf_layout import Word, lay_out
 
 NEXT = "<w:pageBreakBefore/>"
 
@@ -116,6 +117,28 @@ def test_rtf_and_word_end_their_pages_at_the_same_row(made):
     report = subjects().add_footnote("N")
     pages = sheets(made(report, "docx"))
     assert len(pages) > 2 and rtf_sheets(made(report, "rtf")) == pages
+
+
+@pytest.mark.parametrize("edge", ["header", "footer"])
+def test_an_edge_of_another_table_ends_the_pages_of_rtf_as_those_of_word(edge, made):
+    """It takes room on the pages of this table too, above its rows or below."""
+    margins = (1.2, 1, 0.4, 1)  # The footer needs more than its margin.
+    other = tr.Report(long(3)).page(margins=margins, fontsize=12)
+    other = getattr(other, f"page_{edge}")(left=["a", "b"])
+    for rows in range(125, 145):
+        both = tr.Report([other, subjects(long(rows)).page(margins=margins)])
+        pages = sheets(made(both, "docx"))[1:]
+        assert len(pages) > 1 and rtf_sheets(made(both, "rtf"))[-len(pages) :] == pages
+
+
+def test_the_last_row_of_a_page_does_not_stay_with_the_next(made):
+    """That one stands on another page, so Word would take the row there too."""
+    whole = subjects(long(90, 90)).page_breaks(keep_together="id")
+    for report in (small(by_sections()), whole):
+        xml = docx_parts(made(report, "docx"))["word/document.xml"]
+        pages = [rows_in(page) for page in xml.split(NEXT)]
+        assert len(pages) > 1
+        assert not any("<w:keepNext/>" in page[-1] for page in pages)
 
 
 @pytest.mark.parametrize("font", ["Courier New", "Arial", "Times New Roman"])
@@ -325,6 +348,52 @@ def test_another_table_of_the_file_has_a_header_and_notes(margins, made):
         other = tr.Report(long(3)).add_footnote("N").page_header(left="H")
         both = tr.Report([other.page(margins=margins, fontsize=12), bare])
         assert min(fits(made(both, "docx"))) >= 2
+
+
+def test_no_word_is_cut_in_a_listing_wider_than_the_page(made):
+    """Its columns are as wide as their longest word, and Word needs a hair more."""
+    data = long(120).assign(
+        **{f"c{k}": [f"v{k}.{i}" for i in range(120)] for k in range(14)}
+    )
+    tables = pages_of_file(subjects(data))
+    assert len(tables) == 2
+    for table in tables:
+        want = lay_out(table).pages
+        pages = lay_out(table, Word(False, False)).pages
+        assert len(pages) - len(want) in (0, 1)
+        for band in (band for page in pages for band in page):
+            for cell, box in zip(band.row.cells, band.boxes, strict=True):
+                assert len(box.lines) <= max(len(cell.plain.split()), 1)
+
+
+def test_a_record_longer_than_a_page_follows_its_labels(made):
+    rows = [("Class 0", "Term 0.0", f"Grade {g}", "1") for g in range(3)]
+    rows += [("Class 0", "Term 0.1", "Long " + "w " * 1500, "1")]
+    rows += [("Class 0", "Term 0.1", f"Grade {g}", "1") for g in range(1, 40)]
+    data = pd.DataFrame(rows, columns=["soc", "term", "grade", "n"])
+    for some in (data, data.iloc[[*range(3), 4, 3, *range(5, 43)]]):
+        report = tr.Report(some, row_labels="grade", sections=["soc", "term"])
+        report = report.cells(columns="grade", width=3).title("T")
+        raw = made(report, "docx")
+        pages = sheets(raw)
+        page = next(page for page in pages if "Long w" in str(page))
+        assert page[0][0].startswith("Class 0")
+        assert page[1][0].startswith("Term 0.1")
+        assert all("Grade" in str(page) or "Long" in str(page) for page in pages)
+        assert all("Grade" in str(page) or "w w" in str(page) for page in drawn(report))
+        # Word moves a row to the next page if it may not divide it.
+        row = next(
+            r for r in rows_in(docx_parts(raw)["word/document.xml"]) if ">Long" in r
+        )
+        assert "cantSplit" not in row
+        text = made(report, "rtf").decode()
+        row = next(r for r in text.split("\\trowd") if "Long w" in r)
+        assert "\\trkeep" not in row
+        assert text.count("\\trkeep") > 40
+
+
+def rows_in(xml):
+    return re.findall("<w:tr>.*?</w:tr>", xml)
 
 
 def test_a_text_exactly_as_wide_as_its_cell_is_broken_by_word(made):

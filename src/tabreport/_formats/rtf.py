@@ -176,7 +176,8 @@ class _Writer:
         """The titles, the header and the body, or the parts of a page."""
         table, out = self.table, []
         self.mark, self.mark_first = self.mark + self.mark_first, ""
-        if entry := self.entries.get(id(table)):
+        # A page is gone after this, and a later one can get its ``id``.
+        if entry := self.entries.pop(id(table), None):
             kind, words = ord(entry[0]), _escape(entry[1])
             self.mark += f"{{\\tc\\tcf{kind}\\tcl1{{\\v {words}}}}}"
         for line in above(table, table.panel > 0):
@@ -316,7 +317,8 @@ class _Writer:
         start = ("\\trowd\\trhdr" if header else "\\trowd") + self.closing
         height = least(row)
         room = beyond(self.table, row) if row.kind == "section" else None
-        out = [start + self.start(-height if row.kind == "figure" else height, room)]
+        start += self.start(-height if row.kind == "figure" else height, room)
+        out = [start.removesuffix("\\trkeep") if row.divided else start]
         texts = []
         edges = iter(room[1:] if room else self.table.edges)
         if room:

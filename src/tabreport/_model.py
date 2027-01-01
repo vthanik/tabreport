@@ -143,6 +143,8 @@ class Row:
     """The labels to print again if this row starts a page."""
     first: Row | None = field(default=None, repr=False, compare=False)
     """The same row with the names of its groups, if it needs them to start a page."""
+    divided: bool = field(default=False, repr=False, compare=False)
+    """It is longer than a page, so Word may end a page inside it."""
 
 
 @dataclass(frozen=True, slots=True)
