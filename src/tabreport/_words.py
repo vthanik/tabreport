@@ -423,7 +423,6 @@ CHECKS: Mapping[str, Callable[[Any, str], object]] = {
     "sections": names,
     "after": names,
     "rows": _rows,
-    "below": names,
     "when": _when,
     "n_text": _n_text,
     "no_data.text": text,

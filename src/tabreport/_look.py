@@ -683,11 +683,7 @@ class Steps:
 
     @step
     def blank_lines(
-        self,
-        *,
-        after: str | Sequence[str] | None = None,
-        below: str | Sequence[str] | None = None,
-        visible: bool | None = None,
+        self, *, after: str | Sequence[str] | None = None, visible: bool | None = None
     ) -> Self:
         """Say where an empty line stands between rows.
 
@@ -697,17 +693,13 @@ class Steps:
         Args:
             after: A column of the data, or several. An empty line stands where the
                 value changes, and nowhere else.
-            below: The printed text of a row, or several. An empty line stands below
-                this row and the rows indented below it, or below this section. The
-                other empty lines stay.
-            visible: ``False`` prints no empty lines, ``True`` the usual ones. With
-                ``below=``, ``False`` leaves only the line below the row.
+            visible: ``False`` prints no empty lines, ``True`` the usual ones.
 
         Returns:
             A new report with these empty lines.
 
         Raises:
-            ReportError: If a column or a row does not exist.
+            ReportError: If a column does not exist.
 
         Examples:
             >>> import pandas as pd
