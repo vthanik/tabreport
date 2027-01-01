@@ -565,6 +565,49 @@ def test_wrong_empty_lines_of_an_object(said):
         pages(told(said))
 
 
+LONG = "Reasons of the patients who left the study before the last visit"
+
+
+def headed(label=LONG, drug="", **more):
+    """A line without numbers above two rows, as an object says it."""
+    data = {"term": [label, "Age", "Sex"], "level": [0, 1, 1], "drug": [drug, "1", "2"]}
+    words = {"row_labels": "term", "indent": "level", "wide_rows": [0], **more}
+    return tr.Report(Told(pd.DataFrame(data), **words))
+
+
+def test_a_line_without_numbers_stands_over_the_columns():
+    made, short = table_of(headed()), table_of(headed("Age"))
+    assert made.widths == short.widths
+    (only,) = made.body[0].cells
+    assert (only.plain, only.columns) == (LONG, 2)
+    assert [len(row.cells) for row in made.body[1:]] == [2, 2]
+    # What fits in the first column stays there, and so do all other rows.
+    assert [len(row.cells) for row in short.body] == [2, 2, 2]
+    plain = table_of(headed(wide_rows=[]))
+    assert plain.widths[0] > made.widths[0]
+    assert [len(row.cells) for row in plain.body] == [2, 2, 2]
+
+
+def test_a_line_with_something_beside_it_breaks_in_its_column():
+    assert table_of(headed(drug="0.03")) == table_of(headed(drug="0.03", wide_rows=[]))
+
+
+def test_a_line_over_the_columns_in_each_file(tmp_path):
+    text = str(headed())
+    assert LONG in text and len(text.splitlines()[0]) < len(LONG)
+    for name, want in (("a.html", b'colspan="2"'), ("a.rtf", b"clmgf")):
+        headed().save(tmp_path / name)
+        assert want in (tmp_path / name).read_bytes()
+    for name in ("a.pdf", "a.docx", "a.xlsx"):
+        headed().save(tmp_path / name)
+
+
+@pytest.mark.parametrize("said", [[9], "0", [-1]])
+def test_wrong_wide_rows_of_an_object(said):
+    with pytest.raises(tr.ReportError, match="wide_rows holds"):
+        pages(headed(wide_rows=said))
+
+
 def test_an_empty_line_between_blocks_of_indented_rows():
     data = pd.DataFrame(
         {

@@ -33,8 +33,9 @@ class SupportsReport(Protocol):
     gives the numbers of the rows with a name, ``"empty_rows"``, the numbers of the
     rows that only hold the place of a page or a section without data,
     ``"row_values"``, the columns that say what a row stands for, ``"row_n"``, the
-    numbers of subjects that stand in rows, and ``"empty_lines"``, ``{4: True, 7:
-    False}``: does an empty line stand above this row?
+    numbers of subjects that stand in rows, ``"wide_rows"``, the numbers of the rows
+    without numbers, whose label may go over the columns beside it, and
+    ``"empty_lines"``, ``{4: True, 7: False}``: does an empty line stand above this row?
 
     An object that can print its numbers with a comma says which mark they have now,
     ``"decimal_mark": "."``. Then a report with ``.texts(decimal_mark=",")`` calls
@@ -71,6 +72,7 @@ PICTURE = ("width", "height", "align", "alt")
 FRAME = (
     "numbers", "lines", "section_cells", "labels", "own_steps", "find_rows",
     "empty_rows", "row_values", "row_n", "decimal_mark", "empty_lines",
+    "wide_rows",
 )  # fmt: skip
 """What only an object of another package can say about its data frame."""
 
