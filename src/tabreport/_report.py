@@ -138,8 +138,9 @@ class Report(LookSteps):
         given = self._given
         if name == "title" and not isinstance(given, Several):
             pages = given.pages if isinstance(given, Source) else ()
+            known = given.values if isinstance(given, _figure.Figure) else pages
             for text in args:  # A name that is no page column stops here.
-                line(text, "title()", dict.fromkeys(pages, ""))
+                line(text, "title()", dict.fromkeys(known, ""))
         return _new(given, (*self._steps, Step(name, args, words)))
 
     def __getattr__(self, name: str) -> Any:
