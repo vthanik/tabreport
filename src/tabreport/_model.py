@@ -283,9 +283,18 @@ class Table:
     @property
     def about(self) -> str:
         """All titles in one line, for readers who hear the table."""
+        return " ".join(self._titles)
+
+    @property
+    def entry(self) -> str:
+        """All titles in one line, for a list of tables: ``Table 1, Age by arm``."""
+        return ", ".join(filter(None, (" ".join(t.split()) for t in self._titles)))
+
+    @property
+    def _titles(self) -> list[str]:
         rows = [row.cells[0].text for row in self.header if row.kind == "title"]
         texts = [line.text for line in self.titles] or rows
-        return " ".join("".join(piece.text for piece in text) for text in texts)
+        return ["".join(piece.text for piece in text) for text in texts]
 
     @property
     def closing(self) -> Border | None:

@@ -22,6 +22,9 @@ report = report.title("Table 14.1.1", "Demographics", "Safety Population")
 report
 ```
 
+In a Word or RTF file, Word can make
+[a list of tables](../guide/files.md#a-list-of-tables-in-word) from these titles.
+
 ### Change only the look
 
 A call without lines keeps the lines. This title stands on the left, in 11 points:

@@ -5,7 +5,7 @@ from xml.etree import ElementTree
 
 import pandas as pd
 import pytest
-from readers import docx_parts, pdf_lines, pdf_words
+from readers import docx_parts, pdf_lines, pdf_words, unmarked
 
 import tabreport as tr
 from tabreport._model import Look, Page, Table
@@ -57,7 +57,9 @@ def rows_of_word(raw):
 def rows_of_rtf(raw):
     """The same, from the words of each row of an RTF file."""
     out = []
-    for row in re.findall(r"\\trowd(.*?)\\row\n", raw.decode("ascii"), re.DOTALL):
+    for row in re.findall(
+        r"\\trowd(.*?)\\row\n", unmarked(raw.decode("ascii")), re.DOTALL
+    ):
         edges = [int(x) for x in re.findall(r"\\cellx(\d+)", row)]
         left = re.search(r"\\trleft(\d+)", row)
         place = re.search(r"\\trq([lcr])", row)[1]
@@ -246,7 +248,7 @@ def test_a_figure_leaves_room_for_the_titles_of_the_parts_above_it(made, plot):
 
 def test_lines_break_in_word_where_they_do_in_a_pdf(made):
     """The title has the same space at its sides as every other cell."""
-    xml = docx_parts(made(narrow(), "docx"))["word/document.xml"]
+    xml = unmarked(docx_parts(made(narrow(), "docx"))["word/document.xml"])
     (cell,) = re.findall(f"<w:tcPr>(?:(?!<w:tcPr>).)*{LONG}", xml)
     assert '<w:left w:w="108" w:type="dxa"/><w:right w:w="108"' in cell
 

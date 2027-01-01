@@ -26,7 +26,7 @@ from .._model import (
     Table,
     Text,
 )
-from . import above, beyond, least, tail, turned, under
+from . import above, beyond, entries, least, tail, turned, under
 
 _XML = '<?xml version="1.0" encoding="UTF-8"?>\n'
 _OFFICE = "http://schemas.openxmlformats.org/officeDocument/2006"
@@ -202,6 +202,9 @@ class _Writer:
         self.current = self.links
         self.media: dict[bytes, str] = {}
         """The file of each picture."""
+        self.entries = {} if embedded else entries(tables)
+        self.mark = ""
+        """For a list of tables. It stands in front of the next text."""
         self.pictures = 0
         self.hide = ""
         """What a cell below the last row says to have no line."""
@@ -266,6 +269,8 @@ class _Writer:
 
     def one(self) -> str:
         table = self.table
+        if entry := self.entries.get(id(table)):
+            self.mark = _entry(*entry)
         if table.strips:
             return self.several(table)
         widths = [b - a for a, b in pairwise(self.grid)] or self.widths
@@ -621,7 +626,8 @@ class _Writer:
     # ---- text ---------------------------------------------------------------
 
     def text(self, text: Text, props: dict[str, str]) -> str:
-        return "".join(self.piece(piece, props) for piece in text)
+        mark, self.mark = self.mark, ""
+        return mark + "".join(self.piece(piece, props) for piece in text)
 
     def piece(self, piece: Piece, props: dict[str, str]) -> str:
         props = self.own | props
@@ -689,6 +695,18 @@ class _Writer:
             '</a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>'
             "</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>"
         )
+
+
+def _entry(kind: str, words: str) -> str:
+    r"""A field without a text, which a list of tables finds: ``TC "Table 1" \\f T``."""
+    words = escape(re.sub(r'(["\\])', r"\\\1", words))
+    parts = (
+        '<w:fldChar w:fldCharType="begin"/>',
+        f'<w:instrText xml:space="preserve"> TC "{words}" \\f {kind} \\l 1 '
+        "</w:instrText>",
+        '<w:fldChar w:fldCharType="end"/>',
+    )
+    return "".join(f"<w:r>{part}</w:r>" for part in parts)
 
 
 def _edge(table: Table, kind: str) -> tuple[object, ...]:

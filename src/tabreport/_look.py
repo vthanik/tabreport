@@ -53,7 +53,8 @@ class Steps:
         """Set the title above the table.
 
         The title is printed on every page. New lines replace the old ones. A call with
-        only a look keeps them.
+        only a look keeps them. Word can make a list of tables from the titles of a
+        Word or RTF file.
 
         Args:
             lines: One text for each line. ``{SEX}`` prints the value of the page column

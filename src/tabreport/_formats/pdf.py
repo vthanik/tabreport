@@ -69,12 +69,11 @@ def render(tables: Sequence[Table]) -> bytes:
 
 def _bookmark(table: Table, canvas: Canvas, number: int) -> None:
     """Name this page in the list beside the pages, which opens with the file."""
-    lines = ["".join(p.text for p in line.text).strip() for line in table.titles]
-    name = ", ".join(filter(None, lines)) or table.name or f"Page {number}"
+    name = table.entry or f"Page {number}"
     # The top of the page, and the zoom stays as the reader has it.
     top = table.page.twips[1] / 20
     canvas.bookmarkPage(f"page-{number}", "XYZ", left=0, top=top)
-    canvas.addOutlineEntry(" ".join(name.split()), f"page-{number}")
+    canvas.addOutlineEntry(name, f"page-{number}")
     canvas.showOutline()
 
 

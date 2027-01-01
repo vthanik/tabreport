@@ -2,6 +2,8 @@
 
 import re
 
+from readers import unmarked
+
 BORDER = r"(?:\\brdr[a-z]+(?:\d+|<[^>]*>)?)+"
 ROW_LINE = r"\\trbrdr([lr])(" + BORDER + ")"
 PROGRAM = r"(?:\w+\.(?:R|py)|pytest|&lt;interactive&gt;|<interactive>)"
@@ -62,8 +64,10 @@ def open_ended(text: str) -> str:
     high as its text; R gives it a least height. The line after a table is 1 pt high.
     In RTF, no row runs over two pages, and Word does not squeeze the spaces of a line.
     The line above the notes has 3 pt below it, and not an empty line.
-    A table in Word carries its title as alternative text.
+    A table in Word carries its title as alternative text, and a mark for a list of
+    tables.
     """
+    text = unmarked(text)
     text = re.sub(r"<w:tblCaption [^>]*/>", "", text)
     thin = r"(?:\\f\d+)?(?:\\sl-1\\slmult0)?\\fs\d+\\par"
     text = re.sub(r"(\\row\n)\\pard\\plain" + thin, r"\1", text)

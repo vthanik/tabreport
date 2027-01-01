@@ -11,7 +11,7 @@ import pdfplumber
 import pytest
 from great_tables import GT
 from PIL import Image
-from readers import docx_parts, docx_rows, pdf_lines, pdf_words
+from readers import docx_parts, docx_rows, pdf_lines, pdf_words, unmarked
 from seen import Told, pages, whole
 
 import tabreport as tr
@@ -48,7 +48,9 @@ def table(rows=5, **page):
 
 def rtf_words(raw):
     """The text of an RTF file, without pictures and words of the format."""
-    text = re.sub(r"\{\\pict.*?\}", "[plot]", raw.decode("ascii"), flags=re.DOTALL)
+    text = re.sub(
+        r"\{\\pict.*?\}", "[plot]", unmarked(raw.decode("ascii")), flags=re.DOTALL
+    )
     text = re.sub(r"\{\\\*\\nesttableprops.*?\}|\{\\nonesttables.*?\}", "", text)
     text = re.sub(r"\\(cell|nestcell|par|line)\b", "\n", text)
     return re.sub(r"\\[a-z]+-?\d* ?|[{}]", "", text)
@@ -60,7 +62,7 @@ def all_text(raw, kind):
     if kind == "docx":
         parts = docx_parts(raw)
         both = parts["word/document.xml"] + parts.get("word/footer1.xml", "")
-        return re.sub(r"<[^>]+>", "", both.replace("</w:p>", "\n"))
+        return re.sub(r"<[^>]+>", "", unmarked(both).replace("</w:p>", "\n"))
     return rtf_words(raw) if kind == "rtf" else raw.decode()
 
 

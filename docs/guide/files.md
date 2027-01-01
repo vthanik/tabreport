@@ -241,6 +241,22 @@ tr.Report(data, row_labels="term", pages="SEX").save("ae_{SEX}.docx")
 This writes `ae_F.docx` and `ae_M.docx`. The page numbers start again in each file. Two values that would give the same
 name are an error.
 
+## A list of tables in Word
+
+Every title in a Word or RTF file has a hidden mark, and Word can make a list of tables with page numbers from these marks:
+
+1. Open the file in Word and click where the list should stand, for example on an empty page at the start.
+2. Choose **References > Insert Table of Figures > Options**.
+3. Tick **Table entry fields**. As **Table identifier** choose `T` for the tables or `F` for the figures.
+
+You can also type it: press Ctrl+F9, write `TOC \h \z \f T` between the curly brackets, and press F9.
+
+- All lines of a title are one entry: `Table 14.1.1, Demographics, Safety Population`.
+- A table with several pages is one entry. With `pages=`, a title with the value, such as `Sex: {sex}`, gives one entry for
+  each value.
+- A report without a title is not in the list. Nor is a figure in the theme `"journal"`, where the title stands below the
+  figure.
+
 ## A table in your own Word document
 
 Save the table as a Word file and open it. Select the table, copy it, and paste it into your document with

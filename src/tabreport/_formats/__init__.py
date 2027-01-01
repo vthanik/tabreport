@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import replace
 
 from .._model import (
@@ -108,6 +109,23 @@ def above(table: Table, continued: bool = False) -> list[Line | Row]:
                 text = joined((*cell.text, Piece(" " + table.continued)))
                 row = replace(row, cells=(replace(cell, text=text),))
             out += [*[blank] * table.label_above, row, *[blank] * gaps.section_below]
+    return out
+
+
+def entries(tables: Sequence[Table]) -> dict[int, tuple[str, str]]:
+    """What a list of tables says about each table, by its ``id``.
+
+    With the letter of the list in Word: T for tables and F for figures. Pages with the
+    same title are one entry. If a page with several parts has no title, its parts have.
+    """
+    out: dict[int, tuple[str, str]] = {}
+    before = ""
+    for table in tables:
+        for one in [table] if table.entry else table.every[1:]:
+            if one.entry and not one.panel and one.entry != before:
+                drawn = any(r.kind == "figure" for t in one.every for r in t.body)
+                out[id(one)] = "F" if drawn else "T", one.entry
+            before = one.entry or before
     return out
 
 

@@ -9,9 +9,17 @@ import docx
 import pdfplumber
 
 
+def unmarked(text: str) -> str:
+    """Word and RTF without the hidden marks for a list of tables."""
+    text = re.sub(r"\{\\tc\\tcf\d+\\tcl1\{\\v [^}]*\}\}", "", text)
+    field = r'<w:r><w:fldChar w:fldCharType="{}"/></w:r>'
+    words = r"<w:r><w:instrText [^>]*> TC [^<]*</w:instrText></w:r>"
+    return re.sub(field.format("begin") + words + field.format("end"), "", text)
+
+
 def rtf_rows(raw: bytes) -> list[list[str]]:
     """The text of every table row of an RTF file."""
-    text = raw.decode("ascii")
+    text = unmarked(raw.decode("ascii"))
     out = []
     for row in re.findall(r"\\trowd(.*?)\\row\n", text, re.DOTALL):
         cells = re.findall(r"\\pard\\plain\\intbl(.*?)\\cell\n", row, re.DOTALL)

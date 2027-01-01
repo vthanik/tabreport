@@ -24,7 +24,7 @@ from .._model import (
     Table,
     Text,
 )
-from . import above, beyond, least, tail, turned, under
+from . import above, beyond, entries, least, tail, turned, under
 
 _CLASS = {"sans": "fswiss\\fprq2", "serif": "froman\\fprq2", "mono": "fmodern\\fprq1"}
 _ALIGN = {"left": "\\ql", "center": "\\qc", "right": "\\qr"}
@@ -63,6 +63,9 @@ class _Writer:
         # A section without a header or footer would take the one before it.
         self.heads = any(table.page_header for table in tables)
         self.feet = any(table.notes or table.page_footer for table in tables)
+        self.entries = entries(tables)
+        self.mark = ""
+        """For a list of tables. It stands in front of the next text."""
         self.use(tables[0])
 
     def use(self, table: Table) -> None:
@@ -137,6 +140,9 @@ class _Writer:
     def rows(self) -> list[str]:
         """The titles, the header and the body, or the parts of a page."""
         table, out = self.table, []
+        if entry := self.entries.get(id(table)):
+            kind, words = ord(entry[0]), _escape(entry[1])
+            self.mark = f"{{\\tc\\tcf{kind}\\tcl1{{\\v {words}}}}}"
         for line in above(table, table.panel > 0):
             if isinstance(line, Row):
                 out += self.cells(line, header=True)
@@ -389,7 +395,7 @@ class _Writer:
         return "".join(self.tokens(replace(look, bold=None))), inner
 
     def text(self, text: Text) -> str:
-        out = []
+        out, self.mark = [self.mark], ""
         for i, piece in enumerate(text):
             first = i == 0 or text[i - 1].text.endswith("\n")
             last = i == len(text) - 1 or text[i + 1].text.startswith("\n")
