@@ -9,12 +9,10 @@ from ._conditions import nearest
 from ._errors import InputError
 from ._look import Steps
 from ._measure import generic, named
-from ._words import step, text
+from ._words import BASES, in_small, step, text
 
 if TYPE_CHECKING:
     from typing import Self
-
-BASES = ("clinical", "journal")
 
 
 class Step(NamedTuple):
@@ -61,6 +59,7 @@ class Theme(Steps):
     __slots__ = ("base", "steps")
 
     def __init__(self, base: Literal["clinical", "journal"] = "clinical") -> None:
+        base = in_small(base, BASES)
         if base not in BASES:
             raise InputError(f"Theme(): there is no theme {base!r}. Use {_KNOWN}.")
         self.base = base

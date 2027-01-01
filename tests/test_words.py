@@ -1,5 +1,9 @@
 """The words of the steps: what they do on plain data, and the help for wrong ones."""
 
+import io
+import re
+from pathlib import Path
+
 import pandas as pd
 import pytest
 from seen import looks, notes, texts, titles
@@ -172,10 +176,15 @@ def test_a_step_that_does_not_exist_shows_the_right_line(name, right):
         (lambda: tr.Report(LAB, split_by="PARAM"), "write pages="),
         (lambda: tr.Report(LAB, groups="PARAM"), "write sections="),
         (lambda: lab().cells(), "cells() says nothing"),
-        (lambda: lab().cells("Mean"), "write the names of the words"),
+        (
+            lambda: lab().cells("Mean"),
+            "a value needs its word before it, such as .cells(",
+        ),
         (lambda: lab().page(orientation="tall"), "one of 'landscape', 'portrait'"),
         (lambda: lab().cells(bold="yes"), "True or False"),
         (lambda: lab().page(fontsize=0), "above 0"),
+        (lambda: texts(lab().page(width="300%")), "more than the 9.00 in between"),
+        (lambda: texts(lab().page(width="100.5%")), "more than the 9.00 in between"),
         (lambda: lab().cells(rows=lambda d: d), '{"SEX": "F"}'),
     ],
 )
@@ -183,6 +192,69 @@ def test_a_wrong_word_shows_the_right_one(call, right):
     with pytest.raises(tr.ReportError) as error:
         call()
     assert right in str(error.value)
+
+
+@pytest.mark.parametrize(
+    ("large", "small"),
+    [
+        (lambda: lab().page(size="A4"), lambda: lab().page(size="a4")),
+        (
+            lambda: lab().page(orientation="Portrait", align="Right", width="50%"),
+            lambda: lab().page(orientation="portrait", align="right", width="50%"),
+        ),
+        (lambda: lab().theme("Journal"), lambda: lab().theme("journal")),
+        (
+            lambda: lab().theme(tr.Theme("Journal")),
+            lambda: lab().theme(tr.Theme("journal")),
+        ),
+        (
+            lambda: lab().cells(columns="drug", align="Decimal"),
+            lambda: lab().cells(columns="drug", align="decimal"),
+        ),
+        (
+            lambda: lab().cells(when="Missing", text="NE"),
+            lambda: lab().cells(when="missing", text="NE"),
+        ),
+        (
+            lambda: lab().borders("Below Headings", linestyle="Double"),
+            lambda: lab().borders("below headings", linestyle="double"),
+        ),
+        (
+            lambda: lab().borders("Below", rows="Mean"),
+            lambda: lab().borders("below", rows="Mean"),
+        ),
+        (
+            lambda: tr.Report(LAB, sections="PARAM").section_headings("Column"),
+            lambda: tr.Report(LAB, sections="PARAM").section_headings("column"),
+        ),
+        (
+            lambda: tr.Report(LAB, sections="PARAM").section_headings(
+                {"PARAM": "Column"}
+            ),
+            lambda: tr.Report(LAB, sections="PARAM").section_headings(
+                {"PARAM": "column"}
+            ),
+        ),
+    ],
+)
+def test_capitals_do_not_count_where_few_words_are_allowed(large, small):
+    assert large()._repr_html_() == small()._repr_html_()
+    assert pdf_of(large()) == pdf_of(small())
+
+
+def pdf_of(report):
+    file = io.BytesIO()
+    report.save(file, format="PDF")
+    # A file says when it was made.
+    return re.sub(rb"D:\d{14}|/ID ?\[.*?\]", b"", file.getvalue())
+
+
+def test_a_picture_has_its_place_in_capitals_too():
+    picture = (Path(__file__).parent / "figures/high.jpg").read_bytes()
+    assert (
+        tr.Report(picture, align="Left")._repr_html_()
+        == tr.Report(picture, align="left")._repr_html_()
+    )
 
 
 @pytest.mark.parametrize(

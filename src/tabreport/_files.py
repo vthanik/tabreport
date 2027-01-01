@@ -81,7 +81,7 @@ def _jobs(file: File, format: str | None, reports: Sequence[Ready]) -> list[_Job
         return [_Job(file, _kind("." + format), reports)]
     path = Path(file).expanduser()
     folder(path)
-    kind = _kind("." + format if format else path.suffix.lower())
+    kind = _kind("." + format if format else path.suffix)
     names = list(dict.fromkeys(_FIELD.findall(path.name)))
     if not names:
         return [_Job(path, kind, reports)]
@@ -129,6 +129,7 @@ def _in_name(value: str) -> str:
 
 
 def _kind(ending: str) -> str:
+    ending = ending.lower()
     if ending not in ENDINGS:
         known = ", ".join(ENDINGS[:-1])
         raise InputError(

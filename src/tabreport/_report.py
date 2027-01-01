@@ -17,7 +17,7 @@ from ._ready import Ready
 from ._settings import Settings
 from ._table import Source, settings
 from ._theme import Step
-from ._words import only_known, wrong_step
+from ._words import SIDES, in_small, only_known, wrong_step
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -122,7 +122,7 @@ class Report(LookSteps):
             "pages": pages,
             "width": width,
             "height": height,
-            "align": align,
+            "align": in_small(align, SIDES),
             "alt": alt,
         }
         self._given: Given
