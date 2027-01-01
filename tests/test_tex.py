@@ -57,6 +57,22 @@ def test_the_paper_is_that_of_the_article(tmp_path):
         written(table().page(orientation="landscape").theme("journal"), tmp_path)
 
 
+def test_size_and_width_are_those_of_the_article(tmp_path):
+    text = written(table(), tmp_path)
+    for fixed in ("fontsize", "linewidth", "large", "tabular*"):
+        assert fixed not in text
+    assert r"\begin{tabular}{@{}lcc@{}}" in text
+    assert r"\begin{minipage}{\wd8}" in text  # as wide as the table
+
+
+def test_only_the_number_of_a_journal_title_is_bold(tmp_path):
+    journal = table().theme("journal")
+    assert r"\textbf{Table 1. }Change \& risk" in written(journal, tmp_path)
+    assert r"\textbf" not in written(table(), tmp_path)
+    page = journal.to_great_tables().as_raw_html()
+    assert "<b>Table 1. </b>Change &amp; risk" in page
+
+
 def test_what_is_lost_is_said(tmp_path):
     report = table().cells(rows="Change", bold=True)
     with pytest.warns(tr.ReportWarning, match=r"\.tex.*bold"):

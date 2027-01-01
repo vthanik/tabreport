@@ -76,7 +76,7 @@ Or copy the text of the file into the article. The titles, headings, indents and
 written so that every LaTeX program can print them. Bold text and colours of cells are lost, and a warning says so. Most
 medical journals want a Word file: `.save("table1.docx")`.
 
-The table uses the font of your article and is as wide as its words. If it runs over the margin, write `\small` in the
-line before `\input`, or make the headings shorter.
+The table uses the font of your article and is as wide as its words. If it runs over the margin, make the headings
+shorter, or write `\small` behind `\centering` in the file.
 
 A `.tex` file holds tables, not figures. Save a figure as `.pdf` and write `\includegraphics{figure1.pdf}` in the article.

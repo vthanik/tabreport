@@ -11,7 +11,7 @@ import narwhals as nw
 
 from ._errors import InputError, warn
 from ._formats.console import plain
-from ._model import Cell, Look, Row, Table
+from ._model import Cell, Line, Look, Row, Table
 from ._resolve import resolve
 from ._settings import Settings, Spanner
 
@@ -30,10 +30,13 @@ _NO_PLACE = {
 """Steps that ``great_tables`` has nothing for, and what a warning calls them."""
 
 
-def convert(one: Ready, steps: Collection[str]) -> GT:
+def convert(
+    one: Ready, steps: Collection[str], bold: tuple[str, str] = ("<b>", "</b>")
+) -> GT:
     """The printed values, their headings, sections, titles, notes and colours.
 
-    ``steps`` are the names of the steps that the report has.
+    ``steps`` are the names of the steps that the report has. ``bold`` stands before and
+    behind the bold part of a title.
     """
     try:
         from great_tables import GT, loc
@@ -63,7 +66,7 @@ def convert(one: Ready, steps: Collection[str]) -> GT:
     library = nw.get_native_namespace(one.data.frame)
     frame = nw.from_dict(columns, schema, backend=library).to_native()
     out = GT(frame, rowname_col=stub, groupname_col=group if grouped else None)
-    out = _headed(out, tables[0], says, names, stub)
+    out = _headed(out, tables[0], says, names, stub, bold)
     for (look, indent), cells in _alike([row for _, row in rows], names).items():
         for name, at in cells.items():
             if name != stub:
@@ -136,18 +139,19 @@ def _rows(tables: Sequence[Table], says: Settings) -> Iterator[tuple[str, Row]]:
 
 
 def _headed(
-    out: GT, table: Table, says: Settings, names: Sequence[str], stub: str | None
-) -> GT:
+    out: GT, table: Table, says: Settings, names: Sequence[str], stub: str | None,
+    bold: tuple[str, str],
+) -> GT:  # fmt: skip
     """With titles, headings and notes."""
     from great_tables import html
 
     def lines(text: str) -> Any:
         return html(escape(text).replace("\n", " <br>"))  # LaTeX keeps the space only
 
-    titles = [plain(line.text) for line in table.titles]
+    titles = [_marked(line, bold) for line in table.titles]
     if titles:
-        rest = lines("\n".join(titles[1:])) if titles[1:] else None
-        out = out.tab_header(lines(titles[0]), rest)
+        rest = html(" <br>".join(titles[1:])) if titles[1:] else None
+        out = out.tab_header(html(titles[0]), rest)
     for note in table.notes:
         out = out.tab_source_note(plain(note.text))
     if not says.headed:
@@ -169,6 +173,16 @@ def _headed(
             if text := plain(cell.text):
                 name = f"{level}-{at}"
                 out = out.tab_spanner(lines(text), under, level=level, id=name)
+    return out
+
+
+def _marked(line: Line, bold: tuple[str, str]) -> str:
+    """A title with the signs of bold text around the words that differ from others."""
+    out = ""
+    for piece in line.text:
+        text = escape(plain((piece,))).replace("\n", " <br>")
+        alone = piece.look is not None and piece.look.bold and not line.look.bold
+        out += bold[0] + text + bold[1] if alone else text
     return out
 
 

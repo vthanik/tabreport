@@ -207,7 +207,7 @@ def _content(job: _Job, made: dict[Any, Any], dpi: float | None) -> bytes:
 
 
 def _latex(reports: Sequence[Ready]) -> bytes:
-    from ._formats.tex import render
+    from ._formats.tex import BOLD, render
     from ._to_great_tables import convert
 
     if any(one.data is None for one in reports):
@@ -216,7 +216,7 @@ def _latex(reports: Sequence[Ready]) -> bytes:
             "Save a figure as .pdf, and write \\includegraphics{figure.pdf} "
             "in the article."
         )
-    return render([convert(one, ()) for one in reports])
+    return render([convert(one, (), BOLD) for one in reports])
 
 
 def _on_pages(kind: str) -> Callable[[Sequence[Table]], bytes]:
