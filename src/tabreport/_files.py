@@ -2,15 +2,17 @@
 
 from __future__ import annotations
 
+import errno
 import io
 import os
 import re
-import tempfile
 from collections.abc import Callable, Mapping, Sequence
+from contextlib import suppress
 from dataclasses import dataclass, replace
 from itertools import chain
 from pathlib import Path
 from typing import IO, Any
+from uuid import uuid4
 
 from . import _values
 from ._conditions import nearest
@@ -374,52 +376,67 @@ def _checked_values(path: Path, reports: Sequence[Ready]) -> list[tuple[Path, by
 
 
 def _write(files: Sequence[tuple[Path | IO[bytes], bytes]]) -> None:
-    """Write each file next to its place, then swap all of them in."""
-    spares: list[tuple[str, Path]] = []
-    saved: list[str] = []
-    failed: list[str] = []
-    for target, content in files:
-        if isinstance(target, Path):
-            try:
-                spares.append((_spare(target, content), target))
-            except OSError as error:
-                failed.append(f"{target} ({error.strerror or error})")
-    full = bool(failed)
-    for spare, target in spares:
-        if full:  # No place on the disk: all old files stay.
-            os.unlink(spare)
-            continue
-        try:
-            os.replace(spare, target)
-            saved.append(str(target))
-        except OSError as error:
-            failed.append(f"{target} ({error.strerror or error})")
-            os.unlink(spare)
-    if failed:
-        raise ReportError(
-            f"Not saved: {', '.join(failed)}. Is the file open in another program? "
-            f"Saved: {', '.join(saved) or 'none'}."
-        )
-    for target, content in files:
-        if not isinstance(target, Path):
-            target.write(content)
-
-
-def _spare(target: Path, content: bytes) -> str:
-    """The name of a new file with this content, in the folder of ``target``."""
-    handle, spare = tempfile.mkstemp(dir=target.parent, prefix=".tr-")
+    """Write all files or none: each one beside its place, then all are swapped in."""
+    name = f".tr-{uuid4().hex[:12]}"
+    places = {
+        one: (one.with_name(f"{name}-{i}"), one.with_name(f"{name}-{i}-old"))
+        for i, (one, _) in enumerate(files)
+        if isinstance(one, Path)
+    }
+    """For each file, its new content and then its old one, until all is done."""
+    new = {one for one in places if not os.path.lexists(one)}
+    kept: list[str] = []
+    now: Path | IO[bytes] = Path()
     try:
-        with os.fdopen(handle, "wb") as out:
-            out.write(content)
-        mode = target.stat().st_mode & 0o777 if target.exists() else _new_mode()
-        os.chmod(spare, mode)
-    except OSError:
-        os.unlink(spare)
+        for now, content in files:
+            if isinstance(now, Path):
+                _spare(now, places[now][0], content)
+        for now, (spare, old) in places.items():
+            if now not in new:
+                os.replace(now, old)
+            os.replace(spare, now)
+        for now, content in files:
+            if not isinstance(now, Path):
+                now.write(content)
+    except BaseException as error:  # Also an interrupt.
+        kept = _put_back(places, new)
+        more = f"Not put back: {', '.join(kept)}." if kept else "No file was changed."
+        if isinstance(error, OSError) and isinstance(now, Path):
+            raise ReportError(
+                f"Not saved: {now} ({error.strerror or error}). Is the file open in "
+                f"another program? {more}"
+            ) from error
+        error.add_note(more)
         raise
-    return spare
+    finally:
+        for spare, old in places.values():
+            for one in (spare,) if kept else (spare, old):
+                with suppress(OSError):
+                    one.unlink(missing_ok=True)
 
 
-def _new_mode() -> int:
-    mask = os.umask(0)
-    os.umask(mask)
-    return 0o666 & ~mask
+def _spare(target: Path, spare: Path, content: bytes) -> None:
+    """Write the new content beside ``target``, with the rights of the old file."""
+    if target.is_dir():
+        raise IsADirectoryError(errno.EISDIR, os.strerror(errno.EISDIR))
+    with spare.open("xb") as out:
+        if target.exists():
+            spare.chmod(target.stat().st_mode & 0o777)
+        out.write(content)
+
+
+def _put_back(places: Mapping[Path, tuple[Path, Path]], new: set[Path]) -> list[str]:
+    """Put the old files back, and say which ones cannot be.
+
+    The disk says what was done, because an interrupt can come at any moment.
+    """
+    kept = []
+    for target, (spare, old) in places.items():
+        try:
+            if os.path.lexists(old):
+                os.replace(old, target)
+            elif target in new and not spare.exists():
+                target.unlink(missing_ok=True)
+        except OSError:
+            kept.append(f"{target}" + f" (the old file is {old})" * old.exists())
+    return kept

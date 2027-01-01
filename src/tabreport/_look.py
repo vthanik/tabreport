@@ -1167,8 +1167,8 @@ class LookSteps(Steps):
     ) -> Self:
         """Write the report to one or more files.
 
-        The ending of the name sets the format. All files are made before the first one
-        is written, so an error never leaves half of them behind.
+        The ending of the name sets the format. All files are written, or none: after an
+        error or an interrupt, each old file is as it was.
 
         Args:
             files: Names that end in ``.docx``, ``.pdf``, ``.rtf``, ``.xlsx``,

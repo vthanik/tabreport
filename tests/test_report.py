@@ -441,9 +441,9 @@ def test_an_error_leaves_the_old_files(tmp_path, monkeypatch, no_faces):
 
 def test_a_file_that_cannot_be_replaced_is_named(tmp_path):
     (tmp_path / "b.rtf").mkdir()
-    with pytest.raises(tr.ReportError, match=r"Not saved: .*b\.rtf.*Saved: .*a\.rtf"):
+    with pytest.raises(tr.ReportError, match=r"Not saved: .*b\.rtf.*No file was"):
         small().save(tmp_path / "a.rtf", tmp_path / "b.rtf")
-    assert sorted(p.name for p in tmp_path.iterdir()) == ["a.rtf", "b.rtf"]
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["b.rtf"]
 
 
 def test_a_report_can_go_to_another_process():

@@ -1,7 +1,11 @@
 """A dictionary of tables: a file for each name, one for all, and none if one fails."""
 
+import io
 import os
 import pickle
+import re
+import traceback
+from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -120,22 +124,89 @@ def test_a_table_that_cannot_be_calculated_stands_in_the_same_list():
     assert said.index("- a:") < said.index("- c: cells()") < said.index("- d:")
 
 
+def three(folder):
+    """Two old files and a new one, and how to save them."""
+    for name in ("a.md", "c.md"):
+        (folder / name).write_text("old")
+    (folder / "a.md").chmod(0o640)
+    report = tr.Report({"a": age(), "b": sex(), "c": age()})
+    return lambda *more: report.save(folder / "{name}.md", *more)
+
+
+def as_before(folder):
+    assert files(folder) == ["a.md", "c.md"]
+    assert [(folder / one).read_text() for one in files(folder)] == ["old", "old"]
+
+
+def fails(monkeypatch, where, name, at, error):
+    """Let the calls of a function fail that are counted in ``at``."""
+    real, calls = getattr(where, name), []
+
+    def some(*args, **words):
+        calls.append(args)
+        if len(calls) in at:
+            raise error
+        return real(*args, **words)
+
+    monkeypatch.setattr(where, name, some)
+
+
+DENIED = PermissionError(13, "Permission denied")
+
+
 def test_a_full_disk_changes_no_file(tmp_path, monkeypatch):
-    (tmp_path / "a.md").write_text("old")
-    real, calls = os.fdopen, []
+    save = three(tmp_path)
+    fails(monkeypatch, Path, "open", [2], OSError(28, "No space left on device"))
+    with pytest.raises(tr.ReportError, match=r"Not saved.*b\.md.*No file was changed"):
+        save()
+    as_before(tmp_path)
 
-    def full(handle, mode):
-        calls.append(handle)
-        if len(calls) == 2:
-            os.close(handle)
-            raise OSError(28, "No space left on device")
-        return real(handle, mode)
 
-    monkeypatch.setattr(os, "fdopen", full)
-    with pytest.raises(tr.ReportError, match=r"Not saved.*b\.md.*Saved: none"):
-        tr.Report({"a": age(), "b": sex()}).save(tmp_path / "{name}.md")
-    assert files(tmp_path) == ["a.md"]
-    assert (tmp_path / "a.md").read_text() == "old"
+@pytest.mark.parametrize("at", [1, 2, 3, 4, 5])
+def test_a_file_that_is_open_elsewhere_changes_no_file(tmp_path, monkeypatch, at):
+    save = three(tmp_path)
+    fails(monkeypatch, os, "replace", [at], DENIED)
+    name = "aabcc"[at - 1]
+    with pytest.raises(tr.ReportError, match=rf"Not saved.*{name}\.md \(Permission"):
+        save()
+    as_before(tmp_path)
+
+
+@pytest.mark.parametrize("at", [1, 2, 3, 4, 5])
+def test_an_interrupt_changes_no_file(tmp_path, monkeypatch, at):
+    save = three(tmp_path)
+    fails(monkeypatch, os, "replace", [at], KeyboardInterrupt())
+    with pytest.raises(KeyboardInterrupt):
+        save()
+    as_before(tmp_path)
+
+
+def test_a_stream_that_fails_changes_no_file(tmp_path):
+    save, closed = three(tmp_path), io.BytesIO()
+    closed.close()
+    page = tr.Report({"a": age(), "b": sex(), "c": age()})
+    with pytest.raises(ValueError, match="closed file"):
+        page.save(tmp_path / "{name}.md", closed, format="md")
+    as_before(tmp_path)
+    save()
+    assert files(tmp_path) == ["a.md", "b.md", "c.md"]
+    assert (tmp_path / "a.md").stat().st_mode & 0o777 == 0o640
+
+
+@pytest.mark.parametrize("error", [DENIED, KeyboardInterrupt()])
+def test_a_file_that_cannot_be_put_back_is_named(tmp_path, monkeypatch, error):
+    save = three(tmp_path)
+    # c.md cannot be replaced, and then a.md cannot be put back.
+    fails(monkeypatch, os, "replace", [4, 5], error)
+    if isinstance(error, KeyboardInterrupt):
+        fails(monkeypatch, os, "replace", [5], DENIED)
+    with pytest.raises((tr.ReportError, KeyboardInterrupt)) as caught:
+        save()
+    said = "".join(traceback.format_exception_only(caught.value))
+    (kept,) = (one for one in files(tmp_path) if one.startswith(".tr-"))
+    assert re.search(rf"Not put back: .*a\.md \(the old file is .*{kept}\)", said)
+    assert (tmp_path / kept).read_text() == "old"
+    assert files(tmp_path)[1:] == ["a.md", "c.md"]
 
 
 # ---- wrong names ---------------------------------------------------------------

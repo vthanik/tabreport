@@ -208,6 +208,9 @@ study = {
 tr.Report(study).save("{name}.pdf", "all.pdf")
 ```
 
+If one file cannot be replaced, for example because it is open in Word, all others keep their old content too. The message
+names the file: close it and run the program again.
+
 With `data="qc/{name}.csv"`, the [printed values](#the-printed-values-to-check-the-table) get the same names.
 
 A list puts tables and [figures](figures.md) into **one** file:
