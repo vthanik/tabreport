@@ -7,6 +7,7 @@ import operator
 import re
 from collections.abc import Callable, Collection, Mapping, Sequence
 from difflib import SequenceMatcher, get_close_matches
+from itertools import zip_longest
 from typing import Any
 
 from ._errors import InputError
@@ -56,6 +57,10 @@ def nearest(name: object, known: Collection[str]) -> str:
     return f"Known are: {', '.join(map(repr, some))}{more}."
 
 
+_WORDS = re.compile(r"[A-Z]?[a-z]+|[A-Z]+|\d+|[^\W\d_]+")
+"""The words of a name, also of ``GroupA`` and ``Week1``."""
+
+
 def misspelled(name: str, known: Collection[str]) -> bool:
     """Is it nearly one of these, as "percnt" and "maen" are, and no usual name?
 
@@ -64,14 +69,23 @@ def misspelled(name: str, known: Collection[str]) -> bool:
     name = re.sub(r" ci( low| high)?$", "", name)
     if name in USUAL:
         return False
-    low = name.lower()
-    return any(
-        one[:1] == low[:1]
-        and (
-            sorted(one) == sorted(low) or SequenceMatcher(None, low, one).ratio() > 0.82
-        )
-        for one in (word.lower().strip() for word in known)
-    )
+    return any(_nearly(name, one.strip()) for one in known)
+
+
+def _nearly(name: str, known: str) -> bool:
+    low, one = name.lower(), known.lower()
+    if low[:1] != one[:1]:
+        return False
+    if sorted(low) == sorted(one):
+        return True
+    words = [*zip_longest(_WORDS.findall(name), _WORDS.findall(known), fillvalue="")]
+    apart = [pair for pair in words if pair[0].lower() != pair[1].lower()]
+    if len(words) > 1 and len(apart) == 1 and min(map(len, apart[0])) < 3:
+        return False  # "Group A" and "Group C", "Cohort II" and "Cohort III"
+    other = [x + y for x, y in zip(low, one, strict=False) if x != y]
+    if len(low) == len(one) > 3 and len(other) == 1 and other[0].isalpha():
+        return True  # "drog" for "drug"
+    return SequenceMatcher(None, low, one).ratio() > 0.82
 
 
 def picked(name: str, known: Collection[str]) -> str | None:
