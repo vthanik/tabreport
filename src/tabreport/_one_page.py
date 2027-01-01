@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any
 
 from . import _figure
 from ._errors import ALONE, InputError, too_high, warn
-from ._formats import above, even, row_height
+from ._formats import above, even, row_height, title_row
 from ._measure import SCRIPT_SIZE, em
 from ._model import BESIDE, Cell, Image, Look, Page, Row, Strip, Table, Text
 from ._resolve import frame
@@ -274,11 +274,13 @@ def _margins(page: Page, at: float, width: float) -> tuple[float, float, float, 
 
 def _size(rows: Sequence[Sequence[_Part]], room: float, says: Settings) -> None:
     """Make the figures as large as the tables allow. ``most`` is then their size."""
-    for part in (part for row in rows for part in row):
-        for made in part.tables:
-            part.high = height(made)
-        if part.figure:
-            part.high = height(_around(part, says))
+    for row in rows:
+        for part in row:
+            made = part.tables[0] if part.tables else _around(part, says)
+            # Beside another part, a title has only the width of its own one.
+            place = part.width if len(row) == 1 else sum(made.widths)
+            page = replace(made.page, margins=_margins(says.page, 0.0, place))
+            part.high = height(replace(made, page=page))
     want = [max(p.at(p.width, p.most) for p in row) for row in rows]
     if sum(want) > room:
         for part in (part for row in rows for part in row):
@@ -327,11 +329,10 @@ def height(table: Table) -> float:
     page, edges = table.page, [edge / 20 for edge in table.edges]
     out: list[float] = []
     header = (row for row in table.header if row.kind != "section")
-    for one in (*above(table), *header, *table.body):
-        if isinstance(one, Row):
-            row = one
-        else:
-            row = Row((Cell(one.text, one.look, len(edges)),))
+    for one in above(table):
+        row, (start, end) = title_row(table, one)
+        out.append(_row_height(row, page, [end - start], table.indent))
+    for row in (*header, *table.body):
         out.append(_row_height(row, page, edges, table.indent))
     for i, row in enumerate(table.body, len(out) - len(table.body)):
         for at, cell in _places(row):

@@ -109,7 +109,9 @@ def test_more_than_100_rows_are_shown_50_at_a_time():
     # The column labels and the note are on every page, the title too.
     for page in (1, 3):
         assert screen.text(page)[0] == "Subject" and screen.text(page)[-1] == "End."
-    assert screen.html.count("Listing 1") == 1
+    # Once to see, and once as the name of the table for readers who hear it.
+    assert screen.html.count(">Listing 1<") == 1
+    assert screen.html.count("Listing 1") == 2
     assert "checked" in screen.pages[0].attributes
     assert sum("checked" in one.attributes for one in screen.inputs) == 1
 

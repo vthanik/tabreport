@@ -132,7 +132,7 @@ def rtf_meaning(raw):
     return out
 
 
-def test_rtf_says_the_same_as_r():
+def test_rtf_says_the_same_as_r(lines_as_in_r):
     ours = rtf_meaning(open_ended(rtf.render([merged_table()]).decode("ascii")))
     theirs = rtf_meaning((HERE / "merged.rtf").read_text())
     # The titles stand before these 7 rows.
@@ -156,7 +156,7 @@ def word_meaning(xml):
     return out
 
 
-def test_word_says_the_same_as_r():
+def test_word_says_the_same_as_r(lines_as_in_r):
     ours = docx_parts(docx.render([merged_table()]))["word/document.xml"]
     theirs = (HERE / "merged_docx/word/document.xml").read_text("utf-8")
     assert len(word_meaning(ours)) == 7

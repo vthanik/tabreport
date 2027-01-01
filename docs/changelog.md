@@ -20,6 +20,8 @@ What is new in the version that you install from GitHub. The newest change is at
 - **Abbreviations in one line**, from A to Z: `.add_footnote({"SD": "standard deviation"})`.
 - **A table that is too wide goes on on the next page**, with its row labels repeated.
 - **Notes stand below the table.** They begin at its left edge, also if the table is narrow and centred on the page.
+- **Titles and the label of a page use the free width of the page**, also above a narrow table. A title in the middle
+  stands in the middle of the page, and one at the left begins where the table does.
 - **An empty line between blocks of indented rows.** [How to change it](guide/groups.md#empty-lines).
 - **One file for each page value**: `.save("ae_{SEX}.docx")`. In Excel each page value has a sheet.
 - **Steps for a list.** `tr.Report([a, b]).page_header(...)` is for all tables that do not say it themselves.

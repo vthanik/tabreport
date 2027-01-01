@@ -113,11 +113,13 @@ def test_the_frame_has_the_rows_of_the_word_file(name):
         pytest.skip("Word prints its columns on several pages.")
     raw = io.BytesIO()
     report.save(raw, format="docx")
+    count = len(report.frame.columns)
 
     def cells(row):
-        # python-docx gives a merged cell once for each column.
+        # python-docx gives a merged cell once for each column. The label of a page can
+        # cover more columns than the table has.
         merged = len(row) > 1 and len(set(row)) == 1
-        return [row[0].strip()] + [""] * (len(row) - 1) if merged else row
+        return [row[0].strip()] + [""] * (count - 1) if merged else row
 
     want = iter(words(map(cells, docx_rows(raw.getvalue()))))
     # The row of a page also has its numbers of subjects, which Word has in the header.

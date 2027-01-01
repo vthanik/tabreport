@@ -24,7 +24,7 @@ from .._model import (
     Table,
     Text,
 )
-from . import above, least, tail, turned, under
+from . import above, beyond, least, tail, turned, under
 
 _CLASS = {"sans": "fswiss\\fprq2", "serif": "froman\\fprq2", "mono": "fmodern\\fprq1"}
 _ALIGN = {"left": "\\ql", "center": "\\qc", "right": "\\qr"}
@@ -78,14 +78,16 @@ class _Writer:
         # What a cell without a line says. "\\brdrnone" would hide that line.
         self.none = "\\brdrtbl" if closing else "\\brdrnone"
 
-    def start(self, height: int = 0) -> str:
+    def start(self, height: int = 0, room: tuple[int, int] | None = None) -> str:
         """What every row says first. ``height`` is the least, in twips.
 
         Less than 0 is an exact height. Without one, a row is as high as its text.
+        ``room`` is for a row that is wider than the table.
         """
         high = f"\\trrh{height}" if height else ""
+        place = f"l\\trleft{room[0]}" if room else self.table.place[0]
         return (
-            f"\\trgaph108\\trq{self.table.place[0]}{high}"
+            f"\\trgaph108\\trq{place}{high}"
             "\\trpaddt0\\trpaddft3\\trpaddb0\\trpaddfb3\\trkeep"
         )
 
@@ -227,13 +229,20 @@ class _Writer:
             props, inner = self.wrapped(line.text, look)
             text = f"{_ALIGN[look.align or 'left']}{props} {inner}"
         kind = f"\\trhdr{self.closing}"
-        return self.merged(f"{borders}{self.shade(look)}", text, kind)
+        room = beyond(self.table, line)
+        return self.merged(f"{borders}{self.shade(look)}", text, kind, room)
 
-    def merged(self, cell: str, text: str, kind: str = "") -> list[str]:
-        """A row with one cell as wide as the table."""
-        edges = self.table.edges
-        out = [f"\\trowd{kind}{self.start()}"]
-        merges = ["\\clmgf", *["\\clmrg"] * (len(edges) - 1)]
+    def merged(
+        self,
+        cell: str,
+        text: str,
+        kind: str = "",
+        room: tuple[int, int] | None = None,
+    ) -> list[str]:
+        """A row with one cell as wide as the table, or in its own ``room``."""
+        edges = room[1:] if room else self.table.edges
+        out = [f"\\trowd{kind}{self.start(room=room)}"]
+        merges = ["" if room else "\\clmgf", *["\\clmrg"] * (len(edges) - 1)]
         out += [f"{cell}{m}\\cellx{e}" for m, e in zip(merges, edges, strict=True)]
         out.append(f"\\pard\\plain\\intbl{self.size}{text}\\cell")
         out += ["\\pard\\plain\\intbl\\cell"] * (len(edges) - 1)
@@ -264,9 +273,12 @@ class _Writer:
     def cells(self, row: Row, header: bool) -> list[str]:
         start = ("\\trowd\\trhdr" if header else "\\trowd") + self.closing
         height = least(row)
-        out = [start + self.start(-height if row.kind == "figure" else height)]
+        room = beyond(self.table, row) if row.kind == "section" else None
+        out = [start + self.start(-height if row.kind == "figure" else height, room)]
         texts = []
-        edges = iter(self.table.edges)
+        edges = iter(room[1:] if room else self.table.edges)
+        if room:
+            row = replace(row, cells=(replace(row.cells[0], columns=1),))
         keep = "\\keepn" if row.keep else ""
         for cell in row.cells:
             line, gap, cell = under(row, cell)

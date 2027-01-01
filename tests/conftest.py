@@ -47,9 +47,15 @@ def size_as_in_r(monkeypatch):
 def lines_as_in_r(monkeypatch):
     """R draws the line below a heading over several columns up to the next one.
 
-    Its notes begin at the margin of the page, and not below the edge of the table.
+    Its notes begin at the margin of the page, and not below the edge of the table. Its
+    titles are as wide as the table.
     """
     monkeypatch.setattr(Table, "notes_start", 0)
+    monkeypatch.setattr(
+        Table,
+        "title_room",
+        lambda self, look: (self.start, self.start + self.edges[-1]),
+    )
     for writer in (docx, rtf):
         monkeypatch.setattr(writer, "under", lambda row, cell: (None, 0, cell))
 

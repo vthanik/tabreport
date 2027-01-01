@@ -318,6 +318,23 @@ class Table:
         most = (self.page.twips[0] - left - right) // 2
         return min(self.start, most) if self.widths else 0
 
+    def title_room(self, look: Look) -> tuple[int, int]:
+        """Where a title or the label of a page begins and ends, as ``start``.
+
+        Above a narrow table it uses the free width of the page. In the centre that is
+        the whole width. Else it begins or ends where the table does, and has at least
+        half of the page.
+        """
+        _, right, _, left = self.page.margin_twips
+        page, end = self.page.twips[0] - left - right, self.start + self.edges[-1]
+        if self.edges[-1] > page - 20:  # The widths of a full page are rounded.
+            return self.start, end
+        if look.align == "center":
+            return 0, page
+        if look.align == "right":
+            return 0, max(end, page - page // 2)
+        return self.notes_start, page
+
 
 @dataclass(frozen=True, slots=True)
 class Strip:

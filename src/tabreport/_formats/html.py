@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import base64
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from html import escape
 
@@ -26,7 +26,7 @@ from .._model import (
     Table,
     Text,
 )
-from . import above, inset
+from . import above, beyond, inset
 from .html_pages import Pages, Part, around
 
 _GENERIC = {"sans": "sans-serif", "serif": "serif", "mono": "monospace"}
@@ -35,6 +35,12 @@ _FLEX = {"left": "flex-start", "top": "flex-start"}
 _FLEX |= {"right": "flex-end", "bottom": "flex-end"}
 _FLEX |= {"center": "center", "middle": "center"}
 _OWN_WIDTH = "width:auto;table-layout:auto;"
+_SIDES_FREE = {
+    "left": "0 auto minmax(0,1fr)",
+    "center": "minmax(0,1fr) auto minmax(0,1fr)",
+    "right": "minmax(0,1fr) auto 0",
+}
+"""The table with the free room of the page beside it, as the columns of a grid."""
 _TITLES = "caption-side:top;padding:0;color:inherit;text-align:inherit"
 
 
@@ -108,13 +114,15 @@ def _table(
     ]
     if table.gaps.title_above and lines:
         del lines[: table.gaps.title_above if table.titles else 0]
-    caption = ""
+    caption = wider = ""
     header = [row for row in table.header if row.kind != "section"]
     body = table.body
     if converted:
         titles = (Row((Cell(x.text, x.look, len(table.widths)),)) for x in lines)
         header = [_spaced(row) for row in (*titles, *header)]
         body = tuple(map(_spaced, body))
+    elif any(beyond(table, line) for line in lines):
+        wider = "".join(_line(line, _across(table, line)) for line in lines)
     elif lines:
         caption = "".join(_line(line) for line in lines)
         caption = f'<caption style="{_TITLES}">{caption}</caption>'
@@ -134,11 +142,15 @@ def _table(
     parts += [f"<tfoot>{notes}</tfoot>"] if notes else []
     # Quarto would put its own look on a table that it reads.
     alone = "" if converted else ' data-quarto-disable-processing="true"'
+    if wider:  # A caption cannot be wider than its table, so these stand above it.
+        alone += f' aria-label="{escape(table.about)}"' if table.about else ""
+        look += ";grid-column:2"
     names = " ".join(("tabreport", *(part.name for part in pages if many)))
-    out = (
-        f'<div class="{names}" style="{box}"><table{alone} style="{look}">'
-        f"{''.join(parts)}</table></div>"
-    )
+    inner = f'<table{alone} style="{look}">{"".join(parts)}</table>'
+    if wider:
+        grid = f"display:grid;grid-template-columns:{_SIDES_FREE[table.place]}"
+        inner = f'<div style="{grid};line-height:1.2">{wider}{inner}</div>'
+    out = f'<div class="{names}" style="{box}">{inner}</div>'
     # For PDF, Quarto takes no border for a black one.
     return re.sub(r"(?<=[;\"])border:0;", "", out) if converted else out
 
@@ -275,8 +287,26 @@ def _notes(table: Table) -> str:
     )
 
 
-def _line(line: Line) -> str:
-    look = {"min-height": "1.2em", "white-space": "pre-wrap"} | _look(line.look)
+def _across(table: Table, line: Line) -> dict[str, str]:
+    """A title beside and above its table, as wide as on paper or as the screen."""
+    start, end = table.title_room(line.look)
+    first = 2 if start == table.start else 1
+    last = 3 if end == table.start + table.edges[-1] else 4
+    side = {(2, 4): "start", (1, 3): "end"}.get(
+        (first, last), {"left": "start", "right": "end"}.get(table.place, "center")
+    )
+    return {
+        "grid-column": f"{first}/{last}",
+        "justify-self": side,
+        "width": "100%",
+        "max-width": f"{(end - start) / 1440:g}in",
+        "overflow-wrap": "anywhere",
+    }
+
+
+def _line(line: Line, place: Mapping[str, str] = {}) -> str:
+    look = {"min-height": "1.2em", "white-space": "pre-wrap", **place}
+    look |= _look(line.look)
     look.setdefault("text-align", "left")
     return f'<div style="{_css(look)}">{_text(line.text, line.look)}</div>'
 

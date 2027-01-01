@@ -6,8 +6,9 @@ import io
 import re
 import zipfile
 from collections.abc import Callable, Sequence
+from dataclasses import replace
 from importlib.resources import files
-from itertools import pairwise
+from itertools import chain, pairwise
 from xml.sax.saxutils import escape, quoteattr
 
 from .._measure import FAMILIES, generic
@@ -25,7 +26,7 @@ from .._model import (
     Table,
     Text,
 )
-from . import above, least, tail, turned, under
+from . import above, beyond, least, tail, turned, under
 
 _XML = '<?xml version="1.0" encoding="UTF-8"?>\n'
 _OFFICE = "http://schemas.openxmlformats.org/officeDocument/2006"
@@ -210,6 +211,16 @@ class _Writer:
         self.table = table
         self.widths = [b - a for a, b in pairwise((0, *table.edges))]
         self.style = self.pages.index((table.page.font, table.page.font_size))
+        # Another file has a page that we do not know, so there all rows are equal.
+        lines = above(table) if table.widths and not self.embedded else []
+        wider = [*filter(None, (beyond(table, line) for line in lines))]
+        self.grid: list[int] = []
+        """Where the columns of the titles and of the table begin and end, if a title is
+        wider than the table. Then each row says how much of this it leaves empty."""
+        if wider:
+            # No column that all rows leave empty: Word then moves the table.
+            own = (table.start + edge for edge in (0, *table.edges))
+            self.grid = sorted({*own, *chain(*wider)})
 
     @property
     def own(self) -> dict[str, str]:
@@ -257,7 +268,11 @@ class _Writer:
         table = self.table
         if table.strips:
             return self.several(table)
-        grid = "".join(f'<w:gridCol w:w="{w}"/>' for w in self.widths)
+        widths = [b - a for a, b in pairwise(self.grid)] or self.widths
+        place = f'<w:jc w:val="{self.table.place}"/>'
+        if self.grid:
+            place = f'<w:jc w:val="left"/><w:tblInd w:w="{self.grid[0]}" w:type="dxa"/>'
+        grid = "".join(f'<w:gridCol w:w="{w}"/>' for w in widths)
         rows = [
             self.row(line, header=True) if isinstance(line, Row) else self.title(line)
             for line in above(table, table.panel > 0)
@@ -279,8 +294,8 @@ class _Writer:
         about = self.table.about
         about = f"<w:tblCaption w:val={quoteattr(about, _QUOTE)}/>" if about else ""
         made = (
-            f'<w:tbl><w:tblPr><w:tblW w:w="{sum(self.widths)}" w:type="dxa"/>'
-            f'<w:jc w:val="{self.table.place}"/>{line}<w:tblLayout w:type="fixed"/>'
+            f'<w:tbl><w:tblPr><w:tblW w:w="{sum(widths)}" w:type="dxa"/>'
+            f'{place}{line}<w:tblLayout w:type="fixed"/>'
             f"{about}</w:tblPr>"
             f"<w:tblGrid>{grid}</w:tblGrid>{''.join(rows)}</w:tbl>"
         )
@@ -453,11 +468,17 @@ class _Writer:
         )
         borders += "" if line.look.border_bottom else self.hide
         borders = f"<w:tcBorders>{borders}</w:tcBorders>" if borders else ""
+        room = self.room(line) if head else self.room()
+        # As far from the edges as in a PDF, so that the lines break at the same words.
+        side = f'w:w="{round(self.table.page.pad_side * 20)}" w:type="dxa"'
+        air = f"<w:tcMar><w:left {side}/><w:right {side}/></w:tcMar>"
+        air = air if room != self.room() else ""
         return (
-            f"<w:tr><w:trPr><w:{'tblHeader' if head else 'cantSplit'}/></w:trPr>"
-            "<w:tc><w:tcPr>"
-            f'<w:tcW w:w="{sum(self.widths)}" w:type="dxa"/>{self.span(None)}'
-            f"{borders}{_shade(line.look)}</w:tcPr>{paragraph}</w:tc></w:tr>"
+            f"<w:tr><w:trPr>{self.empty_beside(room)}"
+            f"<w:{'tblHeader' if head else 'cantSplit'}/></w:trPr><w:tc><w:tcPr>"
+            f'<w:tcW w:w="{room[1] - room[0]}" w:type="dxa"/>'
+            f"{self.span(self.columns(room))}"
+            f"{borders}{_shade(line.look)}{air}</w:tcPr>{paragraph}</w:tc></w:tr>"
         )
 
     def paragraph(self, style: str, line: Line) -> str:
@@ -485,8 +506,34 @@ class _Writer:
             return self.tight.replace('w:after="0"', f'w:after="{low}"')
         return f'<w:spacing w:after="{low}"/>' if low else ""
 
-    def span(self, count: int | None, rows: int = 1) -> str:
-        count = len(self.widths) if count is None else count
+    def room(self, line: Line | Row | None = None) -> tuple[int, int]:
+        """Where a row begins and ends: the table, or a title that is wider."""
+        start, end = self.table.start, self.table.start + self.table.edges[-1]
+        wider = beyond(self.table, line) if line and self.grid else None
+        return wider or (start, end)
+
+    def columns(self, room: tuple[int, int]) -> int:
+        """How many columns of the grid a cell has that is as wide as its row."""
+        if not self.grid:
+            return len(self.widths)
+        return self.grid.index(room[1]) - self.grid.index(room[0])
+
+    def empty_beside(self, room: tuple[int, int]) -> str:
+        """The part of the grid that stands empty before and after a row."""
+        if not self.grid:
+            return ""
+        counts, widths = "", ""
+        for side, start, end in (
+            ("Before", self.grid[0], room[0]),
+            ("After", room[1], self.grid[-1]),
+        ):
+            if start < end:
+                count = self.columns((start, end))
+                counts += f'<w:grid{side} w:val="{count}"/>'
+                widths += f'<w:w{side} w:w="{end - start}" w:type="dxa"/>'
+        return counts + widths
+
+    def span(self, count: int, rows: int = 1) -> str:
         over = f'<w:gridSpan w:val="{count}"/>' if count > 1 else ""
         if rows == 1:
             return over
@@ -496,14 +543,19 @@ class _Writer:
         kind = "tblHeader" if header else "cantSplit"
         out = []
         at = 0
+        room = self.room(row if row.kind == "section" else None)
         for cell in row.cells:
             width = sum(self.widths[at : at + cell.columns])
             at += cell.columns
+            if row.kind == "section":  # one cell, as wide as its text may be
+                cell = replace(cell, columns=self.columns(room))
+                width = room[1] - room[0]
             out.append(self.cell(cell, width, header, row))
         height = least(row)
         rule = "exact" if row.kind == "figure" else "atLeast"
         high = f'<w:trHeight w:val="{height}" w:hRule="{rule}"/>' if height else ""
-        return f"<w:tr><w:trPr><w:{kind}/>{high}</w:trPr>{''.join(out)}</w:tr>"
+        says = f"{self.empty_beside(room)}<w:{kind}/>{high}"
+        return f"<w:tr><w:trPr>{says}</w:trPr>{''.join(out)}</w:tr>"
 
     def cell(self, cell: Cell, width: int, header: bool, row: Row) -> str:
         line, gap, cell = under(row, cell)

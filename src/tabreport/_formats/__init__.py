@@ -109,6 +109,26 @@ def above(table: Table, continued: bool = False) -> list[Line | Row]:
     return out
 
 
+def title_row(table: Table, line: Line | Row) -> tuple[Row, tuple[float, float]]:
+    """A line of ``above`` as a row with one cell, and where that begins and ends.
+
+    In points from the left edge of the table, because it can be wider than that.
+    """
+    one = line.cells[0] if isinstance(line, Row) else line
+    start, end = (at - table.start for at in table.title_room(one.look))
+    return Row((Cell(one.text, one.look),)), (start / 20, end / 20)
+
+
+def beyond(table: Table, line: Line | Row) -> tuple[int, int] | None:
+    """Where a line of ``above`` begins and ends, if it is wider than the table.
+
+    In 1/20 pt from the left margin.
+    """
+    look = line.cells[0].look if isinstance(line, Row) else line.look
+    room = table.title_room(look)
+    return None if room == (table.start, table.start + table.edges[-1]) else room
+
+
 def joined(text: Text) -> Text:
     """Neighbours with the same look as one piece."""
     out: list[Piece] = []

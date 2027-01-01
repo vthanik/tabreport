@@ -22,7 +22,7 @@ from .._model import (
     Text,
 )
 from .._text import merge
-from . import above, even, inset
+from . import above, even, inset, title_row
 from .pdf_fonts import Face, face
 
 _SLACK = 0.06
@@ -139,13 +139,14 @@ def lay_out(table: Table) -> Layout:
 
     def head(goes_on: bool) -> tuple[Band, ...]:
         done = [
-            row
-            if isinstance(row, Row)
-            else Row((Cell(row.text, row.look, len(table.widths)),))
-            for row in above(table, goes_on)
+            _band(*title_row(table, one), table, least) for one in above(table, goes_on)
         ]
-        done += [row for row in table.header if row.kind != "section"]
-        bands = _ruled(_spans([_band(row, edges, table, least) for row in done]))
+        done += [
+            _band(row, edges, table, least)
+            for row in table.header
+            if row.kind != "section"
+        ]
+        bands = _ruled(_spans(done))
         if not bands:
             return ()
         # Word lets the line below the header run into the space above the first row.
