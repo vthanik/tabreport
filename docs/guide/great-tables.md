@@ -48,7 +48,8 @@ page can show it.
 ## The other way
 
 `.to_gt()` gives you a report as a table of `great_tables`, for example for a web page that is made with it.
-A page header, page breaks, the paper and lines have no place there, and a warning says which of them were lost.
+A page header, page breaks, the paper, lines and a title that names the page have no place there, and a warning says which
+of them were lost.
 
 ```python
 demo = tr.data.demographics().head(5)
@@ -73,7 +74,8 @@ Put the file where the table belongs in your article:
 ```
 
 Or copy the text of the file into the article. The titles, headings, indents and notes are kept. Signs such as ≤ and μ are
-written so that every LaTeX program can print them. Bold text and colours of cells are lost, and a warning says so. Most
+written so that every LaTeX program can print them. If `pages=` gives each page another title, note or number of
+subjects, each page is a table of its own in the file. Bold text and colours of cells are lost, and a warning says so. Most
 medical journals want a Word file: `.save("table1.docx")`.
 
 The table uses the font of your article and is as wide as its words. If it runs over the margin, make the headings

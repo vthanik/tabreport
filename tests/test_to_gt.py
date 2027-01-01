@@ -107,6 +107,14 @@ def test_numbers_that_differ_between_the_pages_are_lost():
     assert rows(table)[0] == ["", "Placebo", "Drug"]
 
 
+def test_a_title_of_one_page_is_not_above_the_others():
+    one = report(pages="sex").title("Table 1", "Sex {sex}").add_footnote("Of {sex}.")
+    with pytest.warns(tr.ReportWarning, match="titles and notes that name the page"):
+        table = one.to_gt()
+    found = [row[0] for row in rows(table)]
+    assert found == ["Table 1", "", "sex: F", "Any", "Rash", "sex: M", "Any"]
+
+
 def test_the_frame_is_of_the_same_library():
     data = pl.from_pandas(DATA[["term", "p"]])
     table = tr.Report(data).to_gt()

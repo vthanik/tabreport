@@ -14,6 +14,7 @@ from ._formats.console import plain
 from ._model import Cell, Line, Look, Row, Table, Text
 from ._resolve import resolve
 from ._settings import Settings, Spanner
+from ._text import line
 
 if TYPE_CHECKING:
     from great_tables import GT
@@ -101,14 +102,45 @@ def convert(one: Ready, steps: Collection[str], signs: Signs = HTML) -> GT:
     return out.tab_options(stub_indent_length="1em")
 
 
+def apart(one: Ready) -> list[Ready]:
+    """Each page by itself, if their titles, notes or numbers of subjects differ."""
+    says = one.says
+    if not _named(says) and not _own_numbers(says):
+        return [one]
+    return [replace(one, says=says.on_pages([i])) for i in range(len(says.leaves))]
+
+
+def _named(says: Settings) -> set[str]:
+    """The titles and notes that name the page, so each page has another text."""
+    texts = [(text, "title()") for text in says.titles]
+    texts += [(text, "add_footnote()") for text in says.notes]
+    return {
+        text
+        for text, step in texts
+        if len({line(text, step, leaf.values) for leaf in says.leaves}) > 1
+    }
+
+
+def _own_numbers(says: Settings) -> bool:
+    """Do the numbers of subjects differ between the pages?"""
+    counts = [*says.n.values(), *(one.n for one in _every(says.spanners))]
+    return any(len(set(lines)) > 1 for lines in counts)
+
+
 def _kept(says: Settings, steps: Collection[str]) -> Settings:
     """Without what has no place there. A warning names it."""
     lost = [name for step, name in _NO_PLACE.items() if step in steps]
     if says.page_header or says.page_footer:
         lost.append("page header and footer")
-    counts = [says.n[name] for name in says.n]
-    counts += [one.n for one in _every(says.spanners)]
-    if any(len(set(lines)) > 1 for lines in counts):
+    if named := _named(says):
+        lost.append("titles and notes that name the page")
+        says = replace(
+            says,
+            titles=tuple(text for text in says.titles if text not in named),
+            notes=tuple(text for text in says.notes if text not in named),
+            leaves=tuple(replace(leaf, label=leaf.whole) for leaf in says.leaves),
+        )
+    if _own_numbers(says):
         lost.append("numbers of subjects, which differ between the pages")
         says = replace(says, n={}, spanners=tuple(map(_without_n, says.spanners)))
     # A text directly behind the name of a section stays. Others have no column there.

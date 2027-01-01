@@ -313,7 +313,9 @@ def _in_line(
     number, text, *rest = titles
     *start, last = number
     words = last.text.rstrip(" .:")
-    last = replace(last, text=words + (" " if words.endswith(("?", "!", "…")) else ". "))
+    last = replace(
+        last, text=words + (" " if words.endswith(("?", "!", "…")) else ". ")
+    )
     weight = Look(bold=looks[0].bold)
     first = (replace(one, look=merge(weight, one.look)) for one in (*start, last))
     return [(*first, *text), *rest], looks[1:]

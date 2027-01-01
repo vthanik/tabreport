@@ -186,16 +186,28 @@ class Settings:
         return next((name for name in shown if name not in self.in_column), shown[0])
 
     def on_pages(self, at: Sequence[int]) -> Settings:
-        """Only these pages, with their numbers of subjects."""
+        """Only these pages, with their numbers of subjects.
+
+        A note for a row of another page goes too.
+        """
 
         def some(spanner: Spanner) -> Spanner:
             parts = tuple(p if isinstance(p, str) else some(p) for p in spanner.parts)
             n = tuple(spanner.n[i] for i in at) if spanner.n else ()
             return replace(spanner, parts=parts, n=n)
 
+        every = {row for leaf in self.leaves for row in leaf.rows}
+        leaves = tuple(self.leaves[i] for i in at)
+        gone = every.difference(*(leaf.rows for leaf in leaves))
+
+        def only_there(note: Note) -> bool:
+            rows = {i for i in every if note.rows is not None and note.rows[i]}
+            return bool(rows) and rows <= gone
+
         return replace(
             self,
-            leaves=tuple(self.leaves[i] for i in at),
+            leaves=leaves,
+            marked=tuple(one for one in self.marked if not only_there(one)),
             n={name: tuple(lines[i] for i in at) for name, lines in self.n.items()},
             spanners=tuple(map(some, self.spanners)),
         )

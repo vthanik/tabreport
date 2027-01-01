@@ -216,3 +216,47 @@ def test_a_cell_of_latex_begins_and_ends_as_it_was_written(tmp_path):
     # LaTeX would take [1, 2) for a height, and drop the room at the end of a cell.
     assert r"{}[1, 2) & \phantom{0}5 (2.1)\phantom{0}\phantom{0}\phantom{.} \\" in lines
     assert r"{}* second & 65 (12, 14) \\" in lines
+
+
+def pages_of_one(*title, n=None):
+    data = pd.DataFrame(
+        {
+            "SEX": ["F", "F", "M"],
+            "row": ["Age", "Weight", "Age"],
+            "drug": ["61 (9)", "70 (11)", "65 (8)"],
+        }
+    )
+    report = tr.Report(data, row_labels="row", pages="SEX").title("Table 3", *title)
+    return report.column_headings({"drug": "Drug"}, n=n)
+
+
+def test_pages_with_their_own_title_are_tables_of_their_own(tmp_path):
+    report = pages_of_one("Women and men: {SEX}").add_footnote("Once.", rows="Weight")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        text = written(report.theme("journal"), tmp_path)
+    women, men = text.split("\\end{table}\n\n")
+    assert "men: F" in women and "61 (9)" in women and "65 (8)" not in women
+    assert "men: M" in men and "65 (8)" in men and "61 (9)" not in men
+    assert "Once." in women and "Once." not in men
+
+
+def test_pages_with_their_own_note_are_tables_of_their_own(tmp_path):
+    text = written(pages_of_one().add_footnote("Only {SEX}."), tmp_path)
+    assert text.count(r"\begin{table}") == 2 and "Only M." in text
+
+
+def test_pages_with_their_own_numbers_of_subjects_keep_them(tmp_path):
+    report = pages_of_one(n={("F", "Drug"): 53, ("M", "Drug"): 33})
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        text = written(report, tmp_path)
+    women, men = text.split("\\end{table}\n\n")
+    assert "SEX: F" in women and "N=53" in women
+    assert "SEX: M" in men and "N=33" in men
+
+
+def test_pages_that_differ_only_in_their_rows_stay_one_table(tmp_path):
+    text = written(pages_of_one("By sex"), tmp_path)
+    assert text.count(r"\begin{table}") == 1
+    assert "SEX: F" in text and "SEX: M" in text
