@@ -9,6 +9,7 @@ from .._model import (
     Align,
     Border,
     Cell,
+    Field,
     Line,
     Look,
     Piece,
@@ -110,6 +111,43 @@ def above(table: Table, continued: bool = False) -> list[Line | Row]:
                 row = replace(row, cells=(replace(cell, text=text),))
             out += [*[blank] * table.label_above, row, *[blank] * gaps.section_below]
     return out
+
+
+OWN: tuple[Field, ...] = ("table_page", "table_pages")
+
+
+def reports(tables: Sequence[Table]) -> list[list[Table]]:
+    """The tables of each report: one for each value of ``pages=``, and so on."""
+    out: list[list[Table]] = []
+    for table in tables:
+        if out and table.goes_on:
+            out[-1].append(table)
+        else:
+            out.append([table])
+    return out
+
+
+def fields(table: Table) -> set[Field]:
+    """The numbers in its page header and footer."""
+    bands = (*table.page_header, *table.page_footer)
+    texts = [text for band in bands for _, text in band.slots]
+    return {piece.field for text in texts for piece in text if piece.field}
+
+
+def field_code(field: Field, mark: str, alone: bool) -> str:
+    """What Word calculates. A field inside it stands in brackets.
+
+    ``mark`` is the bookmark at the start of the report. The numbers of the pages do not
+    begin again, because a list of tables needs them. ``alone``: it is one section.
+    """
+    if field == "table_pages" and not alone:
+        return f"= {{PAGEREF {mark}_end}} - {{PAGEREF {mark}}} + 1"
+    return {
+        "page": "PAGE",
+        "pages": "NUMPAGES",
+        "table_page": f"= {{PAGE}} - {{PAGEREF {mark}}} + 1",
+        "table_pages": "SECTIONPAGES",
+    }[field]
 
 
 def entries(tables: Sequence[Table]) -> dict[int, tuple[str, str]]:

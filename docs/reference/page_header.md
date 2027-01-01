@@ -26,6 +26,17 @@ report.page_header(
 
 A list prints one line for each of its texts.
 
+### Count the pages of each table
+
+In a file with several tables, `{page}` goes on from table to table. `{table_page}` begins at 1 in each table, and
+`{table_pages}` is the number of its pages:
+
+```{.python .pages}
+tr.Report([report, report.title("Demographics, again")]).page_header(
+    left="Page {page} of {pages}", right="{table_page} of {table_pages}"
+)
+```
+
 ### Print text in the middle
 
 A later call changes only the sides that it names. Here `left=` and `right=` stay:

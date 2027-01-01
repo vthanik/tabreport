@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import contextlib
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from itertools import chain
+from typing import get_args
 
 from .._errors import InputError, ReportError, too_high
 from .._measure import SCRIPT_SIZE, basic, em
@@ -14,6 +15,7 @@ from .._model import Band as Edge
 from .._model import (
     Border,
     Cell,
+    Field,
     Image,
     Line,
     Look,
@@ -224,10 +226,10 @@ def _height(bands: Sequence[Band]) -> float:
 
 
 def page_edge(
-    table: Table, edge: Sequence[Edge], page: int = 9999, pages: int = 9999
+    table: Table, edge: Sequence[Edge], numbers: Mapping[Field, int] | None = None
 ) -> tuple[Band, ...]:
     """The page header or footer of one page."""
-    numbers = {"page": str(page), "pages": str(pages)}
+    numbers = numbers or dict.fromkeys(get_args(Field), 9999)
     width = table.page.twips[0] / 20 - sum(table.page.margin_twips[1::2]) / 20
     out = []
     for band in edge:
@@ -235,7 +237,7 @@ def page_edge(
         cells = tuple(
             Cell(
                 tuple(
-                    replace(p, text=numbers[p.field], field=None) if p.field else p
+                    replace(p, text=str(numbers[p.field]), field=None) if p.field else p
                     for p in text
                 ),
                 replace(_flat(band.look), align=align),

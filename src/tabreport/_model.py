@@ -17,7 +17,7 @@ Kind = Literal[
     "body", "group", "blank", "spanner", "section", "title", "figure", "nothing"
 ]
 Script = Literal["super", "sub"]
-Field = Literal["page", "pages"]
+Field = Literal["page", "pages", "table_page", "table_pages"]
 
 BESIDE = 0.25
 """Inches between two parts beside each other."""
@@ -257,6 +257,9 @@ class Table:
     panel: int = 0
     """0 for a table that starts here, 1 and more for one that goes on: with the
     columns that did not fit beside the first ones, or with more rows."""
+    goes_on: bool = False
+    """Does it belong to the same report as the table before it in the file? Each value
+    of ``pages=`` has a table of its own."""
     thousands: frozenset[int] = frozenset()
     """The columns in which 1,234 is surely 1234. In a text it can be 1.234."""
     commas: frozenset[int] = frozenset()

@@ -9,6 +9,8 @@ word, and the package prints the value. Each word works only in its own place.
 |---|---|---|---|
 | `{page}` | The number of this page | `2` | `.page_header()`, `.page_footer()` |
 | `{pages}` | The number of pages in the whole file | `5` | `.page_header()`, `.page_footer()` |
+| `{table_page}` | The number of this page in its table | `1` | `.page_header()`, `.page_footer()` |
+| `{table_pages}` | The number of pages of this table | `3` | `.page_header()`, `.page_footer()` |
 | `{program}` | The name of the Python file that makes the table | `t_14_1_1.py` | `.page_header()`, `.page_footer()`, `.add_footnote()` |
 | `{program_path}` | The same, with its folders | `/study/t_14_1_1.py` | `.page_header()`, `.page_footer()`, `.add_footnote()` |
 | `{datetime}` | The date and time when the table is made, in UTC (world time) | `28DEC2026 17:55:14` | `.page_header()`, `.page_footer()`, `.add_footnote()` |
@@ -36,9 +38,22 @@ report.page_header(left="Study ABC-123", right="Page {page} of {pages}").page_fo
 )
 ```
 
+In a file with many tables, `{table_page}` and `{table_pages}` count the pages of each table by itself:
+
+```{.python .pages}
+both = tr.Report([report, report.title("The same table again")])
+
+both.page_header(
+    left="Page {page} of {pages}", right="Page {table_page} of {table_pages} of this table"
+)
+```
+
 In a Word or RTF file, Word counts the pages itself. If you add text to the file, the numbers
 are still right. A Markdown file has no pages, so it prints `Page 1 of 1`. The web view
 shows no page header and no page footer.
+
+Word calculates `{table_page}` and `{table_pages}` too. If they look wrong after you changed the file, open the print preview,
+and Word counts again.
 
 ## The number of subjects
 

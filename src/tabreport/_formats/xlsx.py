@@ -415,7 +415,8 @@ def _edge(bands: Sequence[Band], font: str, size: float) -> str:
     """The page header or footer in the words of Excel."""
 
     def text(part: Text) -> str:
-        codes = {"page": "&P", "pages": "&N"}
+        # Excel prints a sheet, which is one table, with numbers of its own.
+        codes = {"page": "&P", "table_page": "&P", "pages": "&N", "table_pages": "&N"}
         return "".join(
             codes[p.field] if p.field else p.text.replace("&", "&&") for p in part
         )

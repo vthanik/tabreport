@@ -187,7 +187,10 @@ class Report(LookSteps):
                 warn(NO_N)
             if not inside and any(says_text(one, "section_labels") for one in steps):
                 warn(_row_counts.NO_N)
-            pages = self._pages() or [one._below(steps) for one in given.reports]
+            if pages := self._pages():
+                every = [ready for page in pages for ready in page._ready()]
+                return [replace(one, goes_on=i > 0) for i, one in enumerate(every)]
+            pages = [one._below(steps) for one in given.reports]
             if given.names:
                 named = dict(zip(given.names, pages, strict=True))
                 made, failed = each(named, Report._ready)
@@ -239,7 +242,9 @@ class Report(LookSteps):
         """This report in a list or on a page that has steps too. Its own ones win."""
         given = self._given
         if pages := self._pages():
-            return _new(Several(tuple(one._below(steps) for one in pages)), ())
+            return _new(
+                Several(tuple(one._below(steps) for one in pages), one=True), ()
+            )
         if isinstance(given, Source):
             fits = [new for one in steps if (new := _for_rows(one, given))]
         elif isinstance(given, Several | OnePage):

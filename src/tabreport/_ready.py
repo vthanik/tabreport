@@ -39,6 +39,8 @@ class Ready:
     """Columns of the data that are not printed and have no other use."""
     name: str = ""
     """What the dictionary of reports calls it."""
+    goes_on: bool = False
+    """Is it a page of the same object as the one before it?"""
 
     @property
     def every(self) -> list[Ready]:
@@ -79,7 +81,7 @@ class Ready:
                 filled(t) if t.body and t.body[0].kind == "nothing" else t
                 for t in tables
             ]
-        return list(tables)
+        return [replace(t, goes_on=i > 0 or self.goes_on) for i, t in enumerate(tables)]
 
     def picture(self) -> list[Table]:
         """For a picture: the text of the files, and nothing of the page."""

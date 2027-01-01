@@ -5,7 +5,8 @@ from __future__ import annotations
 import functools
 import io
 import unicodedata
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from itertools import islice
 from typing import TypeVar
 
 from reportlab.lib.utils import ImageReader
@@ -13,8 +14,8 @@ from reportlab.pdfgen.canvas import Canvas
 
 from .._errors import warn
 from .._measure import SCRIPT_SIZE
-from .._model import Border, Image, Table
-from . import turned
+from .._model import Border, Field, Image, Table
+from . import reports, turned
 from .pdf_fonts import face
 from .pdf_layout import (
     MIDDLE,
@@ -55,16 +56,34 @@ def render(tables: Sequence[Table]) -> bytes:
     canvas.setSubject("")
     _check([one for table in tables for one in table.every])
     layouts = [lay_out(table) for table in tables]
-    total = sum(len(layout.pages) for layout in layouts)
+    numbers = _numbers(tables, [len(layout.pages) for layout in layouts])
     number = 1
     starts = [table for table in tables if not table.panel]
     for table, layout in zip(tables, layouts, strict=True):
         if len(starts) > 1 and not table.panel:
             _bookmark(table, canvas, number)
-        _draw(table, layout, canvas, number, total)
+        _draw(table, layout, canvas, numbers[number - 1 :])
         number += len(layout.pages)
     canvas.save()
     return out.getvalue()
+
+
+def _numbers(tables: Sequence[Table], counts: Sequence[int]) -> list[dict[Field, int]]:
+    """What each page of the file prints for ``{page}`` and the others."""
+    out: list[dict[Field, int]] = []
+    left = iter(counts)
+    for some in reports(tables):
+        own = sum(islice(left, len(some)))
+        out += [
+            {
+                "page": len(out) + i,
+                "pages": sum(counts),
+                "table_page": i,
+                "table_pages": own,
+            }
+            for i in range(1, own + 1)
+        ]
+    return out
 
 
 def _bookmark(table: Table, canvas: Canvas, number: int) -> None:
@@ -98,7 +117,7 @@ def _check(tables: Sequence[Table]) -> None:
 
 
 def _draw(
-    table: Table, layout: Layout, canvas: Canvas, number: int, total: int
+    table: Table, layout: Layout, canvas: Canvas, numbers: Sequence[Mapping[Field, int]]
 ) -> None:
     width, height = (t / 20 for t in table.page.twips)
     canvas.setPageSize((width, height))
@@ -108,8 +127,8 @@ def _draw(
     notes = foot + sum(band.height for band in layout.notes)
     for i, rows in enumerate(layout.pages):
         head = layout.head_later if i else layout.head
-        above = page_edge(table, table.page_header, number + i, total)
-        below = page_edge(table, table.page_footer, number + i, total)
+        above = page_edge(table, table.page_header, numbers[i])
+        below = page_edge(table, table.page_footer, numbers[i])
         pen.bands(above, left, height - layout.page_top)
         pen.bands([*head, *rows], left + layout.left, height - layout.top)
         for bands, right, down in layout.parts:

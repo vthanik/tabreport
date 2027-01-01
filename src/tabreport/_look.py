@@ -209,8 +209,9 @@ class Steps:
         Args:
             left: The text on the left, or a list with one text for each line.
                 ``{page}`` is the number of the page and ``{pages}`` how many pages the
-                file has. ``{program}``, ``{program_path}`` and ``{datetime}`` name the
-                program and the time in UTC.
+                file has. ``{table_page}`` and ``{table_pages}`` count only the pages of
+                this table. ``{program}``, ``{program_path}`` and ``{datetime}`` name
+                the program and the time in UTC.
             center: The text in the middle, in the same way.
             right: The text on the right, in the same way.
             bold: Whether the text is bold.
@@ -273,8 +274,9 @@ class Steps:
 
         Args:
             left: The text on the left, or a list with one text for each line.
-                ``{page}``, ``{pages}``, ``{program}``, ``{program_path}`` and
-                ``{datetime}`` are filled in.
+                ``{page}``, ``{pages}``, ``{table_page}``, ``{table_pages}``,
+                ``{program}``, ``{program_path}`` and ``{datetime}`` are filled in, as
+                in ``page_header()``.
             center: The text in the middle, in the same way.
             right: The text on the right, in the same way.
             bold: Whether the text is bold.

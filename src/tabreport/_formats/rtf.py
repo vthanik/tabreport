@@ -24,7 +24,19 @@ from .._model import (
     Table,
     Text,
 )
-from . import above, beyond, entries, least, tail, turned, under
+from . import (
+    OWN,
+    above,
+    beyond,
+    entries,
+    field_code,
+    fields,
+    least,
+    reports,
+    tail,
+    turned,
+    under,
+)
 
 _CLASS = {"sans": "fswiss\\fprq2", "serif": "froman\\fprq2", "mono": "fmodern\\fprq1"}
 _ALIGN = {"left": "\\ql", "center": "\\qc", "right": "\\qr"}
@@ -36,7 +48,7 @@ _BORDER = {
     "double": "\\brdrdb",
     "dashdot": "\\brdrdashd",
 }
-_FIELDS = {"page": "PAGE", "pages": "NUMPAGES"}
+
 _TURN = {90: "\\cltxbtlr", 270: "\\cltxtbrl"}
 _OFF = {"bold": "\\b0", "italic": "\\i0", "strike": "\\strike0"}
 _OFF |= {"underline": "\\ulnone"}
@@ -63,8 +75,11 @@ class _Writer:
         # A section without a header or footer would take the one before it.
         self.heads = any(table.page_header for table in tables)
         self.feet = any(table.notes or table.page_footer for table in tables)
+        self.sizes = [len(some) for some in reports(tables)]
+        self.number = 0
+        """Which report of the file the table belongs to."""
         self.entries = entries(tables)
-        self.mark = ""
+        self.mark = self.mark_first = ""
         """For a list of tables. It stands in front of the next text."""
         self.use(tables[0])
 
@@ -107,15 +122,20 @@ class _Writer:
             out.append("{\\colortbl;" + "".join(map(_rgb, self.colors)) + "}")
         # Word would squeeze the spaces of a line to take one word more.
         out.append(f"\\jexpand{self.size}")
-        for i, table in enumerate(self.tables):
-            self.use(table)
-            if i:
-                out.append("\\sect")
-            out += self.one()
+        for some in reports(self.tables):
+            self.number += 1
+            own = bool(fields(some[0]) & {*OWN})
+            self.mark_first = _bookmark(f"table_{self.number}") if own else ""
+            for table in some:
+                self.use(table)
+                if table is not self.tables[0]:
+                    out.append("\\sect")
+                last = own and len(some) > 1 and table is some[-1]
+                out += self.one(_bookmark(f"table_{self.number}_end") if last else "")
         return "\n".join([*out, "}"]) + "\n"
 
-    def one(self) -> list[str]:
-        """One table in a section of its own."""
+    def one(self, end: str) -> list[str]:
+        """One table in a section of its own. ``end`` is the mark behind it."""
         table = self.table
         out = [self.section(table.page)]
         nothing = [f"\\pard\\plain{self.size}\\par"]
@@ -135,14 +155,15 @@ class _Writer:
             for band in table.page_footer:
                 out += self.band(band, "top")
             out += [*([] if table.notes or table.page_footer else nothing), "}"]
-        return [*out, *self.rows(), f"{_THIN}\\par"]
+        return [*out, *self.rows(), f"{_THIN}{end}\\par"]
 
     def rows(self) -> list[str]:
         """The titles, the header and the body, or the parts of a page."""
         table, out = self.table, []
+        self.mark, self.mark_first = self.mark + self.mark_first, ""
         if entry := self.entries.get(id(table)):
             kind, words = ord(entry[0]), _escape(entry[1])
-            self.mark = f"{{\\tc\\tcf{kind}\\tcl1{{\\v {words}}}}}"
+            self.mark += f"{{\\tc\\tcf{kind}\\tcl1{{\\v {words}}}}}"
         for line in above(table, table.panel > 0):
             if isinstance(line, Row):
                 out += self.cells(line, header=True)
@@ -410,7 +431,10 @@ class _Writer:
             for i, line in enumerate(lines)
         )
         if piece.field:
-            text = f"{{\\field{{\\*\\fldinst {_FIELDS[piece.field]}}}}}"
+            mark = f"table_{self.number}"
+            code = field_code(piece.field, mark, self.sizes[self.number - 1] == 1)
+            code = re.sub(r"\{(.*?)\}", lambda x: _field(x[1]), code)
+            text = _field(code)
         if piece.image:
             return _picture(piece.image)
         if piece.look is not None:
@@ -426,6 +450,14 @@ class _Writer:
             link = _escape(piece.link.replace('"', "%22"))
             text = f'{{\\field{{\\*\\fldinst HYPERLINK "{link}"}}{{\\fldrslt {text}}}}}'
         return text
+
+
+def _field(code: str) -> str:
+    return f"{{\\field{{\\*\\fldinst {code}}}}}"
+
+
+def _bookmark(name: str) -> str:
+    return f"{{\\*\\bkmkstart {name}}}{{\\*\\bkmkend {name}}}"
 
 
 def _nested(lines: Sequence[str]) -> list[str]:

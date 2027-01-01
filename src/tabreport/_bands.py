@@ -13,7 +13,7 @@ from ._errors import InputError
 from ._model import Band, Field, Look
 from ._text import line
 
-FIELDS: tuple[Field, ...] = ("page", "pages")
+FIELDS: tuple[Field, ...] = ("page", "pages", "table_page", "table_pages")
 NAMES = ("program", "program_path", "datetime")
 
 

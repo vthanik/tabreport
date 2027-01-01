@@ -95,6 +95,7 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demogr
 | Other words than the package prints | `.texts({"(continued)": "(cont.)"})` |
 | Words on a page without data, also in the middle of the page | `.no_data("No subject had an event.", valign="middle")`, `column_labels=False` leaves out the column labels |
 | Paper, margins, size of the text, width | `.page(orientation="portrait", fontsize=8, width="100%")` |
+| "Page 1 of 3" of this table, in a file with many tables | `.page_header(right="Page {table_page} of {table_pages}")`; `{page}` and `{pages}` count the whole file |
 | Lines at the edge of the paper | `.page_header(left=, center=, right=)`, `.page_footer(...)` |
 | Page breaks | `.page_breaks(keep_together=True)`, see `references/pages.md` |
 | The look of a journal article | `.theme("journal")` |

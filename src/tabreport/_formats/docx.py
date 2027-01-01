@@ -26,7 +26,19 @@ from .._model import (
     Table,
     Text,
 )
-from . import above, beyond, entries, least, tail, turned, under
+from . import (
+    OWN,
+    above,
+    beyond,
+    entries,
+    field_code,
+    fields,
+    least,
+    reports,
+    tail,
+    turned,
+    under,
+)
 
 _XML = '<?xml version="1.0" encoding="UTF-8"?>\n'
 _OFFICE = "http://schemas.openxmlformats.org/officeDocument/2006"
@@ -61,7 +73,7 @@ _BORDER = {
     "dashdot": "dotDash",
 }
 _VALIGN = {"top": "top", "middle": "center", "bottom": "bottom"}
-_FIELDS = {"page": "PAGE", "pages": "NUMPAGES"}
+
 # Word wants a paragraph after a table. This one is only 1 pt high.
 _THIN = '<w:p><w:pPr><w:spacing w:line="20" w:lineRule="exact"/></w:pPr></w:p>'
 # The order Word asks for inside <w:rPr>.
@@ -184,11 +196,15 @@ class _Writer:
             ("fontTable", "fontTable.xml", ""),
             ("webSettings", "webSettings.xml", ""),
         ]
+        groups = [] if embedded else reports(tables)
+        self.numbers = {id(t): i for i, some in enumerate(groups, 1) for t in some}
+        """Which report of the file each table belongs to, and how many it has."""
+        self.sizes = {i: len(some) for i, some in enumerate(groups, 1)}
         self.edges: dict[str, Table] = {}
         """The headers and footers of the paper, each with a table that has it."""
         self.names: dict[tuple[object, ...], str] = {}
         for kind in ("header", "footer"):
-            keys = [_edge(table, kind) for table in tables]
+            keys = [self.edge(table, kind) for table in tables]
             # A section without one would take the one before it, so if any table has
             # one, the others get an empty one.
             if any(any(key[2:4]) for key in keys):
@@ -209,6 +225,11 @@ class _Writer:
         self.hide = ""
         """What a cell below the last row says to have no line."""
         self.attach: Callable[[bytes], str] | None = None
+
+    def edge(self, table: Table, kind: str) -> tuple[object, ...]:
+        """All that a header or footer needs, with the report if it counts its pages."""
+        own = fields(table) & {*OWN}
+        return *_edge(table, kind), self.numbers[id(table)] if own else 0
 
     def use(self, table: Table) -> None:
         self.table = table
@@ -253,16 +274,25 @@ class _Writer:
 
     def document(self) -> str:
         parts: list[str] = []
-        section = ""
+        section = end = ""
         for table in self.tables:
             self.use(table)
+            number = self.numbers[id(table)]
+            own = bool(fields(table) & {*OWN})
             # The end of a section stands in the paragraph after its table.
             if parts:
-                parts.append(_THIN.replace("</w:pPr>", f"{section}</w:pPr>"))
+                done = "" if table.goes_on else end
+                thin = _THIN.replace("</w:pPr>", f"{section}</w:pPr>{done}")
+                parts.append(thin)
+            if own and not (parts and table.goes_on):
+                self.mark = _bookmark(f"table_{number}", 2 * number)
             parts.append(self.one())
             section = self.section(table.page)
+            end = ""
+            if own and self.sizes[number] > 1:
+                end = _bookmark(f"table_{number}_end", 2 * number + 1)
         # Without a line after the last table, Word adds one as high as a row.
-        parts += [_THIN, section]
+        parts += [_THIN.replace("</w:pPr>", f"</w:pPr>{end}"), section]
         return (
             f"{_XML}<w:document {NAMES}><w:body>{''.join(parts)}</w:body></w:document>"
         )
@@ -270,7 +300,7 @@ class _Writer:
     def one(self) -> str:
         table = self.table
         if entry := self.entries.get(id(table)):
-            self.mark = _entry(*entry)
+            self.mark += _entry(*entry)
         if table.strips:
             return self.several(table)
         widths = [b - a for a, b in pairwise(self.grid)] or self.widths
@@ -362,7 +392,7 @@ class _Writer:
             f'<w:{kind}Reference r:id="rId{targets.index(f"{name}.xml") + 1}" '
             'w:type="default"/>'
             for kind in ("header", "footer")
-            if (name := self.names.get(_edge(self.table, kind)))
+            if (name := self.names.get(self.edge(self.table, kind)))
         )
         head = max(360, top - round(page.font_size * 28))
         return (
@@ -645,7 +675,12 @@ class _Writer:
         inner = _run(props, more)
         if piece.field:
             # Word puts the number in when it opens the file.
-            word = f"{_FIELDS[piece.field]} \\* MERGEFORMAT"
+            number = self.numbers.get(id(self.table), 0)
+            alone = self.sizes.get(number, 1) == 1
+            code = field_code(piece.field, f"table_{number}", alone)
+            if "{" in code:
+                return _calculated(code, inner)
+            word = f"{code} \\* MERGEFORMAT"
             run = f"<w:r>{inner}<w:t>1</w:t></w:r>"
             return f'<w:fldSimple w:instr="{word}">{run}</w:fldSimple>'
         runs = "<w:r><w:br/></w:r>".join(
@@ -695,6 +730,30 @@ class _Writer:
             '</a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>'
             "</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>"
         )
+
+
+def _calculated(code: str, look: str) -> str:
+    """A field with fields inside it, which ``field_code`` has in brackets."""
+    begin, half, end = (
+        f'<w:r>{look}<w:fldChar w:fldCharType="{kind}"/></w:r>'
+        for kind in ("begin", "separate", "end")
+    )
+
+    def said(words: str) -> str:
+        words = f'<w:instrText xml:space="preserve">{words}</w:instrText>'
+        return f"<w:r>{look}{words}</w:r>"
+
+    out = begin
+    for i, words in enumerate(re.split("[{}]", code)):
+        out += f"{begin}{said(words)}{end}" if i % 2 else said(words)
+    return f"{out}{half}<w:r>{look}<w:t>1</w:t></w:r>{end}"
+
+
+def _bookmark(name: str, number: int) -> str:
+    return (
+        f'<w:bookmarkStart w:id="{number}" w:name="{name}"/>'
+        f'<w:bookmarkEnd w:id="{number}"/>'
+    )
 
 
 def _entry(kind: str, words: str) -> str:
