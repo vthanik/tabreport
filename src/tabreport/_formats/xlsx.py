@@ -65,16 +65,22 @@ def render(tables: Sequence[Table]) -> bytes:
 
 
 _TABLE_NUMBER = re.compile(
-    r"(table|figure|listing)\s+[a-z]?\d+([.-]\w+)*", re.IGNORECASE
+    r"((?i:table|figure|listing)\s+[A-Za-z]?\d+([.-]\w+)*"
+    r"|[^\W\d]+\s+\d+(([.-]\w+)+|(?=\s*($|[:.]))))(\s[A-Z](?=\s*($|[:.])))?"
 )
-"""The number of a table at the beginning of its title."""
+"""The number of a table at the beginning of its title: ``Table 14.1.1 A``, ``Tabelle
+14.1.2``, ``Abbildung 3:``. Not ``Top 10 events``."""
+_LONG_NUMBER = 20
+"""Letters. A longer number leaves no room for the value of the page."""
 
 
 def _name(table: Table, taken: set[str]) -> str:
     """``Table 14.1.2 F``, or the first title, as far as Excel takes it."""
     figure = any(row.kind == "figure" for row in table.body)
+    said = table.sheet or table.name
     number = _TABLE_NUMBER.match(table.name) if table.sheet else None
-    said = f"{number[0]} {table.sheet}" if number else table.sheet or table.name
+    if number and len(number[0]) <= _LONG_NUMBER:
+        said = f"{number[0]} {said}"
     said = " ".join(re.sub(r"[\[\]:*?/\\\x00-\x1f]", " ", said).split())
     said = said.strip("' ") or ("Figure" if figure else "Table")
     count = 1
