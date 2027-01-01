@@ -242,6 +242,27 @@ def test_long_page_values_keep_the_number_of_the_table() -> None:
     assert names == ["Table 14.2.11 Systolic blood", "Table 14.2.11 Systolic (2)"]
 
 
+@pytest.mark.parametrize(
+    "title, want",
+    [
+        ("Table 14.1.1 A", "Table 14.1.1 A F"),
+        ("Table 14.1.1 B: Age", "Table 14.1.1 B F"),
+        ("Table 14.1.1 A comparison", "Table 14.1.1 F"),
+        ("Tabelle 14.1.2 Alter", "Tabelle 14.1.2 F"),
+        ("Tableau 3", "Tableau 3 F"),
+        ("Abbildung 3: Alter", "Abbildung 3 F"),
+        ("Top 10 events", "F"),
+        ("Age in 2024", "F"),
+        # Without room for both, the value says more: else "(2)" and "(3)" do.
+        ("Table 14.1.1.1.1.1.1.1.1.1.1.11", "F"),
+    ],
+)
+def test_the_number_of_a_table_in_the_name_of_a_sheet(title: str, want: str) -> None:
+    data = pd.DataFrame({"sex": ["F", "M"], "n": [1, 2]})
+    names = book(tr.Report(data, pages="sex").title(title)).sheetnames
+    assert names == [want, want[:-1] + "M"]
+
+
 def test_two_long_values_have_sheets_of_their_own() -> None:
     values = ["A very long name of a parameter, unit 1", "A very long name of a param"]
     values += ["A very long name of a parameter, unit 2", "a VERY long name of a param"]
