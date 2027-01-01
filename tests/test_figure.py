@@ -214,6 +214,16 @@ def test_the_plot_stands_directly_below_the_title(made, orientation):
     assert 'w:vAlign w:val="center"' not in word
 
 
+def test_figures_beside_each_other_start_directly_below_their_titles(made):
+    """The lower picture hung in the middle of the row."""
+    both = [tr.Report(WIDE).title("Inner A"), tr.Report(HIGH).title("Inner B")]
+    report = tr.one_page([both]).title("Figure")
+    tops = [top for _, top, *_ in pictures(made(report, "pdf"))[0]]
+    assert len(tops) == 2
+    assert tops[0] == pytest.approx(tops[1], abs=1)
+    assert b"\\clvertalc" not in made(report, "rtf")
+
+
 def test_a_full_page_stays_one_page(made):
     report = (
         tr.Report(HIGH)

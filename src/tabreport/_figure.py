@@ -18,7 +18,7 @@ from typing import Any
 from ._errors import InputError
 from ._formats import row_height
 from ._measure import em
-from ._model import Align, Cell, Image, Line, Look, Page, Piece, Row, Table, VAlign
+from ._model import Align, Cell, Image, Line, Look, Page, Piece, Row, Table
 from ._picture import image_size
 from ._resolve import frame
 from ._settings import Settings
@@ -176,16 +176,14 @@ def lay_out(figure: Figure, says: Settings) -> Table:
         alt = " ".join("".join(p.text for p in text) for text in titles)
     size = most(figure, wide / 72, high / 72)
     image = picture(figure, size, size, alt)
-    return replace(
-        around, widths=(wide / 72,), body=(cell(figure, image, high, "top"),)
-    )
+    return replace(around, widths=(wide / 72,), body=(cell(figure, image, high),))
 
 
-def cell(figure: Figure, image: Image, high: float, valign: VAlign = "middle") -> Row:
-    """The row that holds the plot, ``high`` points high."""
+def cell(figure: Figure, image: Image, high: float) -> Row:
+    """The row that holds the plot at its top, ``high`` points high."""
     look = Look(
         align=figure.align,
-        valign=valign,
+        valign="top",
         pad_top=0,
         pad_bottom=0,
         pad_left=0,
