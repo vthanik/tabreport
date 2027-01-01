@@ -70,6 +70,20 @@ def test_a_cell_without_any_value_is_empty():
     assert [row[2] for row in texts(made)] == ["", "", ""]
 
 
+@pytest.mark.parametrize("sections", ["who", "sex"])
+def test_a_section_without_any_value_is_named(sections):
+    """An empty line stands above every record, so nothing else would mark it."""
+    data = DATA.assign(
+        id=["S1", "S1", None], arm=["Drug", "Drug", None], sex=["F", "F", None]
+    )
+    words = {"joined": {"who": ["id", "arm"], "when": ["start", "end"]}}
+    steps = [("section_labels", (), {"own_column": True})]
+    lines = {"empty_lines": {1: True, 2: True}, "own_steps": steps}
+    made = tr.Report(Told(data, sections=sections, **words, **lines))
+    first = "S1/\nDrug" if sections == "who" else "F"
+    assert [row[0] for row in texts(made)] == [first, "", "Missing"]
+
+
 def test_dates_and_decimals_reach_each_variable():
     made = report().texts(dates="%d%b%Y").precision(".2f", columns="dose")
     assert texts(made)[0][1] == "02Jan2027/\n03Jan2027/\n1.25"

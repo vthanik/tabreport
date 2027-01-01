@@ -1367,6 +1367,11 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
     for name, parts in source.joined.items():
         each = zip(*(draft.texts[part] for part in parts), strict=True)
         draft.texts[name] = [*map(_below_each_other, each)]
+    for name in source.sections if source.joined else ():  # no empty line marks it
+        draft.texts[name] = [
+            text if text.strip() or i in source.empty_rows else MISSING
+            for i, text in enumerate(draft.texts[name])
+        ]
     run(THEN)
     names = draft.spread((*source.pages, *source.sections, *draft.printed))
     _dates.warn_left({n: (data.columns[n], draft.texts[n]) for n in names}, dates)
