@@ -214,6 +214,14 @@ def test_numbers_stay_on_one_line_while_words_can_wrap():
     assert table[1:] == pytest.approx(alone[1:])
 
 
+def test_a_normal_range_stays_on_one_line_while_words_can_wrap():
+    words = "Alkaline phosphatase of the liver and of the bones in serum " * 2
+    row = {"test": words, "range": "21 - 169", "other": words}
+    table = pages(tr.Report([row] * 3))[0]
+    need = pages(tr.Report([{"range": "21 - 169"}]))[0].widths[0]
+    assert table.widths[1] >= need - 0.01
+
+
 def test_numbers_wrap_when_nothing_else_makes_the_table_fit():
     many = {f"c{i}": ["100 (100.0)"] for i in range(9)}
     report = small(**many).column_headings(n=dict.fromkeys(many, 100))

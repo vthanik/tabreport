@@ -437,12 +437,23 @@ def _whole(says: Settings, name: str) -> dict[str, Any]:
     return out
 
 
+_RANGE = re.compile(r"[-+\u2212]?[\d.,]+\s*(?:-|\u2013|to)\s*[-+\u2212]?[\d.,]+")
+"""Two numbers, such as the normal range "21 - 169". Broken in two it reads badly."""
+
+
+def _are_ranges(texts: Sequence[str]) -> bool:
+    """Does each cell with a text hold a range?"""
+    filled = [text for text in texts if text.strip()]
+    return bool(filled) and all(_RANGE.fullmatch(text.strip()) for text in filled)
+
+
 def _column(
     data: Frame, says: Settings, name: str, label: str, order: Sequence[int]
 ) -> _Column:
     whole = _whole(says, name)
     said = whole.get("align") or says.sides[name]
     number = name in data.numeric or name in says.n or said == "auto"
+    number = number or _are_ranges(says.texts[name])
     side = _automatic(says) if said == "auto" else said
     says = _with_side(says, side)
     texts = says.texts[name]
