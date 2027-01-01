@@ -145,7 +145,6 @@ def resolve(
     known: dict[str, str] | None = None,
     grows: bool = False,
     divides: bool = True,
-    alone: bool = True,
 ) -> tuple[Table, ...]:
     """``lined_up``: numbers get the spaces that put them below each other.
 
@@ -156,8 +155,6 @@ def resolve(
     ``grows``: a table that does not fit is wider than the page, as in a picture.
 
     ``divides``: columns that do not fit go on, on the next page.
-
-    ``alone``: the table has the whole page. Words break before a column is lost.
     """
     page = says.page
     shown = says.shown
@@ -202,7 +199,7 @@ def resolve(
         for some in panels
     ]
     widths = (
-        _widths(columns, says, sizes, panels, heads, grows, alone)
+        _widths(columns, says, sizes, panels, heads, grows, divides)
         if fitted
         else [(MIN_WIDTH,) * len(picked) for picked in panels]
     )
@@ -764,7 +761,7 @@ def _widths(
     panels: Sequence[Sequence[int]],
     heads: Sequence[Sequence[Sequence[Sequence[Heading]]]],
     grows: bool,
-    alone: bool,
+    divides: bool,
 ) -> list[tuple[float, ...]]:
     """The widths of the columns on each of the pages that stand side by side."""
     page, limit = says.page, _limit(says)
@@ -792,7 +789,7 @@ def _widths(
         for page_heads in above:
             for level in reversed(page_heads):
                 _make_room(level, page, fixed, most, low)
-        if alone and not grows and sum(low) > page.available:
+        if divides and sum(low) > page.available:  # Beside the repeated columns.
             low = squeeze(low, [sizes.breaks[i] for i in picked], page.available)
         room = max(limit, sum(low)) if grows else limit
         most = _fewer_lines([columns[i] for i in picked], fixed, most, room, page)

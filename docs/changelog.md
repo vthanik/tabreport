@@ -19,6 +19,11 @@ What is new in the version that you install from GitHub. The newest change is at
 - **Decimals for each laboratory test**: `.precision(".1f", rows={"PARAMCD": "ALB"})`.
 - **Abbreviations in one line**, from A to Z: `.add_footnote({"SD": "standard deviation"})`.
 - **A table that is too wide goes on on the next page**, with its row labels repeated.
+- **A long link does not push the other columns off the page.** A word that has no room on a whole page goes on in the
+  next line.
+- **Capitals do not count** where a step takes one of a few words: `.page(size="A4")` and `.theme("Journal")` work.
+- **The mark of a footnote stands directly behind its number**, and the numbers stay below each other.
+- **The rows of a section are printed together**, also if they stand in several places in the data.
 - **Notes stand below the table.** They begin at its left edge, also if the table is narrow and centred on the page.
 - **An empty line between blocks of indented rows.** [How to change it](guide/groups.md#empty-lines).
 - **One file for each page value**: `.save("ae_{SEX}.docx")`. In Excel each page value has a sheet.
@@ -32,7 +37,8 @@ What is new in the version that you install from GitHub. The newest change is at
 ### Files
 
 - **A table in Excel.** `.save("table-1.xlsx")` writes the whole table with its titles, headings, lines, colours and
-  footnotes. A single number is a number for Excel and looks as it was printed.
+  footnotes. A single number is a number for Excel and looks as it was printed, also `1,234.50`.
+- **Each page value is a table of its own in Markdown**, with its label above it.
 - **A table as a picture.** `.save("table-1.png")` writes the whole table as one picture without the paper around it. It
   needs the package `pypdfium2`.
 - **PDF, Word and RTF files end their pages at the same row**, with any font, and every page ends with the bottom line of
