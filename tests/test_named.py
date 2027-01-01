@@ -251,11 +251,13 @@ def test_wrong_names(given, message):
         (("a?.md",), r"'a\?\.md'.*such as 'a_\.md'"),
     ],
 )
-def test_two_names_for_one_file_and_names_for_windows(tmp_path, names, said):
+def test_names_that_are_wrong_stop_first(tmp_path, monkeypatch, names, said):
+    calls = []
+    monkeypatch.setattr(Ready, "whole", lambda *args, **words: calls.append(args))
     report = tr.Report({"all": age(), "b": sex()})
     with pytest.raises(tr.ReportError, match=said):
         report.save(*(tmp_path / one for one in names))
-    assert files(tmp_path) == []
+    assert files(tmp_path) == calls == []
 
 
 def test_a_page_value_that_is_no_name_on_windows_stops(tmp_path):

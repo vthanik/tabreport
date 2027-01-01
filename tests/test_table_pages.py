@@ -105,6 +105,9 @@ def test_rtf_counts_the_pages_from_a_bookmark(made):
     assert text.count(r"{\field{\*\fldinst SECTIONPAGES}}") == 1
     marks = re.findall(r"\{\\\*\\bkmkstart (\w+)\}\{\\\*\\bkmkend (\w+)\}", text)
     assert marks == [(n, n) for n in ("table_1", "table_2", "table_2_end")]
+    # The last one stands behind the last table of its report, and not the first.
+    before, after = text.split(r"{\*\bkmkstart table_2_end}")
+    assert "Long 5" in before and "\\row" not in after
 
 
 def test_a_table_inside_a_quarto_document_has_no_page_header(monkeypatch):

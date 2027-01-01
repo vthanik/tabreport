@@ -88,7 +88,15 @@ def test_a_typing_mistake_in_a_condition_of_a_theme_stops_too():
 
 @pytest.mark.parametrize(
     "word",
-    ["median", "geometric_sd", "rate_ratio", "mean_ci_low", "p2.5", "tmax", "lsmean"],
+    [
+        "median",
+        "geometric_sd",
+        "rate_ratio",
+        "geometric_mean_ci",
+        "p2.5",
+        "tmax",
+        "lsmean",
+    ],
 )
 def test_a_theme_skips_the_statistics_of_other_tables(word):
     assert first(means().theme(tr.Theme().precision(**{word: ".0f"}))) == "63.3 (9.1)"
