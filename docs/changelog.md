@@ -6,7 +6,7 @@ What the version on GitHub can do. The newest change is at the top.
 
 ### Tables and pages
 
-- **LaTeX for an article**: `report.to_great_tables().as_latex()` keeps the indents and prints a heading of two lines with a
+- **LaTeX for an article**: the table of `.to_great_tables()` keeps its indents in LaTeX, and a heading of two lines has a
   space between them. [LaTeX](guide/great-tables.md#latex-for-an-article).
 - **A figure stands directly below its title**, also on a portrait page. The notes stay at the bottom of
   the page.
