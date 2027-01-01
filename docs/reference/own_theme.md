@@ -54,8 +54,19 @@ report.theme(study)
 
 - The short form must be a word of its own, with the same capital and small letters. `AEs` counts as `AE`.
 - If the table explains the same short form itself, its own words are printed.
-- In a figure, only the words of matplotlib can be searched. For another plot, name the short forms in the
-  `.add_footnote()` of the figure.
+- The words in the page header and the page footer are not searched.
+- In a figure, the title, the footnotes and the words in a matplotlib plot are searched. The words in a plotnine plot or in
+  a picture file (PNG, JPEG) cannot be read, and there is no message. Give such a figure its own list:
+
+```python
+import matplotlib.pyplot as plt
+
+figure, axes = plt.subplots(figsize=(5, 2))
+axes.plot([1, 2, 3], [4.1, 4.6, 5.2])
+figure.savefig("means.png")
+
+tr.Report("means.png").title("Mean (SD) over time").add_footnote({"CI": "confidence interval"}).theme(study)
+```
 
 ### A text for every empty cell
 

@@ -76,7 +76,7 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demogr
 | A footnote with a mark at a cell | `.add_footnote("Text.", rows="Mean (SD)", columns="Placebo")` |
 | Abbreviations in one line | `.add_footnote({"SD": "standard deviation"})` |
 | A dash in the empty cells of all tables | `tr.Theme().cells(when="missing", text="-")` |
-| One list of abbreviations for the study | `tr.Theme().add_footnote({"SD": "standard deviation", "AE": "adverse event"})`: each table prints only those that stand in it |
+| One list of abbreviations for the study | `tr.Theme().add_footnote({"SD": "standard deviation", "AE": "adverse event"})`: each table or matplotlib figure prints only those that stand in it; give a plotnine plot or a picture file its own list |
 | The program and the time below every table | `tr.Theme().add_footnote("Program: {program}, {datetime} UTC")` |
 | N below the column labels | `n={"Placebo": 86}` in `.column_labels()`, or `n=safety`, the subject data of `tabsummary` |
 | N for each page | `n={("F", "Placebo"): 53}`, the value of the page first |
@@ -93,7 +93,7 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demogr
 | Widths of columns | `.cells(width={"AEDECOD": "20%", "AESEV": "8%"})`, inches or a share of the page |
 | A line | `.borders("below column labels", linewidth=1)`, `.borders("above", rows="Total")` |
 | No empty lines, or other ones | `.blank_lines(visible=False)`, `.blank_lines(after="PARAM")` |
-| Dates as 02Jan2027 | `.texts(dates="%d%b%Y")`, with the time `.texts(dates="%d%b%Y %H:%M")`, also in a theme; only for real dates, so use `pd.to_datetime()` for text |
+| Dates as 02Jan2027 | `.texts(dates="%d%b%Y")`, with the time `.texts(dates="%d%b%Y %H:%M")`, also in a theme; only for real dates, so use `pd.to_datetime()` for text; if a table has days and points in time, write both calls |
 | Other words than the package prints | `.texts({"(continued)": "(cont.)"})` |
 | Words on a page without data, also in the middle of the page | `.no_data("No subject had an event.", valign="middle")`, `column_labels=False` leaves out the column labels |
 | Paper, margins, size of the text, width | `.page(orientation="portrait", fontsize=8, width="100%")` |
@@ -106,7 +106,7 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demogr
 | A figure and a table on one page | `tr.one_page([figure, table])` |
 | Several outputs in one file | `tr.Report([first, second]).save("all.pdf")`, with one count of the pages |
 | A list of tables in Word | nothing to write: every title is marked. In Word: References > Insert Table of Figures > Options > Table entry fields, identifier `T`, and `F` for figures |
-| All tables of a study, a file for each and one for all | `tr.Report({"t_14_1_1": demo, "t_14_3_1": ae}).save("out/{name}.pdf", "out/{name}.docx", "out/all.pdf")`; if one fails, no file is written and the message lists all that failed |
+| All tables of a study, a file for each and one for all | `tr.Report({"t_14_1_1": demo, "t_14_3_1": ae}).save("out/{name}.pdf", "out/{name}.docx", "out/all.pdf")`; if one fails or a file is locked, no file is written and the message says why |
 | One file for each value of a page column | `.save("ae_{SEX}.docx")` |
 | A table for an article in LaTeX | `.save("table1.tex")`, then `\input{table1.tex}` in the article |
 | The printed values for checking | `.save("t.docx", data=True)`, or `.frame` |

@@ -56,7 +56,8 @@ report.add_footnote({"SD": "standard deviation"}).add_footnote({"Q1": "first qua
 ```
 
 For a whole study, write [one list in a theme](../reference/own_theme.md#one-list-of-abbreviations). Each table then
-explains only the short forms that stand in it.
+explains only the short forms that stand in it. The words in a plotnine plot or in a picture file cannot be read, so give
+such a figure its own `.add_footnote({"SD": "standard deviation"})`.
 
 ## Where the footnotes stand
 
