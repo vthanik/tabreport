@@ -256,3 +256,11 @@ def merge(under: Look, over: Look | None) -> Look:
         return under
     names = [n for n in Look.__slots__ if getattr(over, n) is not None]
     return replace(under, **{n: getattr(over, n) for n in names}) if names else under
+
+
+_SWAP = str.maketrans(".,", ",.")
+
+
+def swapped(text: str) -> str:
+    """``"1,234.5"`` as "1.234,5", and back."""
+    return text.translate(_SWAP)

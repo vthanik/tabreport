@@ -5,11 +5,21 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field, replace
+from functools import partial
 from itertools import accumulate, pairwise, product
 from typing import Any
 
 from . import _counts
-from ._build import EVERY, FIXED, Around, finish, in_order, journal, look_of
+from ._build import (
+    EVERY,
+    FIXED,
+    Around,
+    decimal_mark,
+    finish,
+    in_order,
+    journal,
+    look_of,
+)
 from ._conditions import Mask, Stats, cell_hits, nearest, picked, rows_of
 from ._errors import InputError, warn
 from ._frame import Frame, as_texts
@@ -17,6 +27,7 @@ from ._lines import SIDES, as_border, changed
 from ._nesting import blanks
 from ._numbers import formatted, printed_again
 from ._settings import Leaf, Note, Path, Settings, Style
+from ._text import swapped
 from ._theme import Step
 from ._words import RIGHT, as_width
 
@@ -24,6 +35,8 @@ MISSING = "Missing"
 """The name of a page whose value is missing. It is the last one."""
 
 
+USES = ("row_labels", "indent", "sections", "pages")
+"""What a column can be for."""
 _DEEPEST = 10
 """Levels of indent. More is a wrong column, such as an age."""
 
@@ -50,6 +63,12 @@ class Source:
     """The headings of columns, pages and sections, if no step says another one."""
     told: bool = False
     """An object said what its columns are for, also those that are not printed."""
+    mark: str = "."
+    """The decimal mark in the texts of the data."""
+    ask: Callable[[str | None], Source] | None = None
+    """Gives the same table with this mark."""
+    steps: tuple[Step, ...] = ()
+    """The steps that an object brought with it. The report has them too."""
     own_steps: tuple[Step, ...] = ()
     """What the object does by itself. Every step of the user comes after it."""
     find_rows: Callable[[str], Sequence[int]] | None = None
@@ -66,10 +85,29 @@ class Source:
         """Is there no row with data? Then no step can name a wrong one."""
         return len({*self.empty_rows}) >= self.frame.height
 
+    @property
+    def numeric(self) -> set[str]:
+        """The columns whose numbers we make to text."""
+        return {*self.frame.numeric} - {self.indent or ""}
+
+    def with_mark(self, steps: Sequence[Step]) -> tuple[Source, Sequence[Step]]:
+        """This table with the decimal mark of the steps, and the steps.
+
+        Only who made the texts of the cells knows which of them are numbers.
+        """
+        mark = decimal_mark(steps)
+        if self.ask is None or mark in (None, self.mark):
+            return self, steps
+        new = self.ask(mark)
+        # Its own steps can name a row, such as "P2.5, P97.5".
+        theirs = {id(a): b for a, b in zip(self.steps, new.steps, strict=False)}
+        kept = {word: getattr(self, word) for word in USES}
+        return replace(new, **kept), [theirs.get(id(one), one) for one in steps]
+
     def check(self) -> None:
         """Stop at a column that does not exist or has two uses."""
         used: dict[str, str] = {}
-        for word in ("row_labels", "indent", "sections", "pages"):
+        for word in USES:
             held = getattr(self, word)
             if word in ("row_labels", "indent") and not isinstance(held, str | None):
                 raise InputError(
@@ -185,6 +223,8 @@ class Draft(Around):
     together: bool | tuple[str, ...] = False
     column_groups: list[list[str]] | None = None
     repeat: list[str] | None = None
+    comma: bool = False
+    """Do our numbers have a decimal comma?"""
 
     @property
     def frame(self) -> Frame:
@@ -487,7 +527,8 @@ def _precision(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) ->
             )
         for name in names:
             old, values = draft.texts[name], draft.frame.columns[name]
-            new = formatted(values, name, words["format"], name in draft.frame.numeric)
+            numeric = name in draft.frame.numeric
+            new = formatted(values, name, words["format"], numeric, draft.comma)
             draft.texts[name] = _where(rows, new, old)
             if name in draft.frame.numeric and _parts_thousands(words["format"]):
                 draft.change(thousands=draft.says.thousands | {name})
@@ -510,7 +551,8 @@ def _precision(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) ->
                 )
         for name in names:
             old = draft.texts[name]
-            new = printed_again(old, draft.stats(name), own)
+            comma = draft.source.mark == ","
+            new = printed_again(old, draft.stats(name), own, comma)
             draft.texts[name] = _where(rows, new, old)
             if any(map(_parts_thousands, own.values())):
                 draft.change(thousands=draft.says.thousands | {name})
@@ -584,7 +626,11 @@ def _hit(
     out = {}
     for name in names:
         values, stats = draft.frame.columns[name], draft.stats(name)
-        hits = cell_hits(when, as_texts(values, name), values, stats, step)
+        texts = as_texts(values, name)
+        if draft.source.mark == ",":
+            own = zip(texts, stats, strict=True)
+            texts = [swapped(text) if stat else text for text, stat in own]
+        hits = cell_hits(when, texts, values, stats, step)
         if rows is not None:
             hits = tuple(a and b for a, b in zip(hits, rows, strict=True))
         out[name] = hits
@@ -852,7 +898,7 @@ def _texts_of_headings(
 ) -> None:
     """The headings get their new texts first, so every other step knows them."""
     inside = draft.words[len(draft.renamed)]
-    new = {k: v for k, v in words["changes"].items() if k.strip() not in inside}
+    new = {k: v for k, v in words.get("changes", {}).items() if k.strip() not in inside}
     draft.renamed.append({k.strip(): v for k, v in new.items() if k not in FIXED})
     known = {*draft.frame.names, *draft.printed}
     labels = {name: draft.label(name) for name in known}
@@ -892,7 +938,7 @@ def _short_forms(draft: Draft, steps: Sequence[Step]) -> list[Step]:
     made: set[str] = set()
     for step in steps:
         if step.name == "texts":
-            new = {k.strip(): v for k, v in step.words["changes"].items()}
+            new = {k.strip(): v for k, v in step.words.get("changes", {}).items()}
             forms = [k for one in out for k in _explained(one)] * draft.source.told
             words = {
                 old: new[old]
@@ -1048,6 +1094,7 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
         if isinstance(note, str)
     ]
     draft.gone_rows = [False] * source.frame.height
+    draft.comma = (decimal_mark(steps) or source.mark) == ","
     if base == "journal":
         journal(draft)
     said_n = [one.words["n_text"] for one in steps if "n_text" in one.words][-1:]
@@ -1078,6 +1125,8 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
     run({"row_labels": _row_label, "texts": _texts_of_headings})
     for name in source.frame.names:
         draft.texts[name] = as_texts(source.frame.columns[name], name)
+    if draft.comma:
+        _commas(draft, asked=any("decimal_mark" in one.words for one in rest))
     for i in source.empty_rows:  # Only no_data() says what they print.
         draft.texts[draft.host][i] = ""
     if base == "journal":
@@ -1098,6 +1147,21 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
             )
         draft.together = False
     return _finished(draft)
+
+
+def _commas(draft: Draft, asked: bool) -> None:
+    """A comma in the columns of numbers. ``asked``: by a step of this table."""
+    source = draft.source
+    numeric = source.numeric
+    for name in numeric:
+        draft.texts[name] = [*map(swapped, draft.texts[name])]
+    done = {*source.frame.names} if source.mark == "," else set()
+    draft.change(commas=frozenset(numeric | done))
+    if asked and not draft.says.commas and not source.bare:
+        raise InputError(
+            "texts(): this table has no column of numbers, so decimal_mark= changes "
+            "nothing. Its cells are finished text: write the comma where they are made."
+        )
 
 
 NO_N = (
@@ -1129,15 +1193,14 @@ def _p_values(draft: Draft) -> None:
     """P-values as journals print them, where the table knows them."""
     from ._numbers import journal_p
 
+    comma = draft.source.mark == ","
     names = ("p", "p-value", "p_value", "p value")
     for name in draft.values if draft.source.numbers is not None else ():
         stats = draft.stats(name)
         said = {k for one in stats for k in one or () if k in names}
         if said:
-            new = printed_again(
-                draft.texts[name], stats, dict.fromkeys(said, journal_p)
-            )
-            draft.texts[name] = new
+            new = dict.fromkeys(said, partial(journal_p, comma=comma))
+            draft.texts[name] = printed_again(draft.texts[name], stats, new, comma)
 
 
 def _finished(draft: Draft) -> Settings:

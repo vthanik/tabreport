@@ -159,7 +159,8 @@ class Report(LookSteps):
     def _worked_out(self) -> list[Ready]:
         given, steps = self._given, self._steps
         if isinstance(given, Source):
-            says = settings(given, steps)
+            given, own = given.with_mark(steps)
+            says = settings(given, own)
             used = {*says.shown, *given.sections, *given.pages, given.indent}
             names = () if given.told else given.frame.names
             unused = tuple(name for name in names if name not in used)
@@ -190,7 +191,7 @@ class Report(LookSteps):
         )
         own = [
             one
-            for one in steps
+            for one in _without(steps, "decimal_mark")
             if (one.name in LINES or one.name == "theme")
             and not {"rows", "columns"} & set(one.words)
         ]
@@ -232,8 +233,11 @@ class Report(LookSteps):
         if isinstance(given, Source) and not has_n(
             (*given.own_steps, *fits, *self._steps)
         ):  # The text for N is for the other tables.
-            fits = [_without_n_text(one) for one in fits]
-            fits = [one for one in fits if one.words or one.args]
+            fits = _without(fits, "n_text")
+        if not isinstance(given, Several | OnePage) and not (
+            isinstance(given, Source) and (given.ask or given.numeric)
+        ):  # So is the mark of the numbers.
+            fits = _without(fits, "decimal_mark")
         before = [one for one in fits if one.name != "add_footnote"]
         after = [one for one in fits if one.name == "add_footnote"]
         return _new(given, (*before, *self._steps, *after))
@@ -355,8 +359,15 @@ def _new(given: Given, steps: tuple[Step, ...]) -> Report:
     return new
 
 
-def _without_n_text(one: Step) -> Step:
-    return one._replace(words={k: v for k, v in one.words.items() if k != "n_text"})
+def _without(steps: Sequence[Step], word: str) -> list[Step]:
+    """The steps without this word. A step that says nothing else is left out."""
+    less = [
+        one._replace(words={k: v for k, v in one.words.items() if k != word})
+        if word in one.words
+        else one
+        for one in steps
+    ]
+    return [one for one in less if one.words or one.args]
 
 
 def _is_for(one: Step, given: Source) -> bool:

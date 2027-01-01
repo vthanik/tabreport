@@ -136,6 +136,13 @@ def test_a_row_without_numbers_is_a_kind_of_its_own():
     assert cells(tr.Report(told(statistics(), kinds)))[0] == "_86 (0)______"
 
 
+def test_a_number_with_another_mark_gets_no_gap() -> None:
+    made = align(["1,5", "1234.25", "10"], [0, 0, 0], len)
+    assert made[0].strip(NBSP) == "1,5"
+    made = align(["1.5", "1234,25", "10"], [0, 0, 0], len, ",")
+    assert made[0].strip(NBSP) == "1.5"
+
+
 @pytest.mark.parametrize(
     "texts",
     [

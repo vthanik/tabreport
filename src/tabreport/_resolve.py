@@ -244,6 +244,9 @@ def resolve(
                     thousands=frozenset(
                         at for at, one in enumerate(some) if one.name in says.thousands
                     ),
+                    commas=frozenset(
+                        at for at, one in enumerate(some) if one.name in says.commas
+                    ),
                     panel=number,
                 )
             )
@@ -637,7 +640,7 @@ def _aligned(
         [text if pad else "" for text, pad in zip(old_texts, own, strict=True)],
         blocks,
         measure,
-        None,
+        "," if column.name in says.commas else None,
         kinds,
     )
     if font == SYSTEM or not simple:  # Its spaces are not half as wide as its digits.

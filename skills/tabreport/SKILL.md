@@ -83,6 +83,7 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demogr
 | Bold, colour or other text in some cells | `.cells(rows={"row_type": "soc"}, bold=True)`, `.cells(when="missing", text="NE")` |
 | Colour by the number in the cell | `.cells(columns=["week_8"], when=">=160", color="firebrick")` |
 | Decimals | `.precision(".2f", columns="mean")`, `.precision(".1f", rows={"PARAMCD": "K"})` |
+| A decimal comma, 1,5 | `.texts(decimal_mark=",")`, for numbers and tables of `tabsummary`, not for finished text |
 | Hide a row or a column | `.cells(rows="Other", visible=False)` |
 | A line | `.borders("below headings", linewidth=1)`, `.borders("above", rows="Total")` |
 | No empty lines, or other ones | `.blank_lines(visible=False)`, `.blank_lines(after="PARAM")` |

@@ -258,6 +258,7 @@ FEW: Mapping[str, Sequence[str]] = {
     "borders": (*WHERE, *CELL_LINES),
     "theme": BASES,
     "when": WORDS,
+    "decimal_mark": (".", ","),
 }
 """What can be written where only a few words are allowed."""
 
@@ -408,7 +409,14 @@ CHECKS: Mapping[str, Callable[[Any, str], object]] = {
     "fontsize": above_zero,
     **{
         word: one_of(*FEW[word])
-        for word in ("align", "cells.align", "valign", "size", "orientation")
+        for word in (
+            "align",
+            "cells.align",
+            "valign",
+            "size",
+            "orientation",
+            "decimal_mark",
+        )
     },
     "width": as_width,
     "columns": names,

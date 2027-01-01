@@ -19,6 +19,8 @@ What the version on GitHub can do. The newest change is at the top.
 - **Cells by their own number.** `.cells(when=">=160")`, `when="zero"` and `when="missing"`. A table of `tabsummary` knows
   the numbers behind its cells: `when={"percent": ">=20"}`.
 - **Halves are rounded away from zero, as in SAS**: `.precision(".2f")` prints 0.125 as 0.13.
+- **A decimal comma**: [`.texts(decimal_mark=",")`](reference/texts.md#a-decimal-comma) prints 1,5 and not 1.5. Texts in
+  your data stay, and Excel still gets numbers.
 - **Decimals for each laboratory test**: `.precision(".1f", rows={"PARAMCD": "ALB"})`.
 - **Abbreviations in one line**, from A to Z: `.add_footnote({"SD": "standard deviation"})`.
 - **A table that is too wide goes on on the next page**, with its row labels repeated.
