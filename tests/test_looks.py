@@ -769,3 +769,19 @@ def test_every_page_has_its_own_first_section():
     report = tr.Report(data, row_labels="row", sections="part", pages="sex")
     found = [[row.kind for row in table.body] for table in pages(report)]
     assert found == [["group", "body", "blank", "group", "body"], ["group", "body"]]
+
+
+@pytest.mark.parametrize(
+    ("lines", "printed"),
+    [
+        (("", "One"), ["One"]),
+        (("Table 1", ""), ["Table 1"]),
+        (("", "One", "Two"), ["One", "Two"]),
+        (("Is this Table 1?", "One"), ["Is this Table 1? One"]),
+        (("Table 1:", "One"), ["Table 1. One"]),
+    ],
+)
+def test_a_journal_title_with_an_empty_line_or_its_own_sign(lines, printed):
+    report = tr.Report(pd.DataFrame({"a": [1]})).theme("journal").title(*lines)
+    shown = str(report).split("\n─")[0].strip().split("\n")
+    assert [line.strip() for line in shown] == printed

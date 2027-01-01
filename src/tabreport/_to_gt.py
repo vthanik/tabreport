@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Collection, Iterator, Sequence
 from dataclasses import replace
 from html import escape
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 import narwhals as nw
 
@@ -30,13 +30,22 @@ _NO_PLACE = {
 """Steps that ``great_tables`` has nothing for, and what a warning calls them."""
 
 
-def convert(
-    one: Ready, steps: Collection[str], bold: tuple[str, str] = ("<b>", "</b>")
-) -> GT:
+class Signs(NamedTuple):
+    """What ``great_tables`` gets for bold words and for a new line."""
+
+    bold: tuple[str, str] = "<b>", "</b>"
+    line: str = " <br>"
+    heading: tuple[str, str] | None = None
+    """Around a heading of several lines. The side follows the first: ``"c"``."""
+
+
+HTML = Signs()
+
+
+def convert(one: Ready, steps: Collection[str], signs: Signs = HTML) -> GT:
     """The printed values, their headings, sections, titles, notes and colours.
 
-    ``steps`` are the names of the steps that the report has. ``bold`` stands before and
-    behind the bold part of a title.
+    ``steps`` are the names of the steps that the report has.
     """
     try:
         from great_tables import GT, loc
@@ -47,7 +56,7 @@ def convert(
     assert one.data is not None
     says = _kept(one.says, steps)
     # Only a file has the spaces that line numbers up. Here they are in the way.
-    lined_up = bold[0] != "<b>" and says.numbers == "bracket"
+    lined_up = signs != HTML and says.numbers == "bracket"
     tables = resolve(one.data, says, lined_up=lined_up, fitted=False, divides=False)
     names, stub = says.shown, None
     if not says.in_column and len(names) > 1:
@@ -67,7 +76,7 @@ def convert(
     library = nw.get_native_namespace(one.data.frame)
     frame = nw.from_dict(columns, schema, backend=library).to_native()
     out = GT(frame, rowname_col=stub, groupname_col=group if grouped else None)
-    out = _headed(out, tables[0], says, names, stub, bold)
+    out = _headed(out, tables[0], says, names, stub, signs)
     for (look, indent), cells in _alike([row for _, row in rows], names).items():
         for name, at in cells.items():
             if name != stub:
@@ -141,17 +150,20 @@ def _rows(tables: Sequence[Table], says: Settings) -> Iterator[tuple[str, Row]]:
 
 def _headed(
     out: GT, table: Table, says: Settings, names: Sequence[str], stub: str | None,
-    bold: tuple[str, str],
+    signs: Signs,
 ) -> GT:  # fmt: skip
     """With titles, headings and notes."""
     from great_tables import html
 
-    def lines(text: str) -> Any:
-        return html(escape(text).replace("\n", " <br>"))  # LaTeX keeps the space only
+    def lines(text: str, side: str = "center") -> Any:
+        out = escape(text).replace("\n", signs.line)
+        if signs.heading and "\n" in text:
+            out = signs.heading[0] + side[0] + out + signs.heading[1]
+        return html(out)
 
-    titles = [_marked(line, bold) for line in table.titles]
+    titles = [_marked(line, signs) for line in table.titles]
     if titles:
-        rest = html(" <br>".join(titles[1:])) if titles[1:] else None
+        rest = html(signs.line.join(titles[1:])) if titles[1:] else None
         out = out.tab_header(html(titles[0]), rest)
     for note in table.notes:
         out = out.tab_source_note(plain(note.text))
@@ -160,11 +172,12 @@ def _headed(
     labels = table.header[-1].cells
     for name, cell in zip(names, labels, strict=True):
         if name == stub:
-            out = out.tab_stubhead(lines(plain(cell.text)))
+            out = out.tab_stubhead(lines(plain(cell.text), "left"))
             continue
-        out = out.cols_label({name: lines(plain(cell.text))})
         align = cell.look.align
-        out = out.cols_align(align if align in ("center", "right") else "left", name)
+        side = align if align in ("center", "right") else "left"
+        out = out.cols_label({name: lines(plain(cell.text), side)})
+        out = out.cols_align(side, name)
     levels = [row for row in table.header if row.kind == "spanner"]
     for level, row in enumerate(reversed(levels)):
         at = 0
@@ -177,13 +190,13 @@ def _headed(
     return out
 
 
-def _marked(line: Line, bold: tuple[str, str]) -> str:
+def _marked(line: Line, signs: Signs) -> str:
     """A title with the signs of bold text around the words that differ from others."""
     out = ""
     for piece in line.text:
-        text = escape(plain((piece,))).replace("\n", " <br>")
+        text = escape(plain((piece,))).replace("\n", signs.line)
         alone = piece.look is not None and piece.look.bold and not line.look.bold
-        out += bold[0] + text + bold[1] if alone else text
+        out += signs.bold[0] + text + signs.bold[1] if alone else text
     return out
 
 

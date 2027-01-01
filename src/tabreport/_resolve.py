@@ -288,11 +288,15 @@ def _in_line(
     looks = line_looks(says, "title", base, len(titles))
     if not says.title_in_line or len(titles) < 2:
         return titles, looks
-    (*start, last), text, *rest = titles
-    last = replace(last, text=last.text.rstrip(" .:") + ". ")
+    number, text, *rest = titles
+    if not number or not text:
+        return [number or text, *rest], looks[1:]
+    *start, last = number
+    words = last.text.rstrip(" .:")
+    last = replace(last, text=words + (" " if words.endswith(("?", "!")) else ". "))
     weight = Look(bold=looks[0].bold)
-    number = (replace(one, look=merge(weight, one.look)) for one in (*start, last))
-    return [(*number, *text), *rest], looks[1:]
+    first = (replace(one, look=merge(weight, one.look)) for one in (*start, last))
+    return [(*first, *text), *rest], looks[1:]
 
 
 def notes_below(table: Table) -> Table:

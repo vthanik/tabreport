@@ -47,7 +47,7 @@ def test_a_table_is_a_part_of_an_article(tmp_path):
     assert r"\hspace*{1em}Mean (SD) & $-$1.5 (2.0) & 0.3 (1.9)" in text
     assert r"ECOG $\geq$2, n (\%)" in text
     assert r"Change \& risk, 5\% $\alpha$\_1" in text
-    assert "Drug (N=53)" in text
+    assert r"Drug \\ (N=53)" in text
     assert "|" not in text  # three horizontal lines, none down
 
 
@@ -59,10 +59,10 @@ def test_the_paper_is_that_of_the_article(tmp_path):
 
 def test_size_and_width_are_those_of_the_article(tmp_path):
     text = written(table(), tmp_path)
-    for fixed in ("fontsize", "linewidth", "large", "tabular*"):
+    for fixed in ("fontsize", r"{\linewidth}", "large", "tabular*"):
         assert fixed not in text
     assert r"\begin{tabular}{@{}lcc@{}}" in text
-    assert r"\begin{minipage}{\wd8}" in text  # as wide as the table
+    assert r"\dimen0=\wd8 " in text  # as wide as the table
 
 
 def test_only_the_number_of_a_journal_title_is_bold(tmp_path):
@@ -113,12 +113,65 @@ def test_a_figure_is_no_latex(tmp_path):
     plt.close(figure)
 
 
+def with_sections():
+    data = DATA.assign(visit=["Week 1", "Week 1", "Week 2"], drug=["[a] x", "1", "*2"])
+    data["term"] = ["[a] first", "* second", "[1, 2)"]
+    return tr.Report(data, row_labels="term", sections="visit").theme("journal")
+
+
+def too_wide():
+    columns = {f"c{i}": ["some long text here"] for i in range(9)}
+    data = pd.DataFrame({"row": ["a"], **columns})
+    return tr.Report(data, row_labels="row").title("Table 1", "A long title " * 20)
+
+
 @pytest.mark.skipif(shutil.which("pdflatex") is None, reason="needs pdflatex")
-def test_an_article_with_the_table_compiles(tmp_path):
-    written(table(), tmp_path)
+@pytest.mark.parametrize("make", [table, with_sections, too_wide])
+def test_an_article_with_the_table_compiles(make, tmp_path):
+    written(make(), tmp_path)
     (tmp_path / "article.tex").write_text(ARTICLE, encoding="utf-8")
     done = subprocess.run(
         ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "article.tex"],
         cwd=tmp_path, capture_output=True, text=True, errors="replace",
     )  # fmt: skip
     assert done.returncode == 0, done.stdout[-1500:]
+    # LaTeX says it if the table is wider than the page, and only then.
+    assert ("Overfull" in done.stdout) == (make is too_wide)
+
+
+def test_lines_of_headings_and_titles_stay_lines(tmp_path):
+    headings = {"Study\ntreatment": {"drug": "Drug\n(N=53)", "placebo": "Placebo"}}
+    report = table().title("Table 1", "Two", "Three").row_labels(heading="Row\nlabel")
+    text = written(report.column_headings(headings), tmp_path)
+    assert r"{Two \\ Three}" in text
+    one = r"\begin{tabular}[b]{@{}c@{}}%s\end{tabular}"
+    assert one % r"Drug \\ (N=53)" in text
+    assert one % r"Study \\ treatment" in text
+    assert r"\begin{tabular}[b]{@{}l@{}}Row \\ label\end{tabular}" in text
+
+
+def test_title_and_notes_are_never_wider_than_the_article(tmp_path):
+    assert r"\ifdim\dimen0>\linewidth \dimen0=\linewidth\fi" in written(
+        table(), tmp_path
+    )
+
+
+def test_signs_that_latex_has_no_letter_for(tmp_path):
+    data = pd.DataFrame({"t": ["SpO₂ | 10⁻⁵ ∑ ⩾ ● ∈ 5′"], "v": ["β\N{FIGURE SPACE}1"]})
+    text = written(tr.Report(data, row_labels="t"), tmp_path)
+    assert (
+        r"SpO$_{2}$ \textbar{} 10$^{-}$$^{5}$ $\sum$ $\geq$ $\bullet$ $\in$ 5$'$"
+        in text
+    )
+    assert r"$\beta$\phantom{0}1" in text
+
+
+def test_a_sign_that_latex_stops_at_is_named(tmp_path):
+    data = pd.DataFrame({"t": ["日本, Élan, naïve – “x” †"], "v": ["Dąb ✓"]})
+    with pytest.warns(tr.ReportWarning, match=r"'ą', '✓', '日', '本'.*T1"):
+        written(tr.Report(data, row_labels="t"), tmp_path)
+
+
+def test_the_last_note_ends_without_a_new_line(tmp_path):
+    text = written(table().add_footnote("Last."), tmp_path)
+    assert "Last.\n\\end{minipage}" in text
