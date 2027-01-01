@@ -9,7 +9,7 @@ description: What tabreport does not do, such as calculating, sorting and Arabic
   text: as text, `9 (10.5)` comes after `10 (11.6)`.
 - It does not write into a Word file that exists already. Save the table as a Word file, and copy it from there into your
   document.
-- It has no LaTeX files of its own. For an article in LaTeX, `great_tables` writes the table:
+- A `.tex` file has no bold cells, no colours, no page headers and no page breaks: the article sets the page.
   [LaTeX](great-tables.md#latex-for-an-article).
 - Word and RTF files only name their font. A reader without it sees another one. Courier New, Arial
   and Times New Roman are on every Mac and Windows computer. [Fonts](files.md#fonts).

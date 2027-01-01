@@ -59,13 +59,10 @@ print(type(report.to_great_tables()).__name__)
 
 ## LaTeX for an article
 
-`great_tables` can write a table as LaTeX. Save the text as a file:
+A name that ends in `.tex` gives the table as LaTeX:
 
 ```python
-from pathlib import Path
-
-latex = report.to_great_tables().as_latex()
-Path("table1.tex").write_text(latex, encoding="utf-8")
+report.save("table1.tex")
 ```
 
 Put the file where the table belongs in your article:
@@ -75,5 +72,11 @@ Put the file where the table belongs in your article:
 \input{table1.tex}
 ```
 
-Or copy the text of the file into the article. The titles, headings, indents and notes are kept. Colours and bold cells are
-lost, and a warning says so. Most medical journals want a Word file: `.save("table1.docx")`.
+Or copy the text of the file into the article. The titles, headings, indents and notes are kept. Signs such as ≤ and μ are
+written so that every LaTeX program can print them. Bold text and colours of cells are lost, and a warning says so. Most
+medical journals want a Word file: `.save("table1.docx")`.
+
+The table uses the font of your article and is as wide as its words. If it runs over the margin, write `\small` in the
+line before `\input`, or make the headings shorter.
+
+A `.tex` file holds tables, not figures. Save a figure as `.pdf` and write `\includegraphics{figure1.pdf}` in the article.

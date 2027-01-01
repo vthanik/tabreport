@@ -14,6 +14,7 @@ report.save("t_14_1_1.pdf", "t_14_1_1.docx", "t_14_1_1.rtf", "t_14_1_1.xlsx")
 | `.xlsx` | An Excel sheet with the whole table | Calculating with the numbers, sending to people who work in Excel |
 | `.md` | The words of the table, without colours and fonts | GitHub, notes |
 | `.html` | One long table without pages | Web pages, e-mail |
+| `.tex` | The table for an article in LaTeX, see [LaTeX for an article](great-tables.md#latex-for-an-article) | Journals that take LaTeX |
 | `.png` | One picture of the whole table, without the paper around it | Slides, posters, chats |
 
 !!! tip "Your old files are safe"

@@ -19,7 +19,7 @@ from ._model import Table
 from ._ready import Ready
 
 File = str | os.PathLike[str] | IO[bytes]
-ENDINGS = (".docx", ".pdf", ".rtf", ".xlsx", ".html", ".md", ".png")
+ENDINGS = (".docx", ".pdf", ".rtf", ".xlsx", ".html", ".md", ".tex", ".png")
 
 
 @dataclass(frozen=True, slots=True)
@@ -191,6 +191,8 @@ def _content(job: _Job, made: dict[Any, Any], dpi: float | None) -> bytes:
         return picture([t for one in reports for t in one.picture()], dpi or 300)
     if kind == "xlsx":
         return _workbook(reports)
+    if kind == "tex":
+        return _latex(reports)
     if kind == "rtf" and any(
         part.styled or part.other_fonts for one in reports for part in one.every
     ):
@@ -202,6 +204,19 @@ def _content(job: _Job, made: dict[Any, Any], dpi: float | None) -> bytes:
     if key not in made:
         made[key] = [t for one in reports for t in one.pages()]
     return _on_pages(kind)(made[key])
+
+
+def _latex(reports: Sequence[Ready]) -> bytes:
+    from ._formats.tex import render
+    from ._to_great_tables import convert
+
+    if any(one.data is None for one in reports):
+        raise InputError(
+            "save(): a .tex file holds tables of a data frame, one below the other. "
+            "Save a figure as .pdf, and write \\includegraphics{figure.pdf} "
+            "in the article."
+        )
+    return render([convert(one, ()) for one in reports])
 
 
 def _on_pages(kind: str) -> Callable[[Sequence[Table]], bytes]:

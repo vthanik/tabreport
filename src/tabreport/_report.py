@@ -322,7 +322,7 @@ class Report(LookSteps):
         *files: str | os.PathLike[str] | IO[bytes],
         data: bool | str | os.PathLike[str] = False,
         dpi: float | None = None,
-        format: Literal["rtf", "docx", "pdf", "html", "md", "png", "xlsx"]
+        format: Literal["rtf", "docx", "pdf", "html", "md", "tex", "png", "xlsx"]
         | None = None,
     ) -> Report:
         from ._files import save

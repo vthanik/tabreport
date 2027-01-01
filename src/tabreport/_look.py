@@ -813,7 +813,7 @@ class Steps:
             valign: ``"top"`` puts the text directly below the column headings.
                 ``"middle"`` puts it in the middle of the free room, between the column
                 headings and the footnotes. It is for PDF, Word and RTF files: in Excel,
-                HTML, Markdown and PNG files, in notebooks and in a part of
+                HTML, Markdown, LaTeX and PNG files, in notebooks and in a part of
                 ``one_page()`` there is no page to fill, so there the text always stands
                 directly below. Default: ``"top"``.
             column_headings: ``False`` leaves out the column headings and the lines of
@@ -1116,7 +1116,7 @@ class LookSteps(Steps):
         *files: str | os.PathLike[str] | IO[bytes],
         data: bool | str | os.PathLike[str] = False,
         dpi: float | None = None,
-        format: Literal["rtf", "docx", "pdf", "html", "md", "png", "xlsx"]
+        format: Literal["rtf", "docx", "pdf", "html", "md", "tex", "png", "xlsx"]
         | None = None,
     ) -> Self:
         """Write the report to one or more files.
@@ -1126,9 +1126,10 @@ class LookSteps(Steps):
 
         Args:
             files: Names that end in ``.docx``, ``.pdf``, ``.rtf``, ``.xlsx``,
-                ``.html``, ``.md`` or ``.png``. ``"ae_{SEX}.docx"`` writes one file for
-                each value of the page column ``SEX``. Existing files are replaced, and
-                the folder must exist. A ``.png`` file is one picture of the whole table
+                ``.html``, ``.md``, ``.tex`` or ``.png``. ``"ae_{SEX}.docx"`` writes one
+                file for each value of the page column ``SEX``. Existing files are
+                replaced, and the folder must exist. A ``.tex`` file holds the table for
+                an article in LaTeX. A ``.png`` file is one picture of the whole table
                 and needs the package ``pypdfium2``.
             data: ``True`` also saves the printed values as a CSV file beside each
                 file, for checking the table. With pages, the row of each page has its

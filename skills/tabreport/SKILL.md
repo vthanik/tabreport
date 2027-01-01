@@ -98,6 +98,7 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demogr
 | A figure and a table on one page | `tr.one_page([figure, table])` |
 | Several outputs in one file | `tr.Report([first, second]).save("all.pdf")`, with one count of the pages |
 | One file for each value of a page column | `.save("ae_{SEX}.docx")` |
+| A table for an article in LaTeX | `.save("table1.tex")`, then `\input{table1.tex}` in the article |
 | The printed values for checking | `.save("t.docx", data=True)`, or `.frame` |
 
 ## Choose rows and columns
