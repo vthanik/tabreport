@@ -782,9 +782,19 @@ def test_every_page_has_its_own_first_section():
         (("", "One", "Two"), ["One", "Two"]),
         (("Is this Table 1?", "One"), ["Is this Table 1? One"]),
         (("Table 1:", "One"), ["Table 1. One"]),
+        (("Table 1!", "One"), ["Table 1! One"]),
+        (("Table 1…", "One"), ["Table 1… One"]),
+        ((" ", "One"), ["One"]),
+        (("Table 1", " ", "Three"), ["Table 1. Three"]),
     ],
 )
 def test_a_journal_title_with_an_empty_line_or_its_own_sign(lines, printed):
     report = tr.Report(pd.DataFrame({"a": [1]})).theme("journal").title(*lines)
     shown = str(report).split("\n─")[0].strip().split("\n")
     assert [line.strip() for line in shown] == printed
+
+
+def test_a_journal_title_that_is_only_a_number_is_bold():
+    for lines in (("Table 1",), ("Table 1", "")):
+        (title,) = table_of(small().theme("journal").title(*lines)).titles
+        assert title.look.bold

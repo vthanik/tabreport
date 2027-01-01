@@ -304,12 +304,16 @@ def _in_line(
     looks = line_looks(says, "title", base, len(titles))
     if not says.title_in_line or len(titles) < 2:
         return titles, looks
+    if not _plain(titles[0]).strip():
+        return titles[1:], looks[1:]
+    while len(titles) > 1 and not _plain(titles[1]).strip():
+        titles, looks = [titles[0], *titles[2:]], [looks[0], *looks[2:]]
+    if len(titles) < 2:
+        return titles, looks
     number, text, *rest = titles
-    if not number or not text:
-        return [number or text, *rest], looks[1:]
     *start, last = number
     words = last.text.rstrip(" .:")
-    last = replace(last, text=words + (" " if words.endswith(("?", "!")) else ". "))
+    last = replace(last, text=words + (" " if words.endswith(("?", "!", "…")) else ". "))
     weight = Look(bold=looks[0].bold)
     first = (replace(one, look=merge(weight, one.look)) for one in (*start, last))
     return [(*first, *text), *rest], looks[1:]
