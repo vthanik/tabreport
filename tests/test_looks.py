@@ -399,8 +399,11 @@ def test_a_page_header_changes_side_by_side():
     report = small().page_header(left="a", right=["b", "c"])
     report = report.page_header(left="", center="d")
     bands = table_of(report).page_header
-    got = [[(side, text[0].text) for side, text in band.slots] for band in bands]
-    assert got == [[("center", "d"), ("right", "b")], [("right", "c")]]
+    got = [
+        [(side, "".join(p.text for p in text)) for side, text in band.slots]
+        for band in bands
+    ]
+    assert got == [[("left", ""), ("center", "d"), ("right", "b")], [("right", "c")]]
 
 
 def test_what_a_page_header_knows(monkeypatch):

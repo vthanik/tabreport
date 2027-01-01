@@ -519,7 +519,8 @@ def test_the_centre_of_a_page_header_is_the_middle_of_the_page(sides) -> None:
 def test_an_unknown_heading_of_n_lists_only_headings_with_a_text() -> None:
     data = tr.data.demographics().head(5)
     report = tr.Report(data, row_labels="stat_label").column_headings(
-        {"placebo": "Placebo", "drug_50": "Drug 50"}, n={"Placebo": 86, "Drug 50": 96, "X": 1}
+        {"placebo": "Placebo", "drug_50": "Drug 50"},
+        n={"Placebo": 86, "Drug 50": 96, "X": 1},
     )
     with pytest.raises(tr.ReportError) as told:
         report._repr_html_()
