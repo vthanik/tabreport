@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Hashable, Iterator, Sequence
 from dataclasses import dataclass, field
 
+from ._bands import program
 from ._errors import warn
 from ._model import Line, Look, Piece, Text
 from ._settings import Note, Settings, Spanner
@@ -68,7 +69,7 @@ def find_marks(
         mark = known.get(note.text)
         if mark is None:
             mark = known[note.text] = _mark(len(known))
-            text = line(note.text, "The footnote")
+            text = line(note.text, "The footnote", program())
             out.notes.append(Line((*_start(mark), *text), look))
         for _, name in places:
             marks = out.at.setdefault(name, [])

@@ -56,6 +56,17 @@ report.add_footnote(
 )
 ```
 
+### Print the name of the program and the time
+
+`{program}` is the name of the Python file that makes the table, `{program_path}` its name with the folders, and `{datetime}`
+the time in UTC:
+
+```python
+report.add_footnote("Program: {program}, {datetime} UTC")
+```
+
+To print it below every table, write this step once in [your own theme](own_theme.md#a-footnote-for-every-table).
+
 ### Change the look of all footnotes
 
 The look is always for all footnotes, also if the call adds one. `bold=` and `underline=` take `True` or `False`, as

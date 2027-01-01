@@ -15,6 +15,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
+from ._bands import program
 from ._errors import InputError
 from ._formats import row_height
 from ._measure import em
@@ -161,9 +162,8 @@ def lay_out(figure: Figure, says: Settings) -> Table:
     """A finished table with the plot as its only cell."""
     known = figure.values
     titles = [line(text, "title()", known) for text in says.titles]
-    notes = [
-        line(text, "add_footnote()", known) for text in (*says.notes, *says.last_notes)
-    ]
+    below = (*says.notes, *says.last_notes, *says.theme_notes)
+    notes = [line(text, "add_footnote()", program() | dict(known)) for text in below]
     around = frame(says, titles, notes)
     if says.title_in_line:
         around = replace(around, titles=(), notes=(*around.titles, *around.notes))

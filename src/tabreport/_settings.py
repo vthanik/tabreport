@@ -139,6 +139,8 @@ class Settings:
     notes: tuple[str, ...] = ()
     last_notes: tuple[str, ...] = ()
     """Notes below those with a mark: the abbreviations."""
+    theme_notes: tuple[str, ...] = ()
+    """Notes of the theme, the last ones: ``Source: ADAE. {program}``."""
     marked: tuple[Note, ...] = ()
     styles: tuple[Style, ...] = ()
     page: Page = field(default_factory=Page)

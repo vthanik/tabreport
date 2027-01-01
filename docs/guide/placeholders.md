@@ -9,9 +9,9 @@ word, and the package prints the value. Each word works only in its own place.
 |---|---|---|---|
 | `{page}` | The number of this page | `2` | `.page_header()`, `.page_footer()` |
 | `{pages}` | The number of pages in the whole file | `5` | `.page_header()`, `.page_footer()` |
-| `{program}` | The name of the Python file that makes the table | `t_14_1_1.py` | `.page_header()`, `.page_footer()` |
-| `{program_path}` | The same, with its folders | `/study/t_14_1_1.py` | `.page_header()`, `.page_footer()` |
-| `{datetime}` | The date and time when the table is made, in UTC (world time) | `28DEC2026 17:55:14` | `.page_header()`, `.page_footer()` |
+| `{program}` | The name of the Python file that makes the table | `t_14_1_1.py` | `.page_header()`, `.page_footer()`, `.add_footnote()` |
+| `{program_path}` | The same, with its folders | `/study/t_14_1_1.py` | `.page_header()`, `.page_footer()`, `.add_footnote()` |
+| `{datetime}` | The date and time when the table is made, in UTC (world time) | `28DEC2026 17:55:14` | `.page_header()`, `.page_footer()`, `.add_footnote()` |
 | `{n}` | The number of subjects in the column | `86` | `n_text=`, and the labels of `.column_labels()` |
 | The name of a page column, for example `{sex}` | The value of this page | `F` | `.title()`, `.add_footnote()`, file names in `.save()` |
 

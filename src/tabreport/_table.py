@@ -19,6 +19,7 @@ from ._build import (
     in_order,
     journal,
     look_of,
+    theme_steps,
 )
 from ._conditions import Mask, Stats, cell_hits, nearest, picked, rows_of
 from ._errors import InputError, warn
@@ -257,8 +258,6 @@ class Draft(Around):
     repeat: list[str] | None = None
     comma: bool = False
     """Do our numbers have a decimal comma?"""
-    of_theme: bool = False
-    """Is this a step of the theme? What the table does not have is left out then."""
 
     @property
     def frame(self) -> Frame:
@@ -1169,7 +1168,7 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
     draft.row_text = _row_counts.text_of([*theme, *rest])
     draft.said_notes = [
         note
-        for one in steps
+        for one in (*steps, *theme_steps(steps))
         if one.name == "add_footnote"
         for note in one.args
         if isinstance(note, str)

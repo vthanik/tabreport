@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 
 import narwhals as nw
 
+from ._bands import program
 from ._errors import InputError, warn
 from ._formats.console import plain
 from ._model import Cell, Line, Look, Piece, Row, Table, Text
@@ -129,10 +130,11 @@ def _named(says: Settings) -> set[str]:
     """The titles and notes that name the page, so each page has another text."""
     texts = [(text, "title()") for text in says.titles]
     texts += [(text, "add_footnote()") for text in says.notes]
+    now = program()
     return {
         text
         for text, step in texts
-        if len({line(text, step, leaf.values) for leaf in says.leaves}) > 1
+        if len({line(text, step, now | dict(leaf.values)) for leaf in says.leaves}) > 1
     }
 
 

@@ -42,6 +42,9 @@ class Around:
     hidden: set[str] = field(default_factory=set)
     blank: bool = True
     """Do empty lines stand between blocks, if no step says so?"""
+    theme_notes: list[str] = field(default_factory=list)
+    of_theme: bool = False
+    """Is this a step of the theme? What the table does not have is left out then."""
 
     def change(self, **changes: Any) -> None:
         self.says = replace(self.says, **changes)
@@ -66,17 +69,18 @@ def look_of(words: Mapping[str, Any]) -> dict[str, Any]:
 
 def in_order(steps: Sequence[Step]) -> tuple[str, list[Step], list[Step]]:
     """The base of the theme, the steps of the theme, and all other steps."""
-    base = "clinical"
-    own: list[Step] = []
-    rest: list[Step] = []
-    for one in steps:
-        if one.name != "theme":
-            rest.append(one)
-            continue
-        theme = one.words["theme"]
-        is_own = isinstance(theme, Theme)
-        base, own = (theme.base, list(theme.steps)) if is_own else (theme, [])
-    return base, own, _with_new_notes(rest)
+    themes = [one.words["theme"] for one in steps if one.name == "theme"]
+    last = themes[-1] if themes else "clinical"
+    base = last.base if isinstance(last, Theme) else last
+    own, rest = theme_steps(steps), [one for one in steps if one.name != "theme"]
+    done = _with_new_notes([*own, *rest])
+    return base, done[: len(own)], done[len(own) :]
+
+
+def theme_steps(steps: Sequence[Step]) -> list[Step]:
+    """The steps of the last theme, as they were written."""
+    themes = [one.words["theme"] for one in steps if one.name == "theme"]
+    return list(themes[-1].steps) if themes and isinstance(themes[-1], Theme) else []
 
 
 def decimal_mark(steps: Sequence[Step]) -> str | None:
@@ -119,7 +123,7 @@ def _add_footnote(
         if isinstance(one, Mapping):
             draft.short.update(one)
         else:
-            draft.notes.append(one)
+            (draft.theme_notes if draft.of_theme else draft.notes).append(one)
     draft.style("footnote", words)
     draft.hide("footnote", words)
 
@@ -235,9 +239,10 @@ def finish(draft: Around) -> Settings:
     changes: dict[str, Any] = {
         "notes": tuple(draft.notes),
         "last_notes": tuple(_abbreviations(draft.short)),
+        "theme_notes": tuple(draft.theme_notes),
     }
     if "footnote" in hidden:
-        changes |= {"notes": (), "last_notes": (), "marked": ()}
+        changes |= {"notes": (), "last_notes": (), "theme_notes": (), "marked": ()}
     if "title" in hidden:
         changes["titles"] = ()
     changes |= {name: {} for name in ("page_header", "page_footer") if name in hidden}
@@ -263,7 +268,9 @@ def around(
     if base == "journal":
         journal(draft)
     # A theme is for tables and figures. What a figure does not have is left out.
-    for name, args, words in (*(one for one in own if one.name in known), *rest):
+    own = [one for one in own if one.name in known]
+    for i, (name, args, words) in enumerate((*own, *rest)):
+        draft.of_theme = i < len(own)
         if name not in known or (
             name == "borders" and {"rows", "columns"} & set(words)
         ):

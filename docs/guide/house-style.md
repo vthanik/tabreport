@@ -72,6 +72,8 @@ report.theme(ours)
 - `tr.Theme("journal")` starts from the theme for a journal.
 - A theme lies below all other steps, wherever you write it: a step of the report that says something else wins.
 - What belongs to one table, such as the words of a title or the names of rows, cannot stand in a theme.
+- A footnote in a theme stands below every table, as the last line:
+  [A footnote for every table](../reference/own_theme.md#a-footnote-for-every-table).
 - What a table does not have is left out: `tr.Theme().precision(mean=".2f")` changes the tables with a mean, and the
   others stay as they are. The same step on a single table stops if there is no mean.
 - `.theme()` after `tr.Report([...])` or `tr.one_page([...])` sets the look of all tables in it that have no theme of
@@ -79,13 +81,13 @@ report.theme(ours)
 
 ## A function of your own
 
-[`.pipe()`](../reference/pipe.md) calls a function with the report, as a step like the others. Use it for words that all
-tables share:
+[`.pipe()`](../reference/pipe.md) calls a function with the report, as a step like the others. Use it for words that
+change from one delivery to the next:
 
 ```python
 def draft(report, version):
-    return report.page_footer(left=f"Draft {version}").add_footnote(
-        "Source: the public CDISC pilot study."
+    return report.page_footer(left=f"Draft {version}").page_header(
+        right="Page {page} of {pages}"
     )
 
 

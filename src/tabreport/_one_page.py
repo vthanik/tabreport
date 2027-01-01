@@ -11,6 +11,7 @@ from operator import attrgetter
 from typing import TYPE_CHECKING, Any
 
 from . import _figure
+from ._bands import program
 from ._errors import ALONE, InputError, too_high, warn
 from ._formats import above, even, row_height, title_row
 from ._measure import SCRIPT_SIZE, em
@@ -152,6 +153,7 @@ def _tables(
         page_footer={},
         notes=(),
         last_notes=(),
+        theme_notes=(),
         continued="",
     )
     tables = part.report.tables(own, known, fitted)
@@ -169,7 +171,8 @@ def _titles(says: Settings, values: Mapping[str, str] | None = None) -> list[Tex
 
 def _filled(text: str, values: Mapping[str, str]) -> str | Text:
     """A note of a part. Without a name in it, it can be the same as another one."""
-    return line(text, "add_footnote()", values) if values and "{" in text else text
+    named = any(f"{{{name}}}" in text for name in values)
+    return line(text, "add_footnote()", program() | dict(values)) if named else text
 
 
 def _notes(
@@ -179,12 +182,14 @@ def _notes(
     texts: list[str | Text] = [*middle, *says.notes]
     texts += [text for one in every for text in one.last_notes]
     texts += says.last_notes
-    once = dict.fromkeys(texts)
+    last = dict.fromkeys(text for one in (*every, says) for text in one.theme_notes)
+    once = [text for text in dict.fromkeys(texts) if text not in last]
     short = [t for t in once if isinstance(t, str) and t.startswith(_SHORT)]
     rest = [t for t in once if t not in short]
+    now = program()
     return [
-        line(text, "add_footnote()") if isinstance(text, str) else text
-        for text in (*rest, *_joined(short))
+        line(text, "add_footnote()", now) if isinstance(text, str) else text
+        for text in (*rest, *_joined(short), *last)
     ]
 
 

@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING, Any, Literal, NamedTuple
 
+from ._bands import program
 from ._conditions import nearest
 from ._errors import InputError
 from ._look import Steps
 from ._measure import generic, named
+from ._text import line
 from ._words import BASES, in_small, step, text
 
 if TYPE_CHECKING:
@@ -71,6 +73,9 @@ class Theme(Steps):
         for what, message in _NOT_HERE:
             if what(name, args, words):
                 raise InputError(f"Theme(): {message}")
+        if name == "add_footnote":
+            for one in args:
+                line(one, "Theme(): a footnote", program())
         new = object.__new__(type(self))
         new.base = self.base
         new.steps = (*self.steps, Step(name, args, words))
@@ -122,8 +127,8 @@ _NOT_HERE: tuple[tuple[Rule, str], ...] = (
         "the lines of a title belong to one table: tr.Report(data).title(...).",
     ),
     (
-        lambda name, args, words: name == "add_footnote" and bool(args),
-        "a footnote belongs to one table: tr.Report(data).add_footnote(...).",
+        lambda name, args, words: any(isinstance(one, Mapping) for one in args),
+        "a list of abbreviations belongs to one table.",
     ),
     (
         lambda name, args, words: "labels" in words or "row_labels" in words,

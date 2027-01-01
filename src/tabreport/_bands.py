@@ -36,7 +36,7 @@ def bands(
     """One band for each line, from the top. A shorter side ends earlier."""
     if not any(said.values()):
         return ()
-    known = _known()
+    known = program()
     sides = {
         slot: [line(text, f"{where}()", known, FIELDS) for text in lines]
         for slot, lines in said.items()
@@ -49,9 +49,10 @@ def bands(
     return tuple(band for band in every if band.slots)
 
 
-def _known() -> dict[str, str]:
+def program() -> dict[str, str]:
+    """The name of the program that runs, and the time. Footnotes know them too."""
     path = getattr(sys.modules.get("__main__"), "__file__", None)
-    program = Path(path).resolve() if path else None
+    file = Path(path).resolve() if path else None
     epoch = os.environ.get("SOURCE_DATE_EPOCH")
     now = (
         dt.datetime.fromtimestamp(int(epoch), dt.UTC)
@@ -61,7 +62,7 @@ def _known() -> dict[str, str]:
     # Not %b, which follows the language of the computer.
     month = "JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC"[now.month * 3 - 3 : now.month * 3]
     return {
-        "program": program.name if program else "<interactive>",
-        "program_path": str(program) if program else "<interactive>",
+        "program": file.name if file else "<interactive>",
+        "program_path": str(file) if file else "<interactive>",
         "datetime": f"{now:%d}{month}{now:%Y %H:%M:%S}",
     }

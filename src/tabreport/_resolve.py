@@ -9,7 +9,7 @@ from math import inf
 from typing import Any
 
 from ._align import NBSP, align, decimal_comma
-from ._bands import bands
+from ._bands import bands, program
 from ._conditions import Mask
 from ._frame import Frame
 from ._header import (
@@ -194,7 +194,7 @@ def resolve(
         if column.room and any(own):  # A mark stands behind the numbers.
             widest = max(in_digits(mark, page.font) for mark in own)
             column.room = round(column.room + SCRIPT_SIZE * widest, 1)
-    lines = says.lines
+    lines, now = says.lines, program()
     sizes = _sizes(columns, page, marks)
     plain = [column.texts for column in columns]
     by_bracket = [i for i, one in enumerate(columns) if one.brackets and one.lined]
@@ -242,9 +242,11 @@ def resolve(
                 look = part_look(says, "section", Look(bold=True, align="left"))
                 cell = Cell(part.label, look, len(some))
                 header = (Row((cell,), "section"), *header)
-            notes = [line(t, "add_footnote()", part.values) for t in says.notes]
+            around = now | dict(part.values)
+            notes = [line(t, "add_footnote()", around) for t in says.notes]
             notes += [one.text for one in marks.notes]
-            notes += [line(t, "add_footnote()", part.values) for t in says.last_notes]
+            last = (*says.last_notes, *says.theme_notes)
+            notes += [line(t, "add_footnote()", around) for t in last]
             looks = line_looks(says, "footnote", note, len(notes))
             base = frame(says, [line(t, "title()", part.values) for t in says.titles])
             if bare and "footnote" not in lines:  # No line parts the notes either.

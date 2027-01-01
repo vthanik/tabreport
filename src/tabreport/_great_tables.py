@@ -12,7 +12,7 @@ from typing import Any
 
 import narwhals as nw
 
-from ._bands import bands
+from ._bands import bands, program
 from ._css import Line as Rule
 from ._css import Style, length
 from ._errors import InputError, warn
@@ -385,7 +385,7 @@ class _Sheet:
     def tables(
         self, parts: Sequence[Sequence[int]], room: float, screen: bool = False
     ) -> tuple[Table, ...]:
-        says = self.says
+        says, now = self.says, program()
         look = Look(bold=True, align="center")
         titles = tuple(Line(line(t, "title()"), look) for t in says.titles)
         base = Table(
@@ -409,8 +409,10 @@ class _Sheet:
             foot = [row for tag, row in made if tag == "tfoot"]
             own = Look(align="left", pad_top=2.0, pad_left=0.0, pad_right=0.0)
             foot += [
-                Row((Cell(line(note, "add_footnote()"), own, len(part)),), height=0.0)
-                for note in (*says.notes, *says.last_notes)
+                Row(
+                    (Cell(line(text, "add_footnote()", now), own, len(part)),), height=0
+                )
+                for text in (*says.notes, *says.last_notes, *says.theme_notes)
             ]
             body = body or [Row((Cell((), PLAIN, len(part)),), height=0.0)]
             if foot:

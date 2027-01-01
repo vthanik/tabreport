@@ -27,6 +27,19 @@ report = tr.Report(demo, row_labels="stat_label").column_labels({"placebo": "Pla
 report.theme(ours)
 ```
 
+### A footnote for every table
+
+The footnote of a theme stands in every table with this theme, below the footnotes of the table itself. `{program}` is the
+name of the Python file and `{datetime}` the time when the table is made:
+
+```python
+company = tr.Theme().add_footnote("Program: {program}, {datetime} UTC")
+
+report.add_footnote("Source: the public CDISC pilot study.").theme(company)
+```
+
+`.texts()` takes it away from one table: `.texts({"Program: {program}, {datetime} UTC": ""})`.
+
 ### A theme without empty lines
 
 The body of the table then has no empty line, in every table with this theme:

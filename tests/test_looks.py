@@ -721,7 +721,6 @@ def test_a_theme_of_your_own():
     ("make", "message"),
     [
         (lambda t: t.title("Table 1"), "belong to one table"),
-        (lambda t: t.add_footnote("One."), "belongs to one table"),
         (lambda t: t.column_labels({"a": "A"}), "belong to one table"),
         (lambda t: t.column_labels(n={"A": 1}), "belongs to one table"),
         (lambda t: t.column_labels(row_labels="Sex"), "belong to one table"),
