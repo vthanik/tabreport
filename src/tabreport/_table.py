@@ -1008,6 +1008,8 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
     run({"row_labels": _row_label, "texts": _texts_of_headings})
     for name in source.frame.names:
         draft.texts[name] = as_texts(source.frame.columns[name], name)
+    for i in source.empty_rows:  # Only no_data() says what they print.
+        draft.texts[draft.host][i] = ""
     if base == "journal":
         _p_values(draft)
     run({"precision": _precision})

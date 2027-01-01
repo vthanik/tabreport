@@ -131,6 +131,10 @@ def test_texts_no_longer_has_these_words():
     full = tr.Report(pd.DataFrame({"a": ["x"]})).texts({"No data": ""})
     with pytest.raises(tr.ReportError, match=r'Write \.no_data\("No subject had'):
         repr(full)
+    told = Told(pd.DataFrame({"a": ["No data"], "n": [""]}), row_labels="a")
+    told.said["empty_rows"] = [0]
+    with pytest.raises(tr.ReportError, match=r'Write \.no_data\("None\."\)'):
+        repr(tr.Report(told).texts({"No data": "None."}))
     own = tr.Report(pd.DataFrame({"a": ["No data"]})).texts({"No data": "Empty"})
     assert table_of(own).body[0].cells[0].plain == "Empty"
 
