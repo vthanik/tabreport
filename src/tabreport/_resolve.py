@@ -8,7 +8,7 @@ from dataclasses import dataclass, field, replace
 from math import inf
 from typing import Any
 
-from ._align import NBSP, align
+from ._align import NBSP, align, decimal_comma
 from ._bands import bands
 from ._conditions import Mask
 from ._frame import Frame
@@ -63,7 +63,7 @@ from ._model import (
 )
 from ._nesting import blanks, continued, parents, words
 from ._settings import Settings, Spanner
-from ._text import Markdown, line, merge, pieces
+from ._text import Markdown, line, merge, pieces, swapped
 
 HEADING = Look(bold=True, align="left")
 """The heading of a section."""
@@ -84,7 +84,7 @@ class _Column:
     hangs: bool
     """Centered by ``"auto"``: the stars of a p-value hang behind the value."""
     padded: list[bool]
-    """In a decimal column: the rows without another side of their own."""
+    """The rows whose numbers line up: those without another side of their own."""
     number: bool
     """Holds numbers or counts, so its text wraps last."""
     width: float | str | None
@@ -174,7 +174,8 @@ def resolve(
                 column.texts[here] = _aligned(column, here, found.run[here], says)
             column.room = _room(column, page.font)
         elif column.brackets and lined_up:
-            column.texts = _at_bracket(column, page)
+            column.lined = True
+            column.padded = [look.align == "center" for look in column.looks]
         elif column.hangs and lined_up:
             column.texts = _hung(column, page)
     note = Look(align="left")
@@ -194,6 +195,13 @@ def resolve(
             column.room = round(column.room + SCRIPT_SIZE * widest, 1)
     lines = says.lines
     sizes = _sizes(columns, page, marks)
+    plain = [column.texts for column in columns]
+    by_bracket = [i for i, one in enumerate(columns) if one.brackets and one.lined]
+    if by_bracket:  # Their words have no room, so only the widths of whole lines grow.
+        for i in by_bracket:
+            columns[i].texts = _at_bracket(columns[i], says)
+        most = _sizes(columns, page, marks)
+        sizes = replace(most, bare=sizes.bare, least=sizes.least)
     limit = _limit(says)
     divides = divides and fitted and not grows
     panels = _panels(says, shown, sizes.firm, limit if divides else None)
@@ -207,6 +215,14 @@ def resolve(
         if fitted
         else [(MIN_WIDTH,) * len(picked) for picked in panels]
     )
+    for i in by_bracket if fitted else ():
+        room = min(
+            own[picked.index(i)]
+            for picked, own in zip(panels, widths, strict=True)
+            if i in picked
+        )
+        columns[i].texts = plain[i]
+        columns[i].texts = _at_bracket(columns[i], says, room, marks)
     out = []
     for number, picked in enumerate(panels):
         some = [columns[i] for i in picked]
@@ -716,34 +732,57 @@ def _as_digits(room: re.Match[str]) -> str:
 
 _BRACKET = re.compile(r"\s+[(\[]")
 _FIRST = re.compile(r"[^\s.]*")
+_SIGNED = re.compile(r"\d\W*$")
+"""A number, perhaps with stars or a percent sign behind it."""
 
 
-def _at_bracket(column: _Column, page: Page) -> list[str]:
+def _at_bracket(
+    column: _Column, says: Settings, room: float = inf, marks: Marks | None = None
+) -> list[str]:
     """Room around the numbers, so that their brackets stand below each other.
 
     If no value has a bracket, the decimal points do. Then all numbers are equally wide
     and stand in the middle as one block. A text such as "Not reached" gets no room.
+
+    ``room`` is the width of the column in inches. A value that is wider breaks, so it
+    gets no room and the others none because of it.
     """
-    any_bracket = any(map(_BRACKET.search, column.texts))
+    page = says.page
+    plain = [
+        _plain(pieces(text, "")) if isinstance(text, Markdown) else text
+        for text in column.texts
+    ]
+    fonts = [_font(look, page) for look in column.looks]
+    free = []
+    for i, (look, (_, size, _, _)) in enumerate(zip(column.looks, fonts, strict=True)):
+        mark = marks.text("body", column.name, i) if marks else ""
+        most = (room * 72 - _pads(look, page)) * 1000 / size
+        free.append(most - 2 * SCRIPT_SIZE * em(mark, page.font) + 1)
+    any_bracket = any(map(_BRACKET.search, plain))
+    comma = column.name in says.commas or decimal_comma(plain)
     parts: list[tuple[float, float] | None] = []
-    for text, look in zip(column.texts, column.looks, strict=True):
+    for i, text in enumerate(plain):
         found = _BRACKET.search(text)
         head = text[: found.start()] if found else text.split(" ")[0].rstrip(",*")
-        if not any_bracket and (first := _FIRST.match(head)):
-            head = first[0]
+        first = _FIRST.match(swapped(head) if comma else head)
+        if not any_bracket and first:
+            head = head[: first.end()]
         short = len(head) <= 3 and (found or head == text)  # "NE", "-"
-        fits = head and (head[-1].isdigit() or short) and "\n" not in head
-        font = look.font or page.font, bool(look.bold), bool(look.italic)
-        before = em(head, *font)
-        ours = fits and look.align == "center"
-        parts.append((before, em(text, *font) - before) if ours else None)
-    most = [max((p[side] for p in parts if p), default=0) for side in (0, 1)]
+        number = _SIGNED.search(head) if any_bracket else head[-1:].isdigit()
+        fits = head and (number or short) and "\n" not in head
+        font, _, *bold = fonts[i]
+        before, whole = em(head, font, *bold), em(text, font, *bold)
+        ours = fits and column.padded[i] and whole <= free[i]
+        parts.append((before, whole - before) if ours else None)
+    widest = [max((p[side] for p in parts if p), default=0) for side in (0, 1)]
     out = []
-    for text, part in zip(column.texts, parts, strict=True):
+    for i, (text, part) in enumerate(zip(column.texts, parts, strict=True)):
         if part:
             left, right = (
-                _room_of(m - own, page) for m, own in zip(most, part, strict=True)
+                _room_of(m - own, page) for m, own in zip(widest, part, strict=True)
             )
+            if sum(part) + em(left + right, page.font) > free[i]:
+                return column.texts
             text = type(text)(left + text + right)
         out.append(text)
     return out
@@ -798,7 +837,9 @@ class _Sizes:
     """The widths of all columns, in inches."""
 
     natural: list[float]
-    """Every text on one line."""
+    """Every text on one line, with the room that puts brackets below each other."""
+    bare: list[float]
+    """The same without that room."""
     least: list[float]
     """Every word on one line, but a word wider than the page."""
     better: list[float]
@@ -812,7 +853,7 @@ class _Sizes:
 
 
 def _sizes(columns: Sequence[_Column], page: Page, marks: Marks) -> _Sizes:
-    out = _Sizes([], [], [], [], [], [])
+    out = _Sizes([], [], [], [], [], [], [])
     most = page.available * 72
     for column in columns:
         by_font: dict[tuple[str, float, bool, bool, float], set[str]] = {}
@@ -855,6 +896,7 @@ def _sizes(columns: Sequence[_Column], page: Page, marks: Marks) -> _Sizes:
         if isinstance(width, str):
             width = float(width[:-1]) / 100 * page.available
         out.natural.append(max(wide, lines) if width is None else width)
+        out.bare.append(out.natural[-1])
         whole = column.decimal or not column.wrap
         out.least.append(wide if whole else inches(widest_word, most=most))
         whole = whole or column.number
@@ -890,6 +932,7 @@ def _widths(
         for firmer in (
             [m if f else better[i] for i, m, _, f in parts],
             [m if f or columns[i].number else w for i, m, w, f in parts],
+            [sizes.bare[i] if f or columns[i].number else w for i, _, w, f in parts],
             [firm[i] for i in picked],
         ):
             if sum(firmer) <= limit + 1e-6:

@@ -311,6 +311,98 @@ def test_a_journal_lines_up_the_points_where_no_value_has_a_bracket():
     assert [text.index(text.strip(SPACES)) for text in texts] == [2, 0, 1]
 
 
+def own_width(values, width=None, **words):
+    """The values of a journal column, as `column_a` finds them."""
+    data = pd.DataFrame({"label": [str(i) for i in range(len(values))], "a": values})
+    report = tr.Report(data, row_labels="label").theme("journal")
+    return column_a(report.cells(columns="a", width=width, **words))[0]
+
+
+def test_a_value_wider_than_its_journal_column_takes_no_room_from_the_others():
+    wide = "65.0 [56.5, 70.0]"
+    texts = own_width(["5 (2.1)", "13 (4.0)", "123 (45.0)", wide, "NE"], width=0.7)
+    assert texts[2:4] == ["123 (45.0)", wide]  # they break, each in its own way
+    assert abs(begins(texts[0], "(") - begins(texts[1], "(")) <= 0.5
+    usable = 0.7 * 72 - 2 * tr_page().pad_side
+    for text in (*texts[:2], texts[4]):
+        assert em(text, "Times New Roman") / 100 <= usable
+    texts = own_width(["5 (2.1)", "123 (45.0) " + "and a long explanation " * 9])
+    assert texts[0] == "5 (2.1)"
+
+
+def tr_page():
+    return table_of(tr.Report(MIXED).theme("journal")).page
+
+
+def test_values_that_fit_only_without_room_get_none():
+    # Each is narrow enough, but not the widest head beside the widest bracket.
+    values = ["12345 (1)", "5 (12.34)"]
+    assert own_width(values, width=0.75) == values
+    assert own_width(values, width=1.5) != values
+
+
+def test_on_a_full_journal_page_a_value_with_room_stays_on_one_line():
+    row = {f"c{i}": ["5 (2.1)", "1234 (45.0)", "1 (12)"] for i in range(11)}
+    report = tr.Report(pd.DataFrame({"label": [*"xyz"], **row}), row_labels="label")
+    table = pages(tr.one_page([report]).theme("journal"))[0].every[-1]
+    usable = (min(table.widths[1:]) * 72 - 2 * table.page.pad_side) * 100
+    texts = [row.cells[1].plain for row in table.body[:3]]
+    assert em(texts[1], "Times New Roman") > usable  # the page is too narrow for it
+    for text in (texts[0], texts[2]):
+        assert em(text, "Times New Roman") <= usable + 1
+    assert texts[2] != "1 (12)"
+
+
+def test_signs_behind_a_number_stay_before_its_bracket():
+    values = ["6 (50.0)", "0.5* (0.1)", "1.25*** (0.3)", "45% (40 to 50)", "2† (1)"]
+    texts, _ = in_a_journal([*values, "12"])
+    at = [begins(text, " (") for text in texts[:5]]
+    assert max(at) - min(at) <= 0.5
+    wide = [in_digits(text, "Times New Roman") for text in texts]
+    assert max(wide) - min(wide) <= 1
+
+
+def test_a_journal_lines_up_decimal_commas():
+    data = pd.DataFrame({"label": [*"xyz"], "a": [0.049, 12.25, 1234.5]})
+    report = tr.Report(data, row_labels="label").theme("journal")
+    points, _ = column_a(report)
+    commas, _ = column_a(report.texts(decimal_mark=","))
+    assert commas == [text.replace(".", ",") for text in points]
+    texts, _ = in_a_journal(["0,58", "0,002", "12,5"])
+    at = [begins(text, ",") for text in texts]
+    assert max(at) - min(at) <= 0.5
+
+
+@pytest.mark.parametrize("name", ["Courier New", "Times New Roman"])
+def test_a_mark_in_a_journal_moves_no_bracket(made, name):
+    data = pd.DataFrame({"label": [*"abc"], "x": ["5 (2.1)", "123 (45.0)", "12 (3.0)"]})
+    report = tr.Report(data, row_labels="label").theme(tr.Theme("journal").font(name))
+    for row in ("b", "a"):
+        report = report.add_footnote(f"About {row}.", rows=row, columns="x")
+        with pdfplumber.open(io.BytesIO(made(report, "pdf"))) as file:
+            words = file.pages[0].extract_words()
+        at = [word["x0"] for word in words if word["text"].startswith("(")]
+        assert at == pytest.approx([at[0]] * 3, abs=0.7)
+        assert [w["text"] for w in words if "(2.1)" in w["text"]] == [
+            "(2.1)" if row == "b" else "(2.1)a"
+        ]
+
+
+def test_only_centered_cells_of_a_journal_get_room():
+    texts = ["5 (2.1)", "123 (45.0)", "12 (3.0)"]
+    data = pd.DataFrame({"label": [*"abc"], "a": texts})
+    report = tr.Report(data, row_labels="label").theme("journal")
+    first, _, last = column_a(report.cells(rows="a", columns="a", align="left"))[0]
+    assert first == "5 (2.1)" and last != "12 (3.0)"
+
+
+def test_in_a_typewriter_font_the_room_of_a_journal_is_of_usual_spaces():
+    theme = tr.Theme("journal").font("Courier New")
+    data = pd.DataFrame({"label": [*"ab"], "a": ["5 (2.1)", "123 (45.0)"]})
+    texts, _ = column_a(tr.Report(data, row_labels="label").theme(theme))
+    assert texts == [f"{NBSP * 2}5 (2.1){NBSP}", "123 (45.0)"]
+
+
 def test_a_column_of_plain_numbers_keeps_its_decimal_points_in_line():
     numbers = pd.DataFrame({"label": ["x", "y"], "a": [1.25, 10.5]})
     texts, _ = column_a(tr.Report(numbers).theme(font("Arial")))

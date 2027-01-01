@@ -83,7 +83,7 @@ def align(
         return _align_lines(values, sections, measure, mark, kinds)
     texts = [re.sub(rf"[ {NBSP}]+", " ", v) for v in values]
     texts = [re.sub(r"([(\[]) ", r"\1", t).strip() for t in texts]
-    comma = mark == "," if mark else _decimal_comma(texts)
+    comma = mark == "," if mark else decimal_comma(texts)
     if comma:
         texts = [*map(swapped, texts)]
     splits = [_split(t) for t in texts]
@@ -126,7 +126,9 @@ def _align_lines(
     return ["\n".join(next(done) for _ in own) for own in lines]
 
 
-def _decimal_comma(texts: Sequence[str]) -> bool:
+def decimal_comma(texts: Sequence[str]) -> bool:
+    """Is the comma the decimal mark of these texts?"""
+
     def decimal(mark: str) -> bool:
         pattern = re.compile(rf"[0-9]{mark}(?![0-9]{{3}}(?![0-9]))[0-9]")
         return any(pattern.search(t) for t in texts)
