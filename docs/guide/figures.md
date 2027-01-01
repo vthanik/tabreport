@@ -110,6 +110,8 @@ What happens to the parts:
   title of the page.
 - `.page()`, `.page_header()` and `.theme()` after `tr.one_page()` are for the whole page. A step for the look of a
   table, such as `.borders()`, is for all its tables, and a table that says something else wins.
+- A theme of the report changes the titles, the notes and the tables. The letters inside a picture stay as they are. Give
+  a figure of tabsummary its theme with `plot.theme("journal")`.
 
 !!! note "When the parts do not fit"
 
