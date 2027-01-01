@@ -55,18 +55,23 @@ def lines_as_in_r(monkeypatch):
 
 
 @pytest.fixture
-def layout_as_in_r(monkeypatch):
-    """R lines the brackets up in each group alone, so they move between groups.
-
-    It breaks a label into its words where the numbers below it are narrow, and the
-    mark before a note is not raised. Only ``keep_together=`` keeps rows on one page.
-    """
+def blocks_as_in_r(monkeypatch):
+    """In R only ``keep_together=`` keeps rows on one page."""
     blocks = _table._blocks
     monkeypatch.setattr(
         _table,
         "_blocks",
         lambda draft, leaves: blocks(draft, leaves) if draft.together else None,
     )
+
+
+@pytest.fixture
+def layout_as_in_r(monkeypatch, blocks_as_in_r):
+    """R lines the brackets up in each group alone, so they move between groups.
+
+    It breaks a label into its words where the numbers below it are narrow, and the
+    mark before a note is not raised.
+    """
     monkeypatch.setattr(_marks, "_start", lambda mark: (Piece(mark), Piece(" ")))
     monkeypatch.setattr(_align, "_share", lambda shapes, kinds: None)
     monkeypatch.setattr(_align, "_loosen", lambda splits, kinds, shapes: None)

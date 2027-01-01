@@ -28,7 +28,7 @@ SAME_IN_RTF = [
 
 
 @pytest.mark.parametrize("name", TABLES)
-def test_rtf_is_the_same_as_r(name, made, lines_as_in_r, size_as_in_r):
+def test_rtf_is_the_same_as_r(name, made, lines_as_in_r, size_as_in_r, blocks_as_in_r):
     ours = made(TABLES[name](), "rtf").decode("ascii")
     theirs = (HERE / f"{name}.rtf").read_text()
     for r, python in SAME_IN_RTF:
@@ -43,7 +43,7 @@ def test_rtf_is_the_same_as_r(name, made, lines_as_in_r, size_as_in_r):
 
 
 @pytest.mark.parametrize("name", TABLES)
-def test_word_is_the_same_as_r(name, made, lines_as_in_r, size_as_in_r):
+def test_word_is_the_same_as_r(name, made, lines_as_in_r, size_as_in_r, blocks_as_in_r):
     ours = docx_parts(made(TABLES[name](), "docx"))
     folder = HERE / f"{name}_docx"
     theirs = {

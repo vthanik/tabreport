@@ -892,9 +892,10 @@ class Steps:
     ) -> Self:
         """Say where a long or wide table goes on on the next page.
 
-        Without this step a page ends where it is full, and never below a heading. A
-        table that is too wide goes on on the next page, and its row labels are
-        printed again.
+        Without this step a page ends where it is full, and never below a heading. Of
+        a section or indented rows, at least two rows stand on a page, if they are four
+        or more. A table that is too wide goes on on the next page, and its row labels
+        are printed again.
 
         Args:
             keep_together: ``True`` never divides a section, or a block of indented

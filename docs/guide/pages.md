@@ -51,7 +51,8 @@ It goes on over several pages by itself, as in the pictures above:
   table.
 - If a page ends inside a section or a block of indented rows, the next page starts with its heading and
   `(continued)`. If a page starts with a new block, nothing is repeated.
-- A heading never stands alone at the bottom of a page.
+- A heading never stands alone at the bottom of a page. A section, or a block of indented rows, with four rows or more
+  never leaves only one of its rows on a page.
 
 To print another word instead of `(continued)`, or none:
 

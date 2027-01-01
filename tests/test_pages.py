@@ -2,6 +2,7 @@
 
 import io
 import re
+from itertools import pairwise
 
 import docx
 import pandas as pd
@@ -87,6 +88,38 @@ def test_word_draws_the_bottom_line_where_it_ends_a_page():
         raw = made(report.borders(visible=False), kind)
         text = docx_parts(raw)["word/document.xml"] if kind == "docx" else raw.decode()
         assert sign not in text
+
+
+def rows_together(report):
+    """The rows of the data that stay on the page of the next row."""
+    return [row.keep for row in table_of(report).body if row.kind == "body"]
+
+
+def test_no_row_of_a_longer_block_stands_alone_on_a_page():
+    for before in range(40, 52):
+        data = groups(before, 12, 5)
+        found = rows_by_page(made(tr.Report(data, sections="g")))
+        assert [row for page in found for row in page] == list(data["x"])
+        name = dict(zip(data["x"], data["g"], strict=True))
+        for end, start in pairwise(found):
+            if name[end[-1]] == name[start[0]]:
+                assert (
+                    name[end[-2]] == name[end[-1]] and name[start[1]] == name[start[0]]
+                )
+
+
+def test_the_ends_of_a_block_of_four_rows_or_more_stay_together():
+    data = groups(3, 4, 5)
+    sections = tr.Report(data, sections="g")
+    of_five = [True, False, False, True, False]
+    assert rows_together(sections) == [False] * 3 + [True, False, True, False] + of_five
+    # Four rows below a row label. It never stands alone itself.
+    below = pd.DataFrame(
+        {"x": ["a", *"bcde", "f"], "n": range(6), "deep": [0, *[1] * 4, 0]}
+    )
+    nested = tr.Report(below, row_labels="x", indent="deep")
+    assert rows_together(nested) == [True, True, False, True, False, False]
+    assert rows_together(tr.Report(data)) == [False] * 12
 
 
 def test_the_last_row_of_a_block_longer_than_a_page_is_not_alone():

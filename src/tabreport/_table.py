@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from itertools import pairwise, product
+from itertools import accumulate, pairwise, product
 from typing import Any
 
 from . import _counts
@@ -1361,14 +1361,37 @@ def _starts(
     return out
 
 
+def _can_part(
+    depths: Sequence[int], sections: Sequence[int], named: bool
+) -> list[bool]:
+    """Can a page end above this row, if no step says what stays together?"""
+    size = len(depths)
+    out = [True] * size
+    begins = [i for i in range(size) if i == 0 or sections[i] != sections[i - 1]]
+    whole = [*pairwise([*begins, size])]
+    runs = whole if named else []  # Without sections the whole page is no block.
+    for start, stop in whole[:]:
+        for i in range(start + 1, stop):
+            if depths[i] > depths[i - 1]:
+                out[i] = False
+                ends = (k for k in range(i, stop) if depths[k] <= depths[i - 1])
+                runs.append((i, next(ends, stop)))
+    for start, stop in runs:
+        if stop - start >= 4:
+            out[start + 1] = out[stop - 1] = False
+    return out
+
+
 def _blocks(draft: Draft, leaves: Sequence[Leaf]) -> tuple[int, ...] | None:
     """The block of each row that a page break should not divide.
 
     A row that others are indented under never stands alone at the end of a page, so
-    without ``keep_together=`` it makes a block with the first of them.
+    without ``keep_together=`` it makes a block with the first of them. So do the first
+    two rows of a section or of indented rows, and the last two, if they are four or
+    more.
     """
     depths = _depths(draft)
-    if not draft.together and not any(depths):
+    if not draft.together and not any(depths) and not draft.source.sections:
         return None
     out = [0] * draft.frame.height
     for leaf in leaves:
@@ -1377,10 +1400,10 @@ def _blocks(draft: Draft, leaves: Sequence[Leaf]) -> tuple[int, ...] | None:
         elif draft.together:
             numbers = _changes(draft, _outer(draft, draft.together), leaf.rows)
         else:
-            numbers = [0] * len(leaf.rows)
-            for k in range(1, len(numbers)):
-                deeper = depths[leaf.rows[k]] > depths[leaf.rows[k - 1]]
-                numbers[k] = numbers[k - 1] + (not deeper)
+            sections = _changes(draft, draft.source.sections, leaf.rows)
+            own = [depths[i] for i in leaf.rows]
+            apart = _can_part(own, sections, bool(draft.source.sections))
+            numbers = [*accumulate(apart)]
         for i, number in zip(leaf.rows, numbers, strict=True):
             out[i] = number
     return tuple(out)
