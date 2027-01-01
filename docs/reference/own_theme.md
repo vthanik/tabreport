@@ -30,7 +30,8 @@ report.theme(ours)
 ### A footnote for every table
 
 The footnote of a theme stands in every table with this theme, below the footnotes of the table itself. `{program}` is the
-name of the Python file and `{datetime}` the time when the table is made:
+name of the Python file and `{datetime}` the time of `.save()`, the same in all files. If the table has the same footnote
+itself, it prints once:
 
 ```python
 company = tr.Theme().add_footnote("Program: {program}, {datetime} UTC")

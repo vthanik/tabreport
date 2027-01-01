@@ -166,6 +166,24 @@ def test_the_footnote_of_a_theme_stands_once_on_a_page_with_parts(one_time, plot
     assert notes(page) == want
 
 
+def test_the_same_footnote_in_table_and_theme_stands_once(plot, made, one_time):
+    ours = tr.Theme().add_footnote(SOURCE)
+    other = "Of the table."
+    for given in (means(), tr.Report(plot)):
+        report = given.add_footnote(SOURCE, other).theme(ours)
+        assert notes(report) == [other, PRINTED]
+    table = tr.Report(GT(COUNTS)).add_footnote(SOURCE).theme(ours)
+    assert made(table, "md").decode().count(PRINTED) == 1
+    page = tr.one_page([means(), counts()]).add_footnote(SOURCE, other).theme(ours)
+    assert notes(page) == [other, PRINTED]
+
+
+def test_a_footnote_of_one_part_and_of_the_theme_of_another_stands_once(one_time):
+    ours = tr.Theme().add_footnote(SOURCE)
+    page = tr.one_page([means().add_footnote(SOURCE, "One."), counts().theme(ours)])
+    assert notes(page) == ["One.", PRINTED]
+
+
 @pytest.mark.parametrize(
     ("make", "message"),
     [
@@ -313,6 +331,7 @@ def test_a_theme_leaves_out_zeros_that_nobody_counted():
         ({"when": ">=20", "bold": True}, r'when=\{"percent": ">=20"\}'),
         ({"when": "missing", "rows": "Age", "text": "-"}, "belong to one table"),
         ({"columns": "drug", "text": "-"}, "belong to one table"),
+        ({"width": {"drug": "20%"}}, "belong to one table"),
     ],
 )
 def test_cells_of_a_theme_name_no_row_column_or_bare_number(words, message):

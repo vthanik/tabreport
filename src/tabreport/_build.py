@@ -239,7 +239,8 @@ def finish(draft: Around) -> Settings:
     """The notes in their order, without the parts that are hidden."""
     hidden = draft.hidden
     changes: dict[str, Any] = {
-        "notes": tuple(draft.notes),
+        # A note that the theme has too stands once, where that of the theme stands.
+        "notes": tuple(one for one in draft.notes if one not in draft.theme_notes),
         "short": draft.short,
         "listed": draft.listed,
         "theme_notes": tuple(draft.theme_notes),
