@@ -16,6 +16,7 @@ from ._read import Given, OnePage, Several, read, rows_of_page
 from ._ready import Ready
 from ._settings import Settings
 from ._table import Source, settings
+from ._text import line
 from ._theme import Step
 from ._words import only_known, wrong_step
 
@@ -163,7 +164,8 @@ class Report(LookSteps):
             )
             return [Ready(says, styled=given)]
         if isinstance(given, _figure.Figure):
-            return [Ready(around(steps, Settings(), EVERY, "a figure"), figure=given)]
+            says = around(steps, Settings(), EVERY, "a figure")
+            return [Ready(says, figure=_figure.titled(given, says.titles))]
         if isinstance(given, Several):
             return [r for one in given.reports for r in one._below(steps)._ready()]
         for one in steps:
@@ -331,7 +333,10 @@ def _as_text(one: Ready) -> str:
 
     says = one.says
     if one.figure is not None:
-        return "\n".join(["<Report: 1 figure>", *(f"  {t}" for t in says.titles)])
+        known = one.figure.values
+        titles = [line(text, "title()", known) for text in says.titles]
+        said = ("".join(piece.text for piece in title) for title in titles)
+        return "\n".join(["<Report: 1 figure>", *(f"  {text}" for text in said)])
     wide = one.all_wide()  # Every letter is equally wide.
     text = render(wide.whole(fitted=False, drawn=False), some=not one.parts)
     unused = ", ".join(one.unused)
