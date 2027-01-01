@@ -35,14 +35,20 @@ _NAMED = {
 }  # fmt: skip
 _NAMED |= {a: f"^{{{b}}}" for a, b in zip("⁰⁴⁵⁶⁷⁸⁹⁺⁻ⁿ", "0456789+-n", strict=True)}
 _NAMED |= {a: f"_{{{b}}}" for a, b in zip("₀₁₂₃₄₅₆₇₈₉₊₋", "0123456789+-", strict=True)}
-SIGNS = ("\ue000", "\ue001"), "\ue002", ("\ue003", "\ue004"), ("\ue005", "\ue001")
+SIGNS = (
+    ("\ue000", "\ue001"),
+    "\ue002",
+    ("\ue003", "\ue004"),
+    ("\ue005", "\ue001"),
+    ("\ue006", "\ue001"),
+)
 """Nobody types them: around bold words, a new line, around a heading of several lines,
-and around raised words. Here they become commands."""
+around raised words, and around words in italics. Here they become commands."""
 _SIGNS = {ord(sign): f"${name}$" for sign, name in _NAMED.items()} | {
     0x2002: r"\enspace{}", 0x2003: r"\quad{}", 0x2007: r"\phantom{0}",
     0x2009: r"\,", 0x202F: r"\,", 0xA0: "~", ord("|"): r"\textbar{}",
     0xE000: r"\textbf{", 0xE001: "}", 0xE002: r" \\ ", 0xE004: r"\end{tabular}",
-    0xE005: r"\textsuperscript{",
+    0xE005: r"\textsuperscript{", 0xE006: r"\textit{",
 }  # fmt: skip
 _KNOWN = re.compile(
     r"[\x00-\x7E¡-ªÀ-ÏÑ-Ýß-ïñ-ýÿ-ăĆ-ďĒ-ėĚ-ĥĨ-ĭİ-ķĹ-ľŁ-ňŌ-ťŨ-űŴ-ž¬-º¼-¿ƒȘ-ț"
@@ -80,7 +86,7 @@ def _one(table: GT) -> str:
         warnings.simplefilter("always")
         text = table.as_latex()
     if any("Styles" in str(one.message) for one in lost):
-        warn("A .tex file has no bold text and no colours in its cells.")
+        warn("A .tex file has no colours and no underlined or slanted cells.")
     for old, new in _CHANGES:
         text = re.sub(old, new, text)
     text = _TABLE.sub(_measured, text).translate(_SIGNS)
@@ -91,7 +97,7 @@ def _one(table: GT) -> str:
             r"way. Letters such as 'ą' need \usepackage[T1]{fontenc} in the article."
         )
     # LaTeX drops a space at the end of a cell, and reads "[" after a line as a length.
-    text = re.sub(r"~(?= (?:&|\\\\))", r"\\phantom{.}", text)
+    text = re.sub(r"~(?=\}* (?:&|\\\\))", r"\\phantom{.}", text)
     return re.sub(r"(\\\\\s*)(?=[\[*])(?!\[[\d.]+pt\])", r"\1{}", text).strip() + "\n"
 
 

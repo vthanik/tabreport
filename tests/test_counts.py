@@ -1,9 +1,14 @@
 """The number of subjects below the headings: ``column_headings(n=)``."""
 
+import io
+import re
+
 import pandas as pd
+import pdfplumber
 import polars as pl
 import pytest
-from seen import headings, pages
+from readers import docx_parts
+from seen import headings, labels, pages
 
 import tabreport as tr
 
@@ -530,3 +535,186 @@ def test_a_number_for_a_heading_that_two_columns_have_stops():
     assert headings(named) == [["", "Mild\n(N=5)", "Mild\n(N=6)"]]
     one = report.column_headings(columns="d", n={"Mild": 6})
     assert headings(one) == [["", "Mild", "Mild\n(N=6)"]]
+
+
+# ---- n_text= for some headings, and in Markdown -----------------------------
+
+SIZED = {"Placebo": 86, "Drug": 96}
+
+
+def sized(**words):
+    return flat().column_headings(BOTH, n=SIZED, **words)
+
+
+def test_a_text_for_n_can_be_for_some_headings():
+    want = [["Placebo\n(N=86)", "Drug\nall 96"]]
+    assert numbers(sized().column_headings(columns="Drug", n_text="all {n}")) == want
+    # The numbers can come later, and the last text wins.
+    later = flat().column_headings(BOTH).column_headings(columns="d", n_text="all {n}")
+    assert numbers(later.column_headings(n=SIZED)) == want
+    both = later.column_headings(n=SIZED, n_text="N={n}")
+    assert numbers(both) == [["Placebo\nN=86", "Drug\nN=96"]]
+    # A heading over columns is one of them.
+    report = severity().column_headings(MILD, n=SIZED)
+    report = report.column_headings(columns="Drug", n_text="all {n}")
+    assert headings(report)[0][1:] == ["Placebo\n(N=86)", "Drug\nall 96"]
+
+
+def test_a_text_for_n_prints_numbers_again():
+    report = sized().column_headings(n=False)
+    assert numbers(report.column_headings(columns="Drug", n_text="N={n}")) == [
+        ["Placebo", "Drug\nN=96"]
+    ]
+    of_page = of_grades(n=Trial()).column_headings(n=False)
+    assert labels_of(of_page.column_headings(n_text="N={n}")) == [
+        "arm: Drug N=96",
+        "arm: Placebo N=86",
+    ]
+
+
+def italic(report):
+    """The words in italics above the columns, and all words there."""
+    row = pages(report)[0].header[-1]
+    text = [piece for cell in row.cells[1:] for piece in cell.text]
+    leaning = [piece.text for piece in text if piece.look and piece.look.italic]
+    return leaning, [cell.plain for cell in row.cells[1:]]
+
+
+def test_a_text_for_n_can_be_in_markdown():
+    words = tr.markdown("*N* = {n}")
+    want = ["N", "N"], ["Placebo\nN = 86", "Drug\nN = 96"]
+    assert italic(sized(n_text=words)) == want
+    assert italic(sized().theme(tr.Theme().column_headings(n_text=words))) == want
+    # The name of the column is no Markdown, and stays as it was written.
+    stars = sized(n_text=words).column_headings({"p": "A*B* [x] <i> 1. #"})
+    assert italic(stars)[1][0] == "A*B* [x] <i> 1. #\nN = 86"
+    assert italic(stars)[0] == ["N", "N"]
+    page = of_grades(n=Trial()).column_headings(n_text=words)
+    assert labels(page) == ["arm: Drug N = 96", "arm: Placebo N = 86"]
+
+
+@pytest.mark.parametrize(
+    ("kind", "want"),
+    [
+        ("html", '<span style="font-style:italic">N</span> = 86'),
+        ("rtf", r"{\i N} = 86"),
+        ("tex", r"\textit{N} = 86"),
+        ("docx", "<w:i/>"),
+    ],
+)
+def test_n_in_italics_in_a_file(made, kind, want):
+    raw = made(sized(n_text=tr.markdown("*N* = {n}")), kind)
+    if kind == "docx":
+        said = docx_parts(raw)["word/document.xml"]
+        runs = re.findall(r"<w:r>.*?</w:r>", said, re.S)
+        assert [want in run for run in runs if ">N<" in run] == [True, True]
+        assert not any(want in run for run in runs if "= 86" in run)
+    else:
+        assert want in raw.decode("utf-8")
+
+
+def test_n_in_italics_in_a_pdf(made):
+    raw = made(sized(n_text=tr.markdown("*N* = {n}")), "pdf")
+    letters = pdfplumber.open(io.BytesIO(raw)).pages[0].chars
+    fonts = {one["fontname"] for one in letters if one["text"] == "N"}
+    assert len(fonts) == 1 and re.search("Italic|Oblique", fonts.pop())
+    others = {one["fontname"] for one in letters if one["text"] in "=86"}
+    assert not any(re.search("Italic|Oblique", one) for one in others)
+
+
+# ---- {n} in the text of a heading -------------------------------------------
+
+INSIDE = {"p": "Placebo (N={n})", "d": "Drug"}
+
+
+def test_n_stands_in_the_heading_itself():
+    want = [["Placebo (N=86)", "Drug\n(N=96)"]]
+    for n in (SIZED, {"p": 86, "Drug": 96}, {"Placebo (N={n})": 86, "d": 96}):
+        assert numbers(flat().column_headings(INSIDE, n=n)) == want
+    assert numbers(sized().column_headings({"p": "Placebo (N={n})"})) == want
+    assert numbers(flat().column_headings(INSIDE, n=Counted())) == [
+        ["Placebo (N=3)", "Drug\n(N=4)"]
+    ]
+    # A number for each page.
+    report = paged("SEX").column_headings(INSIDE, n=Counted())
+    assert numbers(report) == [
+        ["Placebo (N=2)", "Drug\n(N=1)"],
+        ["Placebo (N=1)", "Drug\n(N=3)"],
+    ]
+
+
+def test_a_line_below_n_stays_below_a_heading_with_n():
+    report = flat().column_headings(INSIDE, n=SIZED, n_text="N={n}\nn (%)")
+    assert numbers(report) == [["Placebo (N=86)\nn (%)", "Drug\nN=96\nn (%)"]]
+
+
+def test_n_in_headings_above_headings():
+    over = {"Drug (N={n})": MILD["Drug"], "Placebo": MILD["Placebo"]}
+    report = severity().column_headings(over, n=SIZED)
+    assert headings(report)[0][1:] == ["Placebo\n(N=86)", "Drug (N=96)"]
+    # Both the upper and the lower heading can have a number.
+    low = {"Drug": {"d1": "Mild ({n} subjects)", "d2": "Severe"}}
+    n = {"Drug": 96, "Mild": 21}
+    report = tr.Report(pd.DataFrame({"term": ["Rash"], "d1": ["3"], "d2": ["4"]}))
+    report = report.column_headings({"term": "", **low}, n=n)
+    assert headings(report) == [
+        ["", "Drug\n(N=96)"],
+        ["", "Mild (21 subjects)", "Severe"],
+    ]
+
+
+def test_a_heading_with_n_has_its_name_in_every_step():
+    report = flat().column_headings(INSIDE, n=SIZED)
+    assert numbers(report.cells(columns="Placebo", visible=False)) == [["Drug\n(N=96)"]]
+    renamed = report.texts({"Placebo (N={n})": "Control, N={n}"})
+    assert numbers(renamed) == [["Control, N=86", "Drug\n(N=96)"]]
+
+
+def test_n_in_a_heading_in_markdown_and_as_it_is():
+    bold = {"p": tr.markdown("Placebo (*N* = {n})"), "d": "{{n}}"}
+    report = flat().column_headings(bold, n={"Placebo": 86, "d": 96})
+    assert italic(report) == (["N"], ["Placebo (N\u00a0=\u00a086)", "{n}\n(N=96)"])
+
+
+@pytest.mark.parametrize(
+    "report",
+    [
+        flat().column_headings(INSIDE),
+        flat().column_headings(INSIDE, n=SIZED).column_headings(n=False),
+        flat().column_headings(INSIDE).column_headings({"d": "Drug"}, n={"Drug": 96}),
+        of_grades(n=Trial()).column_headings({"one": "Placebo (N={n})"}),
+    ],
+)
+def test_a_heading_with_n_and_no_number_stops(report):
+    right = r"'Placebo \(N=\{n\}\)' needs a number for \{n\}.*n=\{\"Placebo\": 86\}"
+    with pytest.raises(tr.ReportError, match=right):
+        pages(report)
+    assert pages(report.column_headings(visible=False))
+
+
+def test_the_name_of_a_page_column_has_no_place_for_n():
+    with pytest.raises(tr.ReportError, match=r"'Arm \{n\}' needs a number"):
+        pages(of_grades(n=Trial()).column_headings({"arm": "Arm {n}"}))
+
+
+def test_a_page_without_data_prints_the_name_without_n():
+    report = paged("SEX", rows=()).column_headings(INSIDE, n={("F", "Placebo"): 3})
+    assert numbers(report)[0] == ["Placebo", "Drug"]
+
+
+def test_the_values_of_pages_with_n_in_the_heading():
+    frame = paged("SEX").column_headings(INSIDE, n=Counted()).frame
+    assert list(frame)[1:] == ["Placebo", "Drug"]
+    assert [one for one in frame["Placebo"] if "N=" in one] == [
+        "Placebo (N=2)",
+        "Placebo (N=1)",
+    ]
+
+
+def test_a_page_for_each_test_says_how_to_write_the_same_n_on_all_pages():
+    data = pd.DataFrame({"test": ["ALT", "AST"], "Placebo": [1, 2], "Drug": [3, 4]})
+    report = tr.Report(data, pages="test")
+    with pytest.raises(tr.ReportError, match=r"n=\{\('all', 'Placebo'\): 3, \.\.\.\}"):
+        pages(report.column_headings(n=Counted()))
+    same = report.column_headings(n={("all", "Placebo"): 3, ("all", "Drug"): 4})
+    assert headings(same)[0][-2:] == ["Placebo\n(N=3)", "Drug\n(N=4)"]

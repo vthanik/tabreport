@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, Protocol
 
 import narwhals as nw
@@ -11,7 +11,9 @@ import narwhals as nw
 from ._conditions import is_missing, nearest
 from ._errors import InputError
 from ._frame import as_text, plain
+from ._header import filled, holds_n, without_n
 from ._settings import Leaf, Path, Spanner
+from ._text import joined, like
 
 if TYPE_CHECKING:
     from ._table import Draft
@@ -49,54 +51,159 @@ class Counts:
     columns: frozenset[str] | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class Said:
+    """A step that says how N is printed, so the numbers that were hidden print again.
+
+    ``lines`` is the ``n_text=``, or None for a heading that has ``{n}`` itself.
+    """
+
+    lines: tuple[str, ...] | None = None
+    columns: frozenset[str] | None = None
+
+
 Node = str | Spanner
 """A column, or a heading over columns."""
 Find = Callable[[Node, Leaf], Any]
 """Gives the number of a heading on a page, or raises a `LookupError`."""
+LINES = ("(N={n})",)
+"""How N is printed if no step says it."""
+
+
+@dataclass(slots=True)
+class _Found:
+    """The numbers after some of the steps."""
+
+    numbers: dict[Node, tuple[int, ...]] = field(default_factory=dict)
+    """For each heading, its number on each page."""
+    hidden: dict[Node, tuple[int, ...]] = field(default_factory=dict)
+    """Those that ``n=False`` took away."""
+    lines: dict[Node, tuple[str, ...]] = field(default_factory=dict)
+    """The text with N, for each heading."""
+    of_pages: tuple[int, ...] = ()
+    """The number of each page, if the treatment is on the pages."""
+    hidden_pages: tuple[int, ...] = ()
+    page_lines: tuple[str, ...] = LINES
+    unknown: bool = False
+    """Is the table empty, so that nobody knows which page a number is for?"""
+
+    def hide(self, nodes: Iterable[Node], kept: bool) -> None:
+        """Take the numbers away. If they are ``kept``, a text can print them again."""
+        for node in nodes:
+            old = self.numbers.pop(node, None) or self.hidden.pop(node, None)
+            if old and kept:
+                self.hidden[node] = old
+        self.hidden_pages = (self.of_pages or self.hidden_pages) if kept else ()
+        self.of_pages = ()
+
+    def say(self, nodes: Iterable[Node], one: Said) -> None:
+        """Give these headings a text, and the numbers that ``n=False`` hides."""
+        for node in nodes:
+            if one.lines is not None:
+                self.lines[node] = one.lines
+            if node in self.hidden:
+                self.numbers.setdefault(node, self.hidden.pop(node))
+        if one.lines is not None and one.columns is None:
+            self.page_lines = one.lines
+            self.of_pages = self.of_pages or self.hidden_pages
 
 
 def headings(
-    draft: Draft, leaves: Sequence[Leaf]
+    draft: Draft, leaves: Sequence[Leaf], below: Sequence[str]
 ) -> tuple[tuple[Spanner, ...], dict[str, tuple[str, ...]], tuple[str, ...]]:
     """The headings over columns, and the numbers below the headings of columns.
 
     If the treatment is on the pages, the numbers are those of the pages instead.
+    ``below`` is what an object prints below N by itself. It stays if N goes.
     """
     every = _tree(draft.printed, draft.paths, ())
-    found: dict[Node, tuple[str, ...]] = {}
-    without: dict[Node, tuple[str, ...]] = {}
-    """The headings that lost their N, with what an object prints below it."""
-    of_pages: tuple[str, ...] = ()
+    found = _Found()
     for one in draft.counts:
         scope = set(draft.values) if one.columns is None else set(one.columns)
-        for node in _covered(every, scope):
-            for old in _with_all_under(node):
-                if found.pop(old, None) and one.n is False and draft.below_n:
-                    without[old] = (draft.below_n.format(n=""),) * len(leaves)
-        of_pages = ()
-        if one.n is False:
+        tops = [*_covered(every, scope)]
+        if isinstance(one, Said):
+            found.say(_all_nodes(tops), one)
             continue
-        if not leaves[0].rows and draft.source.pages and not _every_page(draft, one.n):
-            continue
-        if own := _of_pages(draft, one, every, leaves):
-            of_pages = tuple(draft.n_text.format(n=as_text(n, "n=")) for n in own)
-            continue
-        find, check = _reader(draft, one, every, leaves)
-        for node in _covered(every, scope):
-            # Without a text it is the column of the row labels, or n= names it.
-            by_name = isinstance(one.n, Mapping) and (
-                node in one.n or any(k[-1:] == (node,) for k in one.n if k)
-            )
-            if _label(draft, node).strip() or by_name:
-                found |= _numbers(node, find, leaves)
-        without = {k: v for k, v in without.items() if k not in found}
-        check()
+        found.hide(_all_nodes(tops), kept=one.n is False)
+        if one.n is not False:
+            _count(draft, one, every, tops, leaves, found)
+    for name in draft.source.pages:
+        if holds_n(draft.label(name)):
+            raise _no_number(draft.label(name))
     texts = {
-        node: tuple(draft.n_text.format(n=as_text(n, "n=")) for n in numbers)
-        for node, numbers in found.items()
-    } | without
+        node: text
+        for node in _all_nodes(every)
+        if (text := _printed(draft, node, found, below, len(leaves)))
+    }
     spanners = tuple(_with_n(one, texts) for one in every if isinstance(one, Spanner))
-    return spanners, {k: v for k, v in texts.items() if isinstance(k, str)}, of_pages
+    names = {k: v for k, v in texts.items() if isinstance(k, str)}
+    return (
+        spanners,
+        names,
+        tuple(with_number(found.page_lines, n) for n in found.of_pages),
+    )
+
+
+def _count(
+    draft: Draft,
+    one: Counts,
+    every: Sequence[Node],
+    tops: Sequence[Node],
+    leaves: Sequence[Leaf],
+    found: _Found,
+) -> None:
+    """Find the numbers of one ``n=``, for the headings ``tops`` or those below."""
+    if not leaves[0].rows and draft.source.pages and not _every_page(draft, one.n):
+        found.unknown = True
+        return
+    found.of_pages = _of_pages(draft, one, every, leaves)
+    if found.of_pages:
+        return
+    find, check = _reader(draft, one, every, leaves)
+    for node in tops:
+        # Without a text it is the column of the row labels, or n= names it.
+        by_name = isinstance(one.n, Mapping) and (
+            node in one.n or any(k[-1:] == (node,) for k in one.n if k)
+        )
+        if _label(draft, node).strip() or by_name:
+            found.numbers |= _numbers(draft, node, find, leaves)
+    check()
+
+
+def _printed(
+    draft: Draft, node: Node, found: _Found, below: Sequence[str], pages: int
+) -> tuple[str, ...]:
+    """What `with_n` prints with a heading, for each page."""
+    heading = draft.label(node) if isinstance(node, str) else node.label
+    lines = found.lines.get(node, LINES)
+    lines = (*lines, *(one for one in below if one not in lines))
+    numbers = found.numbers.get(node, ())
+    if not holds_n(heading):
+        if not numbers and node in found.hidden and below:
+            return (with_number(below, 0),) * pages
+        return tuple(with_number(lines, n) for n in numbers)
+    if not numbers and not found.unknown and "header" not in draft.hidden:
+        raise _no_number(heading)
+    rest = [one for one in lines if "{n}" not in one]
+    return tuple(
+        joined([filled(heading, as_text(n, "n=")), *_with(rest, n)]) for n in numbers
+    )
+
+
+def _no_number(heading: str) -> InputError:
+    return InputError(
+        f"column_headings(): {heading!r} needs a number for {{n}}, and there is none. "
+        f'Write n={{"{without_n(heading)}": 86}}, or take {{n}} out of the heading.'
+    )
+
+
+def with_number(lines: Sequence[str], n: int) -> str:
+    """The text with the number in it."""
+    return joined(_with(lines, n))
+
+
+def _with(lines: Sequence[str], n: int) -> list[str]:
+    return [like(one, one.format(n=as_text(n, "n="))) for one in lines]
 
 
 def _every_page(draft: Draft, n: Any) -> bool:
@@ -212,18 +319,26 @@ def _with_n(node: Spanner, texts: Mapping[Node, tuple[str, ...]]) -> Spanner:
 
 
 def _numbers(
-    node: Node, find: Find, leaves: Sequence[Leaf]
-) -> dict[Node, tuple[Any, ...]]:
-    """The numbers of a heading, or else those of the headings below it."""
+    draft: Draft, node: Node, find: Find, leaves: Sequence[Leaf]
+) -> dict[Node, tuple[int, ...]]:
+    """The numbers of a heading, or else those of the headings below it.
+
+    A heading below it with ``{n}`` gets its own number too.
+    """
     try:
-        return {node: tuple(_whole(find(node, leaf)) for leaf in leaves)}
+        own = {node: tuple(_whole(find(node, leaf)) for leaf in leaves)}
     except LookupError as error:
         failed = error
+    else:
+        for one in (*_with_all_under(node),)[1:]:
+            if holds_n(draft.label(one) if isinstance(one, str) else one.label):
+                own |= _numbers(draft, one, find, leaves)
+        return own
     if isinstance(node, Spanner):
-        out: dict[Node, tuple[Any, ...]] = {}
+        out: dict[Node, tuple[int, ...]] = {}
         try:
             for part in node.parts:
-                out |= _numbers(part, find, leaves)
+                out |= _numbers(draft, part, find, leaves)
             return out
         except InputError:
             pass
@@ -282,17 +397,21 @@ def _all_nodes(nodes: Sequence[Node]) -> list[Node]:
 
 
 def _path(draft: Draft, node: Node) -> Path:
-    """A heading with those above it."""
+    """The names in a heading and in those above it."""
     if isinstance(node, Spanner):
-        return node.path
-    return (*draft.paths.get(node, ()), draft.label(node))
+        return _bare(node.path)
+    return _bare((*draft.paths.get(node, ()), draft.label(node)))
+
+
+def _bare(path: Path) -> Path:
+    return tuple(map(without_n, path))
 
 
 def _path_then(draft: Draft, then: Names, node: Node) -> Path:
     if isinstance(node, Spanner):
-        return node.path
+        return _bare(node.path)
     label = then.labels.get(node, draft.label(node, said=False))
-    return (*then.paths.get(node, ()), label)
+    return _bare((*then.paths.get(node, ()), label))
 
 
 def _before(
@@ -329,7 +448,8 @@ _ESCAPE = (
 
 
 def _label(draft: Draft, node: Node) -> str:
-    return draft.label(node) if isinstance(node, str) else node.label
+    """The name in a heading, without the place of its number."""
+    return without_n(draft.label(node) if isinstance(node, str) else node.label)
 
 
 def _from_object(
@@ -349,15 +469,30 @@ def _from_object(
                 why = why or error
         said = why.args[0] if why and why.args else why
         raise LookupError(
-            f"{WHERE} cannot count the subjects of {label!r}: {said} {_ESCAPE}"
+            f"{WHERE} cannot count the subjects of {label!r}: {said} "
+            f"{_same_on_each_page(n, [label, *others]) if pages else _ESCAPE}"
         )
 
     return find
 
 
+def _same_on_each_page(n: SupportsCounts, texts: Sequence[str]) -> str:
+    """What to write if only the column of the pages is unknown, as for a test."""
+    for text in texts:
+        try:
+            number = n.__counts__({"by": text})
+        except (KeyError, ValueError):
+            continue
+        return (
+            "If each page has the same subjects, write their number once: "
+            f"n={{({EVERY_PAGE!r}, {texts[0]!r}): {number}, ...}}."
+        )
+    return _ESCAPE
+
+
 def _as_key(key: Any) -> tuple[str, ...]:
     many = key if isinstance(key, tuple) else (key,)
-    return tuple(as_text(plain(one), "n=") for one in many)
+    return tuple(without_n(as_text(plain(one), "n=")) for one in many)
 
 
 def _from_keys(

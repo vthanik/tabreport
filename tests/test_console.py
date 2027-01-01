@@ -63,6 +63,16 @@ def test_a_long_table_shows_its_first_rows_and_says_so(made) -> None:
     assert "row 199" in made(long, "md").decode()
 
 
+def test_headings_and_empty_lines_are_no_hidden_rows() -> None:
+    data = pd.DataFrame(
+        {"visit": [f"Week {i // 2}" for i in range(80)], "n": range(80)}
+    )
+    text = str(tr.Report(data, sections="visit").blank_lines(after="visit"))
+    shown = sum(line.strip().isdigit() for line in text.splitlines())
+    assert 0 < shown < 25
+    assert f"… and {80 - shown} more rows." in text
+
+
 def test_each_section_stands_below_its_name() -> None:
     text = str(tr.Report(SEX, pages="what").title("Title").add_footnote("Note"))
     assert text.count("Title") == text.count("Note") == 1

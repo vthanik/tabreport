@@ -337,8 +337,9 @@ class Steps:
             headings: The heading of each column: ``{"placebo": "Placebo"}``. A
                 dictionary inside is a heading over several columns:
                 ``{"Placebo": {"p_mild": "Mild", "p_severe": "Severe"}}``.
-            columns: The headings that the look is for, by the name of the column or by
-                the printed heading. Default: all.
+                ``"Placebo (N={n})"`` prints the number on the same line.
+            columns: The headings that the look, ``n=`` and ``n_text=`` are for, by the
+                name of the column or by the printed heading. Default: all.
             n: The number of subjects below each heading.
 
                 - The subject data of tabsummary count them, for each page.
@@ -349,7 +350,8 @@ class Steps:
                   page: ``{"Placebo": 86, "Drug": 96}`` names the pages then.
                 - A table of counts, such as ``adsl.groupby("TRT01A").size()``.
                 - ``False``: no numbers.
-            n_text: The text with the number. Default: ``"(N={n})"``.
+            n_text: The text with the number, such as ``"N = {n}"`` or
+                ``"{n} subjects"``. Default: ``"(N={n})"``.
             bold: Whether the text is bold.
             italic: Whether the text is italic.
             underline: Whether the text is underlined.
@@ -462,6 +464,8 @@ class Steps:
         place: Literal["row", "column"] | Mapping[str, str] | None = None,
         *,
         sections: str | Sequence[str] | None = None,
+        n: bool | None = None,
+        n_text: str | None = None,
         bold: bool | None = None,
         italic: bool | None = None,
         underline: bool | None = None,
@@ -479,6 +483,10 @@ class Steps:
                 section: ``{"PARAM": "row", "VISIT": "column"}``. Default: ``"row"``.
             sections: The headings that the look is for: a column of the sections, or
                 the printed text of one section. Default: all.
+            n: ``False`` prints no number of subjects beside the names, as in
+                "Women (N=53)". Only a table that counted them has these numbers.
+            n_text: The text with this number, such as ``"N = {n}"`` or ``"{n}"``.
+                Default: the same as in the column headings.
             bold: Whether the text is bold.
             italic: Whether the text is italic.
             underline: Whether the text is underlined.
@@ -521,6 +529,12 @@ class Steps:
             if one not in ("row", "column", None):
                 raise InputError(
                     f'section_headings(): the place is "row" or "column", not {one!r}.'
+                )
+        for word, value in (("n_text", n_text), ("n", n)):
+            if sections is not None and value is not None:
+                raise InputError(
+                    f"section_headings(): {word}= is for all sections. Write it in a "
+                    "step of its own, without sections=."
                 )
         return self
 

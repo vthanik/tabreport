@@ -33,7 +33,8 @@ If a section goes on on the next page, its name is printed again with `(continue
 report.texts({"(continued)": "(cont.)"})
 ```
 
-An empty text prints nothing in this place: `.texts({"(continued)": ""})` leaves only the name.
+An empty text prints nothing in this place: `.texts({"(continued)": ""})` leaves only the name. In a heading of several
+lines, the line goes and leaves no gap. So `.texts({"n (%)": ""})` takes "n (%)" out of all headings of the columns.
 
 ### A decimal comma
 

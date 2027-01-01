@@ -62,6 +62,7 @@ from ._model import (
     Text,
 )
 from ._nesting import blanks, continued, parents, words
+from ._row_counts import behind
 from ._settings import Settings, Spanner
 from ._text import Markdown, line, merge, pieces, swapped
 
@@ -599,7 +600,7 @@ def _rows(
         if column.name in says.in_column:
             below = says.section_cells.get(column.name, {}).get(column.name, ())
             for i, row in enumerate(order if below else ()):
-                column.texts[i] = " ".join(filter(None, (column.texts[i], below[row])))
+                column.texts[i] = behind(column.texts[i], below[row])
             names[column.name] = column.texts
             pairs = zip(column.texts, starts[column.name], strict=True)
             column.texts = [text if start else "" for text, start in pairs]
@@ -636,11 +637,10 @@ def _named(
     says: Settings, section: str, names: list[str], order: Sequence[int]
 ) -> list[str]:
     """The names of a section, each with the text that stands directly behind it."""
-    behind = says.section_cells.get(section, {}).get(section)
-    if behind is None:
+    more = says.section_cells.get(section, {}).get(section)
+    if more is None:
         return names
-    pairs = zip(names, order, strict=True)
-    return [" ".join(filter(None, (name, behind[i]))) for name, i in pairs]
+    return [behind(name, more[i]) for name, i in zip(names, order, strict=True)]
 
 
 def _beside(

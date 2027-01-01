@@ -6,7 +6,7 @@ import os
 from collections.abc import Sequence
 from typing import IO, TYPE_CHECKING, Any, Literal, cast
 
-from . import _figure, _one_page
+from . import _figure, _one_page, _row_counts
 from ._build import EVERY, LINES, STYLED, around
 from ._errors import ALONE, InputError, warn
 from ._great_tables import Styled, from_html
@@ -14,6 +14,7 @@ from ._look import LookSteps
 from ._quarto import in_quarto, quarto_target
 from ._read import Given, OnePage, Several, read, rows_of_page
 from ._ready import Ready
+from ._row_counts import says_text
 from ._settings import Settings
 from ._table import NO_N, Source, has_n, settings
 from ._text import line
@@ -175,8 +176,12 @@ class Report(LookSteps):
             says = around(steps, Settings(), EVERY, "a figure")
             return [Ready(says, figure=_figure.titled(given, says.titles))]
         if isinstance(given, Several):
-            if any("n_text" in one.words for one in steps) and not self._has_n():
+            inside = self._has_row_n()
+            anywhere = inside or self._has_n()
+            if not anywhere and any(says_text(one, "column_headings") for one in steps):
                 warn(NO_N)
+            if not inside and any(says_text(one, "section_headings") for one in steps):
+                warn(_row_counts.NO_N)
             pages = self._pages() or [one._below(steps) for one in given.reports]
             return [ready for page in pages for ready in page._ready()]
         for one in steps:
@@ -205,6 +210,13 @@ class Report(LookSteps):
         inside = given.reports if isinstance(given, Several) else ()
         return has_n((*own, *self._steps)) or any(one._has_n() for one in inside)
 
+    def _has_row_n(self) -> bool:
+        """Whether N stands inside this table, or inside one of the list."""
+        given = self._given
+        inside = given.reports if isinstance(given, Several) else ()
+        own = isinstance(given, Source) and given.holds_n
+        return own or any(one._has_row_n() for one in inside)
+
     def _pages(self) -> list[Report]:
         """The pages of one object, each with the steps of this report as its own."""
         given = self._given
@@ -218,7 +230,7 @@ class Report(LookSteps):
         if pages := self._pages():
             return _new(Several(tuple(one._below(steps) for one in pages)), ())
         if isinstance(given, Source):
-            fits = [one for one in steps if _is_for(one, given)]
+            fits = [new for one in steps if (new := _for_rows(one, given))]
         elif isinstance(given, Several | OnePage):
             fits = list(steps)
         else:
@@ -230,8 +242,10 @@ class Report(LookSteps):
             ]
         if any("headings" in one.words for one in self._steps):
             fits = [one for one in fits if "headings" not in one.words]
-        if isinstance(given, Source) and not has_n(
-            (*given.own_steps, *fits, *self._steps)
+        if (
+            isinstance(given, Source)
+            and not given.holds_n
+            and not has_n((*given.own_steps, *fits, *self._steps))
         ):  # The text for N is for the other tables.
             fits = _without(fits, "n_text")
         if not isinstance(given, Several | OnePage) and not (
@@ -370,8 +384,16 @@ def _without(steps: Sequence[Step], word: str) -> list[Step]:
     return [one for one in less if one.words or one.args]
 
 
-def _is_for(one: Step, given: Source) -> bool:
-    return one.name != "section_headings" or bool(given.sections)
+def _for_rows(one: Step, given: Source) -> Step | None:
+    """A step of a list, without the words that this table has no rows for."""
+    if one.name != "section_headings":
+        return one
+    words = {
+        word: value
+        for word, value in one.words.items()
+        if (given.holds_n if word in _row_counts.WORDS else given.sections)
+    }
+    return one._replace(words=words) if words else None
 
 
 def _as_text(one: Ready) -> str:

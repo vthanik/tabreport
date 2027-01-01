@@ -90,6 +90,30 @@ def pieces(text: str, where: str) -> Text:
     return (Piece(done),) if done else ()
 
 
+_SIGNS = re.compile(r"([!-/:-@\[-`{-~])")
+
+
+def joined(texts: Sequence[str], between: str = "\n") -> str:
+    """Several texts as one. If one of them is Markdown, the others still are not."""
+    if not any(isinstance(one, Markdown) for one in texts):
+        return between.join(texts)
+    return Markdown(
+        between.join(
+            one if isinstance(one, Markdown) else _SIGNS.sub(r"\\\1", one)
+            for one in texts
+        )
+    )
+
+
+def lines_of(text: str) -> list[str]:
+    return [like(text, one) for one in text.split("\n")]
+
+
+def like(old: str, new: str) -> str:
+    """``new`` is Markdown if ``old`` is."""
+    return Markdown(new) if isinstance(old, Markdown) else new
+
+
 def line(
     text: str,
     where: str,

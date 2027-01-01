@@ -75,8 +75,16 @@ Put the file where the table belongs in your article:
 
 Or copy the text of the file into the article. The titles, headings, indents and notes are kept. Signs such as ≤ and μ are
 written so that every LaTeX program can print them. If `pages=` gives each page another title, note or number of
-subjects, each page is a table of its own in the file. Bold text and colours of cells are lost, and a warning says so. Most
-medical journals want a Word file: `.save("table1.docx")`.
+subjects, each page is a table of its own in the file. Bold text stays bold. Colours of cells are lost, and a warning
+says so. Most medical journals want a Word file: `.save("table1.docx")`.
+
+If a section has a number of subjects for each treatment, its name is a row with these numbers below the headings of the
+treatments:
+
+```latex
+\textbf{Women} & \textbf{(N=53)} & \textbf{(N=35)} \\
+\hspace*{1em}Any event & 40 (75.5) & 33 (94.3) \\
+```
 
 The table uses the font of your article and is as wide as its words. If it runs over the margin, make the headings
 shorter, or write `\small` behind `\centering` in the file. LaTeX stops at some signs, such as ✓. A warning names them when you

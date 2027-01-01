@@ -130,7 +130,8 @@ _NOT_HERE: tuple[tuple[Rule, str], ...] = (
         "headings belong to one table: tr.Report(data).column_headings(...).",
     ),
     (
-        lambda name, args, words: name == "column_headings" and "n" in words,
+        lambda name, args, words: name == "column_headings"
+        and words.get("n", False) is not False,
         "the number of subjects belongs to one table: .column_headings(n=...).",
     ),
     (

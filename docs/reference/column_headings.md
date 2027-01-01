@@ -34,19 +34,124 @@ report = tr.Report(demo, row_labels="stat_label").column_headings(
 report
 ```
 
-### Print the numbers of subjects
+### `n=`: print the numbers of subjects
 
-`n=` takes the numbers by the printed heading:
+`n=` takes the numbers by the printed heading. Without `n_text=` they look like "(N=86)":
 
 ```python
 report.column_headings(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})
 ```
 
-A heading over several columns can have the number. `n_text=` is the text around it, and `{n}` the place of the number:
+A heading over several columns can have the number:
 
 ```python
-report.column_headings(n={"Placebo": 86, "Active drug": 168}, n_text="N={n}")
+report.column_headings(n={"Placebo": 86, "Active drug": 168})
 ```
+
+### `n_text=`: write N in another way
+
+`n_text=` is the text with the number. `{n}` is the place of the number.
+
+| You want | You write |
+|---|---|
+| (N=86) | nothing, this is the default |
+| N = 86 | `n_text="N = {n}"` |
+| n=86 | `n_text="n={n}"` |
+| 86 subjects | `n_text="{n} subjects"` |
+| *N* = 86 | `n_text=tr.markdown("*N* = {n}")` |
+| Another text for one column only | `columns="Placebo", n_text="all {n}"` |
+| Placebo (N=86) on one line | `{"placebo": "Placebo (N={n})"}` |
+| No number | `n=False` |
+
+The examples below start from this table:
+
+```python
+counted = report.column_headings(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})
+counted
+```
+
+N = 86, without brackets:
+
+```python
+counted.column_headings(n_text="N = {n}")
+```
+
+n=86, with a small letter:
+
+```python
+counted.column_headings(n_text="n={n}")
+```
+
+86 subjects, in words:
+
+```python
+counted.column_headings(n_text="{n} subjects")
+```
+
+N in italics, as many journals want it:
+
+```python
+counted.column_headings(n_text=tr.markdown("*N* = {n}"))
+```
+
+With `columns=`, the text is only for the columns that you name:
+
+```python
+counted.column_headings(columns="Placebo", n_text="all {n}")
+```
+
+To print the name and the number on one line, write `{n}` in the heading itself. This column then has no other line with N:
+
+```python
+counted.column_headings({"placebo": "Placebo (N={n})"})
+```
+
+`n=False` prints no number. With `columns=` it is only for the columns that you name:
+
+```python
+counted.column_headings(n=False)
+```
+
+For the same text in all your tables, write it once in a [theme](own_theme.md):
+
+```python
+ours = tr.Theme().column_headings(n_text="N = {n}")
+counted.theme(ours)
+```
+
+A theme can also print no number in any table. A table that says `n=` or `n_text=` itself still prints it. So this is
+for tables that bring their numbers with them, such as those of [`tabsummary`](https://github.com/vthanik/tabsummary):
+
+```{.python .skip}
+import pandas as pd
+import tabreport as tr
+import tabsummary as ts
+
+adsl = pd.DataFrame(
+    {
+        "id": [1, 2, 3, 4, 5],
+        "arm": ["Drug", "Drug", "Drug", "Placebo", "Placebo"],
+        "sex": ["F", "F", "M", "F", "M"],
+    }
+)
+table = ts.subject_data(adsl, id="id", by="arm").table().add_count("sex")
+
+no_numbers = tr.Theme().column_headings(n=False)
+print(table.theme(no_numbers))
+```
+
+```text
+───────────────────────
+       Drug    Placebo
+sex   n (%)     n (%)
+───────────────────────
+F    2 (66.7)  1 (50.0)
+M    1 (33.3)  1 (50.0)
+───────────────────────
+```
+
+The numbers inside the table, such as "Women (N=53)", take the same text. `n=False` does not remove them, because they are
+the 100% of the rows below them. [`.section_headings()`](section_headings.md) changes or removes only these numbers.
 
 ### Print other numbers on each page
 
@@ -110,4 +215,10 @@ report.column_headings(visible=False)
 
 ```{.python .error}
 report.column_headings(n={"Placebo": 86})._repr_html_()
+```
+
+A heading with `{n}` needs a number too:
+
+```{.python .error}
+report.column_headings({"placebo": "Placebo (N={n})"})._repr_html_()
 ```

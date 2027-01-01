@@ -14,6 +14,7 @@ from ._conditions import Stats
 from ._errors import InputError
 from ._frame import Frame
 from ._great_tables import Styled, lay_out
+from ._header import with_n, without_n
 from ._measure import basic, generic
 from ._model import Table
 from ._resolve import notes_below, resolve
@@ -182,8 +183,9 @@ class Ready:
         # Also a page that the title names, because nobody sees the title here.
         leaves = tuple(replace(one, label=one.whole) for one in self.says.leaves)
         says = replace(
-            self.says, marked=(), panels=(), leaves=leaves, empty_headed=True
-        )
+            _with_names(self.says),
+            marked=(), panels=(), leaves=leaves, empty_headed=True,
+        )  # fmt: skip
         values = _values.of_tables(resolve(self.data, says, False, False))
         if not any(leaf.rows for leaf in says.leaves):
             values = replace(values, rows=[])  # Else the words that say so.
@@ -201,7 +203,9 @@ class Ready:
         texts, labels = says.texts, dict(says.columns)
         over = _over(says.spanners)
         heads = _values.unique(
-            _values.on_one_line((*over.get(name, ()), label or name))
+            _values.on_one_line(
+                with_n(one, "") for one in (*over.get(name, ()), label or name)
+            )
             for name, label in labels.items()
         )
         columns = dict(zip(labels, heads, strict=True))
@@ -263,6 +267,30 @@ def _over(spanners: Sequence[Spanner | str], path: Path = ()) -> dict[str, Path]
     for one in spanners:
         out |= {one: path} if isinstance(one, str) else _over(one.parts, one.path)
     return out
+
+
+def _with_names(says: Settings) -> Settings:
+    """If a number in a heading differs between the pages, its name above it.
+
+    So the column keeps its name, and each page has its own number.
+    """
+    return replace(
+        says,
+        columns=tuple(
+            (name, _name_of(label, says.n.get(name, ())))
+            for name, label in says.columns
+        ),
+        spanners=tuple(map(_spanner_with_name, says.spanners)),
+    )
+
+
+def _spanner_with_name(one: Spanner) -> Spanner:
+    parts = tuple(p if isinstance(p, str) else _spanner_with_name(p) for p in one.parts)
+    return replace(one, path=(*one.path[:-1], _name_of(one.label, one.n)), parts=parts)
+
+
+def _name_of(label: str, n: Sequence[str]) -> str:
+    return without_n(label) if len(set(n)) > 1 else label
 
 
 def _wide_paper(table: Table) -> Table:

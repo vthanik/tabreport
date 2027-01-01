@@ -83,9 +83,21 @@ def test_brackets_line_up_in_a_journal(tmp_path):
 
 
 def test_what_is_lost_is_said(tmp_path):
-    report = table().cells(rows="Change", bold=True)
-    with pytest.warns(tr.ReportWarning, match=r"\.tex.*bold"):
+    report = table().cells(rows="Change", color="red")
+    with pytest.warns(tr.ReportWarning, match=r"\.tex.*colours"):
         written(report, tmp_path)
+
+
+def test_bold_cells_and_names_of_sections_are_bold(tmp_path):
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        text = written(table().cells(rows="Change", bold=True), tmp_path)
+        assert r"\textbf{Change}" in text
+        data = DATA.assign(visit=["Week 1", "Week 1", "Week 2"])
+        report = tr.Report(data, row_labels="term", sections="visit")
+        assert r"{\textbf{Week 1}}" in written(report, tmp_path)
+        plain = written(report.section_headings(bold=False), tmp_path)
+    assert "textbf" not in plain and "{Week 1}" in plain
 
 
 def test_several_tables_stand_below_each_other(tmp_path):
