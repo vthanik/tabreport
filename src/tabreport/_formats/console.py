@@ -75,7 +75,8 @@ def _grid(table: Table, some: bool) -> list[str]:
     for row in body:
         out += [""] if row.kind == "blank" else _row(row, width)
     out += lines
-    if left := end - len(body):
+    hidden = table.body[len(body) : end]
+    if left := sum(row.kind not in ("blank", "group") for row in hidden):
         out.append(f"… and {left} more rows. A file from .save() holds all of them.")
     for row in table.body[end:]:
         out += [line for cell in row.cells for line in _split(cell)]
