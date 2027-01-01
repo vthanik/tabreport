@@ -280,7 +280,15 @@ def _notes(table: Table, start: float, width: float) -> tuple[Band, ...]:
     )
 
 
-def _band(row: Row, edges: Sequence[float], table: Table, least: float) -> Band:
+def _band(
+    row: Row,
+    edges: Sequence[float],
+    table: Table,
+    least: float,
+    broken: dict[object, tuple[TextLine, ...]] | None = None,
+) -> Band:
+    """``broken``: the lines of each text so far, because a listing repeats its texts."""
+    broken = {} if broken is None else broken
     boxes = []
     at = 0
     row = even(row)
@@ -292,6 +300,9 @@ def _band(row: Row, edges: Sequence[float], table: Table, least: float) -> Band:
         text_left += cell.indent * table.indent
         text_right = right - (side if look.pad_right is None else look.pad_right)
         room = 1e6 if look.rotate else text_right - text_left
+        key = (cell.text, look, room)
+        if key not in broken:
+            broken[key] = break_lines(cell.text, look, table, room)
         boxes.append(
             Box(
                 look=look,
@@ -301,7 +312,7 @@ def _band(row: Row, edges: Sequence[float], table: Table, least: float) -> Band:
                 text_right=text_right,
                 pad_top=look.pad_top or 0.0,
                 pad_bottom=look.pad_bottom or 0.0,
-                lines=break_lines(cell.text, look, table, room),
+                lines=broken[key],
                 rows=cell.rows,
             )
         )
@@ -313,16 +324,18 @@ def _band(row: Row, edges: Sequence[float], table: Table, least: float) -> Band:
 def _nested(table: Table, edges: Sequence[float], least: float) -> list[Band]:
     """The rows of the body, each with the labels that a new page repeats."""
     known: dict[int, Band] = {}
+    broken: dict[object, tuple[TextLine, ...]] = {}
     out = []
     for row, after in zip(table.body, (*table.body[1:], None), strict=True):
         for one in row.under:
             if id(one) not in known:
-                known[id(one)] = _band(one, edges, table, least)
-        band = _band(row, edges, table, least)
+                known[id(one)] = _band(one, edges, table, least, broken)
+        band = _band(row, edges, table, least, broken)
         deeper = after is not None and len(after.under) > len(row.under)
         heads = deeper and not band.blank
         under = tuple(known[id(one)] for one in row.under)
-        first = _band(row.first, edges, table, least) if row.first else None
+        again = row.first
+        first = _band(again, edges, table, least, broken) if again else None
         out.append(
             replace(
                 band, keep=band.keep or heads, heads=heads, under=under, first=first

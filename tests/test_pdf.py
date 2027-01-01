@@ -16,7 +16,7 @@ from seen import table_of, titles
 from tables import TABLES, demo
 
 import tabreport as tr
-from tabreport._formats import pdf_fonts
+from tabreport._formats import pdf_fonts, pdf_layout
 from tabreport._formats.pdf import render
 from tabreport._formats.pdf_layout import lay_out
 from tabreport._measure import generic
@@ -343,3 +343,20 @@ def test_other_letters_have_no_such_warning(recwarn):
     data = pd.DataFrame({"word": ["\u0395\u03bb\u03bb\u03ac\u03b4\u03b1", "Zażółć"]})
     tr.Report(data).save(io.BytesIO(), format="pdf")
     assert not [w for w in recwarn if "joins" in str(w.message)]
+
+
+def test_a_long_listing_measures_a_repeated_text_once(monkeypatch, tmp_path):
+    """50 000 lines took 23 seconds before, and 10 since."""
+    asked = []
+    real = pdf_layout.break_lines
+
+    def counted(text, *more):
+        asked.append("".join(piece.text for piece in text))
+        return real(text, *more)
+
+    monkeypatch.setattr(pdf_layout, "break_lines", counted)
+    data = pd.DataFrame({"term": ["Headache", "Rash"] * 100, "grade": ["mild"] * 200})
+    tr.Report(data).save(tmp_path / "a.pdf")
+    assert max(map(asked.count, ("Headache", "Rash", "mild"))) <= 2  # the last row too
+    lines = [x for page in pdf_lines((tmp_path / "a.pdf").read_bytes()) for x in page]
+    assert lines.count("Headache mild") == lines.count("Rash mild") == 100
