@@ -534,7 +534,8 @@ def test_an_object_says_where_its_empty_lines_stand():
     assert above(told({})) == ["B", "D"]
     assert above(told({3: False, 4: True})) == ["B", "E"]
     # The line stays if the row below it is hidden, and is one line only.
-    hidden = told({2: True, 3: True}).cells(rows="C", visible=False)
+    flat = [0] * 5
+    hidden = told({2: True}, level=flat).cells(rows="C", visible=False)
     assert above(hidden) == ["D"]
     assert above(told({0: True}, level=[0] * 5)) == []
     # Two sections stay apart.
