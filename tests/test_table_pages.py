@@ -114,6 +114,16 @@ def test_a_table_inside_a_quarto_document_has_no_page_header(monkeypatch):
 
 
 @pytest.mark.parametrize("kind", ["docx", "rtf"])
+def test_every_number_has_its_bookmark_also_without_a_title(made, kind, plot):
+    hidden = long(3).column_labels(visible=False)
+    raw = made(file_of(plot, long(3), plot, hidden, long(70)), kind)
+    text = "".join(docx_parts(raw).values()) if kind == "docx" else raw.decode("ascii")
+    marks = re.findall(r'(?:bkmkstart |w:name=")(table_\w+)', text)
+    assert {*re.findall(r"PAGEREF (\w+)", text)} == {*marks}
+    assert marks == [f"table_{i}" for i in range(1, 6)]
+
+
+@pytest.mark.parametrize("kind", ["docx", "rtf"])
 def test_no_bookmark_without_need(made, kind):
     raw = made(long(3).page_header(right="{page} of {pages}"), kind)
     text = raw.decode("ascii") if kind == "rtf" else "".join(docx_parts(raw).values())

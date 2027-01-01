@@ -333,7 +333,10 @@ class _Writer:
             left = f"\\sa{low}" if low else ""
             left += f"\\li{indent}" if indent else ""
             left += f"\\brdrb{self.border(line, gap)}" if line else ""
-            props, text = self.wrapped(cell.text, cell.look)
+            if header or spanner or cell.columns > 1:
+                props, text = self.wrapped(cell.text, cell.look)
+            else:
+                props, text = "", self.props(cell.look) + self.text(cell.text)
             if cell.columns > 1 or spanner:
                 text = f"{props} {text}" if text or spanner else ""
                 texts.append(
@@ -341,12 +344,9 @@ class _Writer:
                 )
                 texts += ["\\pard\\plain\\intbl\\cell"] * (cell.columns - 1)
                 continue
-            if header:
-                align += props
-            else:
-                text = self.props(cell.look) + self.text(cell.text)
             texts.append(
-                f"\\pard\\plain\\intbl {self.size}{keep}{left}{align} {text}\\cell"
+                f"\\pard\\plain\\intbl {self.size}{keep}{left}{align}{props} "
+                f"{text}\\cell"
             )
         return [*out, *texts, "\\row"]
 
