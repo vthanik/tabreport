@@ -22,7 +22,8 @@ from typing import Any
 ROOT = Path(__file__).parents[1]
 NAMES = {"tabsummary", "tabreport"}
 OTHERS = {"attrs", "drop_duplicates", "dtype", "keep_default_na", "size", "validate"}
-"""Words of pandas that the pages name."""
+OTHERS |= {"dt", "infer_schema"}
+"""Words of pandas and Polars that the pages name."""
 OTHERS |= {"correct", "type", "geometric_mean", "args", "words"}
 """Words of R, statistics in `.precision()`, and names of a program."""
 ENDINGS = {
