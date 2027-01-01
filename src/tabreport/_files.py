@@ -175,6 +175,10 @@ def _page_values(
                     )
                 if leaf.values:
                     hint = nearest(name, list(known))
+                elif one.told:  # the user of tabsummary has no data to give here
+                    hint = f"Write pages={name!r} in table(), where the table is made."
+                elif one.figure is not None and one.figure.source is not None:
+                    hint = f"Write pages={name!r} where the figure is made."
                 else:
                     hint = f"Write tr.Report(data, pages={name!r})."
                 this = f"the table {one.name!r}" if one.name else "this report"

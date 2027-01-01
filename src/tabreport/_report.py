@@ -169,7 +169,8 @@ class Report(LookSteps):
             used = {*says.shown, *given.sections, *given.pages, given.indent}
             names = () if given.told else given.frame.names
             unused = tuple(name for name in names if name not in used)
-            return [Ready(says, given.frame, numbers=given.numbers, unused=unused)]
+            numbers, told = given.numbers, given.told
+            return [Ready(says, given.frame, numbers=numbers, unused=unused, told=told)]
         if isinstance(given, Styled):
             start = Settings(page=given.page, drawn=tuple(given.texts()))
             says = around(

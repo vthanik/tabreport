@@ -307,6 +307,19 @@ def test_a_table_without_the_page_column_is_named(tmp_path):
         report.save(tmp_path / "{name}_{sex}.md")
 
 
+def test_an_object_says_its_pages_where_it_is_made(tmp_path):
+    """Its data are not in the hands of the user, so no ``tr.Report(data, ...)``."""
+
+    table, figure = Told(data=AGE, row_labels="stat"), Told(data=Figure())
+    for report in (tr.Report(table), tr.Report({"b": table})):
+        with pytest.raises(tr.ReportError, match=r"Write pages='arm' in table\(\)"):
+            report.save(tmp_path / "a_{arm}.md")
+    with pytest.raises(tr.ReportError, match="pages='arm' where the figure is made"):
+        tr.Report(figure).save(tmp_path / "a_{arm}.pdf")
+    with pytest.raises(tr.ReportError, match=r"Write tr\.Report\(data, pages='arm'\)"):
+        age().save(tmp_path / "a_{arm}.md")
+
+
 def test_a_screen_says_nothing_of_files():
     report = tr.Report({"a": age(), "b": wrong()})
     with pytest.raises(tr.ReportError, match=r"1 of 2 tables fail:\n- b: cells"):
