@@ -451,6 +451,8 @@ def test_markdown_without_headings(made):
 def test_a_terminal(made):
     text = repr(nobody(column_headings=False))
     assert "─" not in text and WORDS in text and "placebo" not in text
+    rules = [x for x in repr(nobody().no_data(LONG)).splitlines() if "─" in x]
+    assert {len(x) for x in rules} == {len(LONG)}  # as wide as the words
     both = repr(by_sex().no_data(WORDS, column_headings=False))
     assert "sex: M" in both and WORDS in both
 
