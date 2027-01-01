@@ -125,8 +125,31 @@ def too_wide():
     return tr.Report(data, row_labels="row").title("Table 1", "A long title " * 20)
 
 
+def odd_ends():
+    texts = ["5 (2.1)", "65 (12, 14)", "5 (2.1)"]
+    data = pd.DataFrame({"row": ["[a] first", "* second", "[1, 2)"], "x": texts})
+    return tr.Report(data, row_labels="row").theme("journal")
+
+
+def with_marks():
+    data = DATA.assign(visit=["Week 1", "Week 1", "Week 2"])
+    data["drug"] = ["12 (3.0)^ab^", "1", "2"]
+    report = tr.Report(data, row_labels="term", sections="visit").theme("journal")
+    report = report.precision(tr.markdown, columns="drug")
+    headings = {"Arm": {"drug": "Drug\n(N=53)", "placebo": "Placebo"}}
+    report = report.column_headings(headings).title("Table 1", tr.markdown("m^-2^"))
+    return (
+        report.add_footnote("In a heading.", columns="drug")
+        .add_footnote("In two.", columns=["drug", "placebo"])
+        .add_footnote("Above two.", columns="Arm")
+        .add_footnote("In a section.", rows="Week 2")
+        .add_footnote("In a row.", rows="Mean (SD)")
+        .add_footnote("In a cell.", rows="Mean (SD)", columns="placebo")
+    )
+
+
 @pytest.mark.skipif(shutil.which("pdflatex") is None, reason="needs pdflatex")
-@pytest.mark.parametrize("make", [table, with_sections, too_wide])
+@pytest.mark.parametrize("make", [table, with_sections, with_marks, odd_ends, too_wide])
 def test_an_article_with_the_table_compiles(make, tmp_path):
     written(make(), tmp_path)
     (tmp_path / "article.tex").write_text(ARTICLE, encoding="utf-8")
@@ -175,3 +198,21 @@ def test_a_sign_that_latex_stops_at_is_named(tmp_path):
 def test_the_last_note_ends_without_a_new_line(tmp_path):
     text = written(table().add_footnote("Last."), tmp_path)
     assert "Last.\n\\end{minipage}" in text
+
+
+def test_marks_and_raised_words_are_raised_by_latex(tmp_path):
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        text = written(with_marks(), tmp_path)
+    for words in (
+        *("m{-2}", "12 (3.0){ab}", "Arm{a}", r"(N=53){b,c}", "Placebo{c}"),
+        *("Mean (SD){d}", "0.3 (1.9){e}", "Week 2{f}", "{a} Above two.", "{f} In a "),
+    ):
+        assert words.replace("{", r"\textsuperscript{") in text, words
+
+
+def test_a_cell_of_latex_begins_and_ends_as_it_was_written(tmp_path):
+    lines = written(odd_ends(), tmp_path).splitlines()
+    # LaTeX would take [1, 2) for a height, and drop the room at the end of a cell.
+    assert r"{}[1, 2) & \phantom{0}5 (2.1)\phantom{0}\phantom{0}\phantom{.} \\" in lines
+    assert r"{}* second & 65 (12, 14) \\" in lines

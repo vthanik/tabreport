@@ -11,7 +11,7 @@ import narwhals as nw
 
 from ._errors import InputError, warn
 from ._formats.console import plain
-from ._model import Cell, Line, Look, Row, Table
+from ._model import Cell, Line, Look, Row, Table, Text
 from ._resolve import resolve
 from ._settings import Settings, Spanner
 
@@ -37,6 +37,17 @@ class Signs(NamedTuple):
     line: str = " <br>"
     heading: tuple[str, str] | None = None
     """Around a heading of several lines. The side follows the first: ``"c"``."""
+    raised: tuple[str, str] | None = None
+    """Around raised words. Else they are letters such as "ᵃ", which HTML has."""
+
+    def words(self, text: Text) -> str:
+        if not self.raised:
+            return plain(text)
+        first, last = self.raised
+        return "".join(
+            first + piece.text + last if piece.script == "super" else plain((piece,))
+            for piece in text
+        )
 
 
 HTML = Signs()
@@ -61,9 +72,9 @@ def convert(one: Ready, steps: Collection[str], signs: Signs = HTML) -> GT:
     names, stub = says.shown, None
     if not says.in_column and len(names) > 1:
         stub = names[0]
-    rows = list(_rows(tables, says))
+    rows = list(_rows(tables, says, signs))
     columns = {
-        name: [plain(row.cells[i].text) for _, row in rows]
+        name: [signs.words(row.cells[i].text) for _, row in rows]
         for i, name in enumerate(names)
     }
     group = GROUP
@@ -130,7 +141,9 @@ def _without_n(one: Spanner) -> Spanner:
     return replace(one, parts=parts, n=())
 
 
-def _rows(tables: Sequence[Table], says: Settings) -> Iterator[tuple[str, Row]]:
+def _rows(
+    tables: Sequence[Table], says: Settings, signs: Signs
+) -> Iterator[tuple[str, Row]]:
     """The rows of the data, each with the names of its page and its sections."""
     for table in tables:
         page = [plain(r.cells[0].text) for r in table.header if r.kind == "section"]
@@ -138,7 +151,7 @@ def _rows(tables: Sequence[Table], says: Settings) -> Iterator[tuple[str, Row]]:
         for row in table.body:
             if row.kind == "group":
                 level = row.cells[0].indent
-                within = [*within[:level], plain(row.cells[0].text)]
+                within = [*within[:level], signs.words(row.cells[0].text)]
             elif row.kind == "body" and len(row.cells) == len(says.shown):
                 yield ", ".join([*page, *within]), row
             elif row.kind == "nothing":
@@ -166,17 +179,17 @@ def _headed(
         rest = html(signs.line.join(titles[1:])) if titles[1:] else None
         out = out.tab_header(html(titles[0]), rest)
     for note in table.notes:
-        out = out.tab_source_note(plain(note.text))
+        out = out.tab_source_note(signs.words(note.text))
     if not says.headed:
         return out.tab_options(column_labels_hidden=True)
     labels = table.header[-1].cells
     for name, cell in zip(names, labels, strict=True):
         if name == stub:
-            out = out.tab_stubhead(lines(plain(cell.text), "left"))
+            out = out.tab_stubhead(lines(signs.words(cell.text), "left"))
             continue
         align = cell.look.align
         side = align if align in ("center", "right") else "left"
-        out = out.cols_label({name: lines(plain(cell.text), side)})
+        out = out.cols_label({name: lines(signs.words(cell.text), side)})
         out = out.cols_align(side, name)
     levels = [row for row in table.header if row.kind == "spanner"]
     for level, row in enumerate(reversed(levels)):
@@ -184,7 +197,7 @@ def _headed(
         for cell in row.cells:
             under = list(names[at : at + cell.columns])
             at += cell.columns
-            if text := plain(cell.text):
+            if text := signs.words(cell.text):
                 name = f"{level}-{at}"
                 out = out.tab_spanner(lines(text), under, level=level, id=name)
     return out
@@ -194,7 +207,7 @@ def _marked(line: Line, signs: Signs) -> str:
     """A title with the signs of bold text around the words that differ from others."""
     out = ""
     for piece in line.text:
-        text = escape(plain((piece,))).replace("\n", signs.line)
+        text = escape(signs.words((piece,))).replace("\n", signs.line)
         alone = piece.look is not None and piece.look.bold and not line.look.bold
         out += signs.bold[0] + text + signs.bold[1] if alone else text
     return out
