@@ -348,6 +348,10 @@ def test_a_warning_comes_once_for_all_files(tmp_path):
         (lambda r: r.cols_label(n="N"), r"word here is \.column_labels\(\)"),
         (lambda r: r.tab_stubhead("A"), r"word here is \.column_labels\(row_labels="),
         (lambda r: r.tab_spanner("A"), r"column_labels\(\{"),
+        (
+            lambda r: r.level_labels(own_column=True),
+            r"sections=.*section_labels\(own_column=True\).*before",
+        ),
         (lambda r: r.row_labels("Age"), r"\.column_labels\(row_labels="),
         (lambda r: r.row_labels(heading="Age"), r"\.column_labels\(row_labels="),
         (lambda r: r.row_labels(label="Age"), r"\.column_labels\(row_labels="),

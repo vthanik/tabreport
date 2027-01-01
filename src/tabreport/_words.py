@@ -144,6 +144,10 @@ SAID = {
     "groups": 'say it where the report is made: tr.Report(data, sections="VISIT")',
     "group_by": 'say it where the report is made: tr.Report(data, sections="VISIT")',
     "sections": 'say it where the report is made: tr.Report(data, sections="VISIT")',
+    "level_labels": (
+        "name the variable in sections= and write .section_labels(own_column=True). "
+        "A table of tabsummary has this step: write it before tr.Report()"
+    ),
     "section": "the label of a page comes by itself from pages=",
     "font": 'write .theme(tr.Theme().font("Arial"))',
     "to_great_tables": "write .to_gt()",
