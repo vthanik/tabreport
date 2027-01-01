@@ -320,7 +320,7 @@ report.theme(tr.Theme().font("Calibri"))
 - Your computer needs the font, as a `.ttf` or `.ttc` file. If it is not there, the program stops with
   a message.
 - **PDF:** the reader needs nothing.
-- **Word:** a reader without the font sees another one, and lines can break at other places. You get
+- **Word:** a reader without the font sees another one, and lines and pages can break at other places. You get
   a warning, because the file only holds the name of the font. For a file that goes to other people, one
   of the three fonts above is safer.
 - **RTF:** the file has only the three fonts above. Another font becomes the one of the same kind: Calibri

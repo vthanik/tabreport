@@ -129,7 +129,6 @@ cell itself.
 | `{` in a title or footnote | Write it twice: `{{` |
 | A title with one text and `\n` for all lines | One text for each line: `.title("Table 1", "Subtitle")` |
 | `when=">=20"` on cells such as `17 (17.7)` | Keep the number in a column of its own: `rows={"percent": ">=20"}` |
-| `(continued)` is missing in Word or RTF | It is only in a PDF. Word breaks the pages itself |
 | `.page(font="Arial")` | The font belongs to the theme: `.theme(tr.Theme().font("Arial"))` |
 | Styling a `great_tables` table with `.cells()` | Style it in `great_tables`, before `tr.Report(gt_table)` |
 

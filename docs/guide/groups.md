@@ -46,7 +46,7 @@ report.section_labels(own_column=["visit"]).column_labels(
 )
 ```
 
-If a page of a PDF ends inside a section, the next page starts with the names again.
+If a page ends inside a section, the next page starts with the names again, in PDF, Word and RTF files.
 
 Names in rows are the default, because a long name has the whole line there and the table is narrower. Columns are better
 for listings, and for two or more sections with short names, such as "Dose 1" and "Dose 2". If all tables of a study need

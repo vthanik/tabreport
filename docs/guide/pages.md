@@ -60,10 +60,15 @@ report.texts({"(continued)": "(cont.)"})
 
 `.texts({"(continued)": ""})` prints only the label.
 
-!!! note "No (continued) in Word and RTF files"
+Word and RTF files do the same. What prints once for its rows, such as a subject in a listing, prints again in the first
+row of the next page.
 
-    There, Word itself decides where a page ends. It repeats the titles and the column labels, and it follows
-    `keep_together=`, but it cannot print the label of a block again.
+!!! note "Changes that you make in Word"
+
+    In these files, each page of such a table is a Word table of its own. If you add lines to one in Word, the lines that
+    no longer fit go to an extra page. Change the data in Python and save the file again instead.
+
+    All other tables are one Word table, and Word itself ends their pages.
 
 ## Where a page may end
 

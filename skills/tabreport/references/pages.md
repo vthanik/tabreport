@@ -38,11 +38,12 @@ Titles, column labels and footnotes are printed on every page.
 |---|---|
 | Sections, or a row with its indented rows, that stay on one page | `.page_breaks(keep_together=True)` |
 | Rows with the same value that stay together | `.page_breaks(keep_together="subject")` |
-| The label of the block again on the next page | Automatic in a PDF, with `(continued)` |
+| The label of the block again on the next page | Automatic in PDF, Word and RTF files, with `(continued)` |
 | Your own word in place of `(continued)` | `.texts({"(continued)": "(cont.)"})` |
 
-A block that is longer than the page is divided. In Word and RTF files, Word decides where a page ends, so `(continued)`
-is not printed there.
+A block that is longer than the page is divided. In a listing, the names of the sections print again in the first row of
+each page. In Word and RTF files, each page of such a table is a Word table of its own, so a user who adds lines in Word
+can get an extra page. Change the data and save again instead.
 
 ## Wide tables
 

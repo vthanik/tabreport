@@ -24,7 +24,7 @@ timetable](../examples/timetable.md).
 !!! tip "Keep each group on one page"
 
     In a long table, `.page_breaks(keep_together=True)` keeps each group on one page. Without it, a page
-    can end inside a group. The next page of a PDF then starts with the label of the group and
+    can end inside a group. The next page then starts with the label of the group and
     `(continued)`.
 
 ## What is kept, and what is not
