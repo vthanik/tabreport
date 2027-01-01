@@ -1135,7 +1135,8 @@ class LookSteps(Steps):
             data: ``True`` also saves the printed values as a CSV file beside each
                 file, for checking the table. With pages, the row of each page has its
                 label and its numbers of subjects. If the table knows the numbers behind
-                its cells, they are saved too, in a file that ends in ``-numbers.csv``.
+                its cells, they are saved too, in a file that ends in ``-numbers.csv``,
+                ``-numbers.parquet`` or ``-numbers.json``.
                 A name such as ``"table.parquet"`` saves the printed values there. It
                 ends in ``.csv``, ``.parquet`` or ``.json``.
             dpi: Dots per inch of figures, and of a ``.png`` file. Default: ``300``.

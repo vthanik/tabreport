@@ -446,7 +446,8 @@ def _check_used(
     for key in numbers:
         if key in used or _is_hidden(draft, then, key, _page_check(leaves)):
             continue
-        known = [" / ".join(_path(draft, node)) for node in _all_nodes(every)]
+        names = [" / ".join(_path(draft, node)) for node in _all_nodes(every)]
+        known = [one for one in names if one]
         name = key if len(key) > 1 else key[0]
         where = f"on the {len(leaves)} pages of this table " if pages else ""
         raise InputError(

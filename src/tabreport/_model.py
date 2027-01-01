@@ -211,12 +211,14 @@ class Band:
 
     @property
     def slots(self) -> tuple[tuple[Align, Text], ...]:
-        """The places that hold text."""
+        """The places that hold text, and all three if the centre has a neighbour."""
         every: tuple[tuple[Align, Text], ...] = (
             ("left", self.left),
             ("center", self.center),
             ("right", self.right),
         )
+        if self.center and (self.left or self.right):
+            return every  # else the centre is not the middle of the page
         return tuple(slot for slot in every if slot[1])
 
 

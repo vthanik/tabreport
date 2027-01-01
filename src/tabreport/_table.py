@@ -73,10 +73,10 @@ class Source:
     """What the object does by itself. Every step of the user comes after it."""
     find_rows: Callable[[str], Sequence[int]] | None = None
     """The rows that the object calls so, also if no row prints this name."""
-    empty_rows: Collection[int] = ()
     row_values: Mapping[str, str] = field(default_factory=dict)
     """The columns that say what a row stands for, each with its text for a missing
     value. A row with an empty text there stands for something else."""
+    empty_rows: Collection[int] = ()
     """The rows that only hold the place of a page or a section without data. They print
     the text of ``no_data()``, and a page that has no other row is an empty page."""
 

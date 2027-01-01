@@ -504,3 +504,23 @@ def test_the_line_above_the_notes_is_no_empty_line_in_word():
     assert '<w:spacing w:line="60" w:lineRule="exact"/>' in row
     text = made(report, "rtf").decode("ascii")
     assert "\\intbl\\sl-60\\slmult0" in text
+
+
+@pytest.mark.parametrize("sides", [("left",), ("right",), ("left", "right"), ()])
+def test_the_centre_of_a_page_header_is_the_middle_of_the_page(sides) -> None:
+    words = dict.fromkeys(sides, "Study")
+    report = tr.Report(pd.DataFrame({"a": ["x"], "b": ["1"]}))
+    band = table_of(report.page_header(center="Draft", **words)).page_header[0]
+    places = [align for align, _ in band.slots]
+    assert len(places) in (1, 3)
+    assert places[len(places) // 2] == "center"
+
+
+def test_an_unknown_heading_of_n_lists_only_headings_with_a_text() -> None:
+    data = tr.data.demographics().head(5)
+    report = tr.Report(data, row_labels="stat_label").column_headings(
+        {"placebo": "Placebo", "drug_50": "Drug 50"}, n={"Placebo": 86, "Drug 50": 96, "X": 1}
+    )
+    with pytest.raises(tr.ReportError) as told:
+        report._repr_html_()
+    assert "''" not in str(told.value)
