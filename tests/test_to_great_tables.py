@@ -1,6 +1,8 @@
 """The way to ``great_tables``, and what is lost on it."""
 
+import re
 import warnings
+import zipfile
 
 import pandas as pd
 import polars as pl
@@ -60,11 +62,11 @@ def test_looks_indents_and_numbers_of_subjects():
     one = report(indent="level").cells(rows="Any", columns="p", background="#FFEE00")
     one = one.column_headings({"p": "Placebo", "d": "Drug"}, n={"p": 86, "d": 96})
     table = one.to_great_tables()
-    assert rows(table)[0] == ["", "Placebo(N=86)", "Drug(N=96)"]  # two lines
+    assert rows(table)[0] == ["", "Placebo (N=86)", "Drug (N=96)"]
     cells = [n for n in read(table.as_raw_html()).walk() if n.tag in ("td", "th")]
     yellow = [n.text() for n in cells if "#FFEE00" in n.get("style")]
     assert yellow == ["7 (13.2)", "0"]
-    indented = [n.text() for n in cells if "padding-left" in n.get("style")]
+    indented = [n.text() for n in cells if "gt_indent_1" in n.get("class")]
     assert indented == ["Rash"]
 
 
@@ -115,3 +117,26 @@ def test_only_one_table_of_a_data_frame(plot):
     for one in (tr.Report(plot), tr.Report([DATA, DATA]), tr.one_page([DATA])):
         with pytest.raises(tr.ReportError, match="needs one table of a data frame"):
             one.to_great_tables()
+
+
+def test_latex_keeps_the_indent_and_the_lines_of_a_heading():
+    one = report(indent="level").column_headings({"p": "Placebo\n(N=53)", "d": "Drug"})
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        text = one.to_great_tables().as_latex()
+    (rash,) = [line for line in text.splitlines() if "Rash" in line]
+    assert rash.startswith("\\hspace*{1em}Rash")
+    assert "Placebo (N=53)" in text
+    assert "hspace" not in next(x for x in text.splitlines() if x.startswith("Any"))
+
+
+def test_the_indent_is_still_there_when_the_table_comes_back(tmp_path):
+    tr.Report(report(indent="level").to_great_tables()).save(tmp_path / "t.docx")
+    with zipfile.ZipFile(tmp_path / "t.docx") as file:
+        words = file.read("word/document.xml").decode()
+    left = [
+        int(re.search(r'<w:(?:left|start) w:w="(\d+)"', cell)[1])
+        for cell in re.findall(r"<w:tc>.*?</w:tc>", words, re.DOTALL)
+        if re.search(">(Any|Rash)<", cell)
+    ]
+    assert left[1] > left[0] == left[2]

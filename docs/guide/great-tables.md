@@ -56,3 +56,24 @@ report = tr.Report(demo, row_labels="stat_label").column_headings({"placebo": "P
 
 print(type(report.to_great_tables()).__name__)
 ```
+
+## LaTeX for an article
+
+`great_tables` can write a table as LaTeX. Save the text as a file:
+
+```python
+from pathlib import Path
+
+latex = report.to_great_tables().as_latex()
+Path("table1.tex").write_text(latex, encoding="utf-8")
+```
+
+Put the file where the table belongs in your article:
+
+```latex
+\usepackage{booktabs, caption}   % once, at the top of the article
+\input{table1.tex}
+```
+
+Or copy the text of the file into the article. The titles, headings, indents and notes are kept. Colours and bold cells are
+lost, and a warning says so. Most medical journals want a Word file: `.save("table1.docx")`.

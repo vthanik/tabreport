@@ -66,9 +66,15 @@ def convert(one: Ready, steps: Collection[str]) -> GT:
     out = _headed(out, tables[0], says, names, stub)
     for (look, indent), cells in _alike([row for _, row in rows], names).items():
         for name, at in cells.items():
-            where = loc.stub(rows=at) if name == stub else loc.body(name, rows=at)
-            out = out.tab_style(_styles(look, indent), where)
-    return out
+            if name != stub:
+                styles = _styles(look, indent)
+                out = out.tab_style(styles, loc.body(name, rows=at))
+                continue
+            if indent:  # its own step, because LaTeX knows no style
+                out = out.tab_stub_indent(rows=at, indent=indent)
+            if styles := _styles(look, 0):
+                out = out.tab_style(styles, loc.stub(rows=at))
+    return out.tab_options(stub_indent_length="1em")
 
 
 def _kept(says: Settings, steps: Collection[str]) -> Settings:
@@ -136,7 +142,7 @@ def _headed(
     from great_tables import html
 
     def lines(text: str) -> Any:
-        return html(escape(text).replace("\n", "<br>"))
+        return html(escape(text).replace("\n", " <br>"))  # LaTeX keeps the space only
 
     titles = [plain(line.text) for line in table.titles]
     if titles:
