@@ -15,7 +15,7 @@ from ._quarto import in_quarto, quarto_target
 from ._read import Given, OnePage, Several, read, rows_of_page
 from ._ready import Ready
 from ._settings import Settings
-from ._table import Source, has_n, settings
+from ._table import NO_N, Source, has_n, settings
 from ._text import line
 from ._theme import Step
 from ._words import SIDES, in_small, only_known, wrong_step
@@ -174,6 +174,8 @@ class Report(LookSteps):
             says = around(steps, Settings(), EVERY, "a figure")
             return [Ready(says, figure=_figure.titled(given, says.titles))]
         if isinstance(given, Several):
+            if any("n_text" in one.words for one in steps) and not self._has_n():
+                warn(NO_N)
             pages = self._pages() or [one._below(steps) for one in given.reports]
             return [ready for page in pages for ready in page._ready()]
         for one in steps:
@@ -194,6 +196,13 @@ class Report(LookSteps):
         ]
         says = around(own, Settings(), LINES, "a page with several parts")
         return [Ready(_one_page.settings(says, parts), parts=parts)]
+
+    def _has_n(self) -> bool:
+        """Whether this report, or one in it, says N."""
+        given = self._given
+        own = given.own_steps if isinstance(given, Source) else ()
+        inside = given.reports if isinstance(given, Several) else ()
+        return has_n((*own, *self._steps)) or any(one._has_n() for one in inside)
 
     def _pages(self) -> list[Report]:
         """The pages of one object, each with the steps of this report as its own."""

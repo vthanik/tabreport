@@ -1065,10 +1065,7 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
     # An object with headings of its own, such as "8 persons", has its N in them.
     unsaid = not own and not has_n(ordered)
     if unsaid and any("n_text" in one.words for one in rest):
-        warn(
-            "column_headings(): n_text= says how N is printed, and nothing says N, so "
-            'it changes nothing. Add n=, such as n={"Placebo": 86}.'
-        )
+        warn(NO_N)
     run({"column_headings": _headings, "section_headings": _places})
     if not draft.printed:
         raise InputError(
@@ -1101,6 +1098,12 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
             )
         draft.together = False
     return _finished(draft)
+
+
+NO_N = (
+    "column_headings(): n_text= says how N is printed, and nothing says N, so it "
+    'changes nothing. Add n=, such as n={"Placebo": 86}.'
+)
 
 
 def has_n(steps: Sequence[Step]) -> bool:

@@ -325,6 +325,8 @@ def as_width(value: Any, where: str = "width=") -> float | str:
             f"'100%', not {value!r}."
         )
     size = float(found[1])
+    if found[2] == "%" and size > 100:
+        raise InputError(f"{where}{value!r} is more than the whole width, '100%'.")
     return f"{size:g}%" if found[2] == "%" else size * _INCHES[found[2]]
 
 

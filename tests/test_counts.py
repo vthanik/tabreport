@@ -469,6 +469,20 @@ def test_n_of_a_page_can_be_hidden_and_has_a_text_of_its_own():
     assert labels_of(text) == ["arm: Drug 96 subjects", "arm: Placebo 86 subjects"]
 
 
+def test_a_text_for_n_in_a_list_without_any_n_warns_once():
+    plain = tr.Report(pd.DataFrame({"a": ["x"], "b": [1]}))
+    both = tr.Report([plain, plain]).column_headings(n_text="{n} subjects")
+    with pytest.warns(tr.ReportWarning, match="nothing says N") as said:
+        str(both)
+    assert len(said) == 1
+
+
+def test_a_text_for_n_in_a_list_is_for_the_tables_that_have_n():
+    plain = tr.Report(pd.DataFrame({"a": ["x"], "b": [1]}))
+    both = tr.Report([plain, of_grades(n=Trial())])
+    assert "96 subjects" in str(both.column_headings(n_text="{n} subjects"))
+
+
 def test_a_page_without_its_number_stops():
     with pytest.raises(tr.ReportError, match="no number for the page 'Placebo'"):
         str(of_grades(n={"Drug": 96}))

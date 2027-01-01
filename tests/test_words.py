@@ -184,8 +184,10 @@ def test_a_step_that_does_not_exist_shows_the_right_line(name, right):
         (lambda: lab().page(orientation="tall"), "one of 'landscape', 'portrait'"),
         (lambda: lab().cells(bold="yes"), "True or False"),
         (lambda: lab().page(fontsize=0), "above 0"),
-        (lambda: texts(lab().page(width="300%")), "more than the 9.00 in between"),
-        (lambda: texts(lab().page(width="100.5%")), "more than the 9.00 in between"),
+        (lambda: texts(lab().page(width="300%")), "more than the whole width"),
+        (lambda: texts(lab().page(width="100.5%")), "more than the whole width"),
+        (lambda: texts(lab().page(width=12)), "more than the 9.00 in between"),
+        (lambda: lab().cells(columns="n", width="300%"), "more than the whole width"),
         (lambda: lab().cells(rows=lambda d: d), '{"SEX": "F"}'),
     ],
 )
