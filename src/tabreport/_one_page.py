@@ -152,7 +152,8 @@ def _tables(
         page_header={},
         page_footer={},
         notes=(),
-        last_notes=(),
+        short={},
+        listed={},
         theme_notes=(),
         continued="",
     )

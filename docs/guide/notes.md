@@ -55,6 +55,9 @@ them in several steps:
 report.add_footnote({"SD": "standard deviation"}).add_footnote({"Q1": "first quartile"})
 ```
 
+For a whole study, write [one list in a theme](../reference/own_theme.md#one-list-of-abbreviations). Each table then
+explains only the short forms that stand in it.
+
 ## Where the footnotes stand
 
 In PDF, Word and RTF files the footnotes stand at the bottom of the page, on every page of the table. In Excel, in a

@@ -122,7 +122,9 @@ class Steps:
         Args:
             lines: One text for each line. A dictionary explains short forms:
                 ``{"SD": "standard deviation"}``. All of them stand in one line, from A
-                to Z, below the other notes. ``{SEX}`` prints the value of the page
+                to Z, below the other notes. In a theme the dictionary is a list for
+                all tables: a table prints only those that stand in it, with a capital
+                or small letter as in the list. ``{SEX}`` prints the value of the page
                 column ``SEX`` in a note without a mark. ``{program}``,
                 ``{program_path}`` and ``{datetime}`` print the name of the Python
                 file and the time, and ``{{`` prints a curly bracket.

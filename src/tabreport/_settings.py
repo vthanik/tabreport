@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any, Literal, cast
@@ -82,6 +83,12 @@ class Spanner:
             else:
                 yield from part.columns()
 
+    def texts(self) -> Iterator[str]:
+        yield from (self.label, *self.n)
+        for part in self.parts:
+            if isinstance(part, Spanner):
+                yield from part.texts()
+
 
 @dataclass(frozen=True, slots=True)
 class Leaf:
@@ -94,6 +101,21 @@ class Leaf:
     """The values of the page columns, for ``{SEX}`` in a title or a file name."""
     whole: str = ""
     """The label with every page column, also those that the title names."""
+
+
+def _stands_in(short: str, text: str) -> bool:
+    """Is it a word of the text? ``AEs`` is the plural of ``AE``."""
+    return bool(re.search(rf"(?<!\w){re.escape(short)}s?(?!\w)", text))
+
+
+def _abbreviations(short: Mapping[str, str]) -> tuple[str, ...]:
+    """One line from A to Z: ``Abbreviations: CI, confidence interval; SD, ...``."""
+    if not short:
+        return ()
+    order = sorted(short, key=lambda name: (name.lower(), name.swapcase()))
+    head = "Abbreviations" if len(order) > 1 else "Abbreviation"
+    texts = "; ".join(f"{name}, {short[name]}" for name in order)
+    return (f"{head}: {texts}.".replace("{", "{{").replace("}", "}}"),)
 
 
 @dataclass(frozen=True, slots=True)
@@ -137,8 +159,12 @@ class Settings:
     """The first two lines of the title on one line: ``Table 1. Age by arm``, and the
     title of a figure below it, as in articles."""
     notes: tuple[str, ...] = ()
-    last_notes: tuple[str, ...] = ()
-    """Notes below those with a mark: the abbreviations."""
+    short: Mapping[str, str] = field(default_factory=dict)
+    """Short forms and their meanings, for one line below the notes with a mark."""
+    listed: Mapping[str, str] = field(default_factory=dict)
+    """Short forms of the theme. Only those that stand in the table are printed."""
+    drawn: tuple[str, ...] = ()
+    """The texts in a plot or in a table with its own look, to look for short forms."""
     theme_notes: tuple[str, ...] = ()
     """Notes of the theme, the last ones: ``Source: ADAE. {program}``."""
     marked: tuple[Note, ...] = ()
@@ -170,6 +196,34 @@ class Settings:
     """Does such a page have the column labels?"""
     numbers: Literal["decimal", "bracket"] = "decimal"
     """What stands below each other in columns of numbers if the user says nothing."""
+
+    @property
+    def last_notes(self) -> tuple[str, ...]:
+        """The line of abbreviations, if there is one."""
+        listed = {k: v for k, v in self.listed.items() if k not in self.short}
+        if listed:
+            printed = "\n".join(self._printed())
+            listed = {k: v for k, v in listed.items() if _stands_in(k, printed)}
+        return _abbreviations({**listed, **self.short})
+
+    def _printed(self) -> Iterator[str]:
+        """Every text that a reader sees, apart from the page header and footer."""
+        yield from (*self.titles, *self.notes, *self.theme_notes, *self.drawn)
+        yield from (note.text for note in self.marked)
+        for leaf in self.leaves:
+            yield from (leaf.label, *leaf.values.values())
+            yield from () if leaf.rows else (self.empty_text,)
+        rows = [i for leaf in self.leaves for i in leaf.rows]
+        beside = [
+            cells for one in self.section_cells.values() for cells in one.values()
+        ]
+        cells = [self.texts[name] for name in (*self.shown, *self.in_rows)]
+        for texts in (*cells, *beside):
+            yield from {texts[i] for i in rows}
+        if self.headed:
+            yield from (label for _, label in self.columns)
+            yield from (line for lines in self.n.values() for line in lines)
+            yield from (text for one in self.spanners for text in one.texts())
 
     @property
     def in_rows(self) -> tuple[str, ...]:

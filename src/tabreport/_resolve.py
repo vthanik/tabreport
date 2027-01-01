@@ -194,7 +194,7 @@ def resolve(
         if column.room and any(own):  # A mark stands behind the numbers.
             widest = max(in_digits(mark, page.font) for mark in own)
             column.room = round(column.room + SCRIPT_SIZE * widest, 1)
-    lines, now = says.lines, program()
+    lines, now, short = says.lines, program(), says.last_notes
     sizes = _sizes(columns, page, marks)
     plain = [column.texts for column in columns]
     by_bracket = [i for i, one in enumerate(columns) if one.brackets and one.lined]
@@ -245,7 +245,7 @@ def resolve(
             around = now | dict(part.values)
             notes = [line(t, "add_footnote()", around) for t in says.notes]
             notes += [one.text for one in marks.notes]
-            last = (*says.last_notes, *says.theme_notes)
+            last = (*short, *says.theme_notes)
             notes += [line(t, "add_footnote()", around) for t in last]
             looks = line_looks(says, "footnote", note, len(notes))
             base = frame(says, [line(t, "title()", part.values) for t in says.titles])

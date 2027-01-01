@@ -59,6 +59,11 @@ class Styled:
             font=font_of(root.fonts), font_size=size, screen_font=None, screen_size=None
         )
 
+    def texts(self) -> Iterator[str]:
+        """The text of every cell, label, title and note."""
+        for row in self.table.rows:
+            yield from ("".join(run.text for run in cell.runs) for cell in row.cells)
+
     def __str__(self) -> str:
         rows = sum(row.part == "tbody" for row in self.table.rows)
         return f"a great_tables table, {rows} rows, {self.table.count} columns"

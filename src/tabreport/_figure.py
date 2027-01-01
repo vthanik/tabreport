@@ -9,7 +9,7 @@ import os
 import pickle
 import re
 import sys
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, fields, replace
 from pathlib import Path
 from types import SimpleNamespace
@@ -91,6 +91,14 @@ def titled(figure: Figure, titles: tuple[str, ...]) -> Figure:
     if not (_is_drawing(plot) and hasattr(type(plot), "titled")):
         return figure
     return replace(figure, plot=plot.titled(titles))
+
+
+def texts(figure: Figure) -> Iterator[str]:
+    """The words in a matplotlib figure. Of other plots nobody knows them."""
+    if hasattr(figure.plot, "findobj"):
+        from matplotlib.text import Text
+
+        yield from (one.get_text() for one in figure.plot.findobj(Text))
 
 
 def _again(parts: dict[str, Any]) -> Figure:

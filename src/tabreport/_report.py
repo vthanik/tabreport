@@ -167,13 +167,14 @@ class Report(LookSteps):
             unused = tuple(name for name in names if name not in used)
             return [Ready(says, given.frame, numbers=given.numbers, unused=unused)]
         if isinstance(given, Styled):
-            start = Settings(page=given.page)
+            start = Settings(page=given.page, drawn=tuple(given.texts()))
             says = around(
                 steps, start, STYLED, "a great_tables table with its own look"
             )
             return [Ready(says, styled=given)]
         if isinstance(given, _figure.Figure):
-            says = around(steps, Settings(), EVERY, "a figure")
+            start = Settings(drawn=tuple(_figure.texts(given)))
+            says = around(steps, start, EVERY, "a figure")
             return [Ready(says, figure=_figure.titled(given, says.titles))]
         if isinstance(given, Several):
             inside = self._has_row_n()

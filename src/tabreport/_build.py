@@ -39,6 +39,8 @@ class Around:
     notes: list[str] = field(default_factory=list)
     short: dict[str, str] = field(default_factory=dict)
     """Short forms and their meanings."""
+    listed: dict[str, str] = field(default_factory=dict)
+    """Those of the theme, for the tables that use them."""
     hidden: set[str] = field(default_factory=set)
     blank: bool = True
     """Do empty lines stand between blocks, if no step says so?"""
@@ -121,7 +123,7 @@ def _add_footnote(
 ) -> None:
     for one in args:
         if isinstance(one, Mapping):
-            draft.short.update(one)
+            (draft.listed if draft.of_theme else draft.short).update(one)
         else:
             (draft.theme_notes if draft.of_theme else draft.notes).append(one)
     draft.style("footnote", words)
@@ -238,25 +240,17 @@ def finish(draft: Around) -> Settings:
     hidden = draft.hidden
     changes: dict[str, Any] = {
         "notes": tuple(draft.notes),
-        "last_notes": tuple(_abbreviations(draft.short)),
+        "short": draft.short,
+        "listed": draft.listed,
         "theme_notes": tuple(draft.theme_notes),
     }
     if "footnote" in hidden:
-        changes |= {"notes": (), "last_notes": (), "theme_notes": (), "marked": ()}
+        changes |= {"notes": (), "theme_notes": (), "marked": ()}
+        changes |= {"short": {}, "listed": {}}
     if "title" in hidden:
         changes["titles"] = ()
     changes |= {name: {} for name in ("page_header", "page_footer") if name in hidden}
     return replace(draft.says, **changes)
-
-
-def _abbreviations(short: Mapping[str, str]) -> list[str]:
-    """One line from A to Z: ``Abbreviations: CI, confidence interval; SD, ...``."""
-    if not short:
-        return []
-    order = sorted(short, key=lambda name: (name.lower(), name.swapcase()))
-    head = "Abbreviations" if len(order) > 1 else "Abbreviation"
-    texts = "; ".join(f"{name}, {short[name]}" for name in order)
-    return [f"{head}: {texts}.".replace("{", "{{").replace("}", "}}")]
 
 
 def around(

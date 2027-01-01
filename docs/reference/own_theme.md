@@ -40,6 +40,22 @@ report.add_footnote("Source: the public CDISC pilot study.").theme(company)
 
 `.texts()` takes it away from one table: `.texts({"Program: {program}, {datetime} UTC": ""})`.
 
+### One list of abbreviations
+
+Write the abbreviations of the whole study once. A table prints only those that stand in its titles, labels, cells or
+footnotes. This table has `SD`, and no `AE`:
+
+```python
+study = tr.Theme().add_footnote({"AE": "adverse event", "SD": "standard deviation"})
+
+report.theme(study)
+```
+
+- The short form must be a word of its own, with the same capital and small letters. `AEs` counts as `AE`.
+- If the table explains the same short form itself, its own words are printed.
+- In a figure, only the words of matplotlib can be searched. For another plot, name the short forms in the
+  `.add_footnote()` of the figure.
+
 ### A theme without empty lines
 
 The body of the table then has no empty line, in every table with this theme:

@@ -142,3 +142,71 @@ def test_the_footnote_of_a_theme_stands_once_on_a_page_with_parts(one_time, plot
 def test_a_footnote_of_a_theme_names_nothing_of_one_table(make, message):
     with pytest.raises(tr.ReportError, match=message):
         make(tr.Theme())
+
+
+# ---- one list of abbreviations ---------------------------------------------------
+
+LIST = {
+    "SD": "standard deviation",
+    "AE": "adverse event",
+    "CI": "confidence interval",
+    "N": "number of subjects",
+    "F": "female",
+}
+SD, AE = "SD, standard deviation", "AE, adverse event"
+
+
+def listed(**words):
+    return tr.Theme().add_footnote(LIST, **words)
+
+
+def test_a_table_prints_only_the_abbreviations_that_stand_in_it():
+    assert notes(means().theme(listed())) == [f"Abbreviation: {SD}."]
+    assert notes(counts().theme(listed())) == []
+    titled = counts().title("Women with AEs").theme(listed())
+    assert notes(titled) == [f"Abbreviation: {AE}."]
+    labelled = means().column_labels({"drug": "AE"}).theme(listed())
+    assert notes(labelled) == [f"Abbreviations: {AE}; {SD}."]
+    # Part of another word is not the short form, and neither are small letters.
+    other = pd.DataFrame({"stat": ["FACE", "sd"], "drug": ["SDTM", "AE_1"]})
+    assert notes(tr.Report(other, row_labels="stat").theme(listed())) == []
+
+
+def test_what_is_not_printed_needs_no_abbreviation():
+    data = pd.DataFrame({"stat": ["SD", "Mean"], "a": ["1", "2"], "CI": ["3", "4"]})
+    report = tr.Report(data, row_labels="stat").theme(listed())
+    assert notes(report) == ["Abbreviations: CI, confidence interval; " + SD + "."]
+    less = report.column_labels({"a": "A"}).cells(rows="SD", visible=False)
+    assert notes(less) == []
+    assert notes(report.add_footnote(visible=False)) == []
+
+
+def test_the_meaning_that_the_table_gives_wins():
+    own = means().add_footnote({"SD": "sample deviation"}).theme(listed())
+    assert notes(own) == ["Abbreviation: SD, sample deviation."]
+
+
+def test_each_file_of_a_page_column_has_its_own_abbreviations(tmp_path):
+    data = pd.DataFrame({"sex": ["F", "M"], "stat": ["SD", "AE"], "drug": ["1", "2"]})
+    report = tr.Report(data, row_labels="stat", pages="sex").theme(listed())
+    report.save(tmp_path / "{sex}.md")
+    female, male = ((tmp_path / f"{one}.md").read_text("utf-8") for one in "FM")
+    assert "Abbreviations: F, female; SD, standard deviation." in female
+    assert "Abbreviation: AE, adverse event." in male
+
+
+def test_figures_and_great_tables_look_for_abbreviations_too(made):
+    from matplotlib.figure import Figure
+
+    plot = Figure()
+    plot.subplots().set_ylabel("Mean (SD)")
+    table = GT(pd.DataFrame({"stat": ["Mean (SD)"], "drug": ["1"]}))
+    for given in (plot, table):
+        text = made(tr.Report(given).theme(listed()), "html").decode()
+        assert SD in text and "adverse event" not in text
+
+
+def test_a_page_with_parts_has_one_line_of_abbreviations(plot):
+    other = counts().title("AEs")
+    page = tr.one_page([means(), [other, plot]]).theme(listed())
+    assert notes(page) == [f"Abbreviations: {AE}; {SD}."]
