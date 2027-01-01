@@ -58,8 +58,10 @@ def lines_as_in_r(monkeypatch):
     """R draws the line below a heading over several columns up to the next one.
 
     Its notes begin at the margin of the page, and not below the edge of the table. Its
-    titles are as wide as the table.
+    titles are as wide as the table. Two empty lines stand between a title and the label
+    of a page.
     """
+    monkeypatch.setattr(Table, "label_above", 1)
     monkeypatch.setattr(Table, "notes_start", 0)
     monkeypatch.setattr(
         Table,
