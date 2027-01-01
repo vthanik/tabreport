@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from functools import partial
 from itertools import accumulate, pairwise, product
@@ -107,6 +107,8 @@ class Source:
     So it does not make the first column wider."""
     empty_lines: Mapping[int, bool] = field(default_factory=dict)
     """Does an empty line stand above this row? For all other rows we find out."""
+    joined: Mapping[str, Sequence[str]] = field(default_factory=dict)
+    """Columns that print several others, each on a line of its own."""
 
     @property
     def bare(self) -> bool:
@@ -313,8 +315,27 @@ class Draft(Around):
         other = {*source.sections, *source.pages, *host}
         rest = self.order
         if rest is None:
-            rest = [n for n in self.frame.names if n != source.indent]
+            inside = {source.indent, *self.home}
+            rest = [n for n in self.frame.names if n not in inside]
         return [*aside, *host, *(n for n in rest if n not in other)]
+
+    @property
+    def home(self) -> dict[str, str]:
+        """The column in which a variable prints together with others."""
+        joined = self.source.joined
+        return {part: name for name, parts in joined.items() for part in parts}
+
+    def spread(self, names: Iterable[str]) -> list[str]:
+        """These columns, with the variables in place of a column that joins them."""
+        joined = self.source.joined
+        return [part for name in names for part in joined.get(name, (name,))]
+
+    def inside(self, said: str, step: str, hidden: bool = False) -> list[str]:
+        """Like ``named``, but one variable of a column can be meant alone."""
+        for part in self.home:
+            if said in (part, self.label(part)):
+                return [part]
+        return self.spread(self.named(said, step, hidden)[0])
 
     @property
     def host(self) -> str:
@@ -332,6 +353,9 @@ class Draft(Around):
         """The label of a column. Without ``said``: the one that no step changed."""
         if said and name in self.labels:
             return self.labels[name]
+        if name in self.source.joined:
+            parts = (self.label(one, said) for one in self.source.joined[name])
+            return "/\n".join(one for one in parts if one)
         if name in self.source.labels:
             return self.source.labels[name]
         # A variable without a label can have an empty one in the data.
@@ -347,6 +371,7 @@ class Draft(Around):
         With ``hidden``, also the columns that ``cells()`` hides.
         """
         shown = self.wanted if hidden else self.printed
+        name = self.home.get(name, name)
         if name in shown:
             return [name], []
         paths = {p[: i + 1] for p in self.paths.values() for i in range(len(p))}
@@ -358,6 +383,9 @@ class Draft(Around):
             every = [one for p in (*whole.values(), *paths) for one in _short(p)]
             found = picked(name, list(dict.fromkeys(every)))
         if found is None:
+            for part, home in self.home.items():
+                if name == self.label(part) and home in shown:
+                    return [home], []
             after = name
             for new in self.renamed:
                 after = new.get(after, after)
@@ -522,11 +550,9 @@ def _new_labels(draft: Draft, labels: Mapping[str, Any]) -> None:
                 f"label can stand above it, and {path[-1]!r} does."
             )
         if path:
-            draft.paths[name] = path
-    if draft.order is None:
-        draft.order = list(new)
-    else:
-        draft.order += [name for name in new if name not in draft.order]
+            draft.paths[draft.home.get(name, name)] = path
+    names = [draft.home.get(name, name) for name in new]
+    draft.order = list(dict.fromkeys((*(draft.order or ()), *names)))
 
 
 def _flat(
@@ -592,7 +618,8 @@ def _precision(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) ->
     named = _formatted(draft, words, step)
     own = {k: v for k, v in words.items() if k not in ("format", "rows", "columns")}
     if "format" in words:
-        names = named or [n for n in draft.values if n in draft.frame.numeric]
+        every = draft.spread(draft.values)
+        names = named or [n for n in every if n in draft.frame.numeric]
         if not names and not draft.of_theme:
             raise InputError(
                 f"{step}: this table has no column of numbers. Its cells are finished "
@@ -674,7 +701,8 @@ def _formatted(draft: Draft, words: Mapping[str, Any], step: str) -> list[str] |
     aside = (*draft.source.sections, *draft.source.pages)
     out: dict[str, None] = {}
     for name in (said,) if isinstance(said, str) else said:
-        found = [name] if name in aside else draft.named(name, step)[0]
+        known = name in aside and name not in draft.source.joined
+        found = [name] if known else draft.inside(name, step)
         out |= dict.fromkeys(found)
     return list(out)
 
@@ -694,7 +722,7 @@ def _cells(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> Non
         each = {}
     rows = draft.rows(words["rows"], step) if "rows" in words else None
     named = draft.columns(words, step)
-    masks = _hit(draft, words.get("when"), rows, named, step)
+    masks = _hit(draft, words, rows, step)
     whole = "when" not in words and rows is None
     if "visible" in words:
         _show(draft, words["visible"], rows, named, masks if "when" in words else None)
@@ -713,17 +741,35 @@ def _cells(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> Non
         names = None if named is None else tuple(named)
         draft.change(styles=(*draft.says.styles, Style(look, names)))
     elif look:
+        for part, home in draft.home.items():
+            if part in masks:
+                both = zip(
+                    masks.pop(part), masks.get(home, ()) or _none(draft), strict=True
+                )
+                masks[home] = tuple(a or b for a, b in both)
         draft.change(styles=(*draft.says.styles, Style(look, cells=masks)))
 
 
+def _none(draft: Draft) -> Mask:
+    return (False,) * draft.frame.height
+
+
 def _hit(
-    draft: Draft, when: Any, rows: Mask | None, named: list[str] | None, step: str
+    draft: Draft, words: Mapping[str, Any], rows: Mask | None, step: str
 ) -> dict[str, Mask]:
-    """The cells that a step means, for each column."""
+    """The cells that a step means, for each column of the data."""
+    when, said = words.get("when"), words.get("columns")
+    named = None
+    if said is not None:
+        said = (said,) if isinstance(said, str) else said
+        too = bool(words.get("visible"))
+        found = (n for one in said for n in draft.inside(one, step, too))
+        named = list(dict.fromkeys(found))
     if when is None:
         every = rows or (True,) * draft.frame.height
-        return dict.fromkeys(draft.printed if named is None else named, every)
-    names = draft.values if named is None else named
+        names = draft.spread(draft.printed) if named is None else named
+        return dict.fromkeys(names, every)
+    names = draft.spread(draft.values) if named is None else named
     if when == "missing" and rows is None:
         rows = tuple(not one for one in _only_names(draft))
     if when == "zero" and draft.source.numbers is None:
@@ -1152,6 +1198,7 @@ def _texts(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> Non
     inside = draft.words[draft.texts_done]
     draft.texts_done += 1
     names = {*draft.printed, *draft.source.sections, *draft.source.pages}
+    names = {*draft.spread(names)}
     known = {t.strip() for name in names for t in draft.texts[name]}
     for old in new:
         if old in met or old in known:
@@ -1165,7 +1212,8 @@ def _texts(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> Non
         if not draft.source.bare and not draft.of_theme:
             some = _labels_of(draft)
             some += [x.strip() for one in some for x in one.split("\n")]
-            some += [t.strip() for n in draft.printed for t in draft.texts[n]]
+            shown = draft.spread(draft.printed)
+            some += [t.strip() for n in shown for t in draft.texts[n]]
             some += draft.said_notes
             some = [one for one in dict.fromkeys((*FIXED, *some)) if one]
             raise InputError(
@@ -1173,7 +1221,7 @@ def _texts(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> Non
             )
     for name in names:
         draft.texts[name] = _renamed(draft.texts[name], new)
-    for name in draft.values:
+    for name in draft.spread(draft.values):
         draft.texts[name] = _within(draft.texts[name], inside)
 
 
@@ -1310,8 +1358,11 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
     # A new text wins over the decimals, wherever the two steps stand.
     run({"cells": _cells})
     run({"texts": _texts})
+    for name, parts in source.joined.items():
+        each = zip(*(draft.texts[part] for part in parts), strict=True)
+        draft.texts[name] = [*map(_below_each_other, each)]
     run(THEN)
-    names = (*source.pages, *source.sections, *draft.printed)
+    names = draft.spread((*source.pages, *source.sections, *draft.printed))
     _dates.warn_left({n: (data.columns[n], draft.texts[n]) for n in names}, dates)
     for i in source.empty_rows:
         draft.texts[draft.host][i] = draft.says.empty_text
@@ -1324,6 +1375,18 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
             )
         draft.together = False
     return _finished(draft)
+
+
+def _below_each_other(texts: Sequence[str]) -> str:
+    """Each value on a line of its own.
+
+    The slash says where a long value ends, and that one is missing.
+    """
+    if not any(map(str.strip, texts)):
+        return ""
+    lines = [like(text, text.strip()) for text in texts]
+    whole = joined(lines, "/\n")
+    return like(whole, whole.rstrip("\n"))
 
 
 def _without_sections(steps: Sequence[Step]) -> list[Step]:
@@ -1489,7 +1552,8 @@ def _below(
 def _check_labels(draft: Draft) -> None:
     """A label for a section that prints its names in rows would never be seen."""
     for name in draft.source.sections:
-        if name in draft.labels and name not in draft.in_column:
+        said = {name, *draft.spread([name])} & {*draft.labels}
+        if said and name not in draft.in_column:
             raise InputError(
                 f"column_labels(): {name!r} is a section whose names stand in rows, "
                 "so its label is not printed. For a column of its own, add "
