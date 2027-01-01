@@ -369,3 +369,15 @@ def test_no_plot_package_is_loaded_before_it_is_needed():
     )
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
     assert done.stdout.strip() == "[]", done.stderr
+
+
+def test_a_plot_and_the_page_can_have_the_same_font(made):
+    with plt.rc_context({"font.family": "Times New Roman"}):
+        drawing, axes = plt.subplots(figsize=(4, 2))
+        axes.set_title("Inside")
+        report = tr.Report(drawing).title("Outside").theme("journal")
+        for _ in range(2):  # the fonts of the first file are still there
+            with pdfplumber.open(io.BytesIO(made(report, "pdf"))) as file:
+                text = file.pages[0].extract_text()
+                assert "Outside" in text and "Inside" in text
+    plt.close(drawing)

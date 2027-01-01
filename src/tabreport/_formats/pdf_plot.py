@@ -212,7 +212,11 @@ def _font(file: str, face: int) -> str | None:
     """The font in this file, ready for ReportLab. None if it cannot take it."""
     name = f"plot:{Path(file).stem}:{face}"
     try:
-        pdfmetrics.registerFont(TTFont(name, file, subfontIndex=face))
+        font = TTFont(name, file, subfontIndex=face)
     except (TTFError, OSError):
         return None
+    # The page can have the same font with other widths of its digits, and a PDF takes
+    # each name only once.
+    font.face.name += b"-Figure"
+    pdfmetrics._fonts[name] = font
     return name
