@@ -358,9 +358,45 @@ def test_each_table_is_laid_out_once_for_all_files(tmp_path, monkeypatch):
     assert sorted(calls) == ["a", "b"]
 
 
-def test_the_error_can_come_from_another_process():
-    with pytest.raises(tr.ReportError) as error:
-        tr.Report({"a": wrong()}).save("a.pdf")
-    again = pickle.loads(pickle.dumps(error.value))
-    assert isinstance(again, tr.ReportError) and str(again) == str(error.value)
-    assert str(again).startswith("1 of 1 table fails")
+class OddError(Exception):
+    """An error of another package that pickle cannot make again."""
+
+    def __init__(self, a, b):
+        super().__init__(f"{a} and {b}")
+
+
+class Breaks:
+    def __tabreport__(self):
+        raise OddError(1, 2)
+
+
+def test_the_error_can_come_from_another_process(tmp_path):
+    def save():
+        tr.Report({"a": wrong(), "b": age()}).save(tmp_path / "a.pdf")
+
+    for make in (save, lambda: tr.Report({"a": Breaks(), "b": wrong()})):
+        with pytest.raises(tr.TablesError) as error:
+            make()
+        again = pickle.loads(pickle.dumps(error.value))
+        assert isinstance(again, tr.TablesError) and str(again) == str(error.value)
+        assert again.failed.keys() == error.value.failed.keys()
+        assert str(again.failed["a"]) in str(again)
+    assert "- a: OddError: 1 and 2" in str(again)
+
+
+def test_the_error_of_another_package_keeps_its_cause(tmp_path):
+    class Late:
+        def __tabreport__(self, decimal_mark=None):
+            if decimal_mark:
+                raise KeyError("AGE")
+            return {"data": AGE, "numbers": [{}, {}], "decimal_mark": "."}
+
+    report = tr.Report({"a": Late(), "b": age()}).texts(decimal_mark=",")
+    with pytest.raises(tr.TablesError) as error:
+        report.save(tmp_path / "{name}.pdf")
+    assert isinstance(error.value.__cause__, KeyError)
+    assert isinstance(error.value.failed["a"], KeyError)
+    report = tr.Report({"a": age(), "b": too_high()})
+    with pytest.raises(tr.TablesError) as error:
+        report.save(tmp_path / "{name}.pdf")
+    assert "too high" in str(error.value.__cause__)

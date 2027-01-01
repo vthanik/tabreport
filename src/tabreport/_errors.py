@@ -29,7 +29,11 @@ class InputError(ReportError, ValueError):
 
 
 class TablesError(InputError):
-    """Some tables of a dictionary are wrong. All of them stand in the message."""
+    """Some tables of a dictionary are wrong. The message names all of them.
+
+    ``failed`` is a dictionary with the error of each such table, by its name. An error
+    of another package stands there as it was raised.
+    """
 
     def __init__(
         self,
@@ -39,6 +43,7 @@ class TablesError(InputError):
         saving: bool = False,
     ) -> None:
         self.failed, self.names, self.good = failed, names, good or {}
+        self.saving = saving
         count = f"{len(failed)} of {len(names)} table{'s' * (len(names) > 1)}"
         verb = "fail" if len(names) > 1 else "fails"
         lines = [
@@ -49,7 +54,12 @@ class TablesError(InputError):
         self.__cause__ = next(iter(failed.values()))
 
     def __reduce__(self) -> tuple[Any, ...]:
-        return InputError, (str(self),)
+        # pickle cannot make each error of another package again, so its text goes.
+        failed = {
+            name: one if type(one) is InputError else ReportError(_why(one))
+            for name, one in self.failed.items()
+        }
+        return TablesError, (failed, tuple(self.names), None, self.saving)
 
 
 def _why(error: Exception) -> str:

@@ -66,12 +66,12 @@ def _save(
     try:
         beside = _values_of(plans)
         done = [(job.target, _made(job, made, dpi)) for job in jobs]
-    except Exception:
+    except Exception as error:
         named = {
             one.name: [x for x in reports if x.name == one.name] for one in reports
         }
         if "" not in named and (failed := failing(named, files, format)):
-            raise TablesError(failed, named, saving=True) from None
+            raise TablesError(failed, named, saving=True) from error
         raise
     _check_names([target for target, _ in (*done, *beside)])
     _write([*done, *beside])

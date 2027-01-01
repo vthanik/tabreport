@@ -433,7 +433,7 @@ def _first(name: str) -> str:
     if name == "data":
         return "Example data frames from a public study."
     if name == "errors":
-        return "The error and the warning of this package."
+        return "The errors and the warning of this package."
     what = getattr(tr.Report, name, None) or getattr(tr, _public(name))
     says = " ".join((inspect.getdoc(what) or "").split("\n\n")[0].split())
     return re.split(r"(?<=\.) |: ``", says.replace("::", "."))[0].replace("``", "`")
@@ -498,7 +498,7 @@ def page(path: Path) -> Made:
     if "{{data}}" in text:
         text = text.replace("{{data}}", members(SAMPLES, tr.data, "tr.data"))
     if "{{errors}}" in text:
-        errors = ["ReportError", "ReportWarning"]
+        errors = ["ReportError", "TablesError", "ReportWarning"]
         text = text.replace("{{errors}}", members(errors, tr, "tabreport"))
     for name in re.findall(r"^\{\{(.+\.svg)\}\}$", text, re.M):
         # In the page itself, so that it has the colours of the page.

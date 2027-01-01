@@ -11,7 +11,7 @@ import tabreport as tr
 
 PUBLIC = {n: v for n, v in vars(tr).items() if n in tr.__all__ and callable(v)}
 ALL = {
-    **{n: v for n, v in PUBLIC.items() if n not in ("ReportError", "ReportWarning")},
+    **{n: v for n, v in PUBLIC.items() if not n.endswith(("Error", "Warning"))},
     **{f"Report.{n}": getattr(tr.Report, n) for n in dir(tr.Report) if n[0] != "_"},
     "Theme.font": tr.Theme.font,
 }

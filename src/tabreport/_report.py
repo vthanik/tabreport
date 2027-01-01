@@ -366,7 +366,8 @@ class Report(LookSteps):
         except TablesError as error:  # The others can fail on their pages.
             more = failing(error.good, files, format)
             every = {**error.failed, **more}
-            raise TablesError(every, error.names, saving=True) from None
+            new = TablesError(every, error.names, saving=True)
+            raise new from error.__cause__
         save(ready, files, data, dpi, format)
         return self
 

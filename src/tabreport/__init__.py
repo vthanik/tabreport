@@ -6,7 +6,7 @@ Start with ``tr.Report(df).save("table.docx")``.
 from typing import TYPE_CHECKING, Any
 
 from . import data
-from ._errors import ReportError, ReportWarning
+from ._errors import ReportError, ReportWarning, TablesError
 from ._report import Report, html, one_page
 from ._text import markdown
 from ._theme import Theme
@@ -16,6 +16,7 @@ __all__ = [
     "Report",
     "ReportError",
     "ReportWarning",
+    "TablesError",
     "Theme",
     "data",
     "html",
