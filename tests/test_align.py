@@ -341,16 +341,49 @@ def test_values_that_fit_only_without_room_get_none():
     assert own_width(values, width=1.5) != values
 
 
+def on_one_page(*columns):
+    """The values of journal columns that share a page, and their usable widths."""
+    row = {f"c{i}": values for i, values in enumerate(columns)}
+    data = pd.DataFrame({"label": [*"xyz"][: len(columns[0])], **row})
+    report = tr.one_page([tr.Report(data, row_labels="label")]).theme("journal")
+    table = pages(report)[0].every[-1]
+    usable = [(wide * 72 - 2 * table.page.pad_side) * 100 for wide in table.widths[1:]]
+    rows = [row.cells[1:] for row in table.body[: len(columns[0])]]
+    return [[cells[i].plain for cells in rows] for i in range(len(columns))], usable
+
+
+def test_numbers_stay_on_one_line_before_their_brackets_line_up():
+    one, other = ["12345 (1)", "5 (12.34)"], ["1234 (45.0)", "1234 (45.0)"]
+    texts, usable = on_one_page(*[one] * 3, *[other] * 5)
+    assert texts == [*[one] * 3, *[other] * 5]
+    for values, most in zip(texts, usable, strict=True):
+        assert max(em(text, "Times New Roman") for text in values) <= most + 1
+
+
+def test_room_makes_no_word_of_a_journal_wider():
+    # The warning "wider than the page" would be an error here.
+    values = ["5 (2.1)", "13 (45.0) " + "and a long explanation " * 9]
+    texts, _ = on_one_page(*[values] * 7)
+    assert texts[0][0] == "5 (2.1)"
+
+
+def test_a_mark_needs_room_too():
+    data = pd.DataFrame({"label": [*"ab"], "a": ["5 (2.1)", "123 (45.0)"]})
+    report = tr.Report(data, row_labels="label").theme("journal")
+    report = report.cells(columns="a", width=0.775)
+    assert column_a(report)[0][0] != "5 (2.1)"
+    table = table_of(report.add_footnote("Note.", rows="a", columns="a"))
+    marked = table.body[0].cells[1].plain
+    assert marked.strip(SPACES) == "5 (2.1)a" and FIGURE not in marked
+
+
 def test_on_a_full_journal_page_a_value_with_room_stays_on_one_line():
-    row = {f"c{i}": ["5 (2.1)", "1234 (45.0)", "1 (12)"] for i in range(11)}
-    report = tr.Report(pd.DataFrame({"label": [*"xyz"], **row}), row_labels="label")
-    table = pages(tr.one_page([report]).theme("journal"))[0].every[-1]
-    usable = (min(table.widths[1:]) * 72 - 2 * table.page.pad_side) * 100
-    texts = [row.cells[1].plain for row in table.body[:3]]
-    assert em(texts[1], "Times New Roman") > usable  # the page is too narrow for it
-    for text in (texts[0], texts[2]):
+    values = ["5 (2.1)", "1234 (45.0)", "1 (12)"]
+    ((first, wide, last), *_), (usable, *_) = on_one_page(*[values] * 11)
+    assert em(wide, "Times New Roman") > usable  # the page is too narrow for it
+    for text in (first, last):
         assert em(text, "Times New Roman") <= usable + 1
-    assert texts[2] != "1 (12)"
+    assert last != "1 (12)"
 
 
 def test_signs_behind_a_number_stay_before_its_bracket():
@@ -364,6 +397,11 @@ def test_signs_behind_a_number_stay_before_its_bracket():
 
 def test_a_journal_lines_up_decimal_commas():
     data = pd.DataFrame({"label": [*"xyz"], "a": [0.049, 12.25, 1234.5]})
+    report = tr.Report(data, row_labels="label").theme("journal")
+    points, _ = column_a(report)
+    commas, _ = column_a(report.texts(decimal_mark=","))
+    assert commas == [text.replace(".", ",") for text in points]
+    data = data.assign(a=[0.049, 12, 3])  # Alone, "0,049" could be a thousand.
     report = tr.Report(data, row_labels="label").theme("journal")
     points, _ = column_a(report)
     commas, _ = column_a(report.texts(decimal_mark=","))

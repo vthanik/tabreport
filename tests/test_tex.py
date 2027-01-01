@@ -232,6 +232,7 @@ def pages_of_one(*title, n=None):
 
 def test_pages_with_their_own_title_are_tables_of_their_own(tmp_path):
     report = pages_of_one("Women and men: {SEX}").add_footnote("Once.", rows="Weight")
+    report = report.add_footnote("In both.", columns="drug")
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         text = written(report.theme("journal"), tmp_path)
@@ -239,6 +240,7 @@ def test_pages_with_their_own_title_are_tables_of_their_own(tmp_path):
     assert "men: F" in women and "61 (9)" in women and "65 (8)" not in women
     assert "men: M" in men and "65 (8)" in men and "61 (9)" not in men
     assert "Once." in women and "Once." not in men
+    assert text.count("In both.") == 2
 
 
 def test_pages_with_their_own_note_are_tables_of_their_own(tmp_path):

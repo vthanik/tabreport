@@ -115,6 +115,11 @@ def test_a_title_of_one_page_is_not_above_the_others():
     assert found == ["Table 1", "", "sex: F", "Any", "Rash", "sex: M", "Any"]
 
 
+def test_a_browser_gets_no_spaces_that_line_numbers_up():
+    table = report().theme("journal").to_gt()
+    assert list(table._tbl_data["p"]) == list(DATA["p"])
+
+
 def test_the_frame_is_of_the_same_library():
     data = pl.from_pandas(DATA[["term", "p"]])
     table = tr.Report(data).to_gt()
