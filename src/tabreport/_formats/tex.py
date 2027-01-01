@@ -67,7 +67,9 @@ def _one(table: GT) -> str:
         warn("A .tex file has no bold text and no colours in its cells.")
     for old, new in _CHANGES:
         text = re.sub(old, new, text)
-    return _TABLE.sub(_measured, text).translate(_SIGNS).strip() + "\n"
+    text = _TABLE.sub(_measured, text).translate(_SIGNS)
+    # LaTeX drops a space at the end of a cell.
+    return re.sub(r"~(?= (?:&|\\\\))", r"\\phantom{.}", text).strip() + "\n"
 
 
 def _measured(found: re.Match[str]) -> str:

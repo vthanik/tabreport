@@ -77,9 +77,9 @@ def test_brackets_line_up_in_a_journal(tmp_path):
     data = pd.DataFrame({"row": ["a", "b"], "x": ["22.9 (5.0)", "1016 (47.8)"]})
     report = tr.Report(data, row_labels="row").theme("journal")
     text = written(report, tmp_path)
-    assert r"a & ~22.9 (5.0) \\" in text
+    assert r"a & ~22.9 (5.0)\phantom{0} \\" in text
     assert r"b & 1016 (47.8) \\" in text
-    assert r"{@{}ll@{}}" in text
+    assert r"{@{}lc@{}}" in text
 
 
 def test_what_is_lost_is_said(tmp_path):

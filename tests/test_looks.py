@@ -600,8 +600,8 @@ def test_a_journal_table_follows_the_rules_of_journals(made):
         for line in (look.border_top, look.border_bottom):
             assert line is None or line.color == "#000000"
     numbers = [row.cells[1] for row in table.body if len(row.cells) > 1]
-    assert all(c.look.align == "left" for c in numbers)
-    assert table.header[-1].cells[1].look.align == "left"
+    assert all(c.look.align == "center" for c in numbers)
+    assert table.header[-1].cells[1].look.align == "center"
     assert table.titles[0].look.align == "left"
     assert not table.notes  # directly below the table
     assert table.body[-1].cells[0].plain == "Abbreviation: SD, standard deviation."

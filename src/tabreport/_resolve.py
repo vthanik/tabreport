@@ -80,7 +80,7 @@ class _Column:
     name: str
     decimal: bool
     brackets: bool
-    """In a journal: room before the numbers puts their brackets below each other."""
+    """In a journal: room around the numbers puts their brackets below each other."""
     hangs: bool
     """Centered by ``"auto"``: the stars of a p-value hang behind the value."""
     padded: list[bool]
@@ -480,7 +480,7 @@ def _column(
     number = number or _are_ranges(says.texts[name])
     side = _automatic(says) if said == "auto" else said
     brackets = side == "bracket"
-    side = "left" if brackets else side
+    side = "center" if brackets else side
     says = _with_side(says, side)
     texts = says.texts[name]
     if said == "auto" and side != "decimal":
@@ -494,7 +494,7 @@ def _column(
         name=name,
         decimal=side == "decimal",
         brackets=brackets,
-        hangs=said == "auto" and side == "center",
+        hangs=said == "auto" and side == "center" and not brackets,
         padded=[_own_side(says, name, i, side) == "decimal" for i in order],
         number=number,
         width=whole.get("width"),
@@ -715,13 +715,13 @@ _FIRST = re.compile(r"[^\s.]*")
 
 
 def _at_bracket(column: _Column, page: Page) -> list[str]:
-    """Room before the numbers, so that their brackets stand below each other.
+    """Room around the numbers, so that their brackets stand below each other.
 
-    If no value has a bracket, the decimal points do. A text such as "Not reached"
-    stays at the left edge.
+    If no value has a bracket, the decimal points do. Then all numbers are equally wide
+    and stand in the middle as one block. A text such as "Not reached" gets no room.
     """
     any_bracket = any(map(_BRACKET.search, column.texts))
-    before: list[float | None] = []
+    parts: list[tuple[float, float] | None] = []
     for text, look in zip(column.texts, column.looks, strict=True):
         found = _BRACKET.search(text)
         head = text[: found.start()] if found else text.split(" ")[0].rstrip(",*")
@@ -730,16 +730,27 @@ def _at_bracket(column: _Column, page: Page) -> list[str]:
         short = len(head) <= 3 and (found or head == text)  # "NE", "-"
         fits = head and (head[-1].isdigit() or short) and "\n" not in head
         font = look.font or page.font, bool(look.bold), bool(look.italic)
-        before.append(em(head, *font) if fits and look.align == "left" else None)
-    most = max((one for one in before if one is not None), default=0)
-    space = em(NBSP, page.font)
+        before = em(head, *font)
+        ours = fits and look.align == "center"
+        parts.append((before, em(text, *font) - before) if ours else None)
+    most = [max((p[side] for p in parts if p), default=0) for side in (0, 1)]
     out = []
-    for text, one in zip(column.texts, before, strict=True):
-        room = "" if one is None else NBSP * round((most - one) / space)
-        if family(page.font) != "mono":  # There a digit is as wide as one space.
-            room = re.sub(f"{NBSP}{{2,}}", _as_digits, room)
-        out.append(type(text)(room + text))
+    for text, part in zip(column.texts, parts, strict=True):
+        if part:
+            left, right = (
+                _room_of(m - own, page) for m, own in zip(most, part, strict=True)
+            )
+            text = type(text)(left + text + right)
+        out.append(text)
     return out
+
+
+def _room_of(width: float, page: Page) -> str:
+    """Spaces that are about as wide."""
+    room = NBSP * round(width / em(NBSP, page.font))
+    if family(page.font) == "mono":  # There a digit is as wide as one space.
+        return room
+    return re.sub(f"{NBSP}{{2,}}", _as_digits, room)
 
 
 _STARS = re.compile(r"[^\s*]\*+$")

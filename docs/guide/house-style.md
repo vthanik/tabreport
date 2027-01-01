@@ -10,7 +10,7 @@ A theme is the look of a table: font, lines, paper and empty lines. There are tw
 | Empty line between blocks | Yes | No |
 | `.title("Table 1", "Baseline characteristics")` | Two lines in the middle, bold | One line: **Table 1.** Baseline characteristics |
 | Title of a figure | Above | Below |
-| Numbers | The decimal points stand below each other | The brackets stand below each other, and headings begin at the left |
+| Numbers | The decimal points stand below each other | The brackets stand below each other |
 | Notes | At the bottom of the page | Directly below the table |
 | P-values of `tabsummary` | as it prints them, such as `0.0123` | `0.35`, and three decimals below 0.10: `0.049`, `<0.001` |
 

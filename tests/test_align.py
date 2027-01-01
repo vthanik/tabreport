@@ -287,13 +287,18 @@ def begins(text, sign):
 def test_a_journal_lines_up_the_brackets():
     values = ["22.9 (5.0)", "120 [107, 138]", "4 (3.3)", "1,016 (47.8)", "NE (8.1, NE)"]
     texts, sides = in_a_journal([*values, "65.0", "Not reached", "", "12"])
-    assert sides == {"left"}
+    assert sides == {"center"}
     at = [begins(text, sign) for text, sign in zip(texts, "([(((", strict=False)]
     assert max(at) - min(at) <= 0.5  # half a digit is the smallest space
-    assert texts[3] == values[3]  # the widest one starts at the edge
+    assert not texts[3].startswith((NBSP, FIGURE))  # the widest before its bracket
+    # All are equally wide, so the numbers stand as one block below the heading.
+    wide = [in_digits(text, "Times New Roman") for text in (*texts[:6], texts[8])]
+    assert max(wide) - min(wide) <= 1
     assert [text.strip(SPACES) for text in texts[:5]] == values
     # A value without a bracket ends where the others have their bracket.
-    assert abs(in_digits(texts[5] + " ", "Times New Roman") - at[0]) <= 0.5
+    assert (
+        abs(in_digits(texts[5].rstrip(SPACES) + " ", "Times New Roman") - at[0]) <= 0.5
+    )
     assert texts[6:8] == ["Not reached", ""]
 
 
@@ -303,7 +308,7 @@ def test_a_journal_lines_up_the_points_where_no_value_has_a_bracket():
     assert max(at) - min(at) <= 0.5
     texts, _ = in_a_journal(["0", "291", "40, 82"])
     assert [text.strip(SPACES) for text in texts] == ["0", "291", "40, 82"]
-    assert [text.count(FIGURE) for text in texts] == [2, 0, 1]
+    assert [text.index(text.strip(SPACES)) for text in texts] == [2, 0, 1]
 
 
 def test_a_column_of_plain_numbers_keeps_its_decimal_points_in_line():
