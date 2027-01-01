@@ -483,3 +483,12 @@ def test_two_page_columns_and_all():
     report = tr.Report(data, row_labels="term", pages=["arm", "sex"])
     own = report.column_headings(n={("Drug", "F"): 40, ("Drug", "all"): 96})
     assert labels_of(own) == ["arm: Drug, sex: F (N=40)", "arm: Drug, sex: M (N=96)"]
+
+
+@pytest.mark.parametrize("grades", [["Low", "High"], ["Low", "High", "N"]])
+def test_a_page_and_a_heading_can_have_the_same_name(grades):
+    cells = {name: ["1", "2"] for name in grades}
+    data = pd.DataFrame({"arm": ["High", "Low"], "term": ["Rash"] * 2, **cells})
+    report = tr.Report(data, row_labels="term", pages="arm")
+    counted = report.column_headings(n={"High": 86, "Low": 72})
+    assert labels_of(counted) == ["arm: High (N=86)", "arm: Low (N=72)"]

@@ -114,13 +114,14 @@ def _of_pages(
         (name,) for node in _all_nodes(every) for name in (_label(draft, node), node)
     }
     ways = [{tuple(leaf.values.values()), _page_then(draft, leaf)} for leaf in leaves]
-    if any(len(key) != len(pages) or key in names for key in numbers) or not any(
-        is_page(key, page) for key in numbers for own in ways for page in own
-    ):
+    if any(len(key) != len(pages) for key in numbers):
+        return ()
+    hits = [{k for k in numbers if any(is_page(k, at) for at in own)} for own in ways]
+    # A page and a heading can have the same name, such as the arm and the grade "Low".
+    if not any(hits) or (not all(hits) and any(key in names for key in numbers)):
         return ()
     out, used = [], set()
-    for own in ways:
-        fits = [key for key in numbers if any(is_page(key, page) for page in own)]
+    for own, fits in zip(ways, hits, strict=True):
         if not fits:
             first = next(iter(own))
             raise InputError(
