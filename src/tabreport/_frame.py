@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping, Sequence
+from copy import copy
 from decimal import Decimal
 from importlib.util import find_spec
 from typing import Any
@@ -55,6 +56,16 @@ class Frame:
             exact = bool(found) and all(isinstance(v, Decimal) for v in found)
             if series.dtype.is_numeric() or exact:
                 self.numeric.add(name)
+
+    def joining(self, joined: Mapping[str, Sequence[str]]) -> Frame:
+        """With a column for some others together, in the place of the first one."""
+        before = {parts[0]: name for name, parts in joined.items()}
+        out = copy(self)
+        out.names = tuple(
+            one for n in self.names for one in (before.get(n), n) if one is not None
+        )
+        out.columns = self.columns | {name: [""] * self.height for name in joined}
+        return out
 
     def check(self, name: object, where: str) -> str:
         """``name``, if it is a column; else an error that names the nearest."""

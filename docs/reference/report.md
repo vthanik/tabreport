@@ -153,6 +153,9 @@ tr.Report(SexTable()).cells(when={"percent": ">=50"}, bold=True)
   and asks for sections in rows.
 - `"empty_lines"` is not needed. It says above which rows an empty line stands: `{4: True, 7: False}`. The numbers of the
   rows begin with 0. For all other rows tabreport decides. `.blank_lines()` and the theme win over it.
+- `"joined"` is not needed. It prints several columns of the data as one, with a line for each:
+  `{"event": ["soc", "term"]}`. The new name can stand in `"sections"`, and the labels are those of the columns. A step
+  can still name one of them, such as `.cells(columns="term", text="-", when="missing")`.
 - `"row_n"` is not needed. It holds the numbers of subjects that stand in rows of the data, by column:
   `{"placebo": [None, 53, None]}`. Each list has one whole number or `None` for each row. The number prints behind the
   text of its cell, in the same way as in `"section_cells"`. For "Hour 0 (N=5)", name the column of the row labels.

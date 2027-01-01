@@ -49,7 +49,8 @@ class SupportsReport(Protocol):
     dictionary for each row, ``{"placebo": ["mean"]}``: the statistics whose decimals
     a theme leaves as they are. An object that can follow the decimals of a theme says
     ``"theme_decimals": []``. It is called with ``theme_decimals=``, the words of each
-    ``.precision()`` of the theme, ``[{"format": ".3f"}]``.
+    ``.precision()`` of the theme, ``[{"format": ".3f"}]``. ``"joined"`` prints several
+    columns of the data as one, with a line for each: ``{"event": ["soc", "term"]}``.
     """
 
     def __tabreport__(self) -> Mapping[str, Any]: ...
@@ -83,7 +84,7 @@ FRAME = (
     "numbers", "lines", "section_cells", "labels", "own_steps", "find_rows",
     "empty_rows", "row_values", "row_n", "decimal_mark", "empty_lines",
     "wide_rows", "stat_labels", "stat_column", "own_decimals",
-    "theme_decimals",
+    "theme_decimals", "joined",
 )  # fmt: skip
 """What only an object of another package can say about its data frame."""
 
@@ -126,6 +127,8 @@ def _told(
     held, first = (_plain(data), ()) if alone else read(data, {})
     if isinstance(held, _figure.Figure):
         held = replace(held, source=given)
+    if isinstance(held, Source) and "joined" in more:
+        held = _joining(held, more["joined"], where)
     held = _with(held, {**own, **said})
     if isinstance(held, Several):
         held = replace(held, one=True)
@@ -153,6 +156,27 @@ def _told(
     if isinstance(held, Source):
         held = replace(held, steps=tuple(new))
     return held, (*first, *new)
+
+
+def _joining(held: Source, joined: Any, where: str) -> Source:
+    """With the new columns of ``"joined"``, which pages and sections can name."""
+    frame, used = held.frame, set[str]()
+    good = isinstance(joined, Mapping)
+    for name, parts in joined.items() if good else ():
+        good = good and isinstance(parts, list | tuple) and len(parts) > 1
+        for one in parts if good else ():
+            frame.check(one, f"{where}: joined")
+        if not good or name in frame.names or used & {*parts}:
+            good = False
+            break
+        used |= {*parts}
+    if not good:
+        raise InputError(
+            f"{where}: joined has a new name for two or more columns of the data, "
+            'such as {"event": ["soc", "term"]}, and each column once, not '
+            f"{joined!r}."
+        )
+    return replace(held, frame=frame.joining(joined))
 
 
 _LINES = ("title", "add_footnote", "borders")
