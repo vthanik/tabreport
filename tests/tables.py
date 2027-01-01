@@ -45,7 +45,13 @@ def as_in_r(report, apart=None):
     if apart is None:
         named = any("place" in words for _, _, words in report._steps)
         apart = bool(getattr(given, "sections", ())) and not named
-    return report.column_headings(n_text="N={n}").blank_lines(visible=apart)
+    return with_n_text(report, "N={n}").blank_lines(visible=apart)
+
+
+def with_n_text(report, text):
+    """Only for a table with an N: else a warning says that it changes nothing."""
+    has_n = any("n" in words for _, _, words in report._steps)
+    return report.column_headings(n_text=text) if has_n else report
 
 
 def sales(frame=pd.DataFrame):

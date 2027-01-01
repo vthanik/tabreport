@@ -139,6 +139,20 @@ def wrong_step(name: str, known: Sequence[str]) -> WrongStepError:
     return WrongStepError(f"There is no step .{name}(). {nearest(name, known)}")
 
 
+_OF_MODULE = {
+    "save": 'tr.Report([first, second]).save("all.pdf")',
+    "figure": "tr.Report(plot)",
+    "journal": 'tr.Report(data).theme("journal")',
+}
+
+
+def wrong_name(name: str, known: Sequence[str]) -> WrongStepError:
+    """The error for a name that the package does not have."""
+    if name in _OF_MODULE:
+        return WrongStepError(f"There is no tr.{name}. Write {_OF_MODULE[name]}.")
+    return WrongStepError(f"There is no tr.{name}. {nearest(name, known)}")
+
+
 def known_word(step: str, word: str, words: Sequence[str]) -> InputError:
     """The error for a word that the step does not have."""
     if step == "Report" and word == "columns":

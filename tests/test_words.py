@@ -2,11 +2,12 @@
 
 import io
 import re
+import warnings
 from pathlib import Path
 
 import pandas as pd
 import pytest
-from seen import looks, notes, texts, titles
+from seen import looks, notes, pages, texts, titles
 
 import tabreport as tr
 
@@ -272,3 +273,74 @@ def test_a_wrong_row_or_column_shows_the_one_that_is_meant(call, right):
     with pytest.raises(tr.ReportError, match="Did you mean") as error:
         texts(call())
     assert right in str(error.value)
+
+
+# ---- names of the package, and words that change nothing -----------------------
+
+
+@pytest.mark.parametrize(
+    ("name", "right"),
+    [
+        ("save", ".save("),
+        ("figure", "tr.Report(plot)"),
+        ("journal", '.theme("journal")'),
+        ("raport", "Did you mean 'Report'?"),
+        ("one_pages", "'one_page'"),
+    ],
+)
+def test_a_name_that_the_package_does_not_have_shows_the_right_line(name, right):
+    with pytest.raises(tr.ReportError) as error:
+        getattr(tr, name)
+    assert str(error.value).startswith(f"There is no tr.{name}. ")
+    assert right in str(error.value)
+    assert not hasattr(tr, name) and not hasattr(tr, "__wrapped__")
+
+
+def test_a_text_for_n_without_n_says_that_it_changes_nothing():
+    report = lab().column_headings(n_text="{n} subjects")
+    with pytest.warns(tr.ReportWarning, match=r"n_text=.*nothing says N"):
+        texts(report)
+    # In a theme or for a list it is for the tables that have an N.
+    texts(lab().theme(tr.Theme().column_headings(n_text="{n} subjects")))
+    counted = lab().column_headings(n={"Drug": 5, "Placebo": 6})
+    both = tr.Report([lab(), counted]).column_headings(n_text="{n} subjects")
+    drug = [table.header[0].cells[1].plain for table in pages(both)]
+    assert drug == ["Drug", "Drug\n5 subjects"]
+
+
+def test_a_title_stops_at_a_name_that_is_no_page_column():
+    with pytest.raises(tr.ReportError, match=r"\{PARAMS\}.*Known are \{PARAM\}"):
+        tr.Report(LAB, pages="PARAM").title("Table 1", "{PARAMS}")
+    with pytest.raises(tr.ReportError, match=r"\{PARAM\}.*write it twice"):
+        lab().title("{PARAM}")
+    for list_ in ([tr.Report(LAB, pages="PARAM")], [tr.Report(LAB, pages="stat")]):
+        tr.Report(list_).title("{PARAM}")  # Each table of a list has its own pages.
+
+
+@pytest.mark.parametrize(
+    ("words", "right"),
+    [
+        ({"indent": "level"}, "indent= is for a data frame, and this is a list"),
+        ({"pages": "SEX"}, "pages= is for a data frame, and this is a list"),
+        ({"width": 3}, "width= is for a picture, and this is a list"),
+    ],
+)
+def test_an_argument_says_what_it_is_for(words, right):
+    with pytest.raises(tr.ReportError, match=right):
+        tr.Report([lab()], **words)
+
+
+def test_the_warning_about_the_width_names_the_width_that_was_written():
+    with pytest.warns(tr.ReportWarning) as seen:
+        texts(lab().page(width="10mm"))
+    said = str(seen[0].message)
+    assert "width= gives 0.39 in" in said and "the page has" not in said
+
+
+def test_a_warning_comes_once_for_all_files(tmp_path):
+    files = [tmp_path / f"t.{kind}" for kind in ("pdf", "docx", "rtf", "xlsx")]
+    with warnings.catch_warnings(record=True) as seen:
+        warnings.simplefilter("always")
+        lab().page(width="10mm").save(*files)
+        lab().page(width="10mm").save(files[0])
+    assert len(seen) == 2 and {one.filename for one in seen} == {__file__}

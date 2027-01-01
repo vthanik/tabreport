@@ -15,7 +15,8 @@ from ._quarto import in_quarto, quarto_target
 from ._read import Given, OnePage, Several, read, rows_of_page
 from ._ready import Ready
 from ._settings import Settings
-from ._table import Source, settings
+from ._table import Source, has_n, settings
+from ._text import line
 from ._theme import Step
 from ._words import SIDES, in_small, only_known, wrong_step
 
@@ -133,7 +134,12 @@ class Report(LookSteps):
     def _add_look(
         self, name: str, args: tuple[Any, ...], words: dict[str, Any]
     ) -> Report:
-        return _new(self._given, (*self._steps, Step(name, args, words)))
+        given = self._given
+        if name == "title" and not isinstance(given, Several):
+            pages = given.pages if isinstance(given, Source) else ()
+            for text in args:  # A name that is no page column stops here.
+                line(text, "title()", dict.fromkeys(pages, ""))
+        return _new(given, (*self._steps, Step(name, args, words)))
 
     def __getattr__(self, name: str) -> Any:
         if name.startswith("_"):
@@ -201,6 +207,11 @@ class Report(LookSteps):
             ]
         if any("headings" in one.words for one in self._steps):
             fits = [one for one in fits if "headings" not in one.words]
+        if isinstance(given, Source) and not has_n(
+            (*given.own_steps, *fits, *self._steps)
+        ):  # The text for N is for the other tables.
+            fits = [_without_n_text(one) for one in fits]
+            fits = [one for one in fits if one.words or one.args]
         before = [one for one in fits if one.name != "add_footnote"]
         after = [one for one in fits if one.name == "add_footnote"]
         return _new(given, (*before, *self._steps, *after))
@@ -320,6 +331,10 @@ def _new(given: Given, steps: tuple[Step, ...]) -> Report:
     new = object.__new__(Report)
     new._given, new._steps, new._made = given, steps, None
     return new
+
+
+def _without_n_text(one: Step) -> Step:
+    return one._replace(words={k: v for k, v in one.words.items() if k != "n_text"})
 
 
 def _is_for(one: Step, given: Source) -> bool:

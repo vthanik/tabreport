@@ -11,7 +11,7 @@ from typing import Any
 from . import _counts
 from ._build import EVERY, FIXED, Around, finish, in_order, journal, look_of
 from ._conditions import Mask, Stats, cell_hits, nearest, picked, rows_of
-from ._errors import InputError
+from ._errors import InputError, warn
 from ._frame import Frame, as_texts
 from ._lines import SIDES, as_border, changed
 from ._nesting import blanks
@@ -968,6 +968,11 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
             if name in known:
                 known[name](draft, args, words)
 
+    if any("n_text" in one.words for one in rest) and not has_n(ordered):
+        warn(
+            "column_headings(): n_text= says how N is printed, and nothing says N, so "
+            'it changes nothing. Add n=, such as n={"Placebo": 86}.'
+        )
     run({"column_headings": _headings, "section_headings": _places})
     if not draft.printed:
         raise InputError(
@@ -996,6 +1001,10 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
             )
         draft.together = False
     return _finished(draft)
+
+
+def has_n(steps: Sequence[Step]) -> bool:
+    return any(one.name == "column_headings" and "n" in one.words for one in steps)
 
 
 def _below_n(steps: Sequence[Step]) -> list[str]:

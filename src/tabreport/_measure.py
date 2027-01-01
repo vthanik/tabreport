@@ -251,7 +251,7 @@ def fit(
     loose = [i for i, f in enumerate(fixed) if not f]
     if not loose:
         if sum(out) > available + 1e-6:
-            _too_wide(sum(out), available)
+            _too_wide(sum(out), available, full)
         return tuple(out)
     remaining = available - sum(out[i] for i, f in enumerate(fixed) if f)
     if sum(out[i] for i in loose) > remaining:
@@ -263,7 +263,7 @@ def fit(
         spare = [out[i] - low[k] for k, i in enumerate(loose)]
         free = remaining - sum(low)
         if free < -1e-6:
-            _too_wide(available - free, available)
+            _too_wide(available - free, available, full)
         share = max(0.0, free) / sum(spare) if sum(spare) > 0 else 0.0
         for k, i in enumerate(loose):
             out[i] = low[k] + spare[k] * share
@@ -280,7 +280,15 @@ def fit(
     return tuple(out)
 
 
-def _too_wide(needs: float, available: float) -> None:
+def _too_wide(needs: float, available: float, said: bool) -> None:
+    """``said``: the user wrote how wide the table is."""
+    if said:
+        warn(
+            f"The table is wider than width= of .page() allows, even with its text "
+            f"wrapped: it needs {needs:.2f} in, and width= gives {available:.2f} in. "
+            "Write a larger width=, or use a smaller font or fewer columns."
+        )
+        return
     warn(
         f"The table is wider than the page, even with its text wrapped: it needs "
         f"{needs:.2f} in, the page has {available:.2f} in. Use a smaller font, "
