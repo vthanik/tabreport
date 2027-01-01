@@ -97,7 +97,7 @@ def test_other_notes_stay_as_typed():
         assert _start(note) == note
 
 
-def test_sections_are_one_table_with_their_own_counts(made):
+def test_each_page_is_a_table_with_its_label_above_it_and_its_own_counts(made):
     data = pd.DataFrame(
         {"sex": ["F", "M"], "stat": ["n", "n"], "p": ["5", "6"], "q": ["7", "8"]}
     )
@@ -110,13 +110,16 @@ def test_sections_are_one_table_with_their_own_counts(made):
         .cells(columns=["p", "q"], align="left")
     )
     assert lines(report, made)[3:] == [
-        "| Statistic | Placebo | Drug |",
-        "| :--- | :--- | :--- |",
         "**Sex: F**",
-        "|  | (N=53) | (N=1053) |",
+        "",
+        "| Statistic | Placebo<br/>(N=53) | Drug<br/>(N=1053) |",
+        "| :--- | :--- | :--- |",
         "| n | 5 | 7 |",
+        "",
         "**Sex: M**",
-        "|  | (N=33) | (N=1033) |",
+        "",
+        "| Statistic | Placebo<br/>(N=33) | Drug<br/>(N=1033) |",
+        "| :--- | :--- | :--- |",
         "| n | 6 | 8 |",
     ]
 
