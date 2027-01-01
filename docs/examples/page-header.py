@@ -37,7 +37,7 @@ report = (
     .page_header(
         left="Protocol: ABC-123", center="Draft", right="Page {page} of {pages}"
     )
-    .page_footer(left="Program: t_ae.R", right="Data cut: 15JAN2026")
+    .page_footer(left="Program: t_ae.py", right="Data cut: 15JAN2026")
 )
 
 report.save(

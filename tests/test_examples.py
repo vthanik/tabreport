@@ -4,7 +4,7 @@ Four differences are allowed: no "(continued)" behind the title of the second pa
 names of panels in Markdown, which has no pages, no gap before a closing bracket, and a
 gap between the lines below two headings. The number of an output is not compared.
 The files of `lab-shift` were corrected by hand: R rounded 1.25 to 1.2, here it is 1.3,
-and N stands on a line of its own.
+and N stands on a line of its own. In those of `page-header` the program is `t_ae.py`.
 """
 
 import re
