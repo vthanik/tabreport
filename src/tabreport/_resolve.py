@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
+from math import inf
 from typing import Any
 
 from ._align import NBSP, align
@@ -38,6 +39,7 @@ from ._measure import (
     generic,
     in_digits,
     in_lines,
+    squeeze,
     widest_line,
     widest_part,
     widest_value,
@@ -140,6 +142,7 @@ def resolve(
     known: dict[str, str] | None = None,
     grows: bool = False,
     divides: bool = True,
+    alone: bool = True,
 ) -> tuple[Table, ...]:
     """``lined_up``: numbers get the spaces that put them below each other.
 
@@ -150,6 +153,8 @@ def resolve(
     ``grows``: a table that does not fit is wider than the page, as in a picture.
 
     ``divides``: columns that do not fit go on, on the next page.
+
+    ``alone``: the table has the whole page. Words break before a column is lost.
     """
     page = says.page
     shown = says.shown
@@ -189,7 +194,7 @@ def resolve(
         for some in panels
     ]
     widths = (
-        _widths(columns, says, sizes, panels, heads, grows)
+        _widths(columns, says, sizes, panels, heads, grows, alone)
         if fitted
         else [(MIN_WIDTH,) * len(picked) for picked in panels]
     )
@@ -676,17 +681,20 @@ class _Sizes:
     natural: list[float]
     """Every text on one line."""
     least: list[float]
-    """Every word on one line."""
+    """Every word on one line, but a word wider than the page."""
     better: list[float]
     """Lines of the headings, and a date with its time, stay whole."""
     firm: list[float]
     """Every number on one line, and else every word."""
     fixed: list[bool]
     """The user said how wide."""
+    breaks: list[bool]
+    """A word can break if the page has no room for it."""
 
 
 def _sizes(columns: Sequence[_Column], page: Page, marks: Marks) -> _Sizes:
-    out = _Sizes([], [], [], [], [])
+    out = _Sizes([], [], [], [], [], [])
+    most = page.available * 72
     for column in columns:
         by_font: dict[tuple[str, float, bool, bool, float], set[str]] = {}
         for i, (text, look, depth) in enumerate(
@@ -708,10 +716,13 @@ def _sizes(columns: Sequence[_Column], page: Page, marks: Marks) -> _Sizes:
             widest: Callable[..., float],
             groups: Mapping[tuple[str, float, bool, bool, float], set[str]] = by_font,
             head: float = head,
+            most: float = inf,
         ) -> float:
             points = max(
                 (
-                    widest(list(texts), font, bold, italic) * size + pads * 1000
+                    widest(list(texts), font, bold, italic, (most - pads) * 1000 / size)
+                    * size
+                    + pads * 1000
                     for (font, size, bold, italic, pads), texts in groups.items()
                 ),
                 default=0,
@@ -725,12 +736,15 @@ def _sizes(columns: Sequence[_Column], page: Page, marks: Marks) -> _Sizes:
             width = float(width[:-1]) / 100 * page.available
         out.natural.append(max(wide, lines) if width is None else width)
         whole = column.decimal or not column.wrap
-        out.least.append(wide if whole else inches(widest_word))
+        out.least.append(wide if whole else inches(widest_word, most=most))
         whole = whole or column.number
-        out.better.append(max(wide if whole else inches(widest_value), lines))
+        out.better.append(
+            max(wide if whole else inches(widest_value, most=most), lines)
+        )
         firm = wide if whole else out.least[-1]
         out.firm.append(firm if width is None else width)
         out.fixed.append(width is not None)
+        out.breaks.append(width is None and not (column.decimal or not column.wrap))
     return out
 
 
@@ -741,6 +755,7 @@ def _widths(
     panels: Sequence[Sequence[int]],
     heads: Sequence[Sequence[Sequence[Sequence[Heading]]]],
     grows: bool,
+    alone: bool,
 ) -> list[tuple[float, ...]]:
     """The widths of the columns on each of the pages that stand side by side."""
     page, limit = says.page, _limit(says)
@@ -768,6 +783,8 @@ def _widths(
         for page_heads in above:
             for level in reversed(page_heads):
                 _make_room(level, page, fixed, most, low)
+        if alone and not grows and sum(low) > page.available:
+            low = squeeze(low, [sizes.breaks[i] for i in picked], page.available)
         room = max(limit, sum(low)) if grows else limit
         most = _fewer_lines([columns[i] for i in picked], fixed, most, room, page)
         out.append(fit(most, low, fixed, room, says.width is not None))
@@ -776,7 +793,8 @@ def _widths(
 
 def _label_width(labels: Sequence[str], look: Look, page: Page) -> float:
     font, size, bold, italic = _font(look, page)
-    return widest_part(labels, font, bold, italic) * size
+    most = (page.available * 72 - _pads(look, page)) * 1000 / size
+    return widest_part(labels, font, bold, italic, most) * size
 
 
 def _heading_lines(column: _Column, page: Page) -> float:

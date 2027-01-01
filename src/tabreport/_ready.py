@@ -49,7 +49,9 @@ class Ready:
         if self.styled is not None:
             return lay_out(self.styled, says, screen=not fitted)
         assert self.data is not None
-        return resolve(self.data, says, fitted=fitted, known=known, divides=False)
+        return resolve(
+            self.data, says, fitted=fitted, known=known, divides=False, alone=False
+        )
 
     # ---- for a file ---------------------------------------------------------
 
