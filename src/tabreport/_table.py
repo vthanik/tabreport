@@ -447,6 +447,8 @@ def _precision(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) ->
             old, values = draft.texts[name], draft.frame.columns[name]
             new = formatted(values, name, words["format"], name in draft.frame.numeric)
             draft.texts[name] = _where(rows, new, old)
+            if name in draft.frame.numeric and _parts_thousands(words["format"]):
+                draft.change(thousands=draft.says.thousands | {name})
     if own:
         if draft.source.numbers is None:
             raise InputError(
@@ -468,6 +470,13 @@ def _precision(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) ->
             old = draft.texts[name]
             new = printed_again(old, draft.stats(name), own)
             draft.texts[name] = _where(rows, new, old)
+            if any(map(_parts_thousands, own.values())):
+                draft.change(thousands=draft.says.thousands | {name})
+
+
+def _parts_thousands(wanted: Any) -> bool:
+    """Does a format such as ``",.0f"`` put a comma between the thousands?"""
+    return isinstance(wanted, str) and "," in wanted
 
 
 def _formatted(draft: Draft, words: Mapping[str, Any], step: str) -> list[str] | None:

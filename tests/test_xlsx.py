@@ -285,3 +285,16 @@ def test_a_cell_with_only_spaces_is_empty() -> None:
     one = sheet(tr.Report(data).cells(columns=["v"], background="#EEEEEE"))
     assert one["B2"].value is None and one["B3"].value == "12 (3.4)"
     assert one["B2"].fill.fgColor.rgb == "FFEEEEEE"
+
+
+def test_numbers_that_we_print_with_a_comma_stay_numbers():
+    """1,234 was text beside the number 950, so a sum left the larger one out."""
+    data = pd.DataFrame({"site": ["A", "B"], "cost": [950, 1234]})
+    report = tr.Report(data).precision(",.0f", columns="cost")
+    assert [row[1].value for row in sheet(report).iter_rows(min_row=2)][:2] == [
+        950,
+        1234,
+    ]
+    # Typed text can have a decimal comma.
+    text = tr.Report(pd.DataFrame({"x": ["0,950", "1,234"]}))
+    assert "1,234" in [row[0].value for row in sheet(text).iter_rows()]

@@ -252,6 +252,8 @@ class Table:
     panel: int = 0
     """0 for a table that starts here, 1 and more for one that goes on: with the
     columns that did not fit beside the first ones, or with more rows."""
+    thousands: frozenset[int] = frozenset()
+    """The columns in which 1,234 is surely 1234. In a text it can be 1.234."""
     foot: int = 0
     """How many of the last rows of the body are notes, as ``great_tables`` has them."""
     strips: tuple[Strip, ...] = ()

@@ -229,6 +229,9 @@ def resolve(
                     header=header,
                     body=_body(says, some, host, found, order, part, marks),
                     notes=_lines(notes, looks, lines.get("footnote")),
+                    thousands=frozenset(
+                        at for at, one in enumerate(some) if one.name in says.thousands
+                    ),
                     panel=number,
                 )
             )

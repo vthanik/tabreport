@@ -90,7 +90,7 @@ class _Sheet:
     ) -> None:
         self.book, self.formats, self.sheet = book, formats, sheet
         self.table = table
-        self.thousands: set[int] = set()
+        self.thousands = {*table.thousands}
         """The columns whose commas part the thousands."""
         self.at = 0
         """The next row."""

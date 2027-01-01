@@ -152,6 +152,8 @@ class Settings:
     place: Align | None = None
     footnote_place: Literal["page", "table"] = "page"
     """Below what the notes stand. On a screen there is only the table."""
+    thousands: frozenset[str] = frozenset()
+    """Columns of numbers that we printed with a comma between the thousands."""
     empty_text: str = "No data"
     numbers: Literal["decimal", "center"] = "decimal"
     """How columns of numbers stand if the user says nothing."""

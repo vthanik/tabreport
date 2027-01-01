@@ -44,8 +44,9 @@ and footnotes.
 - A long or wide table is one table. The pages of the PDF do not count here.
 - If the table has more than 30 rows, the headings stay in view while you scroll.
 - The sheet has the paper size and margins of the report. When you print it, it is as wide as one page.
-- In some countries `1,234` is a bit more than 1. So it is a number only if its column also has a value such as
-  `1,234.50` or `1,234,567`, which shows that the comma parts the thousands.
+- A column of numbers that you print with `.precision(",.0f")` stays a column of numbers, so `1,234` is the number 1234.
+- In a column of text, `1,234` can be a bit more than 1, as some countries write it. It is a number only if the column also
+  has a value such as `1,234.50` or `1,234,567`, which shows that the comma parts the thousands.
 - Excel keeps 15 digits of a number, so a longer one is text.
 - Excel shows a number with the decimal mark of your computer, so `75.0` can read `75,0`.
 
