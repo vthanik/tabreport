@@ -15,8 +15,6 @@
   <a href="https://vthanik.github.io/tabreport/examples/">Examples</a>
   -
   <a href="https://vthanik.github.io/tabreport/reference/">API reference</a>
-  |
-  <a href="https://vthanik.github.io/tabreport/changelog.html">Changelog</a>
 </p>
 
 ## tabreport: tables and figures on real pages
