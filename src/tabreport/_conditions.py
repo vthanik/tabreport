@@ -6,7 +6,7 @@ import math
 import operator
 import re
 from collections.abc import Callable, Collection, Mapping, Sequence
-from difflib import get_close_matches
+from difflib import SequenceMatcher, get_close_matches
 from typing import Any
 
 from ._errors import InputError
@@ -29,6 +29,20 @@ _ANY_NUMBER = re.compile(_DIGITS)
 _COUNT_OF_ZERO = re.compile(r"0(?:\s*\(\s*0(?:\.0+)?\s*%?\s*\))?")
 """``0``, ``0 (0)`` and ``0 (0.0%)``, but not the mean and SD ``0 (1.2)``."""
 WORDS = ("zero", "missing", "not missing")
+USUAL = frozenset(
+    (
+        "n", "N", "percent", "cumulative n", "cumulative percent", "missing",
+        "missing percent", "events", "cumulative events", "censored", "at risk",
+        "event-free", "years", "mean", "trimmed mean", "sd", "se", "variance",
+        "median", "q1", "q3", "iqr", "mad", "min", "max", "range", "sum", "mode",
+        "cv", "geometric mean", "geometric sd", "geometric se", "geometric cv",
+        "skewness", "kurtosis", "estimate", "difference", "ratio", "risk ratio",
+        "odds ratio", "hazard ratio", "rate ratio", "mean ratio", "rate",
+        "event rate", "mean time", "follow-up", "statistic", "p", "r", "ci", "low",
+        "high",
+    )
+)  # fmt: skip
+"""Statistics that many tables have. Nobody knows all of them."""
 
 
 def nearest(name: object, known: Collection[str]) -> str:
@@ -40,6 +54,24 @@ def nearest(name: object, known: Collection[str]) -> str:
     some = list(known)[:20]
     more = f" and {len(known) - len(some)} more" if len(known) > len(some) else ""
     return f"Known are: {', '.join(map(repr, some))}{more}."
+
+
+def misspelled(name: str, known: Collection[str]) -> bool:
+    """Is it nearly one of these, as "percnt" and "maen" are, and no usual name?
+
+    The first letter must be the same: "tmax" is not "max".
+    """
+    name = re.sub(r" ci( low| high)?$", "", name)
+    if name in USUAL:
+        return False
+    low = name.lower()
+    return any(
+        one[:1] == low[:1]
+        and (
+            sorted(one) == sorted(low) or SequenceMatcher(None, low, one).ratio() > 0.82
+        )
+        for one in (word.lower().strip() for word in known)
+    )
 
 
 def picked(name: str, known: Collection[str]) -> str | None:

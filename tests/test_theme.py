@@ -60,6 +60,42 @@ def test_a_misspelled_statistic_stops_where_the_table_shows_it(name):
         first(means().theme(ours))
 
 
+@pytest.mark.parametrize(
+    ("word", "meant"),
+    [
+        ("percnt", "percent"),
+        ("prcnt", "percent"),
+        ("percentt", "percent"),
+        ("meann", "mean"),
+        ("medain", "median"),
+        ("geometric_maen", "geometric mean"),
+        ("colums", "columns"),
+    ],
+)
+def test_a_typing_mistake_in_a_theme_stops_in_every_table(word, meant):
+    ours = tr.Theme().precision(**{word: ".0f"})
+    for table in (means(), counts(), tr.Report(COUNTS)):
+        with pytest.raises(tr.ReportError, match=f"Did you mean '{meant}'"):
+            first(table.theme(ours))
+
+
+def test_a_typing_mistake_in_a_condition_of_a_theme_stops_too():
+    ours = tr.Theme().cells(when={"percnt": ">=20"}, bold=True)
+    for table in (means(), counts(), tr.Report(COUNTS)):
+        with pytest.raises(tr.ReportError, match=r"'percnt'.*Did you mean 'percent'"):
+            first(table.theme(ours))
+
+
+@pytest.mark.parametrize(
+    "word",
+    ["median", "geometric_sd", "rate_ratio", "mean_ci_low", "p2.5", "tmax", "lsmean"],
+)
+def test_a_theme_skips_the_statistics_of_other_tables(word):
+    assert first(means().theme(tr.Theme().precision(**{word: ".0f"}))) == "63.3 (9.1)"
+    ours = tr.Theme().cells(when={word.replace("_", " "): ">1"}, bold=True)
+    assert looks(means().theme(ours), "bold")[0][1] is not True
+
+
 def test_a_step_of_the_table_itself_still_stops():
     with pytest.raises(tr.ReportError, match="no cell has the statistic 'mean'"):
         first(counts().precision(mean=".2f"))

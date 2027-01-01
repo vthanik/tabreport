@@ -79,6 +79,7 @@ report.theme(ours)
   [One list of abbreviations](../reference/own_theme.md#one-list-of-abbreviations).
 - What a table does not have is left out: `tr.Theme().precision(mean=".2f")` changes the tables with a mean, and the
   others stay as they are. The same step on a single table stops if there is no mean.
+- A typing mistake stops in every table: `tr.Theme().precision(percnt=".0f")` asks `Did you mean 'percent'?`.
 - `.theme()` after `tr.Report([...])` or `tr.one_page([...])` sets the look of all tables in it that have no theme of
   their own.
 

@@ -21,7 +21,17 @@ from ._build import (
     look_of,
     theme_steps,
 )
-from ._conditions import Mask, Stats, cell_hits, is_missing, nearest, picked, rows_of
+from ._conditions import (
+    USUAL,
+    Mask,
+    Stats,
+    cell_hits,
+    is_missing,
+    misspelled,
+    nearest,
+    picked,
+    rows_of,
+)
 from ._errors import InputError, warn
 from ._frame import Frame, as_texts
 from ._header import holds_n, without_n
@@ -571,8 +581,8 @@ def _precision(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) ->
             draft.texts[name] = _where(rows, new, old)
             if name in draft.frame.numeric and _parts_thousands(words["format"]):
                 draft.change(thousands=draft.says.thousands | {name})
-    if own and not (draft.of_theme and draft.source.numbers is None):
-        if draft.source.numbers is None:
+    if own:
+        if draft.source.numbers is None and not draft.of_theme:
             raise InputError(
                 f"{step}: this data frame does not say which numbers are behind its "
                 f"cells, so {next(iter(own))}= is not known. For a column of numbers, "
@@ -582,8 +592,7 @@ def _precision(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) ->
         known = {k for name in names for one in draft.stats(name) for k in one or ()}
         # An argument has no space: geometric_mean= is the geometric mean.
         own = {k if k in known else k.replace("_", " "): v for k, v in own.items()}
-        if draft.of_theme:
-            own = {k: v for k, v in own.items() if k in known or _misspelled(k, known)}
+        own = {k: v for k, v in own.items() if not _skips(draft, k, known, step)}
         for statistic in own:
             if statistic not in known:
                 raise InputError(
@@ -599,16 +608,17 @@ def _precision(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) ->
                 draft.change(thousands=draft.says.thousands | {name})
 
 
-def _misspelled(name: str, known: Collection[str]) -> bool:
-    """Has one of them the same letters, as "maen" and "Mean" have those of "mean"?
-
-    Nobody knows all statistics, and "media" can be one of another table.
-    """
-    return _letters(name) in map(_letters, known)
-
-
-def _letters(name: str) -> list[str]:
-    return sorted(filter(str.isalnum, name.lower()))
+def _skips(draft: Draft, statistic: str, known: Collection[str], step: str) -> bool:
+    """A theme skips a statistic that only other tables have, but no typing mistake."""
+    if not draft.of_theme or statistic in known:
+        return False
+    some = {*known, *USUAL, "format", "rows", "columns"}
+    if misspelled(statistic, some):
+        raise InputError(
+            f"{step}: there is no statistic {statistic!r}. "
+            f"{nearest(statistic, sorted(some))}"
+        )
+    return True
 
 
 def _parts_thousands(wanted: Any) -> bool:
@@ -719,8 +729,7 @@ def _has_statistics(
         return True
     known = {k for name in names for one in draft.stats(name) for k in one or ()}
     for statistic in when:
-        skips = draft.of_theme and statistic not in known
-        if skips and not _misspelled(statistic, known):
+        if _skips(draft, statistic, known, step):
             return False
         if draft.source.numbers is None:
             raise InputError(
