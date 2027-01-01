@@ -79,6 +79,9 @@ class Source:
     empty_rows: Collection[int] = ()
     """The rows that only hold the place of a page or a section without data. They print
     the text of ``no_data()``, and a page that has no other row is an empty page."""
+    wide_rows: Collection[int] = ()
+    """The rows whose label may go over the columns beside it, if nothing stands there.
+    So it does not make the first column wider."""
     empty_lines: Mapping[int, bool] = field(default_factory=dict)
     """Does an empty line stand above this row? For all other rows we find out."""
 
@@ -139,13 +142,13 @@ class Source:
             self.frame.check(name, "Report(): labels")
         for name in self.row_values:
             self.frame.check(name, "Report(): row_values")
-        if isinstance(self.empty_rows, str) or not {*self.empty_rows} <= {
-            *range(self.frame.height)
-        }:
-            raise InputError(
-                f"Report(): empty_rows holds numbers of rows from 0 to "
-                f"{self.frame.height - 1}, not {self.empty_rows!r}."
-            )
+        for word in ("empty_rows", "wide_rows"):
+            held = getattr(self, word)
+            if isinstance(held, str) or not {*held} <= {*range(self.frame.height)}:
+                raise InputError(
+                    f"Report(): {word} holds numbers of rows from 0 to "
+                    f"{self.frame.height - 1}, not {held!r}."
+                )
         self._check_empty_lines()
         self._check_section_cells()
 
@@ -1250,6 +1253,7 @@ def _finished(draft: Draft) -> Settings:
         apart=_apart(draft, leaves, {k: v for k, v in named.items() if k not in alone}),
         blocks=_blocks(draft, leaves),
         section_cells=beside,
+        wide=frozenset(source.wide_rows) - alone,
     )
     return _divided(draft, out)
 

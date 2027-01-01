@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from math import inf
 from typing import Any
@@ -108,6 +108,8 @@ class _Column:
     """How wide its lined up numbers are, as in `Cell`."""
     lined: bool = False
     """Its numbers have the spaces that line them up."""
+    wide: frozenset[int] = frozenset()
+    """The rows whose text goes over the next columns, if this one is too narrow."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -194,6 +196,7 @@ def resolve(
             widest = max(in_digits(mark, page.font) for mark in own)
             column.room = round(column.room + SCRIPT_SIZE * widest, 1)
     lines = says.lines
+    host.wide = _wide(says, columns, host, order, marks)
     sizes = _sizes(columns, page, marks)
     plain = [column.texts for column in columns]
     by_bracket = [i for i, one in enumerate(columns) if one.brackets and one.lined]
@@ -226,6 +229,9 @@ def resolve(
     out = []
     for number, picked in enumerate(panels):
         some = [columns[i] for i in picked]
+        sized = zip(some, widths[number], strict=True)
+        room = next((w for c, w in sized if c is host), 0.0) if fitted else 0.0
+        across = {i for i in host.wide if _needs(host, i, page, marks) > room + 1e-6}
         for at, part in enumerate(sections):
             empty = part.start == part.stop
             headed = says.headed and (says.empty_headed or not empty)
@@ -259,7 +265,7 @@ def resolve(
                     header=header,
                     body=(_nothing(says, len(some), bare),)
                     if empty
-                    else _body(says, some, host, found, order, part, marks),
+                    else _body(says, some, host, found, order, part, marks, across),
                     notes=_lines(notes, looks, lines.get("footnote")),
                     thousands=frozenset(
                         at for at, one in enumerate(some) if one.name in says.thousands
@@ -866,6 +872,8 @@ def _sizes(columns: Sequence[_Column], page: Page, marks: Marks) -> _Sizes:
         for i, (text, look, depth) in enumerate(
             zip(column.texts, column.looks, column.indent, strict=True)
         ):
+            if i in column.wide:
+                continue
             plain = _plain(pieces(text, "")) if text else ""
             mark = marks.text("body", column.name, i)
             plain += mark * 2 if column.lined and column.padded[i] else mark
@@ -914,6 +922,37 @@ def _sizes(columns: Sequence[_Column], page: Page, marks: Marks) -> _Sizes:
         out.fixed.append(width is not None)
         out.breaks.append(width is None and not (column.decimal or not column.wrap))
     return out
+
+
+def _wide(
+    says: Settings,
+    columns: Sequence[_Column],
+    host: _Column,
+    order: Sequence[int],
+    marks: Marks,
+) -> frozenset[int]:
+    """The rows whose label may go over the next columns, because these are empty."""
+    at = next(k for k, column in enumerate(columns) if column is host)
+    behind = columns[at + 1 :]
+    if not behind or any(column.name in says.in_column for column in behind):
+        return frozenset()
+    return frozenset(
+        i
+        for i, row in enumerate(order)
+        if row in says.wide
+        and not any(
+            c.texts[i].strip(f"{NBSP}{FIGURE} ") or marks.text("body", c.name, i)
+            for c in behind
+        )
+    )
+
+
+def _needs(column: _Column, i: int, page: Page, marks: Marks) -> float:
+    """The width of this text on one line, in inches."""
+    plain = _plain(pieces(column.texts[i], "")) + marks.text("body", column.name, i)
+    font, _, bold, italic = _font(column.looks[i], page)
+    plain = NBSP * len(INDENT) * column.indent[i] + plain
+    return _inches(widest_line([plain], font, bold, italic), column.looks[i], page)
 
 
 def _widths(
@@ -1084,8 +1123,12 @@ def _body(
     order: Sequence[int],
     part: _Section,
     marks: Marks,
+    across: Collection[int],
 ) -> tuple[Row, ...]:
-    """The rows of one page column. ``host`` is the column that names the rows."""
+    """The rows of one page column. ``host`` is the column that names the rows.
+
+    ``across``: the rows whose name goes over the columns behind it.
+    """
     count, lines = len(columns), says.lines
     left, right, bottom = lines.get("left"), lines.get("right"), lines.get("bottom")
     between = lines.get("columns")
@@ -1157,6 +1200,11 @@ def _body(
         for k, c in enumerate(columns):
             if (c.decimal or c.hangs) and (looks[k].underline or looks[k].strike):
                 cells[k] = _spaces_bare(cells[k])
+        at = next((k for k, c in enumerate(columns) if c is host), count)
+        if i in across and at < count - 1:
+            end = cells[-1].look.border_right
+            look = replace(cells[at].look, border_right=end)
+            cells[at:] = [replace(cells[at], look=look, columns=count - at)]
         return tuple(cells)
 
     def as_first(i: int, row: Row) -> Row | None:

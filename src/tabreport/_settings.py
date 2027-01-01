@@ -129,6 +129,8 @@ class Settings:
     """The rows that are alone in their section and print its name themselves."""
     apart: frozenset[int] = frozenset()
     """The rows of the data with an empty line above them."""
+    wide: frozenset[int] = frozenset()
+    """The rows whose label may go over the columns beside it."""
     blocks: tuple[int, ...] | None = None
     """For each row, the block that a page break should not divide."""
     titles: tuple[str, ...] = ()
