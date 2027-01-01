@@ -73,6 +73,15 @@ def test_only_the_number_of_a_journal_title_is_bold(tmp_path):
     assert "<b>Table 1. </b>Change &amp; risk" in page
 
 
+def test_brackets_line_up_in_a_journal(tmp_path):
+    data = pd.DataFrame({"row": ["a", "b"], "x": ["22.9 (5.0)", "1016 (47.8)"]})
+    report = tr.Report(data, row_labels="row").theme("journal")
+    text = written(report, tmp_path)
+    assert r"a & ~22.9 (5.0) \\" in text
+    assert r"b & 1016 (47.8) \\" in text
+    assert r"{@{}ll@{}}" in text
+
+
 def test_what_is_lost_is_said(tmp_path):
     report = table().cells(rows="Change", bold=True)
     with pytest.warns(tr.ReportWarning, match=r"\.tex.*bold"):

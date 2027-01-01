@@ -219,7 +219,8 @@ def journal(draft: Around) -> None:
             screen_size=None,
         ),
         lines=dict.fromkeys(DEFAULT, line),
-        numbers="center",
+        numbers="bracket",
+        footnote_place="table",
         title_in_line=True,
         styles=(
             Style({"align": "left", "bold": False}, part="title"),

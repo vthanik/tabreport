@@ -13,7 +13,9 @@ from seen import Told, pages, table_of
 
 import tabreport as tr
 from tabreport._align import NBSP, align
-from tabreport._measure import em
+from tabreport._measure import FIGURE, em, in_digits
+
+SPACES = NBSP + FIGURE
 
 CASES = json.loads(
     (Path(__file__).parent / "reference/decimals.json").read_text("utf-8")
@@ -256,7 +258,6 @@ def column_a(report):
         (lambda r: r, True),
         (lambda r: r.theme(font("Arial")), False),
         (lambda r: r.theme(font("Times New Roman")), False),
-        (lambda r: r.theme("journal"), False),
         (lambda r: r.theme(font("Arial")).cells(columns="a", align="decimal"), True),
     ],
 )
@@ -270,6 +271,39 @@ def test_mixed_values_are_centered_except_in_a_typewriter_font(steps, lined_up, 
     texts, sides = column_a(steps(report))
     assert sides == {"center"}
     assert (texts != list(MIXED["a"])) is lined_up
+
+
+def in_a_journal(values):
+    data = pd.DataFrame({"label": [str(i) for i in range(len(values))], "a": values})
+    report = tr.Report(data, row_labels="label")
+    return column_a(report.column_headings({"a": "A"}, n={"A": 9}).theme("journal"))
+
+
+def begins(text, sign):
+    """Where a sign stands in a line of Times New Roman, in digits."""
+    return in_digits(text[: text.index(sign)], "Times New Roman")
+
+
+def test_a_journal_lines_up_the_brackets():
+    values = ["22.9 (5.0)", "120 [107, 138]", "4 (3.3)", "1,016 (47.8)", "NE (8.1, NE)"]
+    texts, sides = in_a_journal([*values, "65.0", "Not reached", "", "12"])
+    assert sides == {"left"}
+    at = [begins(text, sign) for text, sign in zip(texts, "([(((", strict=False)]
+    assert max(at) - min(at) <= 0.5  # half a digit is the smallest space
+    assert texts[3] == values[3]  # the widest one starts at the edge
+    assert [text.strip(SPACES) for text in texts[:5]] == values
+    # A value without a bracket ends where the others have their bracket.
+    assert abs(in_digits(texts[5] + " ", "Times New Roman") - at[0]) <= 0.5
+    assert texts[6:8] == ["Not reached", ""]
+
+
+def test_a_journal_lines_up_the_points_where_no_value_has_a_bracket():
+    texts, _ = in_a_journal(["<0.001", "0.13", "12.5"])
+    at = [begins(text, ".") for text in texts]
+    assert max(at) - min(at) <= 0.5
+    texts, _ = in_a_journal(["0", "291", "40, 82"])
+    assert [text.strip(SPACES) for text in texts] == ["0", "291", "40, 82"]
+    assert [text.count(FIGURE) for text in texts] == [2, 0, 1]
 
 
 def test_a_column_of_plain_numbers_keeps_its_decimal_points_in_line():

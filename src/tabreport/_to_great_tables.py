@@ -47,7 +47,9 @@ def convert(
         ) from error
     assert one.data is not None
     says = _kept(one.says, steps)
-    tables = resolve(one.data, says, lined_up=False, fitted=False, divides=False)
+    # Only a file has the spaces that line numbers up. Here they are in the way.
+    lined_up = bold[0] != "<b>" and says.numbers == "bracket"
+    tables = resolve(one.data, says, lined_up=lined_up, fitted=False, divides=False)
     names, stub = says.shown, None
     if not says.in_column and len(names) > 1:
         stub = names[0]

@@ -68,12 +68,13 @@ def test_every_argument_and_every_step_has_its_name_as_a_key():
         )
     )
     assert titles(report) == ["Table 2. Events"]
-    assert notes(report) == ["Safety population."]
     assert headings(report) == [["", "Arm"], ["", "Placebo", "Drug"]]
     assert labels(report) == ["page: F", "page: M"]
     first = pages(report)[0]
-    assert [row.kind for row in first.body] == ["group", "body", "body"]
-    assert first.body[2].cells[0].indent > first.body[1].cells[0].indent
+    *rows, note = first.body
+    assert [row.kind for row in rows] == ["group", "body", "body"]
+    assert rows[2].cells[0].indent > rows[1].cells[0].indent
+    assert note.cells[0].plain == "Safety population."  # the last line of the table
     assert first.page.font == "Times New Roman"
     assert first.page_header[0].left[0].text == "ABC"
 

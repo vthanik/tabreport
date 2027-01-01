@@ -599,11 +599,12 @@ def test_a_journal_table_follows_the_rules_of_journals(made):
         assert look.color is None
         for line in (look.border_top, look.border_bottom):
             assert line is None or line.color == "#000000"
-    # Centred by the cell: no spaces that push the numbers.
-    numbers = [row.cells[1] for row in table.body if row.kind == "body"]
-    assert all(c.look.align == "center" for c in numbers)
-    assert [c.plain for c in numbers] == list(tr.data.demographics()["placebo"])
+    numbers = [row.cells[1] for row in table.body if len(row.cells) > 1]
+    assert all(c.look.align == "left" for c in numbers)
+    assert table.header[-1].cells[1].look.align == "left"
     assert table.titles[0].look.align == "left"
+    assert not table.notes  # directly below the table
+    assert table.body[-1].cells[0].plain == "Abbreviation: SD, standard deviation."
     for kind in ("rtf", "docx", "pdf"):
         assert made(journal(), kind)
 
@@ -697,7 +698,7 @@ def test_p_values_of_a_journal():
     report = tr.Report(Told(data, row_labels="row", numbers=numbers))
 
     def found(one):
-        return [words(row)[1] for row in table_of(one).body]
+        return [words(row)[1].strip("\u2007\u00a0") for row in table_of(one).body]
 
     assert found(report) == printed
     want = ["0.35", "0.099", "0.049", "0.001", "<0.001", "0.004"]

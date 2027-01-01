@@ -1057,10 +1057,10 @@ class LookSteps(Steps):
             >>> report.save("table-1.docx")
             Table 1. Age
             ─────────────────────────────────
-                          drug      placebo
+                       drug        placebo
             ─────────────────────────────────
             Mean (SD)  63.3 (9.1)  61.1 (8.9)
-            Median        64.0        61.0
+            Median     64.0        61.0
             ─────────────────────────────────
         """
         from ._theme import check_theme

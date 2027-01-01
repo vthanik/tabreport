@@ -100,6 +100,7 @@ lab = pd.DataFrame(
 Numbers are lined up without asking, also in columns of text such as `75.2 (8.59)`. In Courier New and on a screen
 their decimal points stand below each other. In Arial and Times New Roman each value is centred, because
 `120 [107, 138]` below `22.9 (5.0)` looks there as if it had slipped to the right.
+With `.theme("journal")` the brackets stand below each other.
 
 If you want something else, say it:
 

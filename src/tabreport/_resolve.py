@@ -79,6 +79,8 @@ class _Column:
 
     name: str
     decimal: bool
+    brackets: bool
+    """In a journal: room before the numbers puts their brackets below each other."""
     hangs: bool
     """Centered by ``"auto"``: the stars of a p-value hang behind the value."""
     padded: list[bool]
@@ -171,6 +173,8 @@ def resolve(
                 here = slice(part.start, part.stop)
                 column.texts[here] = _aligned(column, here, found.run[here], says)
             column.room = _room(column, page.font)
+        elif column.brackets and lined_up:
+            column.texts = _at_bracket(column, page)
         elif column.hangs and lined_up:
             column.texts = _hung(column, page)
     note = Look(align="left")
@@ -416,9 +420,11 @@ _PADDING = str.maketrans("", "", "\u2004\u2007")
 def _automatic(says: Settings) -> str:
     """How numbers stand if the user says nothing.
 
-    In the usual fonts of files and of a screen the numbers stand in line. In a journal
+    In the usual fonts of files and of a screen the numbers stand in line. In another
     font, values with and without a bracket then look as if they had slipped aside.
     """
+    if says.numbers == "bracket":
+        return "bracket"
     lined = says.page.font == SYSTEM or family(says.page.font) == "mono"
     return says.numbers if lined else "center"
 
@@ -473,9 +479,11 @@ def _column(
     number = name in data.numeric or name in says.n or said == "auto"
     number = number or _are_ranges(says.texts[name])
     side = _automatic(says) if said == "auto" else said
+    brackets = side == "bracket"
+    side = "left" if brackets else side
     says = _with_side(says, side)
     texts = says.texts[name]
-    if said == "auto" and side == "center":
+    if said == "auto" and side != "decimal":
         texts = [type(text)(text.translate(_PADDING)) for text in texts]
     looks = _looks(says, name, side, data.height)
     host = name == says.host
@@ -485,6 +493,7 @@ def _column(
     return _Column(
         name=name,
         decimal=side == "decimal",
+        brackets=brackets,
         hangs=said == "auto" and side == "center",
         padded=[_own_side(says, name, i, side) == "decimal" for i in order],
         number=number,
@@ -699,6 +708,38 @@ def _room(column: _Column, font: str) -> float:
 def _as_digits(room: re.Match[str]) -> str:
     digits, rest = divmod(len(room[0]), 2)
     return FIGURE * digits + NBSP * rest
+
+
+_BRACKET = re.compile(r"\s+[(\[]")
+_FIRST = re.compile(r"[^\s.]*")
+
+
+def _at_bracket(column: _Column, page: Page) -> list[str]:
+    """Room before the numbers, so that their brackets stand below each other.
+
+    If no value has a bracket, the decimal points do. A text such as "Not reached"
+    stays at the left edge.
+    """
+    any_bracket = any(map(_BRACKET.search, column.texts))
+    before: list[float | None] = []
+    for text, look in zip(column.texts, column.looks, strict=True):
+        found = _BRACKET.search(text)
+        head = text[: found.start()] if found else text.split(" ")[0].rstrip(",*")
+        if not any_bracket and (first := _FIRST.match(head)):
+            head = first[0]
+        short = len(head) <= 3 and (found or head == text)  # "NE", "-"
+        fits = head and (head[-1].isdigit() or short) and "\n" not in head
+        font = look.font or page.font, bool(look.bold), bool(look.italic)
+        before.append(em(head, *font) if fits and look.align == "left" else None)
+    most = max((one for one in before if one is not None), default=0)
+    space = em(NBSP, page.font)
+    out = []
+    for text, one in zip(column.texts, before, strict=True):
+        room = "" if one is None else NBSP * round((most - one) / space)
+        if family(page.font) != "mono":  # There a digit is as wide as one space.
+            room = re.sub(f"{NBSP}{{2,}}", _as_digits, room)
+        out.append(type(text)(room + text))
+    return out
 
 
 _STARS = re.compile(r"[^\s*]\*+$")

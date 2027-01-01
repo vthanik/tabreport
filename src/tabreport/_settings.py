@@ -165,8 +165,8 @@ class Settings:
     """Where it stands on such a page of a file."""
     empty_headed: bool = True
     """Does such a page have the column headings?"""
-    numbers: Literal["decimal", "center"] = "decimal"
-    """How columns of numbers stand if the user says nothing."""
+    numbers: Literal["decimal", "bracket"] = "decimal"
+    """What stands below each other in columns of numbers if the user says nothing."""
 
     @property
     def headings(self) -> tuple[str, ...]:

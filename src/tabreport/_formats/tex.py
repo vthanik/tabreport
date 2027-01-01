@@ -32,6 +32,7 @@ BOLD = "\N{START OF SELECTED AREA}", "\N{END OF SELECTED AREA}"
 _SIGNS = {ord(sign): f"${name}$" for sign, name in _NAMED.items()} | {
     0x2002: r"\enspace{}", 0x2003: r"\quad{}", 0x2007: r"\phantom{0}",
     0x2009: r"\,", 0x202F: r"\,", ord(BOLD[0]): r"\textbf{", ord(BOLD[1]): "}",
+    0xA0: "~",
 }  # fmt: skip
 _CHANGES = (
     (r"\\fontsize\{[^}]*\}\{[^}]*\}\\selectfont\n*", ""),
