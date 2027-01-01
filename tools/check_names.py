@@ -27,7 +27,7 @@ OTHERS |= {"correct", "type", "geometric_mean", "args", "words"}
 """Words of R, statistics in `.precision()`, and names of a program."""
 ENDINGS = {
     "csv", "docx", "html", "jpg", "json", "md", "otf", "parquet", "pdf", "png", "py",
-    "rtf", "svg", "ttc", "ttf", "xlsx", "xpt",
+    "rtf", "svg", "tex", "ttc", "ttf", "xlsx", "xpt",
 }  # fmt: skip
 
 
