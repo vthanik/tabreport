@@ -849,3 +849,24 @@ def test_a_message_has_no_name_that_only_the_object_knows():
     assert "'label'" not in str(found.value)
     with pytest.raises(tr.ReportError, match="leaves out 'drug'"):
         pages(report.page_breaks(column_groups=[["Placebo"]]))
+
+
+def test_a_condition_fits_only_rows_about_the_column():
+    data = pd.DataFrame(
+        {
+            "label": ["Age", "Asian", "Not known"],
+            "race": ["", "Asian", "Not known"],
+            "p": ["54", "1", "2"],
+        }
+    )
+    told = {"row_labels": "label", "row_values": {"race": "Not known"}}
+
+    def left(wanted):
+        report = tr.Report(Told(data, **told))
+        (page,) = pages(report.cells(rows={"race": wanted}, visible=False))
+        return [row[0] for row in rows(page)]
+
+    assert left(None) == left("Not known") == ["Age", "Asian"]
+    assert left("not missing") == left("!=Not known") == ["Age", "Not known"]
+    assert left("!=Asian") == ["Age", "Asian"]
+    assert left(["Asian", None]) == ["Age"]

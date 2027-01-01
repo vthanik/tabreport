@@ -132,6 +132,9 @@ tr.Report(SexTable()).cells(when={"percent": ">=50"}, bold=True)
 - `"empty_rows"` is not needed. It holds the numbers of the rows that only keep the place of a page or a section without
   data: `[7]`. The first row has the number 0. Such a row prints the words of [`.no_data()`](no_data.md). A page that has
   no other row is a page without data.
+- `"row_values"` is not needed. It names the columns that say what a row stands for, each with its text for a missing
+  value: `{"race": "Missing"}`. An empty text in such a column means that the row is about something else, so
+  `.cells(rows={"race": None})` finds the row "Missing" and not the row about the age.
 - What the user writes comes after your steps: `.title()` replaces your title, and `.add_footnote()` adds one.
 
 !!! note "Not final"

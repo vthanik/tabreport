@@ -55,6 +55,9 @@ class Source:
     find_rows: Callable[[str], Sequence[int]] | None = None
     """The rows that the object calls so, also if no row prints this name."""
     empty_rows: Collection[int] = ()
+    row_values: Mapping[str, str] = field(default_factory=dict)
+    """The columns that say what a row stands for, each with its text for a missing
+    value. A row with an empty text there stands for something else."""
     """The rows that only hold the place of a page or a section without data. They print
     the text of ``no_data()``, and a page that has no other row is an empty page."""
 
@@ -94,6 +97,8 @@ class Source:
             )
         for name in self.labels:
             self.frame.check(name, "Report(): labels")
+        for name in self.row_values:
+            self.frame.check(name, "Report(): row_values")
         if isinstance(self.empty_rows, str) or not {*self.empty_rows} <= {
             *range(self.frame.height)
         }:
@@ -283,6 +288,24 @@ class Draft(Around):
 
     # ---- rows ---------------------------------------------------------------
 
+    def _meets(
+        self, name: str, values: Sequence[Any], wanted: Any, step: str
+    ) -> list[bool]:
+        missing = self.source.row_values.get(name)
+        if missing is None:
+            return rows_of(name, values, wanted, step)
+        # A row about the age is not one whose race is missing.
+        here = [i for i, value in enumerate(values) if value != ""]
+        if isinstance(wanted, list | tuple | set | frozenset):
+            wanted = [None if one == missing else one for one in wanted]
+        elif wanted in (missing, f"!={missing}"):
+            wanted = None if wanted == missing else "not missing"
+        held = [None if values[i] == missing else values[i] for i in here]
+        out = [False] * len(values)
+        for i, hit in zip(here, rows_of(name, held, wanted, step), strict=True):
+            out[i] = hit
+        return out
+
     def rows(self, wanted: Any, step: str) -> Mask:
         """The rows that ``rows=`` means."""
         if isinstance(wanted, Mapping):
@@ -292,7 +315,7 @@ class Draft(Around):
                 hits = (
                     [False] * len(values)
                     if self.source.bare
-                    else rows_of(name, values, one, step)
+                    else self._meets(name, values, one, step)
                 )
                 mask = [a and b for a, b in zip(mask, hits, strict=True)]
             if not any(mask) and not self.source.bare:
