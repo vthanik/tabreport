@@ -134,13 +134,14 @@ _NOT_HERE: tuple[tuple[Rule, str], ...] = (
         "the number of subjects belongs to one table: .column_headings(n=...).",
     ),
     (
-        lambda name, args, words: any(
+        lambda name, args, words: (name != "no_data"
+        and any(
             word in words
             for word in (
                 "rows", "columns", "sections", "when", "text", "after",
                 "column_groups", "repeat_columns",
             )
-        )
+        ))
         or isinstance(words.get("place"), dict)
         or (name == "page_breaks" and not isinstance(words["keep_together"], bool)),
         "rows and columns belong to one table. Write this step on the report.",

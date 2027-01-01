@@ -125,5 +125,16 @@ A data frame without rows prints the headings and the words `No data`. Your own 
 
 ```python
 nobody = tr.Report(ae.head(0), row_labels="term").column_headings(arms)
-nobody.texts({"No data": "No subject had an adverse event."})
+nobody.no_data("No subject had an adverse event.")
 ```
+
+`valign="middle"` puts them in the middle of the page, and `column_headings=False` leaves out the headings:
+
+```{.python .pages}
+nobody.no_data(
+    "No subject had an adverse event.", valign="middle", column_headings=False
+)
+```
+
+This is for PDF, Word and RTF files. Excel, HTML, Markdown and PNG files have no page to fill, so there the words stand
+directly below the headings or the titles. If only one of several pages has no data, only that page prints the words.

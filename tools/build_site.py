@@ -124,7 +124,7 @@ REFERENCE = {
     "look": (
         "Cells and lines",
         "Set colours, decimals, lines and empty lines, and print other words.",
-        "cells precision borders blank_lines texts",
+        "cells precision borders blank_lines texts no_data",
     ),
     "themes": (
         "Themes",

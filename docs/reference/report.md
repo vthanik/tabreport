@@ -129,6 +129,9 @@ tr.Report(SexTable()).cells(when={"percent": ">=50"}, bold=True)
   writes another `n_text=` or `n=False`. In a list of reports the steps of the list win over your steps.
 - `"find_rows"` is not needed. It holds a function that gives the numbers of the rows with a name, for names that no row
   prints: `.cells(rows="Any event")`. The first row has the number 0.
+- `"empty_rows"` is not needed. It holds the numbers of the rows that only keep the place of a page or a section without
+  data: `[7]`. The first row has the number 0. Such a row prints the words of [`.no_data()`](no_data.md). A page that has
+  no other row is a page without data.
 - What the user writes comes after your steps: `.title()` replaces your title, and `.add_footnote()` adds one.
 
 !!! note "Not final"

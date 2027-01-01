@@ -155,6 +155,11 @@ class Settings:
     thousands: frozenset[str] = frozenset()
     """Columns of numbers that we printed with a comma between the thousands."""
     empty_text: str = "No data"
+    """What a page without any row prints, or a section without records."""
+    empty_place: Literal["top", "middle"] = "top"
+    """Where it stands on such a page of a file."""
+    empty_headed: bool = True
+    """Does such a page have the column headings?"""
     numbers: Literal["decimal", "center"] = "decimal"
     """How columns of numbers stand if the user says nothing."""
 

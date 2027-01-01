@@ -28,8 +28,9 @@ class SupportsReport(Protocol):
     "title": ["Table 2"]}``. There are more: ``"numbers"`` behind the cells,
     ``"lines"`` that say which rows line up, such as the variable of each row,
     ``"section_cells"`` beside the names of sections, ``"labels"`` of columns,
-    ``"own_steps"`` that the object needs by itself, and ``"find_rows"``, a function
-    that gives the numbers of the rows with a name.
+    ``"own_steps"`` that the object needs by itself, ``"find_rows"``, a function that
+    gives the numbers of the rows with a name, and ``"empty_rows"``, the numbers of the
+    rows that only hold the place of a page or a section without data.
     """
 
     def __tabreport__(self) -> Mapping[str, Any]: ...
@@ -57,7 +58,10 @@ Read = tuple[Given, tuple[Step, ...]]
 TABLE = ("row_labels", "indent", "sections", "pages")
 PICTURE = ("width", "height", "align", "alt")
 """The arguments of ``Report()``."""
-FRAME = ("numbers", "lines", "section_cells", "labels", "own_steps", "find_rows")
+FRAME = (
+    "numbers", "lines", "section_cells", "labels", "own_steps", "find_rows",
+    "empty_rows",
+)  # fmt: skip
 """What only an object of another package can say about its data frame."""
 
 
@@ -123,6 +127,7 @@ _FIRST = {
     "section_headings": "place",
     "blank_lines": "after",
     "texts": "changes",
+    "no_data": "text",
     "theme": "theme",
     "precision": "format",
 }

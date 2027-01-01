@@ -86,7 +86,8 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demogr
 | Hide a row or a column | `.cells(rows="Other", visible=False)` |
 | A line | `.borders("below headings", linewidth=1)`, `.borders("above", rows="Total")` |
 | No empty lines, or other ones | `.blank_lines(visible=False)`, `.blank_lines(after="PARAM")` |
-| Other words than the package prints | `.texts({"(continued)": "(cont.)", "No data": "No events"})` |
+| Other words than the package prints | `.texts({"(continued)": "(cont.)"})` |
+| Words on a page without data, also in the middle of the page | `.no_data("No subject had an event.", valign="middle")`, `column_headings=False` leaves out the headings |
 | Paper, margins, size of the text, width | `.page(orientation="portrait", fontsize=8, width="100%")` |
 | Lines at the edge of the paper | `.page_header(left=, center=, right=)`, `.page_footer(...)` |
 | Page breaks | `.page_breaks(keep_together=True)`, see `references/pages.md` |

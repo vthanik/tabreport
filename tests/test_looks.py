@@ -539,7 +539,7 @@ def test_a_section_without_a_name_has_no_heading(part, made):
 def test_no_rows(grid, made):
     report = tr.Report(pd.DataFrame(DATA).iloc[:0], sections="site").title("T")
     assert table_of(report).body[0].cells[0].plain == "No data"
-    report = report.texts({"No data": "Nobody."})
+    report = report.no_data("Nobody.")
     report = report.borders("all") if grid else report
     (row,) = table_of(report).body
     assert [(c.plain, c.columns) for c in row.cells] == [("Nobody.", 3)]

@@ -4,6 +4,7 @@
 
 - [`Report.cells`](cells.md) changes the text of cells that you choose by a condition.
 - [`Report.column_headings`](column_headings.md) names the columns.
+- [`Report.no_data`](no_data.md) sets the words of a table without rows.
 
 ## Examples
 
@@ -20,16 +21,6 @@ report = (
 )
 
 report.texts({"Age (years)": "Age at first dose (years)", "Mean (SD)": "Mean ± SD"})
-```
-
-### A table without rows
-
-```python
-(
-    tr.Report(demo.head(0), row_labels="stat_label")
-    .column_headings({"placebo": "Placebo"})
-    .texts({"No data": "No subject was treated."})
-)
 ```
 
 ### Where a table goes on

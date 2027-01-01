@@ -19,6 +19,8 @@ LONG = 100
 """A table with more rows is shown in pages, if the user says nothing."""
 ROWS = 50
 """The rows of such a page."""
+DATA = ("body", "nothing")
+"""The kinds of rows that count. A page without data counts as one."""
 
 _HIDDEN = "display:none"
 _INK = "#212529"
@@ -50,7 +52,7 @@ class Pages:
 
 def pages(tables: Sequence[Table]) -> Pages | None:
     """The pages, or None if the tables are shown whole. Each table starts a page."""
-    count = sum(row.kind == "body" for table in tables for row in _rows(table))
+    count = sum(row.kind in DATA for table in tables for row in _rows(table))
     if count <= LONG:
         return None
     name = f"trp{uuid4().hex[:10]}"
@@ -78,7 +80,7 @@ def _cut(rows: Sequence[Row], size: int) -> Iterator[tuple[int, int, int]]:
     """
     blocks: list[list[int]] = []
     for i, row in enumerate(rows):
-        if row.kind != "body":
+        if row.kind not in DATA:
             continue
         if blocks and any(cell.rows == 0 for cell in row.cells):
             blocks[-1][0], blocks[-1][1] = i + 1, blocks[-1][1] + 1

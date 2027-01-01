@@ -381,7 +381,8 @@ def _for_quarto(one: Ready, target: str) -> str:
     page = replace(one.says.page, orientation="portrait")
     if not one.parts:
         # There the notes stand below the table anyway.
-        tables = one.on_page(page).pages()
+        says = replace(one.says, page=page, empty_place="top")
+        tables = replace(one, says=says).pages()
         if one.figure is not None:
             return figures(tables)
         return f"```{{=openxml}}\n{fragment(tables)}\n```"

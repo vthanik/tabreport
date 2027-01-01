@@ -72,13 +72,13 @@ def _table(sections: list[Table]) -> list[str]:
             if row.kind == "section":
                 out += [""] if out and out[-1] else []
                 out += [_start(_text(row.cells[0].text, row.cells[0].look)), ""]
-        out.append(_bars(map("<br/>".join, _labels(table))))
-        out.append(_bars(_COLONS[align] for align in _aligns(table)))
+        if _headed(table):
+            out.append(_bars(map("<br/>".join, _labels(table))))
+            out.append(_bars(_COLONS[align] for align in _aligns(table)))
         gaps = [row for row in table.header if row.kind == "blank"]
         out += [_row(row, len(table.widths)) for row in gaps]
         if _is_empty(table):
-            message = _text(table.body[0].cells[0].text, PLAIN)
-            out += ["", f'<div align="center">{message}</div>']
+            out += [*([""] if out and out[-1] else []), *_words(table)]
         else:
             out += [_row(row, len(table.widths)) for row in table.body]
     return out + _end(first)
@@ -133,11 +133,17 @@ def figures(tables: Sequence[Table]) -> str:
 
 
 def _is_empty(table: Table) -> bool:
-    """A table without rows holds one cell as wide as the table."""
-    if len(table.body) != 1 or len(table.widths) < 2:
-        return False
-    row = table.body[0]
-    return row.kind == "body" and row.cells[0].columns == len(table.widths)
+    return table.body[0].kind == "nothing"
+
+
+def _headed(table: Table) -> bool:
+    return any(row.kind != "section" for row in table.header)
+
+
+def _words(table: Table) -> list[str]:
+    """What a page without data says."""
+    text = _text(table.body[0].cells[0].text, PLAIN)
+    return [f'<div align="center">{text}</div>']
 
 
 def _band(band: Band) -> str:

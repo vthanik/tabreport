@@ -132,7 +132,7 @@ def test_several_tables_of_one_report_stay_apart():
 
 
 def test_a_table_without_rows_says_so(made):
-    none = tr.Report(pd.DataFrame({"a": [], "b": []})).texts({"No data": "Nobody."})
+    none = tr.Report(pd.DataFrame({"a": [], "b": []})).no_data("Nobody.")
     assert lines(none, made)[-2:] == ["", '<div align="center">Nobody.</div>']
 
 

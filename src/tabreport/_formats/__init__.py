@@ -41,7 +41,9 @@ def least(row: Row) -> int:
     looks = [cell.look for cell in row.cells]
     top = max(round((look.pad_top or 0) * 20) for look in looks)
     low = max(round((look.pad_bottom or 0) * 20) - tail(look) for look in looks)
-    return max(0, round(row.height * 20) - top - low)
+    # A page without data is full. Word must not start another one for a hair.
+    spare = 240 if row.kind == "nothing" else 0
+    return max(0, round(row.height * 20) - top - low - spare)
 
 
 def even(row: Row) -> Row:
