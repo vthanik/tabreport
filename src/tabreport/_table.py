@@ -9,7 +9,7 @@ from functools import partial
 from itertools import accumulate, pairwise, product
 from typing import Any
 
-from . import _counts
+from . import _counts, _row_counts
 from ._build import (
     EVERY,
     FIXED,
@@ -23,11 +23,12 @@ from ._build import (
 from ._conditions import Mask, Stats, cell_hits, nearest, picked, rows_of
 from ._errors import InputError, warn
 from ._frame import Frame, as_texts
+from ._header import holds_n, without_n
 from ._lines import SIDES, as_border, changed
 from ._nesting import blanks
 from ._numbers import formatted, printed_again
 from ._settings import Leaf, Note, Path, Settings, Style
-from ._text import swapped
+from ._text import joined, like, lines_of, swapped
 from ._theme import Step
 from ._words import RIGHT, as_width
 
@@ -55,10 +56,13 @@ class Source:
     lines: tuple[str, ...] | None = None
     """For each row, what it is about, such as its variable: numbers behind the first
     one line up only in rows with the same text."""
-    section_cells: Mapping[str, Mapping[str, Sequence[str]]] = field(
+    section_cells: Mapping[str, Mapping[str, Sequence[str | int]]] = field(
         default_factory=dict
     )
-    """For a section column, the texts beside its names: by column, one for each row."""
+    """For a section column, the texts beside its names: by column, one for each row. A
+    number is N, and prints as "(N=53)"."""
+    row_n: _row_counts.Numbers = field(default_factory=dict)
+    """The N that stands in a row of the data, behind the text of this column."""
     labels: Mapping[str, str] = field(default_factory=dict)
     """The headings of columns, pages and sections, if no step says another one."""
     told: bool = False
@@ -84,6 +88,15 @@ class Source:
     def bare(self) -> bool:
         """Is there no row with data? Then no step can name a wrong one."""
         return len({*self.empty_rows}) >= self.frame.height
+
+    @property
+    def holds_n(self) -> bool:
+        """Does an N stand inside the table?"""
+        beside = (
+            own for cells in self.section_cells.values() for own in cells.values()
+        )
+        every = (*beside, *self.row_n.values())
+        return any(not isinstance(n, str | None) for own in every for n in own)
 
     @property
     def numeric(self) -> set[str]:
@@ -145,6 +158,7 @@ class Source:
                 f"{self.frame.height - 1}, not {self.empty_rows!r}."
             )
         self._check_section_cells()
+        _row_counts.check(self.frame, self.row_n)
 
     def _check_indent(self, name: str) -> None:
         values, said = self.frame.columns[name], f"Report(): indent={name!r}"
@@ -183,6 +197,12 @@ class Source:
                         f"{where}: {name!r} has {len(texts)} text(s), and the data "
                         f"have {self.frame.height} rows."
                     )
+                for one in texts:
+                    if not isinstance(one, str) and not _row_counts.is_whole(one):
+                        raise InputError(
+                            f"{where}: {name!r} needs a text or a whole number for "
+                            f"each row, not {one!r}."
+                        )
 
 
 @dataclass(slots=True)
@@ -203,7 +223,7 @@ class Draft(Around):
     words: list[Mapping[str, str]] = field(default_factory=list)
     """What each ``texts()`` changes inside the cells: short forms of the table."""
     said_n: str = ""
-    """The text below N, of the last ``n_text=``."""
+    """The lines below N, which ``texts()`` can change."""
     texts_done: int = 0
     """How many of them the cells already have."""
     said_notes: list[str] = field(default_factory=list)
@@ -213,12 +233,11 @@ class Draft(Around):
     texts: dict[str, list[str]] = field(default_factory=dict)
     gone_rows: list[bool] = field(default_factory=list)
     gone_columns: set[str] = field(default_factory=set)
-    counts: list[_counts.Counts] = field(default_factory=list)
+    counts: list[_counts.Counts | _counts.Said] = field(default_factory=list)
     then: list[_counts.Names] = field(default_factory=list)
     """The headings at the time of each ``n=``."""
-    n_text: str = "(N={n})"
-    below_n: str = ""
-    """What an object prints below N by itself. It stays if N goes."""
+    row_text: tuple[str, ...] = _counts.LINES
+    """How N prints inside the table. Empty: not at all."""
     after: tuple[str, ...] | None = None
     below: list[tuple[list[bool], str | None]] = field(default_factory=list)
     """The rows of each text of ``blank_lines(below=)``, and its section, if any."""
@@ -425,9 +444,13 @@ def _last(path: Path) -> set[str]:
 
 
 def _short(path: Path) -> set[str]:
-    """Other ways to write a heading: its first line, or ``Placebo > Mild``."""
+    """Other ways to write a heading: its first line, or ``Placebo > Mild``.
+
+    ``Placebo (N={n})`` is called "Placebo" too.
+    """
     first = [text.split("\n")[0] for text in path]
-    return {" > ".join(p[i:]) for p in (path, first) for i in range(len(path))}
+    names = [without_n(text) for text in first]
+    return {" > ".join(p[i:]) for p in (path, first, names) for i in range(len(path))}
 
 
 # ---- the steps --------------------------------------------------------------
@@ -489,6 +512,8 @@ def _row_label(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) ->
 
 def _places(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
     sections = draft.source.sections
+    if not sections and words.keys() <= _row_counts.WORDS:
+        return
     if not sections:
         raise InputError(
             "section_headings(): this table has no sections. Name their column first: "
@@ -793,12 +818,7 @@ def _heading_look(
             paths += over
             # The name of a heading over columns does not mean those below it.
             named += [] if over else columns
-    if "n_text" in words:
-        draft.n_text = _renamed_below(draft, words["n_text"].split("\n"))
-        draft.below_n = _renamed_below(draft, _below_n(draft.source.own_steps))
-    if "n" in words:
-        then = draft.then[len(draft.counts)]
-        draft.counts.append(_counts.Counts(words["n"], then, _counted(draft, words)))
+    _heading_n(draft, words, step)
     if look := look_of(words):
         if named is None or named:
             where = None if named is None else tuple(named)
@@ -815,12 +835,37 @@ def _heading_look(
         draft.hide("header", words)
 
 
-def _renamed_below(draft: Draft, lines: Sequence[str]) -> str:
-    """The text below a heading, with the new texts of ``texts()``."""
+def _heading_n(draft: Draft, words: Mapping[str, Any], step: str) -> None:
+    """What a step says about the number of subjects. ``n=False`` is its last word."""
+    if "n_text" in words:
+        named = draft.columns(words, step)
+        lines = _renamed_below(draft, lines_of(words["n_text"]))
+        where = None if named is None else frozenset(named)
+        draft.counts.append(_counts.Said(tuple(lines), where))
+    if held := _holding_n(draft, words.get("headings", {})):
+        draft.counts.append(_counts.Said(columns=held))
+    if "n" in words:
+        then = draft.then.pop(0)
+        draft.counts.append(_counts.Counts(words["n"], then, _counted(draft, words)))
+
+
+def _holding_n(draft: Draft, headings: Mapping[str, Any]) -> frozenset[str]:
+    """The columns with ``{n}`` in their own new heading, or in one above them."""
+    new: dict[str, tuple[str | None, Path]] = {}
+    _flat(draft, headings, (), new)
+    return frozenset(
+        name
+        for name, (label, path) in new.items()
+        if any(map(holds_n, (label or "", *path)))
+    )
+
+
+def _renamed_below(draft: Draft, lines: Sequence[str]) -> Sequence[str]:
+    """The lines of ``n_text=``, with the new texts of ``texts()``."""
     for new in draft.renamed:
         own = {k: v.replace("{", "{{").replace("}", "}}") for k, v in new.items()}
-        lines = [x if "{n}" in x else _line_by_line(x, own) for x in lines]
-    return "\n".join(lines)
+        lines = [x if "{n}" in x else _renamed([x], own)[0] for x in lines]
+    return lines
 
 
 def _counted(draft: Draft, words: Mapping[str, Any]) -> frozenset[str] | None:
@@ -1087,12 +1132,14 @@ THEN: Mapping[str, Apply] = {
 
 def settings(source: Source, steps: Sequence[Step]) -> Settings:
     """Everything that the layout must know about this table."""
-    below = _below_n(source.own_steps)
-    steps = (*source.own_steps, *(_with_line(one, below) for one in steps))
+    steps = (*source.own_steps, *steps)
     base, theme, rest = in_order(steps)
     first = len(source.own_steps)
     own, rest = [*rest[:first], *theme], rest[first:]
+    data = source.frame
+    source = replace(source, frame=_row_counts.filled(data, source.row_n))
     draft = Draft(source=source)
+    draft.row_text = _row_counts.text_of([*theme, *rest])
     draft.said_notes = [
         note
         for one in steps
@@ -1104,10 +1151,8 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
     draft.comma = (decimal_mark(steps) or source.mark) == ","
     if base == "journal":
         journal(draft)
-    said_n = [one.words["n_text"] for one in steps if "n_text" in one.words][-1:]
     # The line with N itself is for column_headings(n_text=).
-    lines = [x for text in said_n for x in text.split("\n") if "{n}" not in x]
-    draft.said_n = "\n".join(lines)
+    draft.said_n = "\n".join((*_below_n(source.own_steps), *_below_n([*theme, *rest])))
     own = [one for one in own if one.name != "section_headings" or source.sections]
     ordered = [*own, *rest]
 
@@ -1117,9 +1162,12 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
                 known[name](draft, args, words)
 
     # An object with headings of its own, such as "8 persons", has its N in them.
-    unsaid = not own and not has_n(ordered)
-    if unsaid and any("n_text" in one.words for one in rest):
+    unsaid = not own and not has_n(ordered) and not source.holds_n
+    if unsaid and any(_row_counts.says_text(one, "column_headings") for one in rest):
         warn(NO_N)
+    in_rows = any(_row_counts.says_text(one, "section_headings") for one in rest)
+    if in_rows and not source.holds_n:
+        warn(_row_counts.NO_N)
     run({"column_headings": _headings, "section_headings": _places})
     if not draft.printed:
         raise InputError(
@@ -1131,7 +1179,7 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
     ordered = _short_forms(draft, ordered)
     run({"row_labels": _row_label, "texts": _texts_of_headings})
     for name in source.frame.names:
-        draft.texts[name] = as_texts(source.frame.columns[name], name)
+        draft.texts[name] = _row_counts.texts(data, name, source.row_n, draft.row_text)
     if draft.comma:
         _commas(draft, asked=any("decimal_mark" in one.words for one in rest))
     for i in source.empty_rows:  # Only no_data() says what they print.
@@ -1182,18 +1230,18 @@ def has_n(steps: Sequence[Step]) -> bool:
 
 
 def _below_n(steps: Sequence[Step]) -> list[str]:
-    """The lines below N that an object prints by itself, such as "n (%)"."""
-    said = [one.words["n_text"] for one in steps if "n_text" in one.words][-1:]
-    return [line for text in said for line in text.split("\n") if "{n}" not in line]
+    """The lines below N of the last ``n_text=``, such as "n (%)".
 
-
-def _with_line(step: Step, below: Sequence[str]) -> Step:
-    """Another ``n_text=`` changes the line of N, and not what stands below it."""
-    if "n_text" not in step.words:
-        return step
-    lines = step.words["n_text"].split("\n")
-    lines += [line for line in below if line not in lines]
-    return step._replace(words={**step.words, "n_text": "\n".join(lines)})
+    An ``n_text=`` for some headings leaves the lines of the others.
+    """
+    out: list[str] = []
+    for step in steps:
+        if not _row_counts.says_text(step, "column_headings"):
+            continue
+        words = step.words
+        lines = [one for one in lines_of(words["n_text"]) if "{n}" not in one]
+        out = [*out, *lines] if "columns" in words else lines
+    return out
 
 
 def _p_values(draft: Draft) -> None:
@@ -1219,7 +1267,8 @@ def _finished(draft: Draft) -> Settings:
     beside = _section_cells(draft, leaves)
     named = _named(draft, leaves, beside)
     alone = _alone(draft, leaves, named, beside)
-    spanners, n, of_pages = _counts.headings(draft, leaves)
+    below = _renamed_below(draft, _below_n(source.own_steps))
+    spanners, n, of_pages = _counts.headings(draft, leaves, below)
     titled = [text for text in says.titles]
     empty = {*source.empty_rows}
     leaves = [one if {*one.rows} - empty else replace(one, rows=()) for one in leaves]
@@ -1267,9 +1316,14 @@ def _section_cells(
 ) -> dict[str, dict[str, Sequence[str]]]:
     """The texts beside the name of a section, also in a column of its own."""
     out: dict[str, dict[str, Sequence[str]]] = {}
+    cells: dict[str, Sequence[str]]
     sections = draft.source.sections
     for section, said in draft.source.section_cells.items():
-        cells = {name: said[name] for name in (section, *draft.printed) if name in said}
+        cells = {
+            name: [_row_counts.printed(one, draft.row_text) for one in said[name]]
+            for name in (section, *draft.printed)
+            if name in said
+        }
         within = sections[: sections.index(section) + 1]
         for leaf in leaves:
             blocks = _changes(draft, within, leaf.rows)
@@ -1433,8 +1487,9 @@ def _labelled(draft: Draft, leaf: Leaf, titles: Sequence[str], size: str) -> Lea
     }
     label = ", ".join(one for name, one in parts.items() if name not in said)
     if size and not label and size[0] + size[-1] == "()":
-        size = size[1:-1]
-    label = " ".join(filter(None, (label, *size.split())))
+        size = like(size, size[1:-1])
+    size = like(size, " ".join(size.split()))
+    label = joined([one for one in (label, size) if one], " ")
     return replace(leaf, label=label, whole=", ".join(parts.values()))
 
 
@@ -1665,6 +1720,8 @@ def _side(draft: Draft, name: str, n: Mapping[str, Any]) -> str:
         return "auto"
     if draft.source.row_labels is None or name not in draft.values:
         return "left"
+    if any(n is not None for n in draft.source.row_n.get(name, ())):
+        return "left"  # N is a text, also if only its number prints.
     texts = [t.strip() for t in draft.texts[name] if t.strip()]
     numbers = [t for t in texts if t not in _NO_NUMBER]
     if not numbers or not all(map(_LIKE_NUMBERS.fullmatch, numbers)):

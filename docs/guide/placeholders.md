@@ -12,7 +12,7 @@ word, and the package prints the value. Each word works only in its own place.
 | `{program}` | The name of the Python file that makes the table | `t_14_1_1.py` | `.page_header()`, `.page_footer()` |
 | `{program_path}` | The same, with its folders | `/study/t_14_1_1.py` | `.page_header()`, `.page_footer()` |
 | `{datetime}` | The date and time when the table is made, in UTC (world time) | `28DEC2026 17:55:14` | `.page_header()`, `.page_footer()` |
-| `{n}` | The number of subjects in the column | `86` | `n_text=` |
+| `{n}` | The number of subjects in the column | `86` | `n_text=`, and the headings of `.column_headings()` |
 | The name of a page column, for example `{sex}` | The value of this page | `F` | `.title()`, `.add_footnote()`, file names in `.save()` |
 
 !!! note "In a notebook"
@@ -45,6 +45,15 @@ shows no page header and no page footer.
 
 ```python
 report.column_headings(n={"Placebo": 86, "Drug 50": 96}, n_text="N={n}")
+```
+
+In the heading itself, `{n}` prints the number behind the name, on the same line:
+
+```python
+report.column_headings(
+    {"placebo": "Placebo (N={n})", "drug_50": "Drug 50 (N={n})"},
+    n={"Placebo": 86, "Drug 50": 96},
+)
 ```
 
 !!! tip "N or n"

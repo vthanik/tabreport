@@ -11,7 +11,7 @@ import narwhals as nw
 
 from ._errors import InputError, warn
 from ._formats.console import plain
-from ._model import Cell, Line, Look, Row, Table, Text
+from ._model import Cell, Line, Look, Piece, Row, Table, Text
 from ._resolve import resolve
 from ._settings import Settings, Spanner
 from ._text import line
@@ -40,15 +40,19 @@ class Signs(NamedTuple):
     """Around a heading of several lines. The side follows the first: ``"c"``."""
     raised: tuple[str, str] | None = None
     """Around raised words. Else they are letters such as "ᵃ", which HTML has."""
+    leaning: tuple[str, str] | None = None
+    """Around words in italics, on each line. Without it they stand upright."""
 
     def words(self, text: Text) -> str:
-        if not self.raised:
-            return plain(text)
-        first, last = self.raised
-        return "".join(
-            first + piece.text + last if piece.script == "super" else plain((piece,))
-            for piece in text
-        )
+        return "".join(map(self._word, text)) if self.raised else plain(text)
+
+    def _word(self, piece: Piece) -> str:
+        raised = self.raised if piece.script == "super" else None
+        out = raised[0] + piece.text + raised[1] if raised else plain((piece,))
+        if not (self.leaning and piece.look and piece.look.italic):
+            return out
+        first, last = self.leaning
+        return "\n".join(first + one + last if one else "" for one in out.split("\n"))
 
 
 HTML = Signs()

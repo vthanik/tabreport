@@ -426,6 +426,7 @@ CHECKS: Mapping[str, Callable[[Any, str], object]] = {
     "below": names,
     "when": _when,
     "n_text": _n_text,
+    "section_headings.n": yes_or_no,
     "no_data.text": text,
     "no_data.valign": one_of("top", "middle"),
     "no_data.column_headings": yes_or_no,

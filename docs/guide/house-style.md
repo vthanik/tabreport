@@ -48,6 +48,7 @@ What journals often ask for, and how you write it:
 | *n* and *P* in italics | `tr.markdown("Race, *n* (%)")` in a heading, a title or a footnote |
 | A table for LaTeX | `.save("table-1.tex")`, see [LaTeX for an article](great-tables.md#latex-for-an-article) |
 | No number of subjects in the headings | `.column_headings(n=False)` |
+| "N = 86" in place of "(N=86)" | `.column_headings(n_text="N = {n}")` |
 | Figures with 600 dots per inch | `.save("figure.docx", dpi=600)` |
 
 ## Your own theme

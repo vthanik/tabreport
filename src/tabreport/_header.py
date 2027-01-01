@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import groupby
@@ -11,7 +12,7 @@ from ._looks import laid, lined
 from ._marks import Marks
 from ._model import Border, Cell, Look, Row, Text
 from ._settings import Settings, Spanner
-from ._text import Markdown, pieces
+from ._text import joined, like, pieces
 
 BASE = Look(bold=True, align="center", valign="bottom", pad_top=3.0, pad_bottom=3.0)
 
@@ -86,12 +87,48 @@ def headings(
     return out
 
 
+# ---- the number of subjects ---------------------------------------------------
+
+_PLACE = r"(?<!\{)\{n\}(?!\})"
+_INSIDE = re.compile(_PLACE)
+_NAMED = rf"\bN[*_]* *= *{_PLACE}"
+"""``N = {n}``, also with ``*N*``. Its spaces end no line."""
+_WITH_NAME = re.compile(rf"{_NAMED}|{_PLACE}")
+_AROUND = re.compile(
+    rf" *[(\[][^()\[\]\n]*{_PLACE}[^()\[\]\n]*[)\]]"  # "Placebo (N={n})"
+    rf"|\n[^\n]*{_PLACE}[^\n]*"  # a line of its own
+    rf"|[ ,;:]*[*_]*{_NAMED}"  # "Placebo, N = {n}"
+    rf"| *{_PLACE}"
+)
+
+
+def holds_n(label: str) -> bool:
+    """Does the heading say itself where N stands? ``{{n}}`` prints ``{n}``."""
+    return _INSIDE.search(label) is not None
+
+
+def filled(label: str, n: str) -> str:
+    """The heading with its number."""
+    new = _WITH_NAME.sub(
+        lambda found: found[0].replace(" ", "\u00a0").replace("{n}", n), label
+    )
+    return like(label, new.replace("{{n}}", "{n}"))
+
+
+def without_n(label: str) -> str:
+    """The name in a heading: "Placebo" of ``Placebo (N={n})``."""
+    return like(label, _AROUND.sub("", label).strip()) if holds_n(label) else label
+
+
 def with_n(label: str, n: str) -> str:
-    """A heading with the line of the number of subjects below it."""
-    if not n:
-        return label
-    out = f"{label}\n{n}" if label else n
-    return Markdown(out) if isinstance(label, Markdown) else out
+    """A heading with the line of the number of subjects below it.
+
+    If the number stands in the heading itself, ``n`` is the whole heading.
+    """
+    if holds_n(label):
+        return n or without_n(label)
+    label = filled(label, "")
+    return joined([one for one in (label, n) if one])
 
 
 def _look(says: Settings, spanner: Spanner | None) -> Look:

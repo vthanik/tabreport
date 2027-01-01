@@ -77,13 +77,34 @@ The numbers are counted again for each page, here for women and for men.
 | Your own count in pandas or Polars | `n=adsl.groupby("TRT01A").size()` |
 | No number | `n=False` |
 
-`n_text=` changes the words around the number. Without it, you get `(N=86)`:
+### Write N in another way
+
+`n_text=` is the text with the number. Without it, you get "(N=86)":
 
 ```python
-report.column_headings(
-    n={"Placebo": 86, "50 mg": 96, "100 mg": 72}, n_text="{n} subjects"
-)
+counted = report.column_headings(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})
+counted.column_headings(n_text="N = {n}")
 ```
+
+| You want | You write |
+|---|---|
+| N = 86 | `n_text="N = {n}"` |
+| n=86 | `n_text="n={n}"` |
+| 86 subjects | `n_text="{n} subjects"` |
+| *N* = 86 | `n_text=tr.markdown("*N* = {n}")` |
+| Another text for one column only | `columns="Placebo", n_text="all {n}"` |
+| Placebo (N=86) on one line | `{"placebo": "Placebo (N={n})"}` |
+| No number | `n=False` |
+| The same in all your tables | `tr.Theme().column_headings(n_text="N = {n}")`, and `.theme()` with it on each table |
+
+Each of them has an example on the page of
+[`.column_headings()`](../reference/column_headings.md#n_text-write-n-in-another-way).
+
+A table of tabsummary can have numbers inside the table too, such as "Women (N=53)". They take the same text.
+[`.section_headings()`](../reference/section_headings.md#n_text-write-n-beside-a-name-in-another-way) gives them a text of
+their own, or removes them.
+
+### When a number is missing
 
 A heading without a number is an error, and so is a number whose heading does not exist. Nothing is left out in
 silence. If you give a heading a new name later, it keeps its number, and a column that `.cells(visible=False)` hides needs
