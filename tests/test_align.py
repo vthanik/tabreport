@@ -1,9 +1,12 @@
 """Numbers line up as in R."""
 
+import io
 import json
+import re
 from pathlib import Path
 
 import pandas as pd
+import pdfplumber
 import pytest
 import same
 from seen import Told, pages, table_of
@@ -269,3 +272,25 @@ def test_numbers_that_line_up_stay_on_one_line_in_a_narrow_window():
     page = tr.Report(data, row_labels="Event")._repr_html_()
     cell = page[: page.index("19 (22.1)")].rsplit("<", 1)[1]
     assert "white-space:pre" in cell and "pre-wrap" not in cell
+
+
+@pytest.mark.parametrize("name", ["Courier New", "Arial"])
+def test_a_footnote_mark_stands_at_its_number_and_the_numbers_stay_in_line(made, name):
+    data = pd.DataFrame(
+        {"stat": ["Mean (SD)", "Median", "n"], "drug": ["75.2 (8.59)", "77.0", "84"]}
+    )
+    report = tr.Report(data, row_labels="stat").theme(font(name))
+    report = report.cells(columns="drug", align="decimal")
+    for row in ("Median", "Mean (SD)", "n"):
+        report = report.add_footnote(f"About {row}.", rows=row, columns="drug")
+        with pdfplumber.open(io.BytesIO(made(report, "pdf"))) as file:
+            words = file.pages[0].extract_words()
+        at = {w["text"][:2]: w["x0"] for w in words if w["text"][0].isdigit()}
+        # In Arial the spaces alone leave half a point, also without a mark.
+        assert [at["77"], at["84"]] == pytest.approx([at["75"]] * 2, abs=0.7)
+    text = re.sub(r"<[^>]*>", "", report._repr_html_())
+    for value in ("75.2 (8.59)a", "77.0b", "84c"):
+        assert value in repr(report).translate(SMALL) and value in text
+
+
+SMALL = str.maketrans("\u1d43\u1d47\u1d9c", "abc")

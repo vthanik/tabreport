@@ -327,6 +327,9 @@ def _cell(cell: Cell, row: Row, table: Table, tag: str, short: bool) -> str:
         spans += f' scope="{"colgroup" if cell.columns > 1 else "col"}"'
     text = _text(cell.text, own)
     if cell.room and own.align == "center" and cell.plain.strip():
+        if cell.text[0].script and not cell.text[0].text.strip():
+            # The room before a number with a mark: here all numbers begin at the left.
+            text = _text(cell.text[1:], own)
         # Numbers that line up stay on one line, however narrow the window.
         room = f"display:inline-block;min-width:{cell.room:g}ch;text-align:left"
         room += ";white-space:pre"

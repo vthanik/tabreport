@@ -32,6 +32,7 @@ from ._marks import Body, Marks, find_marks
 from ._measure import (
     FIGURE,
     MIN_WIDTH,
+    SCRIPT_SIZE,
     SYSTEM,
     em,
     family,
@@ -103,6 +104,8 @@ class _Column:
     """Texts that stand in this column in the headings of sections."""
     room: float = 0
     """How wide its lined up numbers are, as in `Cell`."""
+    lined: bool = False
+    """Its numbers have the spaces that line them up."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -166,6 +169,7 @@ def resolve(
     found = _rows(says, columns, order, sections)
     for column in columns:
         if column.decimal and lined_up:
+            column.lined = True
             for part in sections:
                 here = slice(part.start, part.stop)
                 column.texts[here] = _aligned(column, here, found.run[here], says)
@@ -183,6 +187,10 @@ def resolve(
     )
     for column in columns:
         column.labels = [marks.add(t, "header", column.name) for t in column.labels]
+        own = {marks.text("body", column.name, i) for i in range(len(order))}
+        if column.room and any(own):  # A mark stands behind the numbers.
+            widest = max(in_digits(mark, page.font) for mark in own)
+            column.room = round(column.room + SCRIPT_SIZE * widest, 1)
     lines = says.lines
     sizes = _sizes(columns, page, marks)
     limit = _limit(says)
@@ -701,7 +709,8 @@ def _sizes(columns: Sequence[_Column], page: Page, marks: Marks) -> _Sizes:
             zip(column.texts, column.looks, column.indent, strict=True)
         ):
             plain = _plain(pieces(text, "")) if text else ""
-            plain += marks.text("body", column.name, i)
+            mark = marks.text("body", column.name, i)
+            plain += mark * 2 if column.lined and column.padded[i] else mark
             own = by_font.setdefault((*_font(look, page), _pads(look, page)), set())
             own.add(NBSP * len(INDENT) * depth + plain)
         for text, look in column.above:
@@ -916,7 +925,10 @@ def _body(
         key = (value, isinstance(value, Markdown))
         if key not in known:
             known[key] = pieces(value, f"column {column.name!r}")
-        return marks.add(known[key], "body", column.name, i) if marks.at else known[key]
+        mark = marks.text("body", column.name, i)
+        if mark and column.lined and column.padded[i] and value.strip(NBSP + FIGURE):
+            return _marked(known[key], mark, says.page.font)
+        return marks.add(known[key], "body", column.name, i) if mark else known[key]
 
     def look_of(k: int, look: Look, i: int) -> Look:
         first, last = i == part.start, i == part.stop - 1
@@ -1044,6 +1056,24 @@ def _body(
         out.append(replace(row, under=whole, first=first))
     out[-1] = replace(out[-1], keep=False)
     return tuple(out)
+
+
+def _marked(text: Text, mark: str, font: str) -> Text:
+    """The mark directly behind the number, and not behind the spaces that line it up.
+
+    As much room stands before the number, so that it stays below the others.
+    """
+    *first, last = text
+    number = last.text.rstrip(NBSP + FIGURE)
+    room = NBSP * max(1, round(em(mark, font) / em(NBSP, font)))
+    parts = (
+        Piece(room, script="super"),
+        *first,
+        replace(last, text=number),
+        Piece(mark, script="super"),
+        replace(last, text=last.text[len(number) :]),
+    )
+    return tuple(part for part in parts if part.text)
 
 
 def _spaces_bare(cell: Cell) -> Cell:
