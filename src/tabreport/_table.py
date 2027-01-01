@@ -1548,13 +1548,20 @@ def _below(
 ) -> Sequence[str]:
     """The one text that stands beside each name, if all columns have the same."""
     out = []
+    given = draft.source.section_cells[section].values()
+    way = "Write .section_labels(own_column=False)."
+    if any(isinstance(one, int) for own in given for one in own):
+        way = (
+            "Write .section_labels(own_column=True, n=False) without these numbers, "
+            "or own_column=False."
+        )
     for i, name in enumerate(draft.texts[section]):
         texts = list(dict.fromkeys(own[i] for own in cells.values() if own[i]))
         if len(texts) > 1 and not draft.gone_rows[i]:
             raise InputError(
                 f"section_labels(): the section {name!r} has {texts[0]!r} for one "
                 f"column and {texts[1]!r} for another, and in a column of its own "
-                "there is room for one. Write .section_labels(own_column=False)."
+                f"there is room for one. {way}"
             )
         out.append(texts[0] if texts else "")
     return out

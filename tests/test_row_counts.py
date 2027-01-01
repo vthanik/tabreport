@@ -193,6 +193,15 @@ def test_n_behind_the_name_of_a_section():
     assert "Women N = 53" in leaning.to_gt().as_raw_html()
 
 
+def test_different_n_beside_a_name_in_a_column_can_be_left_out():
+    cells = {"sex": {"p": [53, 53, 33, 33], "d": [35, 35, 37, 37]}}
+    report = tr.Report(by_sex(cells=cells))
+    with pytest.raises(tr.ReportError, match=r"own_column=True, n=False\)"):
+        pages(report.section_labels(own_column=True))
+    column = report.section_labels(own_column=True, n=False)
+    assert [row[0] for row in texts(column) if row[0]] == ["Women", "Men"]
+
+
 def test_n_is_no_number_of_the_cells():
     one = {"p": {"percent": 75.5}, "d": {"percent": 94.3}}
     table = subgroups(numbers=[{}, {}, one, {}, one])
