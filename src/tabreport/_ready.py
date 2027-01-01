@@ -15,7 +15,7 @@ from ._errors import InputError
 from ._frame import Frame
 from ._great_tables import Styled, lay_out
 from ._measure import basic, generic
-from ._model import Page, Table
+from ._model import Table
 from ._resolve import notes_below, resolve
 from ._settings import Leaf, Path, Settings, Spanner
 
@@ -224,9 +224,6 @@ class Ready:
         leaves = self.says.leaves
         at = [i for i, leaf in enumerate(leaves) if fits(leaf)]
         return replace(self, says=self.says.on_pages(at))
-
-    def on_page(self, page: Page) -> Ready:
-        return replace(self, says=replace(self.says, page=page))
 
 
 def _over(spanners: Sequence[Spanner | str], path: Path = ()) -> dict[str, Path]:

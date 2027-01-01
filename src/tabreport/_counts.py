@@ -117,7 +117,7 @@ def _of_pages(
     if hasattr(type(n), "__counts__"):
         found = [_count_page(draft, n, leaf) for leaf in leaves]
         return () if None in found else tuple(map(_whole, found))
-    raw = n if isinstance(n, Mapping) else _from_table(draft, n, every)
+    raw = n if isinstance(n, Mapping) else _from_table(draft, n)
     numbers = {_as_key(k): v for k, v in raw.items()}
     is_page = _page_check(leaves)
     names = {
@@ -255,7 +255,7 @@ def _reader(
         _only_one(draft, one, numbers)
         find, used = _from_keys(draft, numbers, every, leaves, before)
         return find, lambda: _check_used(draft, one.then, numbers, used, every, leaves)
-    return _from_keys(draft, _from_table(draft, n, every), every, leaves, before)[
+    return _from_keys(draft, _from_table(draft, n), every, leaves, before)[
         0
     ], lambda: None
 
@@ -482,9 +482,7 @@ def _is_hidden(
     return False
 
 
-def _from_table(
-    draft: Draft, n: Any, every: Sequence[Node]
-) -> dict[tuple[str, ...], Any]:
+def _from_table(draft: Draft, n: Any) -> dict[tuple[str, ...], Any]:
     """The rows of a table of counts. Its last column holds the numbers."""
     if type(n).__module__.split(".")[0] == "pandas" and hasattr(n, "to_frame"):
         n = n.reset_index(name="__count")

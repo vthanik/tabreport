@@ -46,7 +46,7 @@ def size_as_in_r(monkeypatch):
 
     def ten(one):
         page = replace(one.says.page, screen_font=None)
-        return one.on_page(page.on_screen)
+        return replace(one, says=replace(one.says, page=page.on_screen))
 
     monkeypatch.setattr(
         Report, "_worked_out", lambda self: [ten(one) for one in worked_out(self)]

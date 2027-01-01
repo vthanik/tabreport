@@ -112,7 +112,7 @@ def read_table(table: Node, lose: Lose, draw: Draw) -> HtmlTable:
                 own = styled(node, style)
                 if _gone(node):
                     continue
-                inner, pads = _box(node, own, lose)
+                inner, pads = _box(node, own)
                 row.grand |= "gt_grand_summary_row" in node.classes
                 row.inset |= inner is not None and at + wide > at
                 cell = HtmlCell(
@@ -170,7 +170,7 @@ def _span(node: Node, name: str) -> int:
 
 
 def _box(
-    node: Node, own: Style, lose: Lose
+    node: Node, own: Style
 ) -> tuple[tuple[Line | None, ...] | None, tuple[float, ...]]:
     """The lines and paddings of a box that fills the cell.
 
