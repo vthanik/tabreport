@@ -104,6 +104,7 @@ What happens to the parts:
 - The footnotes of all parts stand together at the bottom of the page, each of them once, and all abbreviations in one
   line, from A to Z.
 - The marks of the footnotes go on from part to part, so an `a` means the same on the whole page.
+- HTML has no pages, so all parts are printed there, however high they are.
 - A title of a part stands directly above that part. `.title()` after `tr.one_page()` is the
   title of the page.
 - `.page()`, `.page_header()` and `.theme()` after `tr.one_page()` are for the whole page. A step for the look of a

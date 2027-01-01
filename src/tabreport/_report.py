@@ -383,7 +383,7 @@ def one_page(parts: Sequence[Any]) -> Report:
         ``page_footer()`` are those of the page.
 
     Raises:
-        ReportError: If the parts do not fit on one page.
+        ReportError: If the parts do not fit on one page. HTML and Excel have no page.
 
     Examples:
         >>> import pandas as pd
