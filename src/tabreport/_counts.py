@@ -78,7 +78,11 @@ def headings(
             continue
         find, check = _reader(draft, one, every, leaves)
         for node in _covered(every, scope):
-            if _label(draft, node).strip():  # Else it is the column of the row labels.
+            # Without a text it is the column of the row labels, or n= names it.
+            by_name = isinstance(one.n, Mapping) and (
+                node in one.n or any(k[-1:] == (node,) for k in one.n if k)
+            )
+            if _label(draft, node).strip() or by_name:
                 found |= _numbers(node, find, leaves)
         check()
     texts = {

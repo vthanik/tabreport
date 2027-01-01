@@ -292,6 +292,11 @@ def test_the_column_of_the_row_labels_has_no_number():
     assert headings(report) == [["Statistic", "Placebo\n(N=3)", "Drug\n(N=4)"]]
 
 
+def test_a_column_without_a_text_has_its_number_by_its_name():
+    report = flat().column_headings({"p": "", "d": "Drug"}, n={"p": 86, "Drug": 96})
+    assert numbers(report) == [["(N=86)", "Drug\n(N=96)"]]
+
+
 def test_a_page_with_a_missing_value():
     data = pd.DataFrame(
         {"SEX": ["F", None], "stat": ["n"] * 2, "p": ["3", "1"], "d": ["4", "0"]}
