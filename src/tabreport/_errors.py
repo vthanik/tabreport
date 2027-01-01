@@ -36,6 +36,7 @@ class TablesError(InputError):
         failed: Mapping[str, Exception],
         names: Collection[str],
         good: Mapping[str, Any] | None = None,
+        saving: bool = False,
     ) -> None:
         self.failed, self.names, self.good = failed, names, good or {}
         count = f"{len(failed)} of {len(names)} table{'s' * (len(names) > 1)}"
@@ -43,7 +44,8 @@ class TablesError(InputError):
         lines = [
             f"\n- {name}: {_why(failed[name])}" for name in names if name in failed
         ]
-        super().__init__(f"{count} {verb}, so no file is written:{''.join(lines)}")
+        verb += ", so no file is written" * saving
+        super().__init__(f"{count} {verb}:{''.join(lines)}")
         self.__cause__ = next(iter(failed.values()))
 
     def __reduce__(self) -> tuple[Any, ...]:

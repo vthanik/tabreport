@@ -5,7 +5,9 @@ from __future__ import annotations
 import datetime as dt
 import os
 import sys
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +17,17 @@ from ._text import line
 
 FIELDS: tuple[Field, ...] = ("page", "pages", "table_page", "table_pages")
 NAMES = ("program", "program_path", "datetime")
+_NOW: ContextVar[dt.datetime | None] = ContextVar("now", default=None)
+
+
+@contextmanager
+def one_time() -> Iterator[None]:
+    """Inside of it ``{datetime}`` is the same in all tables and files."""
+    token = _NOW.set(dt.datetime.now(dt.UTC))
+    try:
+        yield
+    finally:
+        _NOW.reset(token)
 
 
 def as_band(sides: Mapping[str, Any], where: str) -> dict[str, tuple[str, ...]]:
@@ -57,7 +70,7 @@ def program() -> dict[str, str]:
     now = (
         dt.datetime.fromtimestamp(int(epoch), dt.UTC)
         if epoch
-        else dt.datetime.now(dt.UTC)
+        else _NOW.get() or dt.datetime.now(dt.UTC)
     )
     # Not %b, which follows the language of the computer.
     month = "JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC"[now.month * 3 - 3 : now.month * 3]

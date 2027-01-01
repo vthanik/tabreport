@@ -1,11 +1,14 @@
 """A dictionary of tables: a file for each name, one for all, and none if one fails."""
 
+import datetime as dt
 import io
 import os
 import pickle
 import re
 import traceback
+from itertools import count
 from pathlib import Path
+from types import SimpleNamespace
 
 import pandas as pd
 import pytest
@@ -13,6 +16,7 @@ from matplotlib.figure import Figure
 from seen import Told, notes, pages, texts
 
 import tabreport as tr
+from tabreport import _bands
 from tabreport._ready import Ready
 
 AGE = pd.DataFrame({"stat": ["n", "Mean"], "drug": ["90", "63.3"]})
@@ -269,6 +273,41 @@ def test_the_printed_values_of_two_tables_are_not_one_file(tmp_path):
     one = tr.Report({"all": age()})
     one.save(tmp_path / "{name}.md", tmp_path / "ALL.rtf", data=True)
     assert files(tmp_path) == ["ALL.rtf", "all.csv", "all.md"]
+
+
+def test_all_files_of_one_save_have_the_same_time(tmp_path, monkeypatch):
+    seconds = count()
+
+    class Clock(dt.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return dt.datetime(2027, 1, 2, 3, 4, next(seconds), tzinfo=tz)
+
+    monkeypatch.delenv("SOURCE_DATE_EPOCH", raising=False)
+    clock = SimpleNamespace(datetime=Clock, UTC=dt.UTC)
+    monkeypatch.setattr(_bands, "dt", clock)
+    report = tr.Report({"a": age(), "b": sex()}).add_footnote("{datetime}")
+    report.save(tmp_path / "{name}.md", tmp_path / "{name}.html")
+    found = {re.search(r"02JAN2027 [\d:]+", f.read_text("utf-8"))[0]
+             for f in tmp_path.iterdir()}  # fmt: skip
+    assert len(found) == 1
+    report.save(tmp_path / "a.md")
+    (old,) = found
+    assert old not in (tmp_path / "a.md").read_text("utf-8")
+
+
+def test_a_table_without_the_page_column_is_named(tmp_path):
+    report = tr.Report({"a": sex(), "b": age()})
+    with pytest.raises(tr.ReportError, match=r"\{sex\}.*the table 'b' has no pages"):
+        report.save(tmp_path / "{name}_{sex}.md")
+
+
+def test_a_screen_says_nothing_of_files():
+    report = tr.Report({"a": age(), "b": wrong()})
+    with pytest.raises(tr.ReportError, match=r"1 of 2 tables fail:\n- b: cells"):
+        repr(report)
+    with pytest.raises(tr.ReportError, match=r"2 of 2 tables fail:\n- a: .*\n- b: "):
+        tr.Report({"a": 1.5 + 2j, "b": wrong()})
 
 
 def test_name_without_names_says_how_to_give_them(tmp_path):

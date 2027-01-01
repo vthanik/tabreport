@@ -15,6 +15,7 @@ from typing import IO, Any
 from uuid import uuid4
 
 from . import _values
+from ._bands import one_time
 from ._conditions import nearest
 from ._errors import InputError, ReportError, TablesError, each, once, warn
 from ._model import Table
@@ -43,7 +44,7 @@ def save(
     dpi: float | None,
     format: str | None,
 ) -> None:
-    with once():
+    with once(), one_time():
         _save(reports, files, data, dpi, format)
 
 
@@ -70,7 +71,7 @@ def _save(
             one.name: [x for x in reports if x.name == one.name] for one in reports
         }
         if "" not in named and (failed := failing(named, files, format)):
-            raise TablesError(failed, named) from None
+            raise TablesError(failed, named, saving=True) from None
         raise
     _check_names([target for target, _ in (*done, *beside)])
     _write([*done, *beside])
@@ -162,7 +163,8 @@ def _page_values(
     out: dict[tuple[tuple[str, str], ...], None] = {}
     for one in reports:
         called = {"name": one.name} if one.name else {}
-        for known in ({**leaf.values, **called} for leaf in one.says.leaves):
+        for leaf in one.says.leaves:
+            known = {**leaf.values, **called}
             for name in names:
                 if name in known:
                     continue
@@ -171,13 +173,14 @@ def _page_values(
                         "save(): {name} is the name of a table in a dictionary. Write "
                         'tr.Report({"t_14_1_1": table, "t_14_3_1": other}).'
                     )
-                if known:
+                if leaf.values:
                     hint = nearest(name, list(known))
                 else:
                     hint = f"Write tr.Report(data, pages={name!r})."
+                this = f"the table {one.name!r}" if one.name else "this report"
                 raise InputError(
                     f"save(): {{{name}}} in the name of a file is a column of pages=, "
-                    f"and this report has no pages of it. {hint}"
+                    f"and {this} has no pages of it. {hint}"
                 )
             out[tuple((name, known[name]) for name in names)] = None
     return list(out)
