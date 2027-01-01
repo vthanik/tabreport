@@ -26,7 +26,7 @@ chain of steps and save it as PDF, Word, RTF and Excel. Key features are:
 
 - **Real pages**: titles, column headings and footnotes on every page, and groups of rows that stay together
 - **Many formats**: `.pdf`, `.docx`, `.rtf`, `.xlsx`, `.html`, `.md` and `.png` from the same report
-- **Nothing else to install**: no Word, LaTeX or browser is needed to make the files
+- **Nothing else to install**: no Word, LaTeX or browser is needed. Only `.png` needs one more package, `pypdfium2`
 - **Measured columns**: columns are as wide as their text, and decimals line up
 - **Figures**: plots from matplotlib, seaborn and plotnine, and PNG or JPEG files, get the same titles and footnotes
 - **Notebooks**: Jupyter, Quarto and marimo show the table below the code

@@ -222,6 +222,18 @@ def test_a_normal_range_stays_on_one_line_while_words_can_wrap():
     assert table.widths[1] >= need - 0.01
 
 
+def test_an_address_and_a_fraction_stay_in_one_piece():
+    data = {
+        "row": ["a", "b", "c", "d"],
+        "ip": ["10.0.0.1", "1.2.3", "192.168.1.20", "127.0.0.1"],
+        "n": ["1 (2.0)", "3/10 (30.0)", "12.5", "NE"],
+    }
+    rows = table_of(tr.Report(pd.DataFrame(data), row_labels="row")).body
+    found = [[cell.plain.strip("\u00a0") for cell in row.cells] for row in rows]
+    assert [ip for _, ip, _ in found] == data["ip"]
+    assert found[1][2] == "3/10 (30.0)"
+
+
 def test_numbers_wrap_when_nothing_else_makes_the_table_fit():
     many = {f"c{i}": ["100 (100.0)"] for i in range(9)}
     report = small(**many).column_headings(n=dict.fromkeys(many, 100))

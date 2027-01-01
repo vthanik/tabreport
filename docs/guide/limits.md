@@ -24,4 +24,6 @@ description: What tabreport does not do, such as calculating, sorting and Arabic
 - PDF files have no marks for screen readers. Give readers who need them the Word file.
 - In Word and RTF files, a plot is a picture with 300 dots per inch. In a PDF it is made of lines and
   letters, except for a plot with more than 40,000 shapes.
+- Long listings need time and memory. On a Mac, 100,000 rows with 6 columns took 36 seconds as a PDF and 6 seconds as
+  HTML, and the HTML file had 105 MB. Save a longer listing in parts, for example one file for each treatment.
 - This is a first version. Names can still change until version 1.0.

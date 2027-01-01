@@ -147,6 +147,8 @@ def _split(text: str) -> _Split:
         between.append(text[at : one.start()])
         at = one.end()
     between.append(text[at:])
+    if "." in between[1:-1]:  # 10.0.0.1 is an address or a version
+        return _Split([], (text,), [])
     numbers = []
     for one in found:
         parts = _PARTS.fullmatch(one[0])
@@ -257,7 +259,11 @@ def _render(split: _Split, shape: _Shape | None, measure: Measure) -> str:
         raw + text for raw, text in zip(split.raw[1:], split.between[2:], strict=True)
     )
     first = split.numbers[0]
-    out = split.between[0] + _before_comma(_slot(first, 0, shape, measure), rest, True)
+    slot = _slot(first, 0, shape, measure)
+    if rest[:1] == "/":  # "3/10" stays in one piece
+        bare = slot.rstrip(NBSP)
+        return split.between[0] + bare + rest + slot[len(bare) :]
+    out = split.between[0] + _before_comma(slot, rest, True)
     if close:
         bare = out.rstrip(NBSP)
         out = bare + close + out[len(bare) :]
