@@ -15,7 +15,7 @@ from ._errors import ALONE, InputError, too_high, warn
 from ._formats import above, even, row_height, title_row
 from ._measure import SCRIPT_SIZE, em
 from ._model import BESIDE, Cell, Image, Look, Page, Row, Strip, Table, Text
-from ._resolve import frame
+from ._resolve import frame, notes_below
 from ._settings import AROUND, Settings
 from ._text import line, merge
 
@@ -470,7 +470,7 @@ def _strip(
         tall = image.height if single else high - part.high
         # A row that is a hair lower than the picture would cut it in Word.
         body = (_figure.cell(part.figure, image, max(tall, image.height)),)
-        out.append(replace(_around(part, says), body=body))
+        out.append(_with_title(part, replace(_around(part, says), body=body)))
     total = sum(part.width for part in row) + BESIDE * (len(row) - 1)
     free = max(0.0, wide - total)
     at = 0.0 if single else {"left": 0.0, "right": free}.get(out[0].place, free / 2)
@@ -491,6 +491,13 @@ def _around(part: _Part, says: Settings) -> Table:
     )
     gaps = replace(around.gaps, title_above=0)
     return replace(around, widths=(part.width or 1.0,), gaps=gaps)
+
+
+def _with_title(part: _Part, made: Table) -> Table:
+    """In an article the title of a figure stands below it."""
+    if not part.report.says.title_in_line:
+        return made
+    return notes_below(replace(made, titles=(), notes=made.titles))
 
 
 def _image(part: _Part, says: Settings) -> Image:
@@ -518,5 +525,5 @@ def _named(part: _Part, says: Settings, drawn: bool) -> Table:
     image = Image(b"", *part.most, _alt(part, says))
     if drawn:
         image = _figure.picture(part.figure, part.most, part.most, image.alt)
-    around = _around(part, says)
-    return replace(around, body=(_figure.cell(part.figure, image, 0.0),))
+    body = (_figure.cell(part.figure, image, 0.0),)
+    return _with_title(part, replace(_around(part, says), body=body))

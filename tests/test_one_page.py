@@ -12,7 +12,7 @@ import pytest
 from great_tables import GT
 from PIL import Image
 from readers import docx_parts, docx_rows, pdf_lines, pdf_words
-from seen import Told, whole
+from seen import Told, pages, whole
 
 import tabreport as tr
 
@@ -537,3 +537,16 @@ def test_lines_in_the_singular_are_joined_too():
     ]
     [line] = notes_of(tr.one_page([one, one]))
     assert line == "Abbreviation: SD, standard deviation."
+
+
+def test_the_title_of_a_journal_figure_stands_below_it_on_a_shared_page():
+    plt.figure(figsize=(4, 2))
+    figure = tr.Report(plt.gcf()).title("Figure 1", "Ages")
+    plt.close()
+    table = tr.Report(pd.DataFrame({"x": ["n"], "v": ["3"]}), row_labels="x")
+    page = tr.one_page([figure, table.title("Table 1", "Ages")])
+    first = pages(page.theme("journal"))[0].strips[0].tables[0]
+    assert first.titles == ()
+    printed = ["".join(p.text for p in c.text) for r in first.body for c in r.cells]
+    assert [text for text in printed if text] == ["Figure 1. Ages"]
+    assert pages(page)[0].strips[0].tables[0].titles
