@@ -1,7 +1,7 @@
 """A train timetable from great_tables
 
 `great_tables` makes tables for web pages. Give a finished one to `tr.Report()`: the
-colours, the stripes, the ticks and the sideways text go into the PDF, Word and RTF files.
+colours, the stripes, the ticks and the sideways text go into the PDF, Word, RTF and Excel files.
 
 The idea is from the article [Recreating Septa Transit Timetables in
 Python](https://opensource.posit.co/blog/2026-03-12_septa-timetables/). The times are an

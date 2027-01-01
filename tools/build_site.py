@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
+import check_names
 import findable
 import matplotlib
 import pypdfium2
@@ -746,6 +747,7 @@ def _public(name: str) -> str:
 
 
 def main() -> None:
+    check_names.main()
     shutil.rmtree(SITE, ignore_errors=True)
     skip = shutil.ignore_patterns("*.py", "LICENSE", "mkdocs.yml")
     shutil.copytree(DOCS, OUT, ignore=skip)

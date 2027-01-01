@@ -1,6 +1,6 @@
 {
   "name": "tabreport",
-  "description": "Lay out tables and figures on PDF, Word and RTF pages in Python, with tabreport.",
+  "description": "Lay out tables and figures as PDF, Word, RTF and Excel files in Python, with tabreport.",
   "author": {
     "name": "Vignesh Thanikachalam",
     "url": "https://github.com/vthanik"

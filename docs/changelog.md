@@ -1,15 +1,14 @@
 # Changes
 
-What is new in the version that you install from GitHub. The newest change is at the top.
+What the version on GitHub can do. The newest change is at the top.
 
 ## Version 0.1.0 (not finished yet)
 
-### What is new
+### Tables and pages
 
 - **Words for a page without data, also in the middle of the page.** [`.no_data()`](reference/no_data.md) prints your words
   below the headings or, with `valign="middle"`, in the middle of the page of a PDF, Word or RTF file.
-  `column_headings=False` leaves out the headings and the lines. Only pages without any row change. It takes the place of
-  `.texts({"No data": ...})`, which now stops.
+  `column_headings=False` leaves out the headings and the lines. Only pages without any row change.
 - **The same words as in [`tabsummary`](https://github.com/vthanik/tabsummary) and in its figures.** Each part of a table
   has its own step, for example [`.column_headings()`](reference/column_headings.md) and
   [`.add_footnote()`](reference/add_footnote.md). If you type another word, the error shows the line to write.
