@@ -202,11 +202,44 @@ def test_each_value_of_a_page_column_has_a_sheet() -> None:
     data = pd.DataFrame({"sex": ["F", "F", long], "x": ["a", "b", "c"]})
     report = tr.Report(data, pages="sex").title("Table 1", "Sex: {sex}")
     made = book(report.add_footnote("Note."))
-    assert made.sheetnames == ["F", "A very long name of a parameter"]
+    assert made.sheetnames == ["Table 1 F", "Table 1 A very long name of a"]
     assert [texts(one) for one in made] == [
         [["Table 1"], ["Sex: F"], ["x"], ["a"], ["b"], ["Note."]],
         [["Table 1"], [f"Sex: {long}"], ["x"], ["c"], ["Note."]],
     ]
+
+
+def test_the_sheets_of_two_tables_with_the_same_pages() -> None:
+    def table(*title: str) -> tr.Report:
+        data = pd.DataFrame({"sex": ["F", "M"], "x": ["a", "b"]})
+        return tr.Report(data, pages="sex").title(*title)
+
+    made = book(
+        tr.Report(
+            [
+                table("Table 14.1.2", "Age"),
+                table("Listing 16.2.7-a: Serious events"),
+                table("Figure 3. Table 4 again"),
+                table("Patients in 2024"),
+                table("Table of visits"),
+                tr.Report(DATA).title("Table 14.1.3", "Sex"),
+            ]
+        )
+    )
+    assert made.sheetnames == [
+        *("Table 14.1.2 F", "Table 14.1.2 M"),
+        *("Listing 16.2.7-a F", "Listing 16.2.7-a M"),
+        *("Figure 3 F", "Figure 3 M"),
+        *("F", "M", "F (2)", "M (2)"),
+        "Table 14.1.3",
+    ]
+
+
+def test_long_page_values_keep_the_number_of_the_table() -> None:
+    values = ["Systolic blood pressure, sitting", "Systolic blood pressure, standing"]
+    data = pd.DataFrame({"p": values, "x": ["a", "b"]})
+    names = book(tr.Report(data, pages="p").title("Table 14.2.11")).sheetnames
+    assert names == ["Table 14.2.11 Systolic blood", "Table 14.2.11 Systolic (2)"]
 
 
 def test_two_long_values_have_sheets_of_their_own() -> None:

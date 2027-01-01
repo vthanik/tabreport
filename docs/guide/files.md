@@ -40,7 +40,7 @@ and footnotes.
 | `12 (34.5)`, `<0.001`, `001`, `1,234`, `1-2` | Text, exactly as printed. Excel does not turn it into a date or another number |
 | `=A1+1` | Text too. The file has no formulas |
 | Page header and footer | Only on the printed page, with the page numbers |
-| A page for each value, from `pages=` | One sheet for each value |
+| A page for each value, from `pages=` | One sheet for each value, called `Table 14.1.2 F` if the title begins with a number such as "Table 14.1.2" |
 
 - A long or wide table is one table. The pages of the PDF do not count here.
 - If the table has more than 30 rows, the column labels stay in view while you scroll.

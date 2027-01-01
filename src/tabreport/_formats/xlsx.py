@@ -64,12 +64,18 @@ def render(tables: Sequence[Table]) -> bytes:
     return out.getvalue()
 
 
+_TABLE_NUMBER = re.compile(
+    r"(table|figure|listing)\s+[a-z]?\d+([.-]\w+)*", re.IGNORECASE
+)
+"""The number of a table at the beginning of its title."""
+
+
 def _name(table: Table, taken: set[str]) -> str:
-    """The value of its pages, or the first title, as far as Excel takes it."""
+    """``Table 14.1.2 F``, or the first title, as far as Excel takes it."""
     figure = any(row.kind == "figure" for row in table.body)
-    said = " ".join(
-        re.sub(r"[\[\]:*?/\\\x00-\x1f]", " ", table.sheet or table.name).split()
-    )
+    number = _TABLE_NUMBER.match(table.name) if table.sheet else None
+    said = f"{number[0]} {table.sheet}" if number else table.sheet or table.name
+    said = " ".join(re.sub(r"[\[\]:*?/\\\x00-\x1f]", " ", said).split())
     said = said.strip("' ") or ("Figure" if figure else "Table")
     count = 1
     while True:
