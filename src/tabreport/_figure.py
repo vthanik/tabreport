@@ -50,6 +50,11 @@ class Figure:
         """The numbers behind the plot, if the object has them."""
         return getattr(self.source, "frame", None)
 
+    @property
+    def values(self) -> Mapping[str, str]:
+        """What a title can name in braces, if a drawing says it: ``{"sex": "F"}``."""
+        return getattr(self.plot, "values", {}) if _is_drawing(self.plot) else {}
+
     def __reduce__(self) -> tuple[Any, ...]:
         """For ``pickle``. A plot that it cannot store becomes a picture."""
         plot = self.plot
@@ -77,6 +82,14 @@ def sized(figure: Figure, said: Mapping[str, Any]) -> Figure:
     if "alt" in own:
         text(own["alt"], "Report(): alt=")
     return replace(figure, **own)
+
+
+def titled(figure: Figure, titles: tuple[str, ...]) -> Figure:
+    """A drawing can leave out what the titles say already."""
+    plot = figure.plot
+    if not (_is_drawing(plot) and hasattr(type(plot), "titled")):
+        return figure
+    return replace(figure, plot=plot.titled(titles))
 
 
 def _again(parts: dict[str, Any]) -> Figure:
@@ -146,8 +159,11 @@ def _is_plotnine(plot: Any) -> bool:
 
 def lay_out(figure: Figure, says: Settings) -> Table:
     """A finished table with the plot as its only cell."""
-    titles = [line(text, "title()") for text in says.titles]
-    notes = [line(text, "add_footnote()") for text in (*says.notes, *says.last_notes)]
+    known = figure.values
+    titles = [line(text, "title()", known) for text in says.titles]
+    notes = [
+        line(text, "add_footnote()", known) for text in (*says.notes, *says.last_notes)
+    ]
     around = frame(says, titles, notes)
     wide, high = room(around)
     if high < 36:

@@ -56,5 +56,7 @@ What is new in the version that you install from GitHub. The newest change is at
   [How to install it, with prompts to copy](skill.md).
 - **Results of other packages.** `tr.Report()` takes any object that has a method `__tabreport__()`. [For authors of
   other packages](reference/report.md#for-authors-of-other-packages).
+- **The title of a figure can name its page value.** A figure of `tabsummary` with `pages="sex"` gives one page for each
+  sex, and `.title("Age, {sex}")` of the report prints "Age, F" above the first one.
 - **A 0 from a SAS transport file prints as 0.** `pandas.read_sas()` reads a 0 in an XPT file
   as `5.397605346934028e-79`.

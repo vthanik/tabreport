@@ -124,3 +124,38 @@ def test_a_plot_keeps_its_own_size_and_resolution():
     pdf_of(tr.Report(figure, width=5))
     assert tuple(figure.get_size_inches()) == (8, 4)
     assert figure.dpi == plt.rcParams["figure.dpi"]
+
+
+class OfOneSex(Curve):
+    """A drawing of one page, which says what its page shows."""
+
+    def __init__(self, sex: str, said: tuple[str, ...] = ()) -> None:
+        super().__init__()
+        self.values, self.said = {"sex": sex}, said
+
+    def titled(self, titles: tuple[str, ...]) -> "OfOneSex":
+        return OfOneSex(self.values["sex"], titles)
+
+
+class BySex:
+    def __tabreport__(self):
+        return {"data": [OfOneSex("F"), OfOneSex("M")]}
+
+
+def test_a_title_and_a_footnote_name_the_values_that_a_drawing_says():
+    report = tr.Report(BySex()).title("Age, {sex}").add_footnote("Sex: {sex}.")
+    with pdf_of(report) as pdf:
+        pages = [page.extract_text() for page in pdf.pages]
+    assert ["Age, F" in p and "Sex: F." in p for p in pages] == [True, False]
+    assert ["Age, M" in p and "Sex: M." in p for p in pages] == [False, True]
+    assert "Age, F" in repr(report)
+
+
+def test_a_drawing_hears_the_titles_of_the_report():
+    (one, _) = tr.Report(BySex()).title("Age, {sex}")._ready()
+    assert one.figure.plot.said == ("Age, {sex}",)
+
+
+def test_a_name_that_no_drawing_says_is_an_error():
+    with pytest.raises(tr.ReportError, match="arm"):
+        tr.Report(OfOneSex("F")).title("Age, {arm}").save(io.BytesIO(), format="pdf")
