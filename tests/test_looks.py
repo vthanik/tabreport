@@ -2,6 +2,7 @@
 
 import io
 import re
+from itertools import pairwise
 
 import pandas as pd
 import pdfplumber
@@ -513,6 +514,78 @@ def test_empty_lines_after_a_column_that_is_not_printed():
     assert kinds(report) == ["body", "body", "body", "blank", "body"]
     with pytest.raises(tr.ReportError, match="'sit'"):
         pages(small().blank_lines(after="sit"))
+
+
+def events(**more):
+    data = {
+        "term": ["Any event", "Skin", "Rash", "Itch", "Eye", "Pain"],
+        "level": [0, 0, 1, 1, 0, 1],
+        "drug": list("123456"),
+    }
+    return tr.Report(pd.DataFrame(data | more), row_labels="term", indent="level")
+
+
+def empty_above(report):
+    """The first cell of each row with an empty line above it."""
+    body = table_of(report).body
+    return [words(b)[0] for a, b in pairwise(body) if a.kind == "blank"]
+
+
+def test_an_empty_line_after_a_row():
+    flat = events(level=[0] * 6)
+    assert empty_above(flat) == []
+    assert empty_above(flat.blank_lines(below="Any event")) == ["Skin"]
+    assert empty_above(flat.blank_lines(below="any EVENT")) == ["Skin"]
+    assert empty_above(flat.blank_lines(below=["Any event", "Eye"])) == ["Skin", "Pain"]
+    # Nothing stands below the last row.
+    assert empty_above(flat.blank_lines(below="Pain")) == []
+
+
+def test_a_row_keeps_the_usual_empty_lines():
+    report = events(level=[0, 0, 0, 0, 0, 1])
+    assert empty_above(report) == ["Eye"]
+    assert empty_above(report.blank_lines(below="Any event")) == ["Skin", "Eye"]
+    only = report.blank_lines(below="Any event", visible=False)
+    assert empty_above(only) == ["Skin"]
+    assert empty_above(report.theme("journal").blank_lines(below="Skin")) == ["Rash"]
+    # A later step says it anew.
+    again = report.blank_lines(below="Any event").blank_lines(visible=True)
+    assert empty_above(again) == ["Eye"]
+
+
+def test_an_empty_line_after_a_row_stands_after_its_indented_rows():
+    report = events().theme("journal")
+    assert empty_above(report.blank_lines(below="Skin")) == ["Eye"]
+
+
+def test_an_empty_line_after_a_row_of_each_section():
+    report = small(row_labels="arm", sections="site").theme("journal")
+    got = table_of(report.blank_lines(below="A")).body
+    # Site 1 has the rows A, A, B; site 2 has B only.
+    assert [r.kind for r in got].count("blank") == 2
+    got = table_of(report.blank_lines(below="1")).body
+    assert [r.kind for r in got] == [
+        "group", "body", "body", "body", "blank", "group", "body"
+    ]  # fmt: skip
+
+
+def test_an_empty_line_after_a_column_and_a_row():
+    report = events(level=[0] * 6, part=[1, 1, 1, 2, 2, 2]).column_headings(
+        {"drug": "Drug"}
+    )
+    both = report.blank_lines(after="part", below="Any event")
+    assert empty_above(both) == ["Skin", "Itch"]
+
+
+def test_an_empty_line_after_a_text_with_a_new_name():
+    report = events(level=[0] * 6).texts({"Any event": "Any adverse event"})
+    for name in ("Any event", "Any adverse event"):
+        assert empty_above(report.blank_lines(below=name)) == ["Skin"]
+
+
+def test_an_empty_line_after_something_that_does_not_exist():
+    with pytest.raises(tr.ReportError, match=r"there is no row 'Any evnt'.*'Any e"):
+        pages(events().blank_lines(below="Any evnt"))
 
 
 def test_an_empty_line_between_blocks_of_indented_rows():

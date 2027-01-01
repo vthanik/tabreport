@@ -105,6 +105,7 @@ A section with only one row has the line too, unless its name and its row are th
 |---|---|
 | No empty lines | `.blank_lines(visible=False)` |
 | An empty line after each value of a column, and nowhere else | `.blank_lines(after="param")` |
+| One more empty line, below this row | `.blank_lines(below="Any adverse event")` |
 
 Here the line stands between two tests, and not between two visits. The column `param` does not have to be printed:
 
