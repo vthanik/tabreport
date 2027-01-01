@@ -7,6 +7,7 @@
 | :--- | :---: | :---: | :---: |
 | Randomised | 86        | 96        | 72        |
 | Completed the study | 58 (67.4) | 25 (26.0) | 27 (37.5) |
+| &nbsp; | &nbsp; | &nbsp; | &nbsp; |
 | Discontinued | 28 (32.6) | 71 (74.0) | 45 (62.5) |
 | &nbsp;&nbsp;Adverse event |  8 ( 9.3) | 44 (45.8) | 36 (50.0) |
 | &nbsp;&nbsp;Withdrawal by subject |  9 (10.5) | 10 (10.4) |  8 (11.1) |

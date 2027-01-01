@@ -3,7 +3,7 @@
 A disposition table counts who finished the study and why the others stopped.
 The numbers are made up for this example.
 
-`indent_by="level"` reads from the column `level` how far to indent each row. The column
+`indent="level"` reads from the column `level` how far to indent each row. The column
 itself is not printed.
 """
 
@@ -25,18 +25,22 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
-            "row": "Status\n  Reason",
+    tr.Report(data, row_labels="row", indent="level")
+    .title("Table 14.1.2", "Subject Disposition", "All Randomised Subjects")
+    .row_labels("Status\n  Reason")
+    .column_headings(
+        {
             "placebo": "Placebo\nn (%)",
             "drug_50": "Drug 50\nn (%)",
             "drug_100": "Drug 100\nn (%)",
-        },
+        }
     )
-    .title("Table 14.1.2", "Subject Disposition", "All Randomised Subjects")
-    .style(columns="row", indent_by="level")
-    .style(columns=["placebo", "drug_50", "drug_100"], align="decimal")
 )
 
-report.save("disposition.pdf", "disposition.docx", "disposition.rtf", "disposition.md")
+report.save(
+    "disposition.pdf",
+    "disposition.docx",
+    "disposition.rtf",
+    "disposition.xlsx",
+    "disposition.md",
+)

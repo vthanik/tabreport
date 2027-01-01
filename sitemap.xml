@@ -205,40 +205,67 @@
         <loc>https://vthanik.github.io/tabreport/index.html</loc>
       </url>
       <url>
+        <loc>https://vthanik.github.io/tabreport/reference/add_footnote.html</loc>
+      </url>
+      <url>
+        <loc>https://vthanik.github.io/tabreport/reference/blank_lines.html</loc>
+      </url>
+      <url>
+        <loc>https://vthanik.github.io/tabreport/reference/borders.html</loc>
+      </url>
+      <url>
+        <loc>https://vthanik.github.io/tabreport/reference/cells.html</loc>
+      </url>
+      <url>
+        <loc>https://vthanik.github.io/tabreport/reference/column_headings.html</loc>
+      </url>
+      <url>
         <loc>https://vthanik.github.io/tabreport/reference/data.html</loc>
       </url>
       <url>
         <loc>https://vthanik.github.io/tabreport/reference/errors.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabreport/reference/figure.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabreport/reference/footnote.html</loc>
-      </url>
-      <url>
         <loc>https://vthanik.github.io/tabreport/reference/frame.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabreport/reference/groups.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/headings/index.html</loc>
       </url>
       <url>
         <loc>https://vthanik.github.io/tabreport/reference/helpers/index.html</loc>
       </url>
       <url>
+        <loc>https://vthanik.github.io/tabreport/reference/html.html</loc>
+      </url>
+      <url>
         <loc>https://vthanik.github.io/tabreport/reference/index.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabreport/reference/journal.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/look/index.html</loc>
       </url>
       <url>
         <loc>https://vthanik.github.io/tabreport/reference/markdown.html</loc>
       </url>
       <url>
+        <loc>https://vthanik.github.io/tabreport/reference/no_data.html</loc>
+      </url>
+      <url>
         <loc>https://vthanik.github.io/tabreport/reference/one_page.html</loc>
       </url>
       <url>
+        <loc>https://vthanik.github.io/tabreport/reference/own_theme.html</loc>
+      </url>
+      <url>
         <loc>https://vthanik.github.io/tabreport/reference/page.html</loc>
+      </url>
+      <url>
+        <loc>https://vthanik.github.io/tabreport/reference/page_breaks.html</loc>
+      </url>
+      <url>
+        <loc>https://vthanik.github.io/tabreport/reference/page_footer.html</loc>
+      </url>
+      <url>
+        <loc>https://vthanik.github.io/tabreport/reference/page_header.html</loc>
       </url>
       <url>
         <loc>https://vthanik.github.io/tabreport/reference/pages/index.html</loc>
@@ -247,46 +274,43 @@
         <loc>https://vthanik.github.io/tabreport/reference/pipe.html</loc>
       </url>
       <url>
+        <loc>https://vthanik.github.io/tabreport/reference/precision.html</loc>
+      </url>
+      <url>
         <loc>https://vthanik.github.io/tabreport/reference/report.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabreport/reference/rows/index.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/row_labels.html</loc>
       </url>
       <url>
         <loc>https://vthanik.github.io/tabreport/reference/save.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabreport/reference/save_all.html</loc>
-      </url>
-      <url>
         <loc>https://vthanik.github.io/tabreport/reference/saving/index.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabreport/reference/show_n.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabreport/reference/spanners.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabreport/reference/split_by.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/section_headings.html</loc>
       </url>
       <url>
         <loc>https://vthanik.github.io/tabreport/reference/starting/index.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabreport/reference/style.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/texts.html</loc>
       </url>
       <url>
         <loc>https://vthanik.github.io/tabreport/reference/texts/index.html</loc>
       </url>
       <url>
+        <loc>https://vthanik.github.io/tabreport/reference/theme.html</loc>
+      </url>
+      <url>
+        <loc>https://vthanik.github.io/tabreport/reference/themes/index.html</loc>
+      </url>
+      <url>
         <loc>https://vthanik.github.io/tabreport/reference/title.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabreport/reference/to_docx.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabreport/reference/view.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/to_great_tables.html</loc>
       </url>
       <url>
         <loc>https://vthanik.github.io/tabreport/skill.html</loc>

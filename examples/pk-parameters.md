@@ -3,7 +3,7 @@
 # Summary of Pharmacokinetic Parameters
 # Pharmacokinetic Population
 
-| Parameter (unit)<br/>&nbsp;&nbsp;Statistic | Drug 50<br/>N=24 | Drug 100<br/>N=23 |
+| Parameter (unit)<br/>&nbsp;&nbsp;Statistic | Drug 50<br/>(N=24) | Drug 100<br/>(N=23) |
 | :--- | :---: | :---: |
 | **C~max~ (ng/mL)** | &nbsp; | &nbsp; |
 | &nbsp;&nbsp;n |  24          |   23           |

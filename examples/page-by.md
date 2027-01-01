@@ -3,10 +3,10 @@
 # Systolic Blood Pressure by Sex
 # Safety Population
 
-| Visit<br/>&nbsp;&nbsp;Statistic | Placebo | Drug 50 | Drug 100 | Total |
-| :--- | :---: | :---: | :---: | :---: |
 **Sex: F**
-|  | (N=53) | (N=55) | (N=35) | (N=143) |
+
+| Visit<br/>&nbsp;&nbsp;Statistic | Placebo<br/>(N=53) | Drug 50<br/>(N=55) | Drug 100<br/>(N=35) | Total<br/>(N=143) |
+| :--- | :---: | :---: | :---: | :---: |
 | **Baseline** | &nbsp; | &nbsp; | &nbsp; | &nbsp; |
 | &nbsp;&nbsp;n |  52          |  55          |  35          | 142          |
 | &nbsp;&nbsp;Mean (SD) | 142.9 (15.6) | 140.9 (16.9) | 142.1 (18.2) | 141.9 (16.7) |
@@ -18,8 +18,11 @@
 | &nbsp;&nbsp;Mean (SD) | 139.4 (16.9) | 139.4 (14.9) | 139.0 (20.7) | 139.3 (17.1) |
 | &nbsp;&nbsp;Median | 139.0        | 138.0        | 140.0        | 140.0        |
 | &nbsp;&nbsp;Min, Max | 106,   180   | 100,   170   | 106,   188   | 100,   188   |
+
 **Sex: M**
-|  | (N=33) | (N=41) | (N=37) | (N=111) |
+
+| Visit<br/>&nbsp;&nbsp;Statistic | Placebo<br/>(N=33) | Drug 50<br/>(N=41) | Drug 100<br/>(N=37) | Total<br/>(N=111) |
+| :--- | :---: | :---: | :---: | :---: |
 | **Baseline** | &nbsp; | &nbsp; | &nbsp; | &nbsp; |
 | &nbsp;&nbsp;n |  33          |  41          |  37          | 111          |
 | &nbsp;&nbsp;Mean (SD) | 131.9 (16.5) | 138.4 (18.6) | 136.0 (14.8) | 135.7 (16.8) |

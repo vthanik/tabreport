@@ -3,7 +3,7 @@
 # Exposure to Study Drug
 # Safety Population
 
-| Parameter<br/>&nbsp;&nbsp;Statistic | Placebo<br/>N=86 | Drug 50<br/>N=96 | Drug 100<br/>N=72 |
+| Parameter<br/>&nbsp;&nbsp;Statistic | Placebo<br/>(N=86) | Drug 50<br/>(N=96) | Drug 100<br/>(N=72) |
 | :--- | :---: | :---: | :---: |
 | **Duration (days)** | &nbsp; | &nbsp; | &nbsp; |
 | &nbsp;&nbsp;n |  86           | 96           |  72           |

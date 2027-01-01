@@ -21,19 +21,14 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
-            "row": "Parameter\n  Category",
-            "placebo": "Placebo",
-            "drug_50": "Drug 50",
-            "drug_100": "Drug 100",
-        },
-    )
+    tr.Report(data, row_labels="row", sections="block")
     .title("Table 14.3.5.2", "QTcF Interval by Category", "Safety Population")
-    .footnote("QTcF = QT interval corrected with the Fridericia formula.")
-    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
-    .groups("block")
+    .row_labels("Parameter\n  Category")
+    .column_headings(
+        {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"},
+        n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72},
+    )
+    .add_footnote("QTcF = QT interval corrected with the Fridericia formula.")
 )
 
-report.save("ecg.pdf", "ecg.docx", "ecg.rtf", "ecg.md")
+report.save("ecg.pdf", "ecg.docx", "ecg.rtf", "ecg.xlsx", "ecg.md")

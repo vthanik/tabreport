@@ -25,18 +25,15 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
-            "stat": "Parameter\n  Statistic",
-            "placebo": "Placebo",
-            "drug_50": "Drug 50",
-            "drug_100": "Drug 100",
-        },
-    )
+    tr.Report(data, row_labels="stat", sections="variable")
     .title("Table 14.1.8", "Exposure to Study Drug", "Safety Population")
-    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
-    .groups("variable")
+    .row_labels("Parameter\n  Statistic")
+    .column_headings(
+        {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"},
+        n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72},
+    )
 )
 
-report.save("exposure.pdf", "exposure.docx", "exposure.rtf", "exposure.md")
+report.save(
+    "exposure.pdf", "exposure.docx", "exposure.rtf", "exposure.xlsx", "exposure.md"
+)

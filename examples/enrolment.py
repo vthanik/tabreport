@@ -22,19 +22,20 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
-            "row": "Country\n  Site",
+    tr.Report(data, row_labels="row", indent="level")
+    .title("Table 14.1.1", "Enrolment by Country and Site", "Safety Population")
+    .row_labels("Country\n  Site")
+    .column_headings(
+        {
             "placebo": "Placebo",
             "drug_50": "Drug 50",
             "drug_100": "Drug 100",
             "Total": "Total",
         },
+        n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72, "Total": 254},
     )
-    .title("Table 14.1.1", "Enrolment by Country and Site", "Safety Population")
-    .style(columns="row", indent_by="level")
-    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72, "Total": 254})
 )
 
-report.save("enrolment.pdf", "enrolment.docx", "enrolment.rtf", "enrolment.md")
+report.save(
+    "enrolment.pdf", "enrolment.docx", "enrolment.rtf", "enrolment.xlsx", "enrolment.md"
+)

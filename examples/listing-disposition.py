@@ -28,34 +28,24 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
+    tr.Report(data)
+    .title("Listing 16.2.1.1", "Disposition of Subjects", "Randomized Population")
+    .column_headings(
+        {
             "subject": "Subject",
             "arm": "Treatment",
             "randomized": "Randomized",
-            "first": "First\ndose",
-            "last": "Last\ndose",
-            "days": "Days",
-            "ended": "Date",
-            "status": "Status",
-            "reason": "Reason",
-        },
-    )
-    .title("Listing 16.2.1.1", "Disposition of Subjects", "Randomized Population")
-    .spanners(
-        {
-            "Dosing": ["first", "last", "days"],
-            "End of study": ["ended", "status", "reason"],
+            "Dosing": {"first": "First\ndose", "last": "Last\ndose", "days": "Days"},
+            "End of study": {"ended": "Date", "status": "Status", "reason": "Reason"},
         }
     )
-    .style(columns="reason", missing="")
-    .page(full_width=True)
+    .page(width="100%")
 )
 
 report.save(
     "listing-disposition.pdf",
     "listing-disposition.docx",
     "listing-disposition.rtf",
+    "listing-disposition.xlsx",
     "listing-disposition.md",
 )

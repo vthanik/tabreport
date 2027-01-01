@@ -3,7 +3,7 @@
 # Best Overall Response and Response Rates
 # Efficacy Evaluable Population
 
-| Response | Placebo<br/>N=86 | Drug 50<br/>N=84 | Drug 100<br/>N=84 |
+| Response | Placebo<br/>(N=86) | Drug 50<br/>(N=84) | Drug 100<br/>(N=84) |
 | :--- | :---: | :---: | :---: |
 | **Best Overall Response** | &nbsp; | &nbsp; | &nbsp; |
 | &nbsp;&nbsp;CR |  1 ( 1.2)   |  1 ( 1.2)   |  1 ( 1.2)   |

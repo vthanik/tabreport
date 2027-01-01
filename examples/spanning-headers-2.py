@@ -1,7 +1,7 @@
 """Two studies side by side
 
-The heading "Active" stands twice, once for each study. `.style(spanner=...)` reaches a
-heading by its text, and `columns=` says which of the two gets the note.
+The heading "Active" stands twice, once for each study. In `n=`, the name of the study
+stands first. `columns=` takes the name of a column or the text of a heading.
 """
 
 import pandas as pd
@@ -16,34 +16,34 @@ data = pd.DataFrame(
     ],
 )  # fmt: skip
 
+subjects = {
+    ("Study 1", "Active"): 72,
+    ("Study 1", "Placebo"): 86,
+    ("Study 2", "Active"): 70,
+    ("Study 2", "Placebo"): 84,
+}
+
 report = (
-    tr.Report(
-        data,
-        columns={
-            "stat_label": "Statistic",
-            "a1": "N=72",
-            "p1": "N=86",
-            "a2": "N=70",
-            "p2": "N=84",
-        },
-    )
+    tr.Report(data, row_labels="stat_label")
     .title("Table 14.1.10", "Age by Study")
-    .style(columns=["a1", "p1", "a2", "p2"], align="decimal")
-    .spanners(
+    .row_labels("Statistic")
+    .column_headings(
         {
-            "Study 1": {"Active": "a1", "Placebo": "p1"},
-            "Study 2": {"Active": "a2", "Placebo": "p2"},
-        }
+            "Study 1": {"a1": "Active", "p1": "Placebo"},
+            "Study 2": {"a2": "Active", "p2": "Placebo"},
+        },
+        n=subjects,
     )
-    .style(spanner="Study 1", color="navy")
-    .style(spanner="Study 2", color="darkred")
-    .style(spanner=["Active", "Placebo"], italic=True)
-    .footnote("Dose reduced after week 4.", spanner="Active", columns="a2")
+    .column_headings(columns=["a1", "p1", "a2", "p2"], italic=True)
+    .column_headings(columns="Study 1", color="navy")
+    .column_headings(columns="Study 2", color="darkred")
+    .add_footnote("Dose reduced after week 4.", columns="a2")
 )
 
 report.save(
     "spanning-headers-2.pdf",
     "spanning-headers-2.docx",
     "spanning-headers-2.rtf",
+    "spanning-headers-2.xlsx",
     "spanning-headers-2.md",
 )

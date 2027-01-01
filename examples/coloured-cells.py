@@ -1,8 +1,8 @@
 """Cells coloured by value
 
-A reviewer should see the high values and the missed visits at once. `cells=` takes a
-function that gets the data frame and says which cells to style. With Polars you can
-write a condition instead, such as `cells=pl.col("wk2", "wk4") >= 160`.
+A reviewer should see the high values and the missed visits at once. `when=` says which
+cells get the colour, by the number in each cell: `">=160"`, or `"missing"` for the empty
+ones.
 
 To mark a cell by the value of another column, use `rows=` with `columns=`. The numbers
 are twelve subjects of one site in the public CDISC pilot study.
@@ -33,36 +33,36 @@ data = pd.DataFrame(
 visits = ["base", "wk2", "wk4", "wk8", "wk16", "wk24"]
 
 report = (
-    tr.Report(
-        data,
-        columns={
-            "subject": "Subject",
+    tr.Report(data, row_labels="subject", sections="arm")
+    .title(
+        "Listing 16.2.9.1",
+        "Systolic Blood Pressure (mmHg) by Subject and Visit",
+        "Safety Population",
+    )
+    .row_labels("Subject")
+    .column_headings(
+        {
             "base": "Baseline",
             "wk2": "Week 2",
             "wk4": "Week 4",
             "wk8": "Week 8",
             "wk16": "Week 16",
             "wk24": "Week 24",
-        },
+        }
     )
-    .title(
-        "Listing 16.2.9.1",
-        "Systolic Blood Pressure (mmHg) by Subject and Visit",
-        "Safety Population",
-    )
-    .footnote(
+    .add_footnote(
         "Red: 160 mmHg or higher. Grey: no measurement at the visit.",
         "Measured after lying down for 5 minutes.",
     )
-    .style(columns=visits, align="center", width=0.95)
-    .groups("arm")
-    .style(cells=lambda df: df[visits] >= 160, color="firebrick", bold=True)
-    .style(cells=lambda df: df[visits].isna(), background="#E3E3E3")
+    .cells(columns=visits, align="center", width=0.95)
+    .cells(columns=visits, when=">=160", color="firebrick", bold=True)
+    .cells(columns=visits, when="missing", background="#E3E3E3")
 )
 
 report.save(
     "coloured-cells.pdf",
     "coloured-cells.docx",
     "coloured-cells.rtf",
+    "coloured-cells.xlsx",
     "coloured-cells.md",
 )

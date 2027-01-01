@@ -3,11 +3,11 @@
 # Laboratory Shift from Baseline to Worst Value after Baseline
 # Safety Population
 
-| Lab Test<br/>&nbsp;&nbsp;Baseline | Placebo (N=86)<br/>Low | Placebo (N=86)<br/>Normal | Placebo (N=86)<br/>High | Drug 100 (N=72)<br/>Low | Drug 100 (N=72)<br/>Normal | Drug 100 (N=72)<br/>High |
+| Lab Test<br/>&nbsp;&nbsp;Baseline | Placebo<br/>(N=86)<br/>Low | Placebo<br/>(N=86)<br/>Normal | Placebo<br/>(N=86)<br/>High | Drug 100<br/>(N=72)<br/>Low | Drug 100<br/>(N=72)<br/>Normal | Drug 100<br/>(N=72)<br/>High |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Alanine aminotransferase** | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; |
 | &nbsp;&nbsp;Low | 0       |  0         | 0         | 0         |  0        | 0         |
-| &nbsp;&nbsp;Normal | 1 (1.2) | 73 ( 91.3) | 6 (  7.5) | 0         | 61 (89.7) | 7 ( 10.3) |
+| &nbsp;&nbsp;Normal | 1 (1.3) | 73 ( 91.3) | 6 (  7.5) | 0         | 61 (89.7) | 7 ( 10.3) |
 | &nbsp;&nbsp;High | 0       |  1 ( 25.0) | 3 ( 75.0) | 0         |  0        | 4 (100.0) |
 | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; |
 | **Creatinine** | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; |

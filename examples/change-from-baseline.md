@@ -3,7 +3,7 @@
 # Alanine Aminotransferase (U/L): Value and Change from Baseline
 # Safety Population
 
-| Visit<br/>&nbsp;&nbsp;Statistic | Placebo<br/>N=86<br/>Value | Placebo<br/>N=86<br/>Change | Drug 50<br/>N=96<br/>Value | Drug 50<br/>N=96<br/>Change | Drug 100<br/>N=72<br/>Value | Drug 100<br/>N=72<br/>Change |
+| Visit<br/>&nbsp;&nbsp;Statistic | Placebo<br/>(N=86)<br/>Value | Placebo<br/>(N=86)<br/>Change | Drug 50<br/>(N=96)<br/>Value | Drug 50<br/>(N=96)<br/>Change | Drug 100<br/>(N=72)<br/>Value | Drug 100<br/>(N=72)<br/>Change |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Baseline** | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; |
 | &nbsp;&nbsp;n | 86           |              | 94          |             | 72           |              |

@@ -3,7 +3,7 @@
 # Vital Signs by Visit
 # Safety Population
 
-| Vital Test<br/>&nbsp;&nbsp;Visit<br/>&nbsp;&nbsp;&nbsp;&nbsp;Statistic | Placebo<br/>N=86 | Drug 50<br/>N=96 | Drug 100<br/>N=72 |
+| Vital Test<br/>&nbsp;&nbsp;Visit<br/>&nbsp;&nbsp;&nbsp;&nbsp;Statistic | Placebo<br/>(N=86) | Drug 50<br/>(N=96) | Drug 100<br/>(N=72) |
 | :--- | :---: | :---: | :---: |
 | **Diastolic Blood Pressure (mmHg)** | &nbsp; | &nbsp; | &nbsp; |
 | &nbsp;&nbsp;**Baseline** | &nbsp; | &nbsp; | &nbsp; |

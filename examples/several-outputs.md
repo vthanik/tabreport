@@ -6,7 +6,7 @@
 # Table 14.1.14
 # Demographics
 
-| Statistic | Placebo<br/>N=86 | Drug 50<br/>N=96 | Drug 100<br/>N=72 |
+| Statistic | Placebo<br/>(N=86) | Drug 50<br/>(N=96) | Drug 100<br/>(N=72) |
 | :--- | :---: | :---: | :---: |
 | **Age (years)** | &nbsp; | &nbsp; | &nbsp; |
 | &nbsp;&nbsp;n | 86          | 96          | 72          |

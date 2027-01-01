@@ -12,7 +12,7 @@ data = pd.DataFrame(
     columns=["param", "base", "p_low", "p_norm", "p_high", "d_low", "d_norm", "d_high"],
     data=[
         ("Alanine aminotransferase", "Low",    "0",       "0",         "0",         "0",         "0",         "0"),
-        ("Alanine aminotransferase", "Normal", "1 (1.2)", "73 (91.3)", "6 (7.5)",   "0",         "61 (89.7)", "7 (10.3)"),
+        ("Alanine aminotransferase", "Normal", "1 (1.3)", "73 (91.3)", "6 (7.5)",   "0",         "61 (89.7)", "7 (10.3)"),
         ("Alanine aminotransferase", "High",   "0",       "1 (25.0)",  "3 (75.0)",  "0",         "0",         "4 (100.0)"),
         ("Creatinine",               "Low",    "0",       "2 (100.0)", "0",         "1 (100.0)", "0",         "0"),
         ("Creatinine",               "Normal", "1 (1.2)", "72 (88.9)", "8 (9.9)",   "2 (3.0)",   "56 (84.8)", "8 (12.1)"),
@@ -21,38 +21,26 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
-            "base": "Lab Test\n  Baseline",
-            "p_low": "Low",
-            "p_norm": "Normal",
-            "p_high": "High",
-            "d_low": "Low",
-            "d_norm": "Normal",
-            "d_high": "High",
-        },
-    )
+    tr.Report(data, row_labels="base", sections="param")
     .title(
         "Table 14.3.4.2",
         "Laboratory Shift from Baseline to Worst Value after Baseline",
         "Safety Population",
     )
-    .footnote(
+    .row_labels("Lab Test\n  Baseline")
+    .column_headings(
+        {
+            "Placebo": {"p_low": "Low", "p_norm": "Normal", "p_high": "High"},
+            "Drug 100": {"d_low": "Low", "d_norm": "Normal", "d_high": "High"},
+        },
+        n={"Placebo": 86, "Drug 100": 72},
+    )
+    .add_footnote(
         "Low, Normal and High refer to the normal range of the laboratory.",
         "Percentages are based on the subjects in the same baseline category.",
     )
-    .style(
-        columns=["p_low", "p_norm", "p_high", "d_low", "d_norm", "d_high"],
-        align="decimal",
-    )
-    .spanners(
-        {
-            "Placebo (N=86)": ["p_low", "p_norm", "p_high"],
-            "Drug 100 (N=72)": ["d_low", "d_norm", "d_high"],
-        }
-    )
-    .groups("param")
 )
 
-report.save("lab-shift.pdf", "lab-shift.docx", "lab-shift.rtf", "lab-shift.md")
+report.save(
+    "lab-shift.pdf", "lab-shift.docx", "lab-shift.rtf", "lab-shift.xlsx", "lab-shift.md"
+)

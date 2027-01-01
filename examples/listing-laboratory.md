@@ -3,9 +3,10 @@
 # Laboratory Values
 # Safety Population
 
+**Alanine Aminotransferase (U/L)**
+
 | Subject | Treatment | Visit | Date | Study<br/>day | Result | Flag | Normal range<br/>Low | Normal range<br/>High |
 | :--- | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
-**Alanine Aminotransferase (U/L)**
 | 01-701-1015 | Placebo | Baseline | 26DEC2013 |  -7 | 27 |  | 6 | 34 |
 |  |  | Week 2 | 16JAN2014 |  15 | 41 | **High** | 6 | 34 |
 |  |  | Week 4 | 30JAN2014 |  29 | 18 |  | 6 | 34 |
@@ -26,7 +27,11 @@
 | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; |
 | 01-706-1384 | Low Dose | Baseline | 25AUG2012 | -21 | 16 |  | 6 | 32 |
 |  |  | Week 2 | 29SEP2012 |  15 | 18 |  | 6 | 32 |
+
 **Potassium (mmol/L)**
+
+| Subject | Treatment | Visit | Date | Study<br/>day | Result | Flag | Normal range<br/>Low | Normal range<br/>High |
+| :--- | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
 | 01-701-1015 | Placebo | Baseline | 26DEC2013 |  -7 | 4.5 |  | 3.4 | 5.4 |
 |  |  | Week 2 | 16JAN2014 |  15 | 4.4 |  | 3.4 | 5.4 |
 |  |  | Week 4 | 30JAN2014 |  29 | 4.5 |  | 3.4 | 5.4 |

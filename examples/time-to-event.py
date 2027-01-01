@@ -21,23 +21,24 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
-            "row": "Parameter\n  Statistic",
-            "placebo": "Placebo\n(N=86)",
-            "drug_100": "Drug 100\n(N=72)",
-        },
-    )
+    tr.Report(data, row_labels="row", sections="block")
     .title("Table 14.2.2", "Time to First Event", "Full Analysis Set")
-    .footnote(
+    .row_labels("Parameter\n  Statistic")
+    .column_headings(
+        {"placebo": "Placebo", "drug_100": "Drug 100"},
+        n={"Placebo": 86, "Drug 100": 72},
+    )
+    .cells(columns=["placebo", "drug_100"], align="center")
+    .add_footnote(
         "Medians are Kaplan-Meier estimates. NE = not estimable.",
         "The hazard ratio is shown with its 95% confidence interval.",
     )
-    .style(columns=["placebo", "drug_100"], align="center")
-    .groups("block")
 )
 
 report.save(
-    "time-to-event.pdf", "time-to-event.docx", "time-to-event.rtf", "time-to-event.md"
+    "time-to-event.pdf",
+    "time-to-event.docx",
+    "time-to-event.rtf",
+    "time-to-event.xlsx",
+    "time-to-event.md",
 )

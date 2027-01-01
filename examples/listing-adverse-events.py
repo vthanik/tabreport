@@ -41,9 +41,12 @@ table = pd.DataFrame(
 )
 
 report = (
-    tr.Report(
-        table,
-        columns={
+    tr.Report(table, sections="subject", pages="arm")
+    .title("Listing 16.2.7.3", "Serious and Severe Adverse Events", "Safety Population")
+    .section_headings("column")
+    .column_headings(
+        {
+            "arm": "Treatment",
             "subject": "Subject\nAge/Sex/Race",
             "event": "System organ class\n  Preferred term",
             "start": "Start",
@@ -51,17 +54,16 @@ report = (
             "severity": "Severity\nSerious",
             "related": "Related",
             "outcome": "Outcome",
-        },
+        }
     )
-    .title("Listing 16.2.7.3", "Serious and Severe Adverse Events", "Safety Population")
-    .groups("subject", display="column")
-    .split_by("arm", label="Treatment: {arm}")
-    .page(full_width=True, keep_together="subject")
+    .page_breaks(keep_together=True)
+    .page(width="100%")
 )
 
 report.save(
     "listing-adverse-events.pdf",
     "listing-adverse-events.docx",
     "listing-adverse-events.rtf",
+    "listing-adverse-events.xlsx",
     "listing-adverse-events.md",
 )

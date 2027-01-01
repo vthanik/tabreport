@@ -38,9 +38,12 @@ table = data.assign(
 )
 
 report = (
-    tr.Report(
-        table,
-        columns={
+    tr.Report(table, sections="subject", pages="arm")
+    .title("Listing 16.2.9.1", "ECG Results", "Safety Population")
+    .section_headings("column")
+    .column_headings(
+        {
+            "arm": "Treatment",
             "subject": "Subject\n  (Age/Sex/Race)",
             "phase": "Phase",
             "visit": "Visit",
@@ -48,26 +51,21 @@ report = (
             "day": "Study\nday",
             "time": "Time",
             "hr": "HR\n(bpm)",
-            "pr": "PR",
-            "qrs": "QRS",
-            "qt": "QT",
-            "qtcf": "QTcF",
+            "Interval (msec)": {"pr": "PR", "qrs": "QRS", "qt": "QT", "qtcf": "QTcF"},
             "result": "Interpretation\n  Abnormality",
-        },
+        }
     )
-    .title("Listing 16.2.9.1", "ECG Results", "Safety Population")
-    .footnote(
+    .add_footnote(
         "HR = heart rate. QTcF = QT interval corrected with the formula of Fridericia."
     )
-    .spanners({"Interval (msec)": ["pr", "qrs", "qt", "qtcf"]})
-    .groups("subject", display="column", blank_line=True)
-    .split_by("arm", label="Treatment: {arm}")
-    .page(full_width=True, keep_together="subject")
+    .page_breaks(keep_together=True)
+    .page(width="100%")
 )
 
 report.save(
     "listing-ecg.pdf",
     "listing-ecg.docx",
     "listing-ecg.rtf",
+    "listing-ecg.xlsx",
     "listing-ecg.md",
 )

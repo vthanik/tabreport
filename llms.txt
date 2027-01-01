@@ -1,32 +1,32 @@
 # tabreport
 
-> Tables, listings and figures on report pages, as PDF, Word and RTF, from a data frame, a great_tables table or a plot.
+> Tables, listings and figures on report pages, as PDF, Word, RTF and Excel, from a data frame, a great_tables table or a plot.
 
 ## Start
 
-- [Changes](https://vthanik.github.io/tabreport/changelog.html): What is new in the version that you install from GitHub. The newest change is at the top.
-- [Tables and figures on paper, from Python](https://vthanik.github.io/tabreport/index.html): Give it a data frame, a great_tables table or a plot. You get PDF, Word and RTF files with real pages: titles, column headers and notes on every one.
+- [Changes](https://vthanik.github.io/tabreport/changelog.html): What the version on GitHub can do. The newest change is at the top.
+- [Tables and figures on paper, from Python](https://vthanik.github.io/tabreport/index.html): Give it a data frame, a great_tables table or a plot. You get PDF, Word, RTF and Excel files with titles, column headings and footnotes, on every page if the table is long.
 - [Use with an AI assistant](https://vthanik.github.io/tabreport/skill.html): An AI assistant such as Claude Code, Codex, Cursor or GitHub Copilot can write the program for you. This package is new, so an assistant does not know it well and guesses names that do not exist.
 
 ## User guide
 
-- [Columns and numbers](https://vthanik.github.io/tabreport/guide/columns.html): tr.Report(data, columns=...) decides which columns are printed, in which order, and under which label.
+- [Columns and numbers](https://vthanik.github.io/tabreport/guide/columns.html): .column_headings() decides which columns are printed, in which order, and under which heading. row_labels= names the column that says what each row is.
 - [Errors and what to do](https://vthanik.github.io/tabreport/guide/errors.html): Messages say what is wrong and what to write instead. These are the ones you will meet most.
-- [Figures](https://vthanik.github.io/tabreport/guide/figures.html): A plot can stand on a page like a table, with the same titles, notes and page lines. Give it to tr.figure().
+- [Figures](https://vthanik.github.io/tabreport/guide/figures.html): A plot can stand on a page like a table, with the same titles, footnotes and page lines. Give it to tr.Report().
 - [Files](https://vthanik.github.io/tabreport/guide/files.html): .save() writes one or more files. The end of the name decides the kind of file.
 - [Tables from great_tables](https://vthanik.github.io/tabreport/guide/great-tables.html): great_tables is a Python package that makes tables for web pages. Give a finished table to tr.Report(), and save it with .save("table.pdf", "table.docx").
-- [Groups of rows](https://vthanik.github.io/tabreport/guide/groups.html): Clinical tables come in blocks: a test, then a visit, then the numbers. display= says how the names of the blocks print.
-- [Headings over columns](https://vthanik.github.io/tabreport/guide/headings.html): A heading over several columns is called a spanner here.
-- [One look for all tables](https://vthanik.github.io/tabreport/guide/house-style.html): Write the look of your team once, as a function that gets a report and gives it back. Then put it into every chain with .pipe().
+- [Groups of rows](https://vthanik.github.io/tabreport/guide/groups.html): Clinical tables come in blocks: a test, then a visit, then the numbers. There are three ways to print the names of the blocks.
+- [Headings and numbers of subjects](https://vthanik.github.io/tabreport/guide/headings.html): .column_headings() names the columns. A heading over several columns is a dictionary inside the dictionary.
+- [One look for all tables](https://vthanik.github.io/tabreport/guide/house-style.html): A theme is the look of a table: font, lines, paper and empty lines. There are two, and you can make your own.
 - [Installation](https://vthanik.github.io/tabreport/guide/install.html): tabreport is not on PyPI yet, so you install it from GitHub. You do this once for each project.
 - [What it does not do](https://vthanik.github.io/tabreport/guide/limits.html): What tabreport does not do, such as calculating, sorting and Arabic text in a PDF, and what to use instead.
 - [Terminal, Jupyter, marimo and Quarto](https://vthanik.github.io/tabreport/guide/notebooks.html): You do not have to save a file to see a table. End a cell with the report, and the table is shown below it. The tables on this site are made in this way. A terminal shows the same table as text.
-- [Titles, numbers of subjects and notes](https://vthanik.github.io/tabreport/guide/notes.html): Each text is one line. The titles are printed again on every page.
-- [Page layout](https://vthanik.github.io/tabreport/guide/pages.html): .page() sets the page layout: paper, margins, font and page breaks. If you say nothing, you get US Letter paper, landscape, with margins of 1 inch.
+- [Titles and footnotes](https://vthanik.github.io/tabreport/guide/notes.html): Each text is one line. The titles are printed again on every page.
+- [Page layout](https://vthanik.github.io/tabreport/guide/pages.html): .page() sets the paper and the size of the text, and .page_breaks() says where a table goes on on the next page.
 - [The parts of a table](https://vthanik.github.io/tabreport/guide/parts.html): Every part of a printed table has a name, and one step makes it. Most tables need only a few of them.
-- [Words in curly brackets](https://vthanik.github.io/tabreport/guide/placeholders.html): Some texts have a word in curly brackets, such as Page {page} of {npages}. You type the word, and the package prints the value. Each word works only in its own place.
+- [Words in curly brackets](https://vthanik.github.io/tabreport/guide/placeholders.html): Some texts have a word in curly brackets, such as Page {page} of {pages}. You type the word, and the package prints the value. Each word works only in its own place.
 - [Get started](https://vthanik.github.io/tabreport/guide/start.html): This page makes one table and improves it step by step. You can copy each block. What a block makes stands directly below it.
-- [Colours, borders and fonts](https://vthanik.github.io/tabreport/guide/styling.html): .style() answers two questions: which cells, and how they look.
+- [Colours, lines and fonts](https://vthanik.github.io/tabreport/guide/styling.html): .cells() answers two questions: which cells, and how they look.
 
 ## Examples
 
@@ -38,21 +38,21 @@
 - [Adverse events by system organ class and preferred term](https://vthanik.github.io/tabreport/examples/ae-soc-pt.html): Each system organ class (SOC) is followed by its preferred terms, most frequent first.
 - [Adverse events by age group](https://vthanik.github.io/tabreport/examples/ae-subgroup.html): Two header rows: the arm above, the age groups below. The number of subjects is part of each column label. The numbers come from the public CDISC pilot study.
 - [Change from baseline](https://vthanik.github.io/tabreport/examples/change-from-baseline.html): Each arm has two columns: the value at the visit, and the change from baseline. The numbers come from the public CDISC pilot study.
-- [Cells coloured by value](https://vthanik.github.io/tabreport/examples/coloured-cells.html): A reviewer should see the high values and the missed visits at once. cells= takes a function that gets the data frame and says which cells to style.
-- [Choose the columns of each page](https://vthanik.github.io/tabreport/examples/column-pages.html): A listing with many columns reads better when the columns that belong together are on one page. panels= takes the columns of each page, and repeat_columns= those that are printed on all of them.
+- [Cells coloured by value](https://vthanik.github.io/tabreport/examples/coloured-cells.html): A reviewer should see the high values and the missed visits at once. when= says which cells get the colour, by the number in each cell: ">=160", or "missing" for the empty ones.
+- [Choose the columns of each page](https://vthanik.github.io/tabreport/examples/column-pages.html): A listing with many columns reads better when the columns that belong together are on one page.
 - [Deaths](https://vthanik.github.io/tabreport/examples/deaths.html): A death summary gives the total first, then the causes. The numbers come from the public CDISC pilot study.
 - [Demographics](https://vthanik.github.io/tabreport/examples/demographics.html): A demographics table has one block for each characteristic and one column for each arm. The numbers under the arm names are the subjects in the population.
 - [Protocol deviations](https://vthanik.github.io/tabreport/examples/deviations.html): A deviations table counts the subjects with each kind of deviation. One subject can be counted in more than one row, so a note says so. The numbers are made up for this example.
 - [Subject disposition](https://vthanik.github.io/tabreport/examples/disposition.html): A disposition table counts who finished the study and why the others stopped. The numbers are made up for this example.
 - [ECG categories](https://vthanik.github.io/tabreport/examples/ecg.html): QTc results are counted by the limits that regulators ask for. The numbers are made up for this example.
 - [Enrolment by country and site](https://vthanik.github.io/tabreport/examples/enrolment.html): An enrolment table lists the sites below their country, the largest site first. The numbers come from the public CDISC pilot study. The table shows the six largest sites.
-- [Model estimates](https://vthanik.github.io/tabreport/examples/estimates.html): Model results usually arrive as numbers, not text. format= turns them into text when the table is made, so the data stays numeric. It takes a number format or a function.
+- [Model estimates](https://vthanik.github.io/tabreport/examples/estimates.html): Model results usually arrive as numbers, not text. .precision() turns them into text when the table is made, so the data stays numeric. It takes a number format or a function.
 - [Exposure to study drug](https://vthanik.github.io/tabreport/examples/exposure.html): An exposure table mixes statistics (mean, median) with counts by length of treatment. The numbers come from the public CDISC pilot study.
 - [Figure with a table below it](https://vthanik.github.io/tabreport/examples/figure-with-table.html): The plot and its numbers stand on one page, with one title and one set of notes. The numbers come from the vital signs table.
 - [Mean blood pressure](https://vthanik.github.io/tabreport/examples/figure.html): A plot with titles, a note and a page header. The numbers are the means of the vital signs table.
-- [Fonts, colours and borders](https://vthanik.github.io/tabreport/examples/fonts-borders.html): .page() sets the look of the whole table. .style() changes the cells you choose.
-- [Footnotes, superscripts and symbols](https://vthanik.github.io/tabreport/examples/footnotes-symbols.html): .footnote() with a place adds a note and puts its mark there. tr.markdown() prints ^2^ as a superscript and ~2~ as a subscript. Other symbols, such as ≥ and ±, are typed as they are.
-- [One line under the column headers](https://vthanik.github.io/tabreport/examples/header-line.html): Some companies print a table with a single line, under the column headers.
+- [Fonts, colours and borders](https://vthanik.github.io/tabreport/examples/fonts-borders.html): The theme sets the font of the whole table. .cells() and .borders() change the cells and the lines you choose.
+- [Footnotes, superscripts and symbols](https://vthanik.github.io/tabreport/examples/footnotes-symbols.html): .add_footnote() with a place adds a note and puts its mark there. tr.markdown() prints ^2^ as a superscript and ~2~ as a subscript. Other symbols, such as ≥ and ±, are typed as they are.
+- [One line under the column headings](https://vthanik.github.io/tabreport/examples/header-line.html): Some companies print a table with a single line, under the column headings.
 - [Examples](https://vthanik.github.io/tabreport/examples/index.html): The tables, listings and figures of a clinical study report, in the order of the ICH E3 guideline. In each section the tables come first, then the figures.
 - [Laboratory results by worst grade](https://vthanik.github.io/tabreport/examples/lab-grade.html): One block for each test, one row for each grade. A subject is counted once, at the worst grade after baseline. The numbers come from the public CDISC pilot study.
 - [Marked laboratory abnormalities](https://vthanik.github.io/tabreport/examples/lab-marked.html): This table lists the limits that matter for liver safety. Each cell gives the subjects above the limit and the subjects tested. The numbers come from the public CDISC pilot study.
@@ -62,51 +62,59 @@
 - [Listing of disposition](https://vthanik.github.io/tabreport/examples/listing-disposition.html): One line for each subject: the dates of the treatment and the end of the study, each below a heading of its own. The records are some of a public pilot study.
 - [Listing of ECG results](https://vthanik.github.io/tabreport/examples/listing-ecg.html): The intervals stand under one heading, and an abnormal finding is indented below the interpretation. An empty line separates the subjects, and each treatment has pages of its own.
 - [Listing of laboratory values with the normal range](https://vthanik.github.io/tabreport/examples/listing-laboratory.html): Each test has pages of its own. A heading stands over the two limits of the normal range, and a flag says if a value is outside of it. The values are text, so that 4.0 keeps its zero.
-- [A listing with a set number of rows on each page](https://vthanik.github.io/tabreport/examples/listing-pages.html): rows_per_page= starts a new page after so many records, so the pages of the Word file break at the same place as those of the PDF.
+- [A listing that keeps each subject together](https://vthanik.github.io/tabreport/examples/listing-pages.html): With keep_together=True, a page ends only after the last record of a subject: a subject that does not fit moves to the next page as a whole.
 - [Listing](https://vthanik.github.io/tabreport/examples/listing.html): A listing prints one line for each record. The subject is printed once and left blank until it changes. The records are made up for this example.
 - [Medical history](https://vthanik.github.io/tabreport/examples/medical-history.html): Medical history has the same layout as adverse events: body systems, with the terms indented below. The numbers come from the public CDISC pilot study. The table shows the most frequent terms.
 - [Prior and concomitant medication](https://vthanik.github.io/tabreport/examples/medications.html): A medication table groups the drugs by class. The numbers come from the public CDISC pilot study.
 - [A table without data](https://vthanik.github.io/tabreport/examples/no-data.html): When no subject meets the condition, the output still has to exist. A data frame with no rows prints the titles, the header and a message.
-- [One page for each group](https://vthanik.github.io/tabreport/examples/page-by.html): .split_by() starts a new page for each value of a column and prints that value above the header. show_n= gives each section its own number of subjects.
-- [Page header and footer](https://vthanik.github.io/tabreport/examples/page-header.html): The protocol, the page number and the name of the program belong at the edges of the page. {page} and {npages} are filled in on each page.
-- [Pharmacokinetic parameters](https://vthanik.github.io/tabreport/examples/pk-parameters.html): A PK table has one block for each parameter. format=tr.markdown prints the text between two ~ as a subscript. The numbers are made up for this example.
+- [One page for each group](https://vthanik.github.io/tabreport/examples/page-by.html): pages="sex" starts a new page for each value of a column and prints that value above the column headings. A number in n= says first which page it is for.
+- [Page header and footer](https://vthanik.github.io/tabreport/examples/page-header.html): The protocol, the page number and the name of the program belong at the edges of the page. {page} and {pages} are filled in on each page.
+- [Pharmacokinetic parameters](https://vthanik.github.io/tabreport/examples/pk-parameters.html): A PK table has one block for each parameter. tr.markdown prints the text between two ~ as a subscript. The numbers are made up for this example.
 - [Analysis populations](https://vthanik.github.io/tabreport/examples/populations.html): A populations table shows how many subjects are in each analysis set, and why the others are not. The numbers are made up for this example.
 - [Response rates](https://vthanik.github.io/tabreport/examples/response.html): An efficacy table often stacks several blocks: the best overall response, then the rates that are worked out from it.
 - [Tables and a figure in one file](https://vthanik.github.io/tabreport/examples/several-outputs.html): Each keeps its own paper and titles, and the page numbers go on through the whole file.
-- [Two studies side by side](https://vthanik.github.io/tabreport/examples/spanning-headers-2.html): The heading "Active" stands twice, once for each study. .style(spanner=...) reaches a heading by its text, and columns= says which of the two gets the note.
-- [Headings over several columns](https://vthanik.github.io/tabreport/examples/spanning-headers.html): .spanners() puts a heading above several columns. A dictionary inside the list adds a second level.
+- [Two studies side by side](https://vthanik.github.io/tabreport/examples/spanning-headers-2.html): The heading "Active" stands twice, once for each study. In n=, the name of the study stands first. columns= takes the name of a column or the text of a heading.
+- [Headings over several columns](https://vthanik.github.io/tabreport/examples/spanning-headers.html): A dictionary inside .column_headings() is a heading over several columns. One more inside it adds a second level.
 - [Time to event](https://vthanik.github.io/tabreport/examples/time-to-event.html): A time-to-event table mixes counts, medians with intervals, and a hazard ratio that compares two arms. The numbers are made up for this example.
-- [A train timetable from great_tables](https://vthanik.github.io/tabreport/examples/timetable.html): great_tables makes tables for web pages. Give a finished one to tr.Report(): the colours, the stripes, the ticks and the sideways text go into the PDF, Word and RTF files.
-- [Vital signs by visit](https://vthanik.github.io/tabreport/examples/vital-signs.html): Vital signs repeat the same statistics for each parameter and visit. Two group columns give two levels of headings.
-- [A wide table over several pages](https://vthanik.github.io/tabreport/examples/wide-table.html): When the columns do not fit on one page, panels=2 puts half of them on the next page and repeats the row labels.
+- [A train timetable from great_tables](https://vthanik.github.io/tabreport/examples/timetable.html): great_tables makes tables for web pages. Give a finished one to tr.Report(): the colours, the stripes, the ticks and the sideways text go into the PDF, Word, RTF and Excel files.
+- [Vital signs by visit](https://vthanik.github.io/tabreport/examples/vital-signs.html): Vital signs repeat the same statistics for each parameter and visit. Two section columns give two levels of headings.
+- [A wide table over several pages](https://vthanik.github.io/tabreport/examples/wide-table.html): When the columns do not fit on one page, the rest of them stand on the next page, with the row labels again. column_groups= says yourself which columns stand on which page.
 
 ## API reference
 
+- [tabreport.Report.add_footnote](https://vthanik.github.io/tabreport/reference/add_footnote.html): Add a note below the table.
+- [tabreport.Report.blank_lines](https://vthanik.github.io/tabreport/reference/blank_lines.html): Say where an empty line stands between rows.
+- [tabreport.Report.borders](https://vthanik.github.io/tabreport/reference/borders.html): Draw, change or remove lines.
+- [tabreport.Report.cells](https://vthanik.github.io/tabreport/reference/cells.html): Change the look or the text of some cells, or hide them.
+- [tabreport.Report.column_headings](https://vthanik.github.io/tabreport/reference/column_headings.html): Name the columns, and print the number of subjects below the names.
 - [tabreport.data](https://vthanik.github.io/tabreport/reference/data.html): Example data frames for the pages of this documentation, from the public CDISC pilot study. Each function returns a finished summary, ready to be printed.
 - [Errors and warnings](https://vthanik.github.io/tabreport/reference/errors.html): Base class of all errors raised by this package.
-- [tabreport.figure](https://vthanik.github.io/tabreport/reference/figure.html): Create a report from a plot or an image.
-- [tabreport.Report.footnote](https://vthanik.github.io/tabreport/reference/footnote.html): Add footnotes below the table.
-- [tabreport.Report.frame](https://vthanik.github.io/tabreport/reference/frame.html): Return the printed values as a data frame of strings.
-- [tabreport.Report.groups](https://vthanik.github.io/tabreport/reference/groups.html): Group rows by the values of one or more columns.
-- [Reuse, sample data and errors](https://vthanik.github.io/tabreport/reference/helpers/index.html): Share one style between tables, load example data, and handle errors.
+- [tabreport.Report.frame](https://vthanik.github.io/tabreport/reference/frame.html): Return the printed values as a data frame of text.
+- [Headings](https://vthanik.github.io/tabreport/reference/headings/index.html): Name the columns, the rows and the sections.
+- [Helpers, sample data and errors](https://vthanik.github.io/tabreport/reference/helpers/index.html): Call your own function, format single words, and handle errors.
+- [tabreport.html](https://vthanik.github.io/tabreport/reference/html.html): Create a report from the first table of an HTML text.
 - [API reference](https://vthanik.github.io/tabreport/reference/index.html): Every function and method of the package, in the order in which you write a report. Each page has the full signature, the parameters, and examples to copy.
-- [tabreport.journal](https://vthanik.github.io/tabreport/reference/journal.html): Apply the usual style of tables in journal articles.
+- [Cells and lines](https://vthanik.github.io/tabreport/reference/look/index.html): Set colours, decimals, lines and empty lines, and print other words.
 - [tabreport.markdown](https://vthanik.github.io/tabreport/reference/markdown.html): Mark a string so that its Markdown syntax is printed as formatting.
+- [tabreport.Report.no_data](https://vthanik.github.io/tabreport/reference/no_data.html): Say what a page without data prints, and where.
 - [tabreport.one_page](https://vthanik.github.io/tabreport/reference/one_page.html): Print several tables and figures together on one page.
-- [tabreport.Report.page](https://vthanik.github.io/tabreport/reference/page.html): Set the paper, page breaks, page header and footer, and table lines.
-- [Pages](https://vthanik.github.io/tabreport/reference/pages/index.html): Set the paper, the page breaks, and how much a screen displays.
-- [tabreport.Report.pipe](https://vthanik.github.io/tabreport/reference/pipe.html): Apply a function to the report.
-- [tabreport.Report](https://vthanik.github.io/tabreport/reference/report.html): Create a report from a data frame or a great_tables table.
-- [Rows and cells](https://vthanik.github.io/tabreport/reference/rows/index.html): Group the rows, and set the appearance of cells.
+- [tabreport.Theme](https://vthanik.github.io/tabreport/reference/own_theme.html): Create a look that many tables can use.
+- [tabreport.Report.page](https://vthanik.github.io/tabreport/reference/page.html): Set the paper, the size of the text and the width of the table.
+- [tabreport.Report.page_breaks](https://vthanik.github.io/tabreport/reference/page_breaks.html): Say where a long or wide table goes on on the next page.
+- [tabreport.Report.page_footer](https://vthanik.github.io/tabreport/reference/page_footer.html): Print lines at the bottom of the paper, in the margin.
+- [tabreport.Report.page_header](https://vthanik.github.io/tabreport/reference/page_header.html): Print lines at the top of the paper, in the margin.
+- [Pages](https://vthanik.github.io/tabreport/reference/pages/index.html): Set the paper, and where a table goes on on the next page.
+- [tabreport.Report.pipe](https://vthanik.github.io/tabreport/reference/pipe.html): Call a function with the report, as a step of its own.
+- [tabreport.Report.precision](https://vthanik.github.io/tabreport/reference/precision.html): Set how many decimals the numbers have.
+- [tabreport.Report](https://vthanik.github.io/tabreport/reference/report.html): Create a report from a table, a figure, or a list of them.
+- [tabreport.Report.row_labels](https://vthanik.github.io/tabreport/reference/row_labels.html): Set the heading and the look of the first column, which names the rows.
 - [tabreport.Report.save](https://vthanik.github.io/tabreport/reference/save.html): Write the report to one or more files.
-- [tabreport.save](https://vthanik.github.io/tabreport/reference/save_all.html): Save several reports to one file.
 - [Save and check](https://vthanik.github.io/tabreport/reference/saving/index.html): Write files, and get the printed values for checking.
-- [tabreport.Report.show_n](https://vthanik.github.io/tabreport/reference/show_n.html): Print the number of subjects below the column labels, such as N=86.
-- [tabreport.Report.spanners](https://vthanik.github.io/tabreport/reference/spanners.html): Add headings that span several columns.
-- [tabreport.Report.split_by](https://vthanik.github.io/tabreport/reference/split_by.html): Split the table into sections, one for each value of a column.
-- [Create a report](https://vthanik.github.io/tabreport/reference/starting/index.html): Turn a data frame, a great_tables table or a plot into a report.
-- [tabreport.Report.style](https://vthanik.github.io/tabreport/reference/style.html): Change the appearance of cells and other parts of the table.
-- [Titles, headings and notes](https://vthanik.github.io/tabreport/reference/texts/index.html): Add text above and below the table, and above its columns.
-- [tabreport.Report.title](https://vthanik.github.io/tabreport/reference/title.html): Set the title lines above the table.
-- [tabreport.Report.to_docx](https://vthanik.github.io/tabreport/reference/to_docx.html): Insert the report into a Word document of python-docx.
-- [tabreport.Report.view](https://vthanik.github.io/tabreport/reference/view.html): Set how many rows are displayed at a time in a notebook or terminal.
+- [tabreport.Report.section_headings](https://vthanik.github.io/tabreport/reference/section_headings.html): Say where the names of the sections stand, and how they look.
+- [Create a report](https://vthanik.github.io/tabreport/reference/starting/index.html): Turn a data frame, a table of great_tables, a plot or a list of them into a report.
+- [Texts around the table](https://vthanik.github.io/tabreport/reference/texts/index.html): Set the title, the footnotes and the lines at the edge of the paper.
+- [tabreport.Report.texts](https://vthanik.github.io/tabreport/reference/texts.html): Print another text, or a decimal comma.
+- [tabreport.Report.theme](https://vthanik.github.io/tabreport/reference/theme.html): Set the look of the whole table.
+- [Themes](https://vthanik.github.io/tabreport/reference/themes/index.html): Give all tables one look, and choose the font.
+- [tabreport.Report.title](https://vthanik.github.io/tabreport/reference/title.html): Set the title above the table.
+- [tabreport.Report.to_great_tables](https://vthanik.github.io/tabreport/reference/to_great_tables.html): Return the table as a great_tables table, to go on with there.

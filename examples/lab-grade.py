@@ -28,19 +28,16 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
-            "grade": "Lab Test\n  Worst Grade",
-            "placebo": "Placebo",
-            "drug_50": "Drug 50",
-            "drug_100": "Drug 100",
-        },
-    )
+    tr.Report(data, row_labels="grade", sections="test")
     .title("Table 14.3.4.3", "Laboratory Results by Worst Grade", "Safety Population")
-    .show_n({"placebo": 86, "drug_50": 96, "drug_100": 72})
-    .groups("test")
-    .style(rows={"grade": "Any grade ≥ 1"}, bold=True)
+    .row_labels("Lab Test\n  Worst Grade")
+    .column_headings(
+        {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"},
+        n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72},
+    )
+    .cells(rows="Any grade ≥ 1", bold=True)
 )
 
-report.save("lab-grade.pdf", "lab-grade.docx", "lab-grade.rtf", "lab-grade.md")
+report.save(
+    "lab-grade.pdf", "lab-grade.docx", "lab-grade.rtf", "lab-grade.xlsx", "lab-grade.md"
+)

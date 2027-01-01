@@ -3,7 +3,7 @@
 # Adverse Events by System Organ Class, Preferred Term and Grade Group
 # Safety Population
 
-| System organ class<br/>&nbsp;&nbsp;Preferred term | Placebo<br/>N=86<br/>Any grade | Placebo<br/>N=86<br/>Grade 3-4 | Placebo<br/>N=86<br/>Grade 5 | Drug 50<br/>N=96<br/>Any grade | Drug 50<br/>N=96<br/>Grade 3-4 | Drug 50<br/>N=96<br/>Grade 5 | Drug 100<br/>N=72<br/>Any grade | Drug 100<br/>N=72<br/>Grade 3-4 | Drug 100<br/>N=72<br/>Grade 5 |
+| System organ class<br/>&nbsp;&nbsp;Preferred term | Placebo<br/>(N=86)<br/>Any grade | Placebo<br/>(N=86)<br/>Grade 3-4 | Placebo<br/>(N=86)<br/>Grade 5 | Drug 50<br/>(N=96)<br/>Any grade | Drug 50<br/>(N=96)<br/>Grade 3-4 | Drug 50<br/>(N=96)<br/>Grade 5 | Drug 100<br/>(N=72)<br/>Any grade | Drug 100<br/>(N=72)<br/>Grade 3-4 | Drug 100<br/>(N=72)<br/>Grade 5 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Total subjects with an event | 65 (75.6) | 3 (3.5) | 2 (2.3) | 84 (87.5) | 15 (15.6) | 1 (1.0) | 68 (94.4) | 8 (11.1) | 0 |
 | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; |

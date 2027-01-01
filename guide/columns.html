@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="tr.Report(data, columns=...) decides which columns are printed, in which order, and under which label.">
+        <meta name="description" content=".column_headings() decides which columns are printed, in which order, and under which heading. row_labels= names the column that says what each row is.">
       
       
       
@@ -331,6 +331,10 @@
       
         
           
+        
+      
+        
+      
         
       
         
@@ -713,10 +717,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#labels-with-two-lines" class="md-nav__link">
+  <a href="#headings-with-two-lines" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Labels with two lines
+        Headings with two lines
       </span>
     </span>
   </a>
@@ -724,10 +728,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#number-formats" class="md-nav__link">
+  <a href="#decimals" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Number formats
+        Decimals
       </span>
     </span>
   </a>
@@ -743,23 +747,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Line up the decimal points">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#center-the-values-in-arial-and-other-fonts" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Center the values in Arial and other fonts
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
@@ -767,6 +754,28 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Widths
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hide-rows-and-columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Hide rows and columns
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#print-another-word" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Print another word
       </span>
     </span>
   </a>
@@ -823,7 +832,7 @@
   <span class="md-ellipsis">
     
   
-  Headings over columns
+  Headings and numbers of subjects
 
     
   </span>
@@ -850,7 +859,7 @@
   <span class="md-ellipsis">
     
   
-  Titles, numbers of subjects and notes
+  Titles and footnotes
 
     
   </span>
@@ -904,7 +913,7 @@
   <span class="md-ellipsis">
     
   
-  Colours, borders and fonts
+  Colours, lines and fonts
 
     
   </span>
@@ -3115,7 +3124,7 @@
   <span class="md-ellipsis">
     
   
-  Rows on each page
+  Subjects on one page
 
     
   </span>
@@ -3817,6 +3826,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -3972,14 +3985,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/figure.html" class="md-nav__link">
+      <a href="../reference/one_page.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  figure
+  one_page
 
     
   </span>
@@ -3999,14 +4012,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/one_page.html" class="md-nav__link">
+      <a href="../reference/html.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  one_page
+  html
 
     
   </span>
@@ -4071,7 +4084,7 @@
   <span class="md-ellipsis">
     
   
-  Titles, headings and notes
+  Texts around the table
 
     
   </span>
@@ -4093,7 +4106,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Titles, headings and notes
+  Texts around the table
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4134,14 +4147,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/show_n.html" class="md-nav__link">
+      <a href="../reference/add_footnote.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.show_n
+  Report.add_footnote
 
     
   </span>
@@ -4161,14 +4174,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/spanners.html" class="md-nav__link">
+      <a href="../reference/page_header.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.spanners
+  Report.page_header
 
     
   </span>
@@ -4188,14 +4201,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/footnote.html" class="md-nav__link">
+      <a href="../reference/page_footer.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.footnote
+  Report.page_footer
 
     
   </span>
@@ -4228,6 +4241,8 @@
       
         
           
+        
+      
         
       
         
@@ -4249,14 +4264,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../reference/rows/index.html" class="md-nav__link ">
+            <a href="../reference/headings/index.html" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Rows and cells
+  Headings
 
     
   </span>
@@ -4278,7 +4293,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Rows and cells
+  Headings
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4292,14 +4307,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/groups.html" class="md-nav__link">
+      <a href="../reference/column_headings.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.groups
+  Report.column_headings
 
     
   </span>
@@ -4319,14 +4334,41 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/style.html" class="md-nav__link">
+      <a href="../reference/row_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.style
+  Report.row_labels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/section_headings.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.section_headings
 
     
   </span>
@@ -4359,6 +4401,12 @@
       
         
           
+        
+      
+        
+      
+        
+      
         
       
         
@@ -4382,14 +4430,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../reference/pages/index.html" class="md-nav__link ">
+            <a href="../reference/look/index.html" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Pages
+  Cells and lines
 
     
   </span>
@@ -4408,6 +4456,376 @@
         
           <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_1_5_label" aria-expanded="false">
             <label class="md-nav__title" for="__nav_3_1_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Cells and lines
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/cells.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.cells
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/precision.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.precision
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/borders.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.borders
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/blank_lines.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.blank_lines
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/texts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.texts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/no_data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.no_data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_1_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../reference/themes/index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Themes
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_1_6" id="__nav_3_1_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_1_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_1_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Themes
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/theme.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.theme
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/own_theme.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Theme
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_1_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../reference/pages/index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pages
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_1_7" id="__nav_3_1_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_1_7_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_1_7">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -4452,41 +4870,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/split_by.html" class="md-nav__link">
+      <a href="../reference/page_breaks.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.split_by
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-                
-              
-                
-                  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../reference/view.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Report.view
+  Report.page_breaks
 
     
   </span>
@@ -4527,8 +4918,6 @@
       
         
       
-        
-      
     
     
     
@@ -4540,7 +4929,7 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_1_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_1_8" >
         
           
           <div class="md-nav__link md-nav__container">
@@ -4561,15 +4950,15 @@
             </a>
             
               
-              <label class="md-nav__link " for="__nav_3_1_6" id="__nav_3_1_6_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_3_1_8" id="__nav_3_1_8_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
         
-          <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_1_6_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_3_1_6">
+          <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_1_8_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_1_8">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -4614,60 +5003,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/save_all.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  save
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-                
-              
-                
-                  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../reference/to_docx.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Report.to_docx
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-                
-              
-                
-                  
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../reference/frame.html" class="md-nav__link">
         
   
@@ -4676,6 +5011,33 @@
     
   
   Report.frame
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/to_great_tables.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.to_great_tables
 
     
   </span>
@@ -4718,8 +5080,6 @@
       
         
       
-        
-      
     
     
     
@@ -4731,7 +5091,7 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_1_7" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_1_9" >
         
           
           <div class="md-nav__link md-nav__container">
@@ -4742,7 +5102,7 @@
   <span class="md-ellipsis">
     
   
-  Reuse, sample data and errors
+  Helpers, sample data and errors
 
     
   </span>
@@ -4752,19 +5112,19 @@
             </a>
             
               
-              <label class="md-nav__link " for="__nav_3_1_7" id="__nav_3_1_7_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_3_1_9" id="__nav_3_1_9_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
         
-          <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_1_7_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_3_1_7">
+          <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_1_9_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_1_9">
               <span class="md-nav__icon md-icon"></span>
               
   
-  Reuse, sample data and errors
+  Helpers, sample data and errors
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4786,33 +5146,6 @@
     
   
   Report.pipe
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-                
-              
-                
-                  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../reference/journal.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  journal
 
     
   </span>
@@ -5062,10 +5395,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#labels-with-two-lines" class="md-nav__link">
+  <a href="#headings-with-two-lines" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Labels with two lines
+        Headings with two lines
       </span>
     </span>
   </a>
@@ -5073,10 +5406,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#number-formats" class="md-nav__link">
+  <a href="#decimals" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Number formats
+        Decimals
       </span>
     </span>
   </a>
@@ -5092,23 +5425,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Line up the decimal points">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#center-the-values-in-arial-and-other-fonts" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Center the values in Arial and other fonts
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
@@ -5116,6 +5432,28 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Widths
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hide-rows-and-columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Hide rows and columns
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#print-another-word" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Print another word
       </span>
     </span>
   </a>
@@ -5238,8 +5576,8 @@
 
 
 <h1 id="columns-and-numbers">Columns and numbers<a class="headerlink" href="#columns-and-numbers" title="Permanent link">&para;</a></h1>
-<p><code>tr.Report(data, columns=...)</code> decides which columns are printed, in which order, and under
-which label.</p>
+<p><a href="../reference/column_headings.html"><code>.column_headings()</code></a> decides which columns are printed, in which order, and under
+which heading. <a href="../reference/report.html"><code>row_labels=</code></a> names the column that says what each row is.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tabreport</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tr</span>
 
@@ -5253,28 +5591,32 @@ which label.</p>
     <span class="p">}</span>
 <span class="p">)</span>
 
-<span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">shops</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"shop"</span><span class="p">:</span> <span class="s2">"Shop"</span><span class="p">,</span> <span class="s2">"visitors"</span><span class="p">:</span> <span class="s2">"Visitors"</span><span class="p">,</span> <span class="s2">"rating"</span><span class="p">:</span> <span class="s2">"Rating"</span><span class="p">})</span>
+<span class="n">report</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">shops</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"shop"</span><span class="p">)</span><span class="o">.</span><span class="n">row_labels</span><span class="p">(</span><span class="s2">"Shop"</span><span class="p">)</span>
+<span class="n">report</span><span class="o">.</span><span class="n">column_headings</span><span class="p">({</span><span class="s2">"visitors"</span><span class="p">:</span> <span class="s2">"Visitors"</span><span class="p">,</span> <span class="s2">"rating"</span><span class="p">:</span> <span class="s2">"Rating"</span><span class="p">})</span>
 </code></pre></div>
-<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.661in"><col style="width:0.750in"><col style="width:0.661in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Shop</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Visitors</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Rating</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Graz</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5ch;text-align:left"> 1204</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:3.5ch;text-align:left">4.25</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Linz</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5ch;text-align:left">  987</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:3.5ch;text-align:left">3.9 </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Vienna</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:5ch;text-align:left">15310</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:3.5ch;text-align:left">4.5 </span></td></tr></tbody></table></div></div>
+<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.661in"><col style="width:0.750in"><col style="width:0.661in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Shop</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Visitors</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Rating</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Graz</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5ch;text-align:left;white-space:pre"> 1204</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:3.5ch;text-align:left;white-space:pre">4.25</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Linz</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5ch;text-align:left;white-space:pre">  987</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:3.5ch;text-align:left;white-space:pre">3.9 </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Vienna</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:5ch;text-align:left;white-space:pre">15310</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:3.5ch;text-align:left;white-space:pre">4.5 </span></td></tr></tbody></table></div></div>
 <ul>
-<li>A <strong>dictionary</strong> gives names and labels.</li>
-<li>A <strong>list</strong> prints the names as they are in the data: <code>columns=["shop", "visitors"]</code>.</li>
-<li><strong>Nothing</strong> prints every column.</li>
+<li>Without <code>.column_headings()</code> every column is printed, under its own name.</li>
+<li>If your pandas data frame has labels in <code>df.attrs["labels"]</code>, a dictionary such as
+  <code>{"visitors": "Visitors in 2026"}</code>, they are the headings until you write others.</li>
 </ul>
-<p>If your pandas data frame has labels in <code>df.attrs["labels"]</code>, a dictionary such as
-<code>{"visitors": "Visitors in 2026"}</code>, they are used in the last two cases.</p>
 <p>Print the report to see which columns you left out:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">shops</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"shop"</span><span class="p">,</span> <span class="s2">"visitors"</span><span class="p">]))</span>
+<div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">column_headings</span><span class="p">({</span><span class="s2">"visitors"</span><span class="p">:</span> <span class="s2">"Visitors"</span><span class="p">}))</span>
 </code></pre></div>
-<p class="says">────────────────<br>shop    visitors<br>────────────────<br>Graz      1204<br>Linz       987<br>Vienna   15310<br>────────────────<br>Columns not shown: change, rating, id<br></p>
-<h2 id="labels-with-two-lines">Labels with two lines<a class="headerlink" href="#labels-with-two-lines" title="Permanent link">&para;</a></h2>
-<p><code>\n</code> starts a new line. Spaces at the start of a line are kept, so a label can show the
+<p class="says">────────────────<br>Shop    Visitors<br>────────────────<br>Graz      1204<br>Linz       987<br>Vienna   15310<br>────────────────<br>Columns not shown: change, rating, id<br></p>
+<p>Without <code>row_labels=</code>, all columns are treated alike, as in a <a href="groups.html#a-listing">listing</a>.</p>
+<h2 id="headings-with-two-lines">Headings with two lines<a class="headerlink" href="#headings-with-two-lines" title="Permanent link">&para;</a></h2>
+<p><code>\n</code> starts a new line. Spaces at the start of a line are kept, so a heading can show the
 levels of its column.</p>
-<div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">shops</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"shop"</span><span class="p">:</span> <span class="s2">"City</span><span class="se">\n</span><span class="s2">  Shop"</span><span class="p">,</span> <span class="s2">"visitors"</span><span class="p">:</span> <span class="s2">"Visitors</span><span class="se">\n</span><span class="s2">in 2026"</span><span class="p">})</span>
+<div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">shops</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"shop"</span><span class="p">)</span><span class="o">.</span><span class="n">row_labels</span><span class="p">(</span><span class="s2">"City</span><span class="se">\n</span><span class="s2">  Shop"</span><span class="p">)</span><span class="o">.</span><span class="n">column_headings</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">"visitors"</span><span class="p">:</span> <span class="s2">"Visitors</span><span class="se">\n</span><span class="s2">in 2026"</span><span class="p">}</span>
+<span class="p">)</span>
 </code></pre></div>
-<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.661in"><col style="width:0.750in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">City<br>  Shop</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Visitors<br>in 2026</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Graz</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5ch;text-align:left"> 1204</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Linz</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5ch;text-align:left">  987</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Vienna</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:5ch;text-align:left">15310</span></td></tr></tbody></table></div></div>
-<h2 id="number-formats">Number formats<a class="headerlink" href="#number-formats" title="Permanent link">&para;</a></h2>
-<p><code>format=</code> takes the same text as Python's own <code>format()</code>:</p>
+<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.661in"><col style="width:0.750in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">City<br>  Shop</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Visitors<br>in 2026</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Graz</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5ch;text-align:left;white-space:pre"> 1204</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Linz</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5ch;text-align:left;white-space:pre">  987</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Vienna</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:5ch;text-align:left;white-space:pre">15310</span></td></tr></tbody></table></div></div>
+<p>A long heading breaks into two lines if the page has room, else into three or four. If you break it
+yourself with <code>\n</code>, each of your lines stays whole.</p>
+<h2 id="decimals">Decimals<a class="headerlink" href="#decimals" title="Permanent link">&para;</a></h2>
+<p><a href="../reference/precision.html"><code>.precision()</code></a> takes the same text as Python's own <code>format()</code>:</p>
 <table>
 <thead>
 <tr>
@@ -5292,7 +5634,7 @@ levels of its column.</p>
 <tr>
 <td><code>".1f"</code></td>
 <td><code>4.25</code></td>
-<td><code>4.2</code></td>
+<td><code>4.3</code></td>
 </tr>
 <tr>
 <td><code>".1%"</code></td>
@@ -5303,106 +5645,73 @@ levels of its column.</p>
 </table>
 <p>It can also be a function that gets one value and gives back the text.</p>
 <div class="highlight"><pre><span></span><code><span class="n">report</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span>
-        <span class="n">shops</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"shop"</span><span class="p">:</span> <span class="s2">"Shop"</span><span class="p">,</span> <span class="s2">"visitors"</span><span class="p">:</span> <span class="s2">"Visitors"</span><span class="p">,</span> <span class="s2">"change"</span><span class="p">:</span> <span class="s2">"Change"</span><span class="p">}</span>
-    <span class="p">)</span>
-    <span class="o">.</span><span class="n">style</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"visitors"</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s2">",.0f"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">style</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"change"</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">+.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">missing</span><span class="o">=</span><span class="s2">"new shop"</span><span class="p">)</span>
+    <span class="n">report</span><span class="o">.</span><span class="n">column_headings</span><span class="p">({</span><span class="s2">"visitors"</span><span class="p">:</span> <span class="s2">"Visitors"</span><span class="p">,</span> <span class="s2">"change"</span><span class="p">:</span> <span class="s2">"Change"</span><span class="p">})</span>
+    <span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="s2">",.0f"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"visitors"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">+.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"change"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">cells</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"change"</span><span class="p">,</span> <span class="n">when</span><span class="o">=</span><span class="s2">"missing"</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="s2">"new shop"</span><span class="p">)</span>
 <span class="p">)</span>
 <span class="n">report</span>
 </code></pre></div>
-<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.661in"><col style="width:0.750in"><col style="width:0.848in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Shop</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Visitors</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Change</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Graz</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5.5ch;text-align:left"> 1,204</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:7.3ch;text-align:left">+5.2%   </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Linz</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5.5ch;text-align:left">   987</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:7.3ch;text-align:left"> -1.3%   </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Vienna</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:5.5ch;text-align:left">15,310</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:7.3ch;text-align:left">new shop</span></td></tr></tbody></table></div></div>
-<p><code>missing=</code> is the text for an empty cell. Without it, the cell stays empty.</p>
+<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.661in"><col style="width:0.750in"><col style="width:0.848in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Shop</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Visitors</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Change</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Graz</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre"> 1,204</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:7.3ch;text-align:left;white-space:pre">+5.2%   </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Linz</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre">   987</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:7.3ch;text-align:left;white-space:pre"> -1.3%   </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Vienna</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre">15,310</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:7.3ch;text-align:left;white-space:pre">new shop</span></td></tr></tbody></table></div></div>
+<p>Without <code>.cells(when="missing", text=...)</code>, an empty cell stays empty.</p>
 <div class="admonition note">
 <p class="admonition-title">How a half is rounded</p>
-<p><code>".2f"</code> turns 0.125 into 0.12, as everywhere in Python. SAS gives 0.13. If your numbers
-must match SAS, round them before you make the table.</p>
+<p>Away from zero, as in SAS: <code>".2f"</code> turns 0.125 into 0.13. Python alone gives 0.12.</p>
 </div>
-<h2 id="line-up-the-decimal-points">Line up the decimal points<a class="headerlink" href="#line-up-the-decimal-points" title="Permanent link">&para;</a></h2>
-<p>Columns of numbers are lined up without asking. So are columns of text that you name in
-<a href="../reference/show_n.html"><code>.show_n()</code></a>, if the font is Courier New or the system font of a screen.
-Other columns of text need <code>align="decimal"</code>:</p>
+<p>Each laboratory test can have its own decimals. Choose the rows by a column of your data, which does not have to be
+printed:</p>
 <div class="highlight"><pre><span></span><code><span class="n">lab</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
-    <span class="p">{</span><span class="s2">"test"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Sodium"</span><span class="p">,</span> <span class="s2">"Albumin"</span><span class="p">],</span> <span class="s2">"mean"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"139.2 (2.9)"</span><span class="p">,</span> <span class="s2">"4.1 (0.35)"</span><span class="p">]}</span>
-<span class="p">)</span>
-
-<span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">lab</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"test"</span><span class="p">:</span> <span class="s2">"Test"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">:</span> <span class="s2">"Mean (SD)"</span><span class="p">})</span><span class="o">.</span><span class="n">style</span><span class="p">(</span>
-    <span class="n">columns</span><span class="o">=</span><span class="s2">"mean"</span><span class="p">,</span> <span class="n">align</span><span class="o">=</span><span class="s2">"decimal"</span>
-<span class="p">)</span>
-</code></pre></div>
-<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.741in"><col style="width:1.025in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Test</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Mean (SD)</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Sodium</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:9.4ch;text-align:left">139.2 (2.9) </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Albumin</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:9.4ch;text-align:left">  4.1 (0.35)</span></td></tr></tbody></table></div></div>
-<p>All rows of a column line up together. If you use <a href="../reference/groups.html"><code>.groups()</code></a>, the
-brackets of <code>2 (2.8)</code> and <code>12 (14.0)</code> stand in one place in all groups. Only a group whose first
-numbers have other decimals, such as <code>4.25 (0.425)</code> below <code>140 (3.2)</code>, lines up by itself.</p>
-<p>Lining up is not right if the rows hold different things: the
-<code>-</code> of <code>52 - 89</code> has nothing to do with the bracket of <code>75.2 (8.59)</code>. Add a column that says what
-each row holds, and name it in <code>align_by=</code>. Rows with the same word line up, and the others do
-not disturb them. The column itself is not printed:</p>
-<div class="highlight"><pre><span></span><code><span class="n">age</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
     <span class="p">{</span>
-        <span class="s2">"label"</span><span class="p">:</span> <span class="p">[</span>
-            <span class="s2">"Age, mean (SD)"</span><span class="p">,</span>
-            <span class="s2">"Age, min - max"</span><span class="p">,</span>
-            <span class="s2">"Weight, mean (SD)"</span><span class="p">,</span>
-            <span class="s2">"Weight, min - max"</span><span class="p">,</span>
-        <span class="p">],</span>
-        <span class="s2">"kind"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"range"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"range"</span><span class="p">],</span>
-        <span class="s2">"placebo"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"75.2 (8.59)"</span><span class="p">,</span> <span class="s2">"52 - 89"</span><span class="p">,</span> <span class="s2">"162.8 (12.77)"</span><span class="p">,</span> <span class="s2">"134.0 - 186.2"</span><span class="p">],</span>
+        <span class="s2">"PARAMCD"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"K"</span><span class="p">,</span> <span class="s2">"K"</span><span class="p">,</span> <span class="s2">"ALB"</span><span class="p">,</span> <span class="s2">"ALB"</span><span class="p">],</span>
+        <span class="s2">"label"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Potassium, mean"</span><span class="p">,</span> <span class="s2">"Potassium, SD"</span><span class="p">,</span> <span class="s2">"Albumin, mean"</span><span class="p">,</span> <span class="s2">"Albumin, SD"</span><span class="p">],</span>
+        <span class="s2">"placebo"</span><span class="p">:</span> <span class="p">[</span><span class="mf">4.2391</span><span class="p">,</span> <span class="mf">0.4415</span><span class="p">,</span> <span class="mf">40.218</span><span class="p">,</span> <span class="mf">2.9037</span><span class="p">],</span>
     <span class="p">}</span>
 <span class="p">)</span>
 
-<span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">age</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"label"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">})</span><span class="o">.</span><span class="n">style</span><span class="p">(</span>
-    <span class="n">columns</span><span class="o">=</span><span class="s2">"placebo"</span><span class="p">,</span> <span class="n">align</span><span class="o">=</span><span class="s2">"decimal"</span><span class="p">,</span> <span class="n">align_by</span><span class="o">=</span><span class="s2">"kind"</span>
+<span class="p">(</span>
+    <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">lab</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"label"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">column_headings</span><span class="p">({</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">})</span>
+    <span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="s2">".2f"</span><span class="p">,</span> <span class="n">rows</span><span class="o">=</span><span class="p">{</span><span class="s2">"PARAMCD"</span><span class="p">:</span> <span class="s2">"K"</span><span class="p">})</span>
+    <span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="s2">".1f"</span><span class="p">,</span> <span class="n">rows</span><span class="o">=</span><span class="p">{</span><span class="s2">"PARAMCD"</span><span class="p">:</span> <span class="s2">"ALB"</span><span class="p">})</span>
 <span class="p">)</span>
 </code></pre></div>
-<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:1.522in"><col style="width:1.114in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Age, mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:10.4ch;text-align:left"> 75.2 ( 8.59)</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Age, min - max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:10.4ch;text-align:left"> 52   -  89  </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Weight, mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:10.4ch;text-align:left">162.8 (12.77)</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Weight, min - max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:10.4ch;text-align:left">134.0 - 186.2</span></td></tr></tbody></table></div></div>
-<p><code>align_by=</code> is for whole columns.</p>
-<h3 id="center-the-values-in-arial-and-other-fonts">Center the values in Arial and other fonts<a class="headerlink" href="#center-the-values-in-arial-and-other-fonts" title="Permanent link">&para;</a></h3>
-<p>In Arial and Times New Roman, <code>120 [107, 138]</code> below <code>22.9 (5.0)</code> looks as if it had slipped to the
-right when the first numbers are lined up. So <code>align="auto"</code> lines the numbers up in Courier New
-and in the system font of a screen, and centers each value in the other fonts. It is the default for the columns in <code>.show_n()</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">age</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"label"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">})</span><span class="o">.</span><span class="n">style</span><span class="p">(</span>
-    <span class="n">columns</span><span class="o">=</span><span class="s2">"placebo"</span><span class="p">,</span> <span class="n">align</span><span class="o">=</span><span class="s2">"auto"</span>
-<span class="p">)</span><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">font</span><span class="o">=</span><span class="s2">"Times New Roman"</span><span class="p">)</span>
+<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:1.398in"><col style="width:0.776in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Potassium, mean</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:4.5ch;text-align:left;white-space:pre"> 4.24</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Potassium, SD</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:4.5ch;text-align:left;white-space:pre"> 0.44</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Albumin, mean</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:4.5ch;text-align:left;white-space:pre">40.2 </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Albumin, SD</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:4.5ch;text-align:left;white-space:pre"> 2.9 </span></td></tr></tbody></table></div></div>
+<h2 id="line-up-the-decimal-points">Line up the decimal points<a class="headerlink" href="#line-up-the-decimal-points" title="Permanent link">&para;</a></h2>
+<p>Numbers are lined up without asking, also in columns of text such as <code>75.2 (8.59)</code>. In Courier New and on a screen
+their decimal points stand below each other. In Arial and Times New Roman each value is centred, because
+<code>120 [107, 138]</code> below <code>22.9 (5.0)</code> looks there as if it had slipped to the right.</p>
+<p>If you want something else, say it:</p>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">cells</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"visitors"</span><span class="p">,</span> <span class="n">align</span><span class="o">=</span><span class="s2">"right"</span><span class="p">)</span>
 </code></pre></div>
-<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:'Times New Roman',Times,'Nimbus Roman','Liberation Serif',serif;font-size:10pt"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:'Times New Roman',Times,'Nimbus Roman','Liberation Serif',serif;font-size:10pt"><colgroup><col style="width:1.248in"><col style="width:0.916in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Age, mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">75.2 (8.59)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Age, min - max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">52 - 89</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Weight, mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">162.8 (12.77)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Weight, min - max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">134.0 - 186.2</td></tr></tbody></table></div></div>
-<p>Stars such as <code>**</code> hang behind the centered value. To line up the numbers in every font, write
-<code>align="decimal"</code>.</p>
-<p>Numbers are lined up with spaces. In Courier New all characters have the same width, so this is
-exact. In Arial and Times New Roman a digit is as wide as two spaces, but a minus sign or a <code>&lt;</code> is
-not a whole number of spaces. Numbers in such a row can stand up to about half a millimeter beside the
-others.</p>
+<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.661in"><col style="width:0.750in"><col style="width:0.848in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Shop</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:right;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Visitors</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Change</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Graz</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:right;vertical-align:top;font-weight:normal;white-space:pre-wrap">1,204</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:7.3ch;text-align:left;white-space:pre">+5.2%   </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Linz</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:right;vertical-align:top;font-weight:normal;white-space:pre-wrap">987</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:7.3ch;text-align:left;white-space:pre"> -1.3%   </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Vienna</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:right;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">15,310</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:7.3ch;text-align:left;white-space:pre">new shop</span></td></tr></tbody></table></div></div>
+<p><code>align="decimal"</code> lines the numbers up in every font. In Courier New all characters have the same width, so this is
+exact. In other fonts a number with a minus sign or a <code>&lt;</code> can stand up to about half a millimetre beside the others.</p>
 <h2 id="widths">Widths<a class="headerlink" href="#widths" title="Permanent link">&para;</a></h2>
 <p>A column is as wide as its longest text. If the table does not fit on the page, text columns
-are wrapped. Numbers, and a date with its time, are wrapped last.</p>
-<p>A word is never broken to make a table fit. If the longest words need more room than the page has,
-you get a warning, and the table runs over the right margin. See
-<a href="pages.html#a-table-that-is-too-wide">a table that is too wide</a> for what you can do.</p>
-<p>A long label breaks into two lines if the page has room, else into three or four. If you break it
-yourself with <code>\n</code>, each of your lines stays whole:</p>
-<div class="highlight"><pre><span></span><code><span class="n">visits</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"id"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"01-701"</span><span class="p">],</span> <span class="s2">"day"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2026-04-07"</span><span class="p">],</span> <span class="s2">"well"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2026-04-19"</span><span class="p">]})</span>
-
-<span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span>
-    <span class="n">visits</span><span class="p">,</span>
-    <span class="n">columns</span><span class="o">=</span><span class="p">{</span>
-        <span class="s2">"id"</span><span class="p">:</span> <span class="s2">"Subject"</span><span class="p">,</span>
-        <span class="s2">"day"</span><span class="p">:</span> <span class="s2">"Day of the</span><span class="se">\n</span><span class="s2">first visit"</span><span class="p">,</span>
-        <span class="s2">"well"</span><span class="p">:</span> <span class="s2">"First day on which the subject felt well"</span><span class="p">,</span>
-    <span class="p">},</span>
-<span class="p">)</span>
+are wrapped. Numbers, and a date with its time, are wrapped last.
+If the table is still too wide, it <a href="pages.html#a-table-that-is-too-wide">goes on on the next page</a>.</p>
+<p>Words stay whole. Only a word that has no room on a whole page, such as a long link or the path of a file, goes on in
+the next line, so that no column is lost.</p>
+<p>You can also set a width yourself, in inches or as text such as <code>"40mm"</code> or <code>"15%"</code>, a share of the width between
+the margins:</p>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">row_labels</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mf">2.5</span><span class="p">)</span><span class="o">.</span><span class="n">cells</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"visitors"</span><span class="p">,</span> <span class="s2">"change"</span><span class="p">],</span> <span class="n">width</span><span class="o">=</span><span class="s2">"15%"</span><span class="p">)</span>
 </code></pre></div>
-<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.741in"><col style="width:0.981in"><col style="width:1.637in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Subject</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Day of the<br>first visit</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">First day on which the subject felt well</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">01-701</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2026-04-07</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2026-04-19</td></tr></tbody></table></div></div>
-<p>You can also set a width yourself, in inches or in percent of the width between the margins:</p>
-<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">style</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"shop"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mf">2.5</span><span class="p">)</span><span class="o">.</span><span class="n">style</span><span class="p">(</span>
-    <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"visitors"</span><span class="p">,</span> <span class="s2">"change"</span><span class="p">],</span> <span class="n">width</span><span class="o">=</span><span class="s2">"15%"</span>
-<span class="p">)</span>
-</code></pre></div>
-<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:2.500in"><col style="width:1.350in"><col style="width:1.350in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Shop</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Visitors</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Change</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Graz</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5.5ch;text-align:left"> 1,204</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:7.3ch;text-align:left">+5.2%   </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Linz</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5.5ch;text-align:left">   987</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:7.3ch;text-align:left"> -1.3%   </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Vienna</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:5.5ch;text-align:left">15,310</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:7.3ch;text-align:left">new shop</span></td></tr></tbody></table></div></div>
+<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:2.500in"><col style="width:1.350in"><col style="width:1.350in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Shop</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Visitors</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Change</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Graz</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre"> 1,204</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:7.3ch;text-align:left;white-space:pre">+5.2%   </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Linz</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre">   987</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:7.3ch;text-align:left;white-space:pre"> -1.3%   </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Vienna</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre">15,310</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:7.3ch;text-align:left;white-space:pre">new shop</span></td></tr></tbody></table></div></div>
 <p>A width that you set is always used. If it is smaller than the longest word of the column, that word
 is broken over two lines, so choose a larger one.</p>
-<p><code>wrap=False</code> keeps the text of a column on one line, for example <code>.style(columns="shop", wrap=False)</code>.
+<p><code>wrap=False</code> keeps the text of a column on one line, for example <code>.row_labels(wrap=False)</code>.
 Other columns are wrapped first.</p>
-<p><code>.page(full_width=True)</code> makes the table as wide as the page.</p>
+<p><code>.page(width="100%")</code> makes the table as wide as the page.</p>
+<h2 id="hide-rows-and-columns">Hide rows and columns<a class="headerlink" href="#hide-rows-and-columns" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">cells</span><span class="p">(</span><span class="n">rows</span><span class="o">=</span><span class="s2">"Linz"</span><span class="p">,</span> <span class="n">visible</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre></div>
+<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.661in"><col style="width:0.750in"><col style="width:0.848in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Shop</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Visitors</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Change</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Graz</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre"> 1,204</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:7.3ch;text-align:left;white-space:pre">+5.2%   </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Vienna</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre">15,310</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:7.3ch;text-align:left;white-space:pre">new shop</span></td></tr></tbody></table></div></div>
+<p><code>.cells(columns="change", visible=False)</code> hides a column.</p>
+<h2 id="print-another-word">Print another word<a class="headerlink" href="#print-another-word" title="Permanent link">&para;</a></h2>
+<p><a href="../reference/texts.html"><code>.texts()</code></a> changes what is printed, wherever it stands in the table:</p>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">texts</span><span class="p">({</span><span class="s2">"Graz"</span><span class="p">:</span> <span class="s2">"Graz (new)"</span><span class="p">,</span> <span class="s2">"Change"</span><span class="p">:</span> <span class="s2">"Change since 2025"</span><span class="p">})</span>
+</code></pre></div>
+<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.954in"><col style="width:0.750in"><col style="width:0.972in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Shop</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Visitors</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Change since 2025</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Graz (new)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre"> 1,204</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:7.3ch;text-align:left;white-space:pre">+5.2%   </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Linz</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre">   987</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:7.3ch;text-align:left;white-space:pre"> -1.3%   </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Vienna</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre">15,310</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:7.3ch;text-align:left;white-space:pre">new shop</span></td></tr></tbody></table></div></div>
 
 
 

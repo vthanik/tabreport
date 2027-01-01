@@ -1,67 +1,71 @@
 [
  {
   "": "Age (years)",
-  " (2)": "n",
+  "Placebo": "",
+  "All": ""
+ },
+ {
+  "": "n",
   "Placebo": "86",
   "All": "254"
  },
  {
-  "": "Age (years)",
-  " (2)": "Mean (SD)",
+  "": "Mean (SD)",
   "Placebo": "75.2 (8.59)",
   "All": "75.1 (8.25)"
  },
  {
-  "": "Age (years)",
-  " (2)": "Median",
+  "": "Median",
   "Placebo": "76.0",
   "All": "77.0"
  },
  {
-  "": "Age (years)",
-  " (2)": "Q1, Q3",
+  "": "Q1, Q3",
   "Placebo": "69.3, 81.8",
   "All": "70.0, 81.0"
  },
  {
-  "": "Age (years)",
-  " (2)": "Min, Max",
+  "": "Min, Max",
   "Placebo": "52, 89",
   "All": "51, 89"
  },
  {
   "": "Sex, n (%)",
-  " (2)": "F",
+  "Placebo": "",
+  "All": ""
+ },
+ {
+  "": "F",
   "Placebo": "53 (61.6)",
   "All": "143 (56.3)"
  },
  {
-  "": "Sex, n (%)",
-  " (2)": "M",
+  "": "M",
   "Placebo": "33 (38.4)",
   "All": "111 (43.7)"
  },
  {
   "": "Race, n (%)",
-  " (2)": "WHITE",
+  "Placebo": "",
+  "All": ""
+ },
+ {
+  "": "WHITE",
   "Placebo": "78 (90.7)",
   "All": "230 (90.6)"
  },
  {
-  "": "Race, n (%)",
-  " (2)": "BLACK OR AFRICAN AMERICAN",
+  "": "BLACK OR AFRICAN AMERICAN",
   "Placebo": "8 (9.3)",
   "All": "23 (9.1)"
  },
  {
-  "": "Race, n (%)",
-  " (2)": "ASIAN",
+  "": "ASIAN",
   "Placebo": "0 (0.0)",
   "All": "0 (0.0)"
  },
  {
-  "": "Race, n (%)",
-  " (2)": "AMERICAN INDIAN OR ALASKA NATIVE",
+  "": "AMERICAN INDIAN OR ALASKA NATIVE",
   "Placebo": "0 (0.0)",
   "All": "1 (0.4)"
  }

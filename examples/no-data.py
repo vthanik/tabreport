@@ -13,20 +13,19 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
-            "stat_label": "Subjects with",
+    tr.Report(data, row_labels="stat_label")
+    .title("Table 14.3.1.9", "Adverse Events Leading to Death", "Safety Population")
+    .row_labels("Subjects with", width=1.4)
+    .column_headings(
+        {
             "placebo": "Placebo",
             "drug_50": "Drug 50",
             "drug_100": "Drug 100",
             "Total": "Total",
-        },
+        }
     )
-    .title("Table 14.3.1.9", "Adverse Events Leading to Death", "Safety Population")
-    .style(columns=["placebo", "drug_50", "drug_100"], width=0.9)
-    .style(columns="stat_label", width=1.4)
-    .page(empty_text="No subject had an event.")
+    .cells(columns=["placebo", "drug_50", "drug_100"], width=0.9)
+    .no_data("No subject had an event.")
 )
 
-report.save("no-data.pdf", "no-data.docx", "no-data.rtf", "no-data.md")
+report.save("no-data.pdf", "no-data.docx", "no-data.rtf", "no-data.xlsx", "no-data.md")

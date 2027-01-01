@@ -1,6 +1,7 @@
 """Fonts, colours and borders
 
-`.page()` sets the look of the whole table. `.style()` changes the cells you choose.
+The theme sets the font of the whole table. `.cells()` and `.borders()` change the cells and
+the lines you choose.
 """
 
 import pandas as pd
@@ -22,33 +23,39 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(
-        data,
-        columns={
-            "stat_label": "Subjects with",
+    tr.Report(data, row_labels="stat_label")
+    .title("Table 14.3.1.7", "Overview of Adverse Events", "Safety Population")
+    .theme(tr.Theme().font("Arial", fontsize=10))
+    .row_labels("Subjects with")
+    .column_headings(
+        {
             "placebo": "Placebo",
             "drug_50": "Drug 50",
             "drug_100": "Drug 100",
             "Total": "Total",
         },
+        color="white",
+        background="navy",
     )
-    .title("Table 14.3.1.7", "Overview of Adverse Events", "Safety Population")
-    .style(
+    .cells(
         columns=["placebo", "drug_50", "drug_100", "Total"], align="decimal", width=0.9
     )
-    .page(font="Arial", font_size=10, lines="grid")
-    .style(part="header", color="white", background="navy")
-    .style(rows={"stat_label": "Any TEAE"}, bold=True)
-    .style(
-        rows={"stat_label": "Any Serious AE (SAE)"},
+    .cells(rows="Any TEAE", bold=True)
+    .cells(
+        rows="Any Serious AE (SAE)",
         columns="drug_50",
         color="firebrick",
         underline=True,
     )
-    .style(columns="Total", background="#f2f2f2")
-    .style(columns="Total", border_left="1pt double navy")
+    .cells(columns="Total", background="#f2f2f2")
+    .borders("all")
+    .borders("left", columns="Total", linestyle="double", linewidth=1, color="navy")
 )
 
 report.save(
-    "fonts-borders.pdf", "fonts-borders.docx", "fonts-borders.rtf", "fonts-borders.md"
+    "fonts-borders.pdf",
+    "fonts-borders.docx",
+    "fonts-borders.rtf",
+    "fonts-borders.xlsx",
+    "fonts-borders.md",
 )
