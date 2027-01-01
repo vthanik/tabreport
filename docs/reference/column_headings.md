@@ -150,6 +150,9 @@ M    1 (33.3)  1 (50.0)
 ───────────────────────
 ```
 
+The numbers inside the table, such as "Women (N=53)", take the same text. `n=False` does not remove them, because they are
+the 100% of the rows below them. [`.section_headings()`](section_headings.md) changes or removes only these numbers.
+
 ### Print other numbers on each page
 
 With `pages=`, write the value of the page first, here for women and for men:

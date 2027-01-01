@@ -78,6 +78,7 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demogr
 | N below the headings | `n={"Placebo": 86}` in `.column_headings()`, or `n=safety`, the subject data of `tabsummary` |
 | N for each page | `n={("F", "Placebo"): 53}`, the value of the page first |
 | Other words around N, or none | `n_text="N = {n}"`, `n=False`; with `columns=` for some columns, in `tr.Theme()` for all tables |
+| The same for N inside the table, "Women (N=53)" | it follows the headings; only there: `.section_headings(n_text="{n}")`, `.section_headings(n=False)` |
 | N behind the name, on one line | `{"placebo": "Placebo (N={n})"}` in `.column_headings()` |
 | A heading above the row labels | `.row_labels("Statistic")` |
 | Names of the sections in a column of their own | `.section_headings("column")` |

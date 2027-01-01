@@ -464,6 +464,8 @@ class Steps:
         place: Literal["row", "column"] | Mapping[str, str] | None = None,
         *,
         sections: str | Sequence[str] | None = None,
+        n: bool | None = None,
+        n_text: str | None = None,
         bold: bool | None = None,
         italic: bool | None = None,
         underline: bool | None = None,
@@ -481,6 +483,10 @@ class Steps:
                 section: ``{"PARAM": "row", "VISIT": "column"}``. Default: ``"row"``.
             sections: The headings that the look is for: a column of the sections, or
                 the printed text of one section. Default: all.
+            n: ``False`` prints no number of subjects beside the names, as in
+                "Women (N=53)". Only a table that counted them has these numbers.
+            n_text: The text with this number, such as ``"N = {n}"`` or ``"{n}"``.
+                Default: the same as in the column headings.
             bold: Whether the text is bold.
             italic: Whether the text is italic.
             underline: Whether the text is underlined.
@@ -523,6 +529,12 @@ class Steps:
             if one not in ("row", "column", None):
                 raise InputError(
                     f'section_headings(): the place is "row" or "column", not {one!r}.'
+                )
+        for word, value in (("n_text", n_text), ("n", n)):
+            if sections is not None and value is not None:
+                raise InputError(
+                    f"section_headings(): {word}= is for all sections. Write it in a "
+                    "step of its own, without sections=."
                 )
         return self
 

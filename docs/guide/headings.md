@@ -100,6 +100,10 @@ counted.column_headings(n_text="N = {n}")
 Each of them has an example on the page of
 [`.column_headings()`](../reference/column_headings.md#n_text-write-n-in-another-way).
 
+A table of tabsummary can have numbers inside the table too, such as "Women (N=53)". They take the same text.
+[`.section_headings()`](../reference/section_headings.md#n_text-write-n-beside-a-name-in-another-way) gives them a text of
+their own, or removes them.
+
 ### When a number is missing
 
 A heading without a number is an error, and so is a number whose heading does not exist. Nothing is left out in

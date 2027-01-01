@@ -137,7 +137,11 @@ def headings(
     }
     spanners = tuple(_with_n(one, texts) for one in every if isinstance(one, Spanner))
     names = {k: v for k, v in texts.items() if isinstance(k, str)}
-    return spanners, names, tuple(_filled(found.page_lines, n) for n in found.of_pages)
+    return (
+        spanners,
+        names,
+        tuple(with_number(found.page_lines, n) for n in found.of_pages),
+    )
 
 
 def _count(
@@ -176,8 +180,8 @@ def _printed(
     numbers = found.numbers.get(node, ())
     if not holds_n(heading):
         if not numbers and node in found.hidden and below:
-            return (_filled(below, 0),) * pages
-        return tuple(_filled(lines, n) for n in numbers)
+            return (with_number(below, 0),) * pages
+        return tuple(with_number(lines, n) for n in numbers)
     if not numbers and not found.unknown and "header" not in draft.hidden:
         raise _no_number(heading)
     rest = [one for one in lines if "{n}" not in one]
@@ -193,7 +197,7 @@ def _no_number(heading: str) -> InputError:
     )
 
 
-def _filled(lines: Sequence[str], n: int) -> str:
+def with_number(lines: Sequence[str], n: int) -> str:
     """The text with the number in it."""
     return joined(_with(lines, n))
 

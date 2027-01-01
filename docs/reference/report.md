@@ -129,12 +129,16 @@ tr.Report(SexTable()).cells(when={"percent": ">=50"}, bold=True)
   is the same too, so a mean age does not line up with a mean weight.
 - `"decimal_mark"` is not needed. It is for an object that can print its numbers with a comma too. Give the mark that they
   have at the moment: `"."`. Then `.texts(decimal_mark=",")` calls `__tabreport__(decimal_mark=",")`.
-- `"section_cells"` is not needed. It holds texts for the row with the name of a section, such as its number of subjects:
-  `{"visit": {"placebo": ["(N=53)", "(N=53)"]}}`. The first name is the column of the sections, the second one the column
+- `"section_cells"` is not needed. It holds texts for the row with the name of a section, or its number of subjects:
+  `{"visit": {"placebo": [53, 53]}}`. A number prints as "(N=53)", or in the text that the user gives with `n_text=`. A
+  text prints as it is. The first name is the column of the sections, the second one the column
   in which the text stands. If it is the column of the sections too, the text stands directly behind the name. The list
   has one text for each row of the data, and all rows of a section have the same one. If the section stands in a column
   of its own, the text stands there beside its name. This works if all columns have the same text; else tabreport stops
   and asks for sections in rows.
+- `"row_n"` is not needed. It holds the numbers of subjects that stand in rows of the data, by column:
+  `{"placebo": [None, 53, None]}`. Each list has one whole number or `None` for each row. The number prints behind the
+  text of its cell, in the same way as in `"section_cells"`. For "Hour 0 (N=5)", name the column of the row labels.
 - `"labels"` is not needed. It holds headings by column, also for `pages=` and `sections=`: `{"sex": "Sex"}` prints "Sex: F"
   above a page, and with an empty text only "F".
 - `"own_steps"` is not needed. It holds the steps that your object needs by itself, before every other step, each as

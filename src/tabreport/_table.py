@@ -9,7 +9,7 @@ from functools import partial
 from itertools import accumulate, pairwise, product
 from typing import Any
 
-from . import _counts
+from . import _counts, _row_counts
 from ._build import (
     EVERY,
     FIXED,
@@ -56,10 +56,13 @@ class Source:
     lines: tuple[str, ...] | None = None
     """For each row, what it is about, such as its variable: numbers behind the first
     one line up only in rows with the same text."""
-    section_cells: Mapping[str, Mapping[str, Sequence[str]]] = field(
+    section_cells: Mapping[str, Mapping[str, Sequence[str | int]]] = field(
         default_factory=dict
     )
-    """For a section column, the texts beside its names: by column, one for each row."""
+    """For a section column, the texts beside its names: by column, one for each row. A
+    number is N, and prints as "(N=53)"."""
+    row_n: _row_counts.Numbers = field(default_factory=dict)
+    """The N that stands in a row of the data, behind the text of this column."""
     labels: Mapping[str, str] = field(default_factory=dict)
     """The headings of columns, pages and sections, if no step says another one."""
     told: bool = False
@@ -85,6 +88,15 @@ class Source:
     def bare(self) -> bool:
         """Is there no row with data? Then no step can name a wrong one."""
         return len({*self.empty_rows}) >= self.frame.height
+
+    @property
+    def holds_n(self) -> bool:
+        """Does an N stand inside the table?"""
+        beside = (
+            own for cells in self.section_cells.values() for own in cells.values()
+        )
+        every = (*beside, *self.row_n.values())
+        return any(not isinstance(n, str | None) for own in every for n in own)
 
     @property
     def numeric(self) -> set[str]:
@@ -146,6 +158,7 @@ class Source:
                 f"{self.frame.height - 1}, not {self.empty_rows!r}."
             )
         self._check_section_cells()
+        _row_counts.check(self.frame, self.row_n)
 
     def _check_indent(self, name: str) -> None:
         values, said = self.frame.columns[name], f"Report(): indent={name!r}"
@@ -184,6 +197,12 @@ class Source:
                         f"{where}: {name!r} has {len(texts)} text(s), and the data "
                         f"have {self.frame.height} rows."
                     )
+                for one in texts:
+                    if not isinstance(one, str) and not _row_counts.is_whole(one):
+                        raise InputError(
+                            f"{where}: {name!r} needs a text or a whole number for "
+                            f"each row, not {one!r}."
+                        )
 
 
 @dataclass(slots=True)
@@ -217,6 +236,8 @@ class Draft(Around):
     counts: list[_counts.Counts | _counts.Said] = field(default_factory=list)
     then: list[_counts.Names] = field(default_factory=list)
     """The headings at the time of each ``n=``."""
+    row_text: tuple[str, ...] = _counts.LINES
+    """How N prints inside the table. Empty: not at all."""
     after: tuple[str, ...] | None = None
     below: list[tuple[list[bool], str | None]] = field(default_factory=list)
     """The rows of each text of ``blank_lines(below=)``, and its section, if any."""
@@ -491,6 +512,8 @@ def _row_label(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) ->
 
 def _places(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
     sections = draft.source.sections
+    if not sections and words.keys() <= _row_counts.WORDS:
+        return
     if not sections:
         raise InputError(
             "section_headings(): this table has no sections. Name their column first: "
@@ -1113,7 +1136,10 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
     base, theme, rest = in_order(steps)
     first = len(source.own_steps)
     own, rest = [*rest[:first], *theme], rest[first:]
+    data = source.frame
+    source = replace(source, frame=_row_counts.filled(data, source.row_n))
     draft = Draft(source=source)
+    draft.row_text = _row_counts.text_of([*theme, *rest])
     draft.said_notes = [
         note
         for one in steps
@@ -1136,9 +1162,12 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
                 known[name](draft, args, words)
 
     # An object with headings of its own, such as "8 persons", has its N in them.
-    unsaid = not own and not has_n(ordered)
-    if unsaid and any("n_text" in one.words for one in rest):
+    unsaid = not own and not has_n(ordered) and not source.holds_n
+    if unsaid and any(_row_counts.says_text(one, "column_headings") for one in rest):
         warn(NO_N)
+    in_rows = any(_row_counts.says_text(one, "section_headings") for one in rest)
+    if in_rows and not source.holds_n:
+        warn(_row_counts.NO_N)
     run({"column_headings": _headings, "section_headings": _places})
     if not draft.printed:
         raise InputError(
@@ -1150,7 +1179,7 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
     ordered = _short_forms(draft, ordered)
     run({"row_labels": _row_label, "texts": _texts_of_headings})
     for name in source.frame.names:
-        draft.texts[name] = as_texts(source.frame.columns[name], name)
+        draft.texts[name] = _row_counts.texts(data, name, source.row_n, draft.row_text)
     if draft.comma:
         _commas(draft, asked=any("decimal_mark" in one.words for one in rest))
     for i in source.empty_rows:  # Only no_data() says what they print.
@@ -1206,7 +1235,10 @@ def _below_n(steps: Sequence[Step]) -> list[str]:
     An ``n_text=`` for some headings leaves the lines of the others.
     """
     out: list[str] = []
-    for words in (one.words for one in steps if "n_text" in one.words):
+    for step in steps:
+        if not _row_counts.says_text(step, "column_headings"):
+            continue
+        words = step.words
         lines = [one for one in lines_of(words["n_text"]) if "{n}" not in one]
         out = [*out, *lines] if "columns" in words else lines
     return out
@@ -1284,9 +1316,14 @@ def _section_cells(
 ) -> dict[str, dict[str, Sequence[str]]]:
     """The texts beside the name of a section, also in a column of its own."""
     out: dict[str, dict[str, Sequence[str]]] = {}
+    cells: dict[str, Sequence[str]]
     sections = draft.source.sections
     for section, said in draft.source.section_cells.items():
-        cells = {name: said[name] for name in (section, *draft.printed) if name in said}
+        cells = {
+            name: [_row_counts.printed(one, draft.row_text) for one in said[name]]
+            for name in (section, *draft.printed)
+            if name in said
+        }
         within = sections[: sections.index(section) + 1]
         for leaf in leaves:
             blocks = _changes(draft, within, leaf.rows)
@@ -1683,6 +1720,8 @@ def _side(draft: Draft, name: str, n: Mapping[str, Any]) -> str:
         return "auto"
     if draft.source.row_labels is None or name not in draft.values:
         return "left"
+    if any(n is not None for n in draft.source.row_n.get(name, ())):
+        return "left"  # N is a text, also if only its number prints.
     texts = [t.strip() for t in draft.texts[name] if t.strip()]
     numbers = [t for t in texts if t not in _NO_NUMBER]
     if not numbers or not all(map(_LIKE_NUMBERS.fullmatch, numbers)):
