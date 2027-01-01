@@ -146,6 +146,7 @@ _NOT_HERE: tuple[tuple[Rule, str], ...] = (
                 "column_groups", "repeat_columns",
             )
         ))
+        or isinstance(words.get("width"), Mapping)
         or not isinstance(words.get("own_column", True), bool)
         or (name == "page_breaks" and not isinstance(words["keep_together"], bool)),
         "rows and columns belong to one table. Write this step on the report.",

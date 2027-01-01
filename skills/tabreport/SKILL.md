@@ -90,6 +90,7 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demogr
 | Decimals | `.precision(".2f", columns="mean")`, `.precision(".1f", rows={"PARAMCD": "K"})` |
 | A decimal comma, 1,5 | `.texts(decimal_mark=",")`, for numbers and tables of `tabsummary`, not for finished text |
 | Hide a row or a column | `.cells(rows="Other", visible=False)` |
+| Widths of columns | `.cells(width={"AEDECOD": "20%", "AESEV": "8%"})`, inches or a share of the page |
 | A line | `.borders("below column labels", linewidth=1)`, `.borders("above", rows="Total")` |
 | No empty lines, or other ones | `.blank_lines(visible=False)`, `.blank_lines(after="PARAM")` |
 | Dates as 02Jan2027 | `.texts(dates="%d%b%Y")`, with the time `.texts(dates="%d%b%Y %H:%M")`, also in a theme; only for real dates, so use `pd.to_datetime()` for text |

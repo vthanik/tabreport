@@ -557,7 +557,7 @@ class Steps:
         background: str | None = None,
         fontsize: float | None = None,
         align: Literal["left", "center", "right", "decimal"] | None = None,
-        width: float | str | None = None,
+        width: float | str | Mapping[str, float | str] | None = None,
         wrap: bool | None = None,
         visible: bool | None = None,
     ) -> Self:
@@ -588,6 +588,8 @@ class Steps:
             align: ``"left"``, ``"center"``, ``"right"``, or ``"decimal"`` to put the
                 decimal points of the numbers below each other.
             width: Width of the columns: inches, or text such as ``"15%"``, ``"20mm"``.
+                A dictionary gives each column its own width:
+                ``{"drug": "20%", "placebo": 1.5}``.
             wrap: ``False`` keeps each cell of the columns on one line.
             visible: ``False`` hides the rows or the columns. A single cell becomes
                 empty.
@@ -626,6 +628,11 @@ class Steps:
                     f"cells(): {name}= is for whole columns, so it cannot stand with "
                     f"{other}."
                 )
+        if isinstance(width, Mapping) and columns is not None:
+            raise InputError(
+                "cells(): this width= names its columns itself, so it cannot stand "
+                "with columns=. Write a step of its own for the other columns."
+            )
         if text is not None and not isinstance(text, str):
             raise InputError(f"cells(): text= takes text, not {text!r}.")
         if text is not None and rows is None and columns is None and when is None:

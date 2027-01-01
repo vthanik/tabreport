@@ -362,6 +362,17 @@ def as_width(value: Any, where: str = "width=") -> float | str:
     return f"{size:g}%" if found[2] == "%" else size * _INCHES[found[2]]
 
 
+def _widths(value: Any, where: str) -> None:
+    """One width, or one for each column that the dictionary names."""
+    if not isinstance(value, Mapping):
+        as_width(value, where)
+        return
+    if not value:
+        raise InputError(f"{where} is empty. Write {{'drug': '20%'}}.")
+    for name in names(list(value), where):
+        as_width(value[name], f"{where} of {name!r}")
+
+
 def names(value: Any, where: str) -> tuple[str, ...]:
     """One name, or a list of names."""
     many = (value,) if isinstance(value, str) else value
@@ -456,6 +467,7 @@ CHECKS: Mapping[str, Callable[[Any, str], object]] = {
     },
     "dates": _dates.check,
     "width": as_width,
+    "cells.width": _widths,
     "columns": names,
     "sections": names,
     "after": names,

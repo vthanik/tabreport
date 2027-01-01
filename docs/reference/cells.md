@@ -98,6 +98,12 @@ report.cells(columns="2023", italic=True, fontsize=8).cells(
 report.cells(columns="2022", width=1.5, align="center")
 ```
 
+A dictionary gives each column its own width, in one step. The other columns are as wide as they need:
+
+```python
+report.cells(width={"country": "40%", "2022": 1, "2023": 1})
+```
+
 `align="decimal"` puts the decimal points below each other. Columns of numbers have them so by default. In a file with the
 font Arial, texts such as `75.2 (8.59)` are centred until you ask for it:
 

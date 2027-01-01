@@ -637,6 +637,11 @@ def _where(rows: Mask | None, new: Sequence[str], old: Sequence[str]) -> list[st
 
 def _cells(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
     step = "cells()"
+    each = words.get("width")
+    if isinstance(each, Mapping):
+        words = {word: value for word, value in words.items() if word != "width"}
+    else:
+        each = {}
     rows = draft.rows(words["rows"], step) if "rows" in words else None
     named = draft.columns(words, step)
     masks = _hit(draft, words.get("when"), rows, named, step)
@@ -650,6 +655,10 @@ def _cells(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> Non
     for name in ("width", "wrap"):
         if name in words:
             look[name] = as_width(words[name]) if name == "width" else words[name]
+    for name, width in each.items():
+        its = tuple(draft.columns({"columns": name}, step) or ())
+        its_look = {"width": as_width(width)}
+        draft.change(styles=(*draft.says.styles, Style(its_look, its)))
     if look and whole:
         names = None if named is None else tuple(named)
         draft.change(styles=(*draft.says.styles, Style(look, names)))

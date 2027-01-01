@@ -128,6 +128,8 @@ the margins:
 report.row_labels(width=2.5).cells(columns=["visitors", "change"], width="15%")
 ```
 
+For several widths, name each column once: `.cells(width={"visitors": "15%", "change": 1.2})`.
+
 A width that you set is always used. If it is smaller than the longest word of the column, that word
 is broken over two lines, so choose a larger one.
 

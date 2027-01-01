@@ -612,6 +612,38 @@ def test_the_width_of_the_table():
         pages(small().page(width="12in"))
 
 
+@pytest.mark.parametrize("call", ["id", "No."])
+def test_a_width_for_each_column(call):
+    report = small().column_labels({"id": "No.", "arm": "Group"})
+    found = report.cells(width={call: 1, "Group": "20%"})
+    assert table_of(found).widths == pytest.approx((1.0, 1.8), abs=0.001)
+    one = report.cells(columns=call, width=1).cells(columns="arm", width="20%")
+    assert table_of(found).widths == table_of(one).widths
+    # A later width wins, and the same step can still say how all cells look.
+    later = table_of(found.cells(width={"arm": "2in"}, bold=True))
+    assert later.widths == (1.0, 2.0)
+    assert all(cell.look.bold for row in later.body for cell in row.cells)
+
+
+@pytest.mark.parametrize(
+    ("make", "message"),
+    [
+        (lambda: small().cells(width={}), r"is empty.*'20%'"),
+        (lambda: small().cells(width={"id": "wide"}), r"width= of 'id'.*not 'wide'"),
+        (lambda: small().cells(width={"id": None}), r"width= of 'id'.*not None"),
+        (lambda: small().cells(width={1: 2}), "names in quotes, not 1"),
+        (lambda: table_of(small().cells(width={"idd": 1})), r"'idd'.*'id'"),
+        (lambda: small().cells(columns="id", width={"id": 1}), "with columns="),
+        (lambda: small().cells(rows="1", width={"id": 1}), "with rows="),
+        (lambda: tr.Theme().cells(width={"id": 1}), "columns belong to one table"),
+        (lambda: small().row_labels(width={"id": 1}), "number of inches"),
+    ],
+)
+def test_wrong_widths_for_columns(make, message):
+    with pytest.raises(tr.ReportError, match=message):
+        make()
+
+
 # ---- the themes -------------------------------------------------------------
 
 
