@@ -122,7 +122,9 @@ class Steps:
         Args:
             lines: One text for each line. A dictionary explains short forms:
                 ``{"SD": "standard deviation"}``. All of them stand in one line, from A
-                to Z, below the other notes.
+                to Z, below the other notes. ``{SEX}`` prints the value of the page
+                column ``SEX`` in a note without a mark, and ``{{`` prints a curly
+                bracket.
             rows: The row that gets the mark: its printed text, or a condition such as
                 ``{"PARAM": "Creatinine"}``. The text of a section marks its heading.
             columns: The column that gets the mark, by its name or its heading. With

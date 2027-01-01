@@ -525,3 +525,11 @@ def test_an_unknown_heading_of_n_lists_only_headings_with_a_text() -> None:
     with pytest.raises(tr.ReportError) as told:
         report._repr_html_()
     assert "''" not in str(told.value)
+
+
+def test_a_note_without_a_mark_prints_the_value_of_the_page():
+    data = pd.DataFrame({"SEX": ["F", "M"], "row": ["a", "b"], "x": ["1", "2"]})
+    report = tr.Report(data, row_labels="row", pages="SEX").add_footnote("Only {SEX}.")
+    notes = [table.notes[0].text[0].text for table in pages(report)]
+    assert notes == ["Only F.", "Only M."]
+    assert "{SEX}" in (tr.Report.add_footnote.__doc__ or "")
