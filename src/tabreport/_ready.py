@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
-from itertools import chain
+from itertools import chain, groupby
 from typing import Any
 
 import narwhals as nw
@@ -190,30 +190,44 @@ class Ready:
 
     @property
     def all_numbers(self) -> Any:
-        """The numbers behind the printed cells: a data frame with a row for each."""
+        """The numbers behind the printed cells: a data frame with a row for each.
+
+        The name of a row holds the rows above it, as in "AGE > Mean (SD)", and no two
+        rows or columns have one name. So a second calculation can be merged to it.
+        """
         assert self.data is not None and self.numbers is not None
         says = self.says
         texts, labels = says.texts, dict(says.columns)
         over = _over(says.spanners)
+        heads = _values.unique(
+            _values.on_one_line((*over.get(name, ()), label or name))
+            for name, label in labels.items()
+        )
+        columns = dict(zip(labels, heads, strict=True))
         out: list[dict[str, Any]] = []
         for leaf in says.leaves:
-            for i in leaf.rows:
-                place = {**leaf.values, **{n: texts[n][i] for n in says.groups}}
+            places = [
+                {**leaf.values, **{n: texts[n][i] for n in says.groups}}
+                for i in leaf.rows
+            ]
+            rows = _named([texts[says.host][i] for i in leaf.rows], [
+                says.indent[i] if says.indent else 0 for i in leaf.rows
+            ], places)  # fmt: skip
+            for i, place, row in zip(leaf.rows, places, rows, strict=True):
                 for name, stats in self.numbers[i].items():
-                    if name not in labels:
+                    if name not in columns:
                         continue
-                    column = " | ".join((*over.get(name, ()), labels[name] or name))
                     out += [
                         place
-                        | {"row": texts[says.host][i].strip(), "column": column}
+                        | {"row": row, "column": columns[name]}
                         | {"statistic": statistic, "value": value}
                         for statistic, value in stats.items()
                     ]
         names = [*says.leaves[0].values, *says.groups]
         names += ["row", "column", "statistic", "value"]
-        columns = {name: [one[name] for one in out] for name in names}
+        found = {name: [one[name] for one in out] for name in names}
         library = nw.get_native_namespace(self.data.frame)
-        return nw.from_dict(columns, backend=library).to_native()
+        return nw.from_dict(found, backend=library).to_native()
 
     def only(self, wanted: Mapping[str, str]) -> Ready:
         """The pages with these values of the page columns."""
@@ -224,6 +238,22 @@ class Ready:
         leaves = self.says.leaves
         at = [i for i, leaf in enumerate(leaves) if fits(leaf)]
         return replace(self, says=self.says.on_pages(at))
+
+
+def _named(
+    texts: Sequence[str], indents: Sequence[int], places: Sequence[Mapping[str, Any]]
+) -> list[str]:
+    """A name for each row of its place, with the rows it is indented under."""
+    out: list[str] = []
+    for _, rows in groupby(range(len(texts)), lambda i: places[i]):
+        above: list[tuple[int, str]] = []
+        paths = []
+        for i in rows:
+            above = [one for one in above if one[0] < indents[i]]
+            above.append((indents[i], texts[i]))
+            paths.append(_values.on_one_line((text for _, text in above), " > "))
+        out += _values.unique(paths)
+    return out
 
 
 def _over(spanners: Sequence[Spanner | str], path: Path = ()) -> dict[str, Path]:

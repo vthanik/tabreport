@@ -219,6 +219,33 @@ def test_the_numbers_go_into_a_file_of_their_own(tmp_path):
     assert one.set_index("statistic").value.to_dict() == {"n": 9, "percent": 21.95}
 
 
+def test_every_number_in_the_file_has_a_name_of_its_own(tmp_path):
+    """Else nobody can merge the file to a second calculation."""
+    data = pd.DataFrame({
+        "part": ["A"] * 5 + ["B"],
+        "row": ["Age", "Mean", "Weight", "Mean", "Mean", "Mean"],
+        "level": [0, 1, 0, 1, 1, 1],
+        "x": ["", "1", "", "2", "3", "4"],
+        "p1": ["0.1", "", "", "", "", ""], "p2": ["0.2", "", "", "", "", ""],
+    })  # fmt: skip
+    numbers = [{"p1": {"p": 0.1}, "p2": {"p": 0.2}}, {"x": {"mean": 1}}, {}]
+    numbers += [{"x": {"mean": mean}} for mean in (2, 3, 4)]
+    told = Told(
+        data, row_labels="row", sections="part", indent="level", numbers=numbers
+    )
+    heads = {"x": "Drug\n(N=5)", "p1": "p-value", "p2": "p-value"}
+    tr.Report(told).column_headings(heads).save(tmp_path / "a.html", data=True)
+    found = pd.read_csv(tmp_path / "a-numbers.csv")
+    assert found.drop(columns="statistic").to_numpy().tolist() == [
+        ["A", "Age", "p-value", 0.1],
+        ["A", "Age", "p-value (2)", 0.2],
+        ["A", "Age > Mean", "Drug (N=5)", 1],
+        ["A", "Weight > Mean", "Drug (N=5)", 2],
+        ["A", "Weight > Mean (2)", "Drug (N=5)", 3],
+        ["B", "Mean", "Drug (N=5)", 4],
+    ]
+
+
 # ---- the steps of another package ---------------------------------------------
 
 

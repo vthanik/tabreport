@@ -138,6 +138,8 @@ report.save("out/t_14_1_1.rtf", data="qc/t_14_1_1.parquet")
 
 A table of `tabsummary` also knows the numbers behind its cells, before they were rounded. `data=True` writes them to a
 second file, `out/t_14_1_1-numbers.csv`, with one row for each number.
+The columns `row`, `column` and `statistic` name it. A row also names the rows above it, for example
+`Age > Mean (SD)`, so you can merge the file with your own calculation.
 
 A plot has no printed values, so there `data=` is an error.
 

@@ -110,11 +110,13 @@ def _text(cell: HtmlCell) -> str:
 
 
 def _values(labels: Sequence[Sequence[str]], rows: Iterable[Sequence[str]]) -> Values:
-    names = [
-        " | ".join(text for text in map(_line, column) if text)
-        for column in zip(*labels, strict=True)
-    ]
-    return Values(list(_unique(names)), [list(map(_line, row)) for row in rows])
+    names = map(on_one_line, zip(*labels, strict=True))
+    return Values(list(unique(names)), [list(map(_line, row)) for row in rows])
+
+
+def on_one_line(texts: Iterable[str], between: str = " | ") -> str:
+    """Several texts as one name."""
+    return between.join(text for text in map(_line, texts) if text)
 
 
 def _line(text: str) -> str:
@@ -122,7 +124,8 @@ def _line(text: str) -> str:
     return re.sub(r"\s*\n\s*", " ", text).replace("\u00a0", " ").strip()
 
 
-def _unique(names: Iterable[str]) -> Iterator[str]:
+def unique(names: Iterable[str]) -> Iterator[str]:
+    """The same names, with a number behind one that was there before."""
     used: set[str] = set()
     for name in names:
         new, count = name, 1
