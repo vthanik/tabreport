@@ -77,6 +77,7 @@ written so that every LaTeX program can print them. Bold text and colours of cel
 medical journals want a Word file: `.save("table1.docx")`.
 
 The table uses the font of your article and is as wide as its words. If it runs over the margin, make the headings
-shorter, or write `\small` behind `\centering` in the file.
+shorter, or write `\small` behind `\centering` in the file. LaTeX stops at some signs, such as ✓. A warning names them when you
+save.
 
 A `.tex` file holds tables, not figures. Save a figure as `.pdf` and write `\includegraphics{figure1.pdf}` in the article.
