@@ -56,13 +56,23 @@ def test_months_are_english_on_every_computer():
     assert found == ["01 May Saturday"] * 3
 
 
+OTHER = (
+    r"'%d%b%Y' does not fit {} with a time.*2027-01-02 09:05:00.*dates='%d%b%Y %H:%M'"
+)
+"""The warning shows the second call to write."""
+
+
 def test_a_date_never_loses_or_gets_a_time():
     both = listing(day=DAYS, time=TIMES)
     short = both.texts(dates="%d%b%Y")
-    assert texts(short)[0] == ["1", "02Jan2027", "2027-01-02 09:05:00"]
+    with pytest.warns(tr.ReportWarning, match=OTHER.format("'time'")):
+        assert texts(short)[0] == ["1", "02Jan2027", "2027-01-02 09:05:00"]
     two = short.texts(dates="%d%b%Y %H:%M")
     assert texts(two)[0] == ["1", "02Jan2027", "02Jan2027 09:05"]
     assert texts(two.texts(dates="%Y"))[0] == ["1", "2027", "02Jan2027 09:05"]
+    timed = both.texts(dates="%d%b%Y %H:%M")
+    with pytest.warns(tr.ReportWarning, match=r"'day' .*2027-01-02\..*'%d%b%Y'\)"):
+        texts(timed)
     noon = [dt.datetime(2027, 1, 2, 12, 30), dt.datetime(2027, 1, 2, 0, 5), None]
     found = cells(listing(time=noon).texts(dates="%I:%M %p"))
     assert found == ["12:30 PM", "12:05 AM", ""]
@@ -87,7 +97,10 @@ def test_a_theme_has_the_format_for_all_tables(plot, made):
     ours = tr.Theme().texts(dates="%d%b%Y")
     assert cells(listing(day=DAYS).theme(ours))[0] == "02Jan2027"
     assert cells(listing(x=["a", "b", "c"]).theme(ours)) == ["a", "b", "c"]
-    assert cells(listing(time=TIMES).theme(ours))[0] == "2027-01-02 09:05:00"
+    with pytest.warns(tr.ReportWarning, match=OTHER.format("'time'")):
+        assert cells(listing(time=TIMES).theme(ours))[0] == "2027-01-02 09:05:00"
+    both = ours.texts(dates="%d%b%Y %H:%M")
+    assert cells(listing(time=TIMES).theme(both))[0] == "02Jan2027 09:05"
     own = listing(day=DAYS).theme(ours).texts(dates="%Y")
     assert cells(own)[0] == "2027"
     made(tr.Report(plot).theme(ours), "pdf")
@@ -95,6 +108,31 @@ def test_a_theme_has_the_format_for_all_tables(plot, made):
     assert cells(every.texts(dates="%d%b%Y"))[0] == "02Jan2027"
     page = tr.one_page([listing(day=DAYS), plot]).texts(dates="%d%b%Y")
     assert "02Jan2027" in made(page, "html").decode()
+
+
+def test_a_step_of_a_list_warns_for_the_other_kind_too():
+    every = tr.Report([listing(day=DAYS), listing(a=TIMES, b=TIMES)])
+    with pytest.warns(tr.ReportWarning, match=OTHER.format("'a', 'b'")):
+        every.texts(dates="%d%b%Y")._ready()
+    both = every.texts(dates="%d%b%Y").texts(dates="%d%b%Y %H:%M")
+    found = [one.frame.iloc[0, 1] for one in both._ready()]
+    assert found == ["02Jan2027", "02Jan2027 09:05"]
+
+
+def test_what_is_not_printed_as_it_was_needs_no_warning():
+    report = listing(day=DAYS, time=TIMES).texts(dates="%d%b%Y")
+    texts(report.cells(columns="time", visible=False))
+    texts(report.precision(lambda t: f"{t:%H:%M}", columns="time"))
+    texts(report.cells(columns="time", text="-"))
+    empty = listing(day=DAYS, time=pd.to_datetime([None] * 3))
+    texts(empty.texts(dates="%d%b%Y"))
+
+
+def test_midnight_in_a_time_zone_is_a_time():
+    """Another zone has another date then, so the time must not get lost."""
+    days = pd.to_datetime(pd.Series(DAYS)).dt.tz_localize("Asia/Tokyo")
+    found = cells(listing(day=days).texts(dates="%d%b%Y %H:%M"))
+    assert found == ["02Jan2027 00:00", "", "31Dec2026 00:00"]
 
 
 def test_precision_with_a_function_wins():

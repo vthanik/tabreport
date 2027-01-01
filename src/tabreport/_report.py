@@ -7,7 +7,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from typing import IO, TYPE_CHECKING, Any, Literal, cast
 
-from . import _dates, _figure, _one_page, _row_counts
+from . import _figure, _one_page, _row_counts
 from ._build import EVERY, LINES, STYLED, around
 from ._errors import ALONE, InputError, TablesError, each, warn
 from ._great_tables import Styled, from_html
@@ -409,18 +409,13 @@ def _without(steps: Sequence[Step], word: str) -> list[Step]:
 
 
 def _with_dates(one: Step, given: Given) -> list[Step]:
-    """A step of a list. Its ``dates=`` is for the tables with such dates."""
-    wanted = one.words.get("dates")
-    if (
-        wanted is None
-        or isinstance(given, Several | OnePage)
-        or (
-            isinstance(given, Source)
-            and _dates.fit(given.frame.columns.values(), wanted)
-        )
-    ):
+    """A step of a list. A table in it can be without dates, and a figure has none."""
+    if "dates" not in one.words or isinstance(given, Several | OnePage):
         return [one]
-    return _without([one], "dates")
+    if not isinstance(given, Source):
+        return _without([one], "dates")
+    words = {("dates_of_list" if k == "dates" else k): v for k, v in one.words.items()}
+    return [one._replace(words=words)]
 
 
 def _for_own_labels(one: Step) -> Step | None:

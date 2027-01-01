@@ -1242,7 +1242,12 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
         )
     ordered = _short_forms(draft, ordered)
     run({"column_labels": _row_label, "texts": _texts_of_labels})
-    dates = [words["dates"] for _, _, words in ordered if "dates" in words]
+    dates = [
+        words[word]
+        for _, _, words in ordered
+        for word in ("dates", "dates_of_list")
+        if word in words
+    ]
     for name in source.frame.names:
         draft.texts[name] = _row_counts.texts(
             data, name, source.row_n, draft.row_text, dates
@@ -1261,6 +1266,8 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
     run({"cells": _cells})
     run({"texts": _texts})
     run(THEN)
+    names = (*source.pages, *source.sections, *draft.printed)
+    _dates.warn_left({n: (data.columns[n], draft.texts[n]) for n in names}, dates)
     for i in source.empty_rows:
         draft.texts[draft.host][i] = draft.says.empty_text
     if draft.together is True and not source.sections and not any(_depths(draft)):

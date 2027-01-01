@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import datetime as dt
 import re
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any
 
-from ._errors import InputError
+from ._errors import InputError, warn
 
 Format = str | Callable[[Any], Any]
 """``"%d%b%Y"``, or a function that gets the date."""
@@ -108,4 +108,36 @@ def check_use(columns: dict[str, list[Any]], wanted: Format) -> None:
             "texts(): this table has no column of dates, so dates= changes nothing. "
             "If a column holds dates as text, make dates of it first, with "
             "pandas.to_datetime(...)."
+        )
+
+
+Printed = tuple[Sequence[Any], Sequence[str]]
+"""The values of a column, and how they print."""
+
+
+def warn_left(columns: Mapping[str, Printed], formats: Sequence[Format]) -> None:
+    """Name the columns whose dates print as in the data: no format is for them."""
+    if not formats:
+        return
+    left = {
+        name: same[0]
+        for name, (values, texts) in columns.items()
+        if (
+            same := [
+                value
+                for value, text in zip(days(values), texts, strict=True)
+                if text == str(value)
+                and _fits(value, str)
+                and not any(_fits(value, one) for one in formats)
+            ]
+        )
+    }
+    if left:
+        value = next(iter(left.values()))
+        timed = isinstance(value, dt.datetime)
+        more = "%d%b%Y %H:%M" if timed else "%d%b%Y"
+        warn(
+            f"texts(): dates={formats[-1]!r} does not fit {', '.join(map(repr, left))} "
+            f"with{'out' * (not timed)} a time of day, which still prints as {value}. "
+            f"Add a second call: .texts(dates={more!r})."
         )

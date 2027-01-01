@@ -86,11 +86,12 @@ tr.Report(listing).texts(dates="%d%b%Y").texts(dates="%d%b%Y %H:%M")
 | `lambda day: day.strftime("%d%b%Y").upper()` | 02JAN2027 |
 
 - A format without a time changes the columns of dates. A format with a time changes the columns with a time of day. So
-  a time never gets lost, and a table with both takes two calls, as above.
+  a time never gets lost, and a table with both takes two calls, as above. With one call, a warning names the columns
+  that stay as they are and shows the second call.
 - The names of months and days are English on every computer.
 - For one column alone, use [`.precision()`](precision.md) with a function.
-- In a theme, the format is for all tables of the study: `tr.Theme().texts(dates="%d%b%Y")`. A table without dates stays
-  as it is.
+- In a theme, the formats are for all tables of the study. Write both, because some listings have times:
+  `tr.Theme().texts(dates="%d%b%Y").texts(dates="%d%b%Y %H:%M")`. A table without dates stays as it is.
 
 Dates that are text in the data stay as they are. Make dates of them first:
 
