@@ -140,7 +140,7 @@ REFERENCE = {
     "saving": (
         "Save and check",
         "Write files, and get the printed values for checking.",
-        "save frame to_great_tables",
+        "save frame to_gt",
     ),
     "helpers": (
         "Helpers, sample data and errors",

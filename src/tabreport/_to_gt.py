@@ -42,8 +42,7 @@ def convert(
         from great_tables import GT, loc
     except ImportError as error:
         raise InputError(
-            "to_great_tables() needs the package great_tables: "
-            "pip install great_tables."
+            "to_gt() needs the package great_tables: pip install great_tables."
         ) from error
     assert one.data is not None
     says = _kept(one.says, steps)

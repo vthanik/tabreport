@@ -1175,7 +1175,7 @@ class LookSteps(Steps):
         Report(self).save(*files, data=data, dpi=dpi, format=format)
         return self
 
-    def to_great_tables(self) -> GT:
+    def to_gt(self) -> GT:
         """Return the table as a ``great_tables`` table, to go on with there.
 
         Page headers, page breaks, the paper and lines have no place in it. A warning
@@ -1199,13 +1199,13 @@ class LookSteps(Steps):
             ...     }
             ... )
             >>> report = tr.Report(age, row_labels="stat")
-            >>> table = report.title("Table 1", "Age").to_great_tables()
+            >>> table = report.title("Table 1", "Age").to_gt()
             >>> type(table).__name__
             'GT'
         """
         from ._report import Report
 
-        return Report(self).to_great_tables()
+        return Report(self).to_gt()
 
     def __repr__(self) -> str:
         """The table as text. A terminal and ``print()`` show it."""

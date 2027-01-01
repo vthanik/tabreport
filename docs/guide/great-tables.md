@@ -47,14 +47,14 @@ page can show it.
 
 ## The other way
 
-`.to_great_tables()` gives you a report as a table of `great_tables`, for example for a web page that is made with it.
+`.to_gt()` gives you a report as a table of `great_tables`, for example for a web page that is made with it.
 A page header, page breaks, the paper and lines have no place there, and a warning says which of them were lost.
 
 ```python
 demo = tr.data.demographics().head(5)
 report = tr.Report(demo, row_labels="stat_label").column_headings({"placebo": "Placebo"})
 
-print(type(report.to_great_tables()).__name__)
+print(type(report.to_gt()).__name__)
 ```
 
 ## LaTeX for an article

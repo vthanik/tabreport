@@ -335,18 +335,18 @@ class Report(LookSteps):
 
     save.__doc__ = LookSteps.save.__doc__
 
-    def to_great_tables(self) -> GT:
-        from ._to_great_tables import convert
+    def to_gt(self) -> GT:
+        from ._to_gt import convert
 
         ready = self._ready()
         if len(ready) > 1 or ready[0].data is None:
             raise InputError(
-                "to_great_tables() needs one table of a data frame. Take the tables of "
+                "to_gt() needs one table of a data frame. Take the tables of "
                 "a list or a page one by one."
             )
         return convert(ready[0], {one.name for one in self._steps})
 
-    to_great_tables.__doc__ = LookSteps.to_great_tables.__doc__
+    to_gt.__doc__ = LookSteps.to_gt.__doc__
 
 
 _OF_THE_PAGE = ("title", "add_footnote", "page_header", "page_footer")

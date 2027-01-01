@@ -432,7 +432,7 @@ def test_a_great_tables_table_shows_the_words():
     gt = pytest.importorskip("great_tables")
     bare = nobody(column_headings=False)
     for report in (nobody(), bare, by_sex().no_data(WORDS, column_headings=False)):
-        table = report.to_great_tables()
+        table = report.to_gt()
         assert isinstance(table, gt.GT) and WORDS in table.as_raw_html()
 
 

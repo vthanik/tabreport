@@ -44,7 +44,7 @@ What the version on GitHub can do. The newest change is at the top.
 - **An empty line between blocks of indented rows.** [How to change it](guide/groups.md#empty-lines).
 - **One file for each page value**: `.save("ae_{SEX}.docx")`. In Excel each page value has a sheet.
 - **Steps for a list.** `tr.Report([a, b]).page_header(...)` is for all tables that do not say it themselves.
-- **The way to `great_tables`**: [`.to_great_tables()`](reference/to_great_tables.md).
+- **The way to `great_tables`**: [`.to_gt()`](reference/to_gt.md).
 - **The numbers behind the cells in a file of their own**, with `.save("t.docx", data=True)`, for a table of `tabsummary`.
 - **HTML text of another package**: [`tr.html()`](reference/html.md).
 - **A page of a PDF never starts with an empty line.**

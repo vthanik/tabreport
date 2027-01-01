@@ -307,7 +307,7 @@ def test_it_prints_and_saves_as_a_report_does(tmp_path):
     out = io.BytesIO()
     report.save(out, format="rtf")
     assert (tmp_path / "t.rtf").read_bytes() == out.getvalue()
-    assert type(table.to_great_tables()).__name__ == "GT"
+    assert type(table.to_gt()).__name__ == "GT"
     assert table.pipe(lambda t, x: t.title(x), "Two").looks[-1][1] == ("Two",)
 
 
@@ -348,7 +348,7 @@ def test_a_text_for_the_column_of_the_sections_stands_behind_the_name():
         Told(VISITS[:3], row_labels="stat", sections=["visit"],
              section_cells={"visit": {"visit": said["visit"][:3]}})
     )  # fmt: skip
-    assert "Week 4 (N=53)" in made.to_great_tables().as_raw_html()
+    assert "Week 4 (N=53)" in made.to_gt().as_raw_html()
 
 
 def test_the_heading_of_a_section_shows_its_numbers_of_subjects():
@@ -529,7 +529,7 @@ def test_an_outer_section_has_one_text_for_all_sections_inside_it():
 
 def test_great_tables_has_no_place_for_the_numbers_of_a_section():
     with pytest.warns(tr.ReportWarning, match="numbers of subjects of the sections"):
-        visits().to_great_tables()
+        visits().to_gt()
 
 
 def test_an_empty_list_means_no_pages_and_no_sections():

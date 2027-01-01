@@ -43,7 +43,7 @@ def test_everything_that_has_a_place_is_there():
     one = one.column_headings({"Study drug": {"p": "Placebo", "d": "Drug"}})
     with warnings.catch_warnings():
         warnings.simplefilter("error")
-        table = one.to_great_tables()
+        table = one.to_gt()
     assert isinstance(table, GT)
     assert rows(table) == [
         ["Table 1"],
@@ -61,7 +61,7 @@ def test_everything_that_has_a_place_is_there():
 def test_looks_indents_and_numbers_of_subjects():
     one = report(indent="level").cells(rows="Any", columns="p", background="#FFEE00")
     one = one.column_headings({"p": "Placebo", "d": "Drug"}, n={"p": 86, "d": 96})
-    table = one.to_great_tables()
+    table = one.to_gt()
     assert rows(table)[0] == ["", "Placebo (N=86)", "Drug (N=96)"]
     cells = [n for n in read(table.as_raw_html()).walk() if n.tag in ("td", "th")]
     yellow = [n.text() for n in cells if "#FFEE00" in n.get("style")]
@@ -72,7 +72,7 @@ def test_looks_indents_and_numbers_of_subjects():
 
 def test_pages_become_groups():
     one = report(pages="sex").column_headings({"sex": "Sex", "p": "P", "d": "D"})
-    assert rows(one.to_great_tables()) == [
+    assert rows(one.to_gt()) == [
         ["", "P", "D"],
         ["Sex: F"],
         ["Any", "7 (13.2)", "9 (16.4)"],
@@ -95,7 +95,7 @@ def test_pages_become_groups():
 )
 def test_a_warning_says_what_is_lost(change, lost):
     with pytest.warns(tr.ReportWarning, match=f"no place for: {lost}\\.$"):
-        table = change(report()).to_great_tables()
+        table = change(report()).to_gt()
     assert rows(table)[1] == ["Any", "7 (13.2)", "9 (16.4)"]
 
 
@@ -103,27 +103,27 @@ def test_numbers_that_differ_between_the_pages_are_lost():
     n = {("F", "p"): 53, ("F", "d"): 55, ("M", "p"): 33, ("M", "d"): 41}
     one = report(pages="sex").column_headings({"p": "Placebo", "d": "Drug"}, n=n)
     with pytest.warns(tr.ReportWarning, match="numbers of subjects"):
-        table = one.to_great_tables()
+        table = one.to_gt()
     assert rows(table)[0] == ["", "Placebo", "Drug"]
 
 
 def test_the_frame_is_of_the_same_library():
     data = pl.from_pandas(DATA[["term", "p"]])
-    table = tr.Report(data).to_great_tables()
+    table = tr.Report(data).to_gt()
     assert isinstance(table._tbl_data, pl.DataFrame)
 
 
 def test_only_one_table_of_a_data_frame(plot):
     for one in (tr.Report(plot), tr.Report([DATA, DATA]), tr.one_page([DATA])):
         with pytest.raises(tr.ReportError, match="needs one table of a data frame"):
-            one.to_great_tables()
+            one.to_gt()
 
 
 def test_latex_keeps_the_indent_and_the_lines_of_a_heading():
     one = report(indent="level").column_headings({"p": "Placebo\n(N=53)", "d": "Drug"})
     with warnings.catch_warnings():
         warnings.simplefilter("error")
-        text = one.to_great_tables().as_latex()
+        text = one.to_gt().as_latex()
     (rash,) = [line for line in text.splitlines() if "Rash" in line]
     assert rash.startswith("\\hspace*{1em}Rash")
     assert "Placebo (N=53)" in text
@@ -131,7 +131,7 @@ def test_latex_keeps_the_indent_and_the_lines_of_a_heading():
 
 
 def test_the_indent_is_still_there_when_the_table_comes_back(tmp_path):
-    tr.Report(report(indent="level").to_great_tables()).save(tmp_path / "t.docx")
+    tr.Report(report(indent="level").to_gt()).save(tmp_path / "t.docx")
     with zipfile.ZipFile(tmp_path / "t.docx") as file:
         words = file.read("word/document.xml").decode()
     left = [

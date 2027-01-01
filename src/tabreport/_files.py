@@ -208,7 +208,7 @@ def _content(job: _Job, made: dict[Any, Any], dpi: float | None) -> bytes:
 
 def _latex(reports: Sequence[Ready]) -> bytes:
     from ._formats.tex import BOLD, render
-    from ._to_great_tables import convert
+    from ._to_gt import convert
 
     if any(one.data is None for one in reports):
         raise InputError(

@@ -69,7 +69,7 @@ def test_only_the_number_of_a_journal_title_is_bold(tmp_path):
     journal = table().theme("journal")
     assert r"\textbf{Table 1. }Change \& risk" in written(journal, tmp_path)
     assert r"\textbf" not in written(table(), tmp_path)
-    page = journal.to_great_tables().as_raw_html()
+    page = journal.to_gt().as_raw_html()
     assert "<b>Table 1. </b>Change &amp; risk" in page
 
 

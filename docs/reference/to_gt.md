@@ -17,6 +17,6 @@ report = (
     .column_headings({"placebo": "Placebo", "drug_50": "Drug 50"})
 )
 
-table = report.to_great_tables().opt_stylize(style=1)
+table = report.to_gt().opt_stylize(style=1)
 print(type(table).__name__)
 ```
