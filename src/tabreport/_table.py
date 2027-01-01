@@ -220,6 +220,8 @@ class Draft(Around):
     below_n: str = ""
     """What an object prints below N by itself. It stays if N goes."""
     after: tuple[str, ...] | None = None
+    below: list[tuple[list[bool], str | None]] = field(default_factory=list)
+    """The rows of each text of ``blank_lines(below=)``, and its section, if any."""
     together: bool | tuple[str, ...] = False
     column_groups: list[list[str]] | None = None
     repeat: list[str] | None = None
@@ -891,6 +893,11 @@ def _blank_lines(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) 
     if "visible" in words:
         draft.blank = words["visible"]
         draft.after = draft.after if "after" in words else None
+        draft.below = []
+    if "below" in words:
+        said = words["below"]
+        each = (said,) if isinstance(said, str) else said
+        draft.below = [draft.by_text(one, "blank_lines(): below=") for one in each]
 
 
 def _texts_of_headings(
@@ -1531,12 +1538,13 @@ def _apart(
     ``named`` are the rows with the name of a section on a line of its own above them.
     So a section of one row has two lines, and an empty line sets it apart.
     """
+    asked = {row for leaf in leaves for row in _lines_below(draft, leaf.rows)}
     if draft.after is not None:
         outer = _outer(draft, draft.after)
         parts = [(leaf.rows, _changes(draft, outer, leaf.rows)) for leaf in leaves]
-        return frozenset(_starts(parts, every=True))
+        return frozenset(asked | _starts(parts, every=True))
     if not draft.blank:
-        return frozenset()
+        return frozenset(asked)
     depths = _depths(draft)
     parts = [(leaf.rows, _parts(draft, depths, leaf.rows)) for leaf in leaves]
     out = _starts(parts)
@@ -1547,7 +1555,22 @@ def _apart(
             ends = above and _changes(draft, _outer(draft, [above]), (before, row))[1]
             if row in named or ends:
                 out.add(row)
-    return frozenset(out)
+    return frozenset(asked | out)
+
+
+def _lines_below(draft: Draft, rows: Sequence[int]) -> set[int]:
+    """The first row below each block that ``blank_lines(below=)`` names."""
+    depths, out = _depths(draft), set()
+    for hits, section in draft.below:
+        part = _changes(draft, _outer(draft, [section]), rows) if section else ()
+        for k, row in enumerate(rows):
+            if not hits[row]:
+                continue
+            for n in range(k + 1, len(rows)):
+                if part[n] != part[k] if part else depths[rows[n]] <= depths[row]:
+                    out.add(rows[n])
+                    break
+    return out
 
 
 def _outer(draft: Draft, names: Sequence[str]) -> list[str]:

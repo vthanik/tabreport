@@ -86,7 +86,7 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demogr
 | A decimal comma, 1,5 | `.texts(decimal_mark=",")`, for numbers and tables of `tabsummary`, not for finished text |
 | Hide a row or a column | `.cells(rows="Other", visible=False)` |
 | A line | `.borders("below headings", linewidth=1)`, `.borders("above", rows="Total")` |
-| No empty lines, or other ones | `.blank_lines(visible=False)`, `.blank_lines(after="PARAM")` |
+| No empty lines, or other ones | `.blank_lines(visible=False)`, `.blank_lines(after="PARAM")`, `.blank_lines(below="Any adverse event")` |
 | Other words than the package prints | `.texts({"(continued)": "(cont.)"})` |
 | Words on a page without data, also in the middle of the page | `.no_data("No subject had an event.", valign="middle")`, `column_headings=False` leaves out the headings |
 | Paper, margins, size of the text, width | `.page(orientation="portrait", fontsize=8, width="100%")` |
