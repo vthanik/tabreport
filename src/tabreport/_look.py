@@ -1031,7 +1031,9 @@ class LookSteps(Steps):
         Args:
             theme: ``"clinical"``: Courier New 9 pt, landscape paper, three lines and an
                 empty line between blocks. ``"journal"``: Times New Roman 10 pt, upright
-                paper, three black lines and no empty lines. Or your own ``tr.Theme()``.
+                paper, three black lines and no empty lines. The title is one line, such
+                as ``Table 1. Age by arm``, and stands below a figure. Or your own
+                ``tr.Theme()``.
                 Default without this step: ``"clinical"``.
 
         Returns:
@@ -1053,8 +1055,7 @@ class LookSteps(Steps):
             >>> report = tr.Report(age, row_labels="stat")
             >>> report = report.title("Table 1", "Age").theme("journal")
             >>> report.save("table-1.docx")
-            Table 1
-            Age
+            Table 1. Age
             ─────────────────────────────────
                           drug      placebo
             ─────────────────────────────────

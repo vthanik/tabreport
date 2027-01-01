@@ -8,6 +8,8 @@ A theme is the look of a table: font, lines, paper and empty lines. There are tw
 | Paper | Landscape | Portrait |
 | Lines | Three | Three |
 | Empty line between blocks | Yes | No |
+| `.title("Table 1", "Baseline characteristics")` | Two lines in the middle, bold | One line: **Table 1.** Baseline characteristics |
+| Title of a figure | Above | Below |
 | P-values of `tabsummary` | as it prints them, such as `0.0123` | `0.35`, and three decimals below 0.10: `0.049`, `<0.001` |
 
 ## The look of a journal article
@@ -19,7 +21,7 @@ demo = tr.data.demographics()
 
 report = (
     tr.Report(demo, row_labels="stat_label", sections="variable")
-    .title("Table 1. Baseline characteristics")
+    .title("Table 1", "Baseline characteristics")
     .column_headings(
         {"placebo": "Placebo", "drug_50": "Drug 50"}, n={"Placebo": 86, "Drug 50": 96}
     )
@@ -41,6 +43,8 @@ What journals often ask for, and how you write it:
 | One file for each table | one `.save()` for each table |
 | Abbreviations below the table | `.add_footnote({"SD": "standard deviation"})` |
 | The width of one or two columns | `.page(width="89mm")` |
+| *n* and *P* in italics | `tr.markdown("Race, *n* (%)")` in a heading, a title or a footnote |
+| A table for LaTeX | `.save("table-1.tex")`, see [LaTeX for an article](great-tables.md#latex-for-an-article) |
 | No number of subjects in the headings | `.column_headings(n=False)` |
 | Figures with 600 dots per inch | `.save("figure.docx", dpi=600)` |
 

@@ -15,6 +15,7 @@ import pdfplumber
 import pytest
 from PIL import Image
 from readers import docx_parts
+from seen import table_of
 
 import tabreport as tr
 
@@ -407,3 +408,24 @@ def test_a_plot_and_the_page_can_have_the_same_font(made):
                 text = file.pages[0].extract_text()
                 assert "Outside" in text and "Inside" in text
     plt.close(drawing)
+
+
+def test_a_journal_prints_the_title_of_a_figure_below_it():
+    drawing = plt.figure(figsize=(4, 2))
+    report = tr.Report(drawing).title("Figure 2", "Time to recovery")
+    plt.close(drawing)
+    report = report.add_footnote("Plus signs: censored.")
+
+    def words(one):
+        table = table_of(one)
+        below = ["".join(p.text for p in c.text) for r in table.body for c in r.cells]
+        above = ["".join(p.text for p in line.text) for line in table.titles]
+        notes = ["".join(p.text for p in line.text) for line in table.notes]
+        return above, [word for word in below if word], notes
+
+    above, below, notes = words(report.theme("journal"))
+    assert (above, notes) == ([], [])
+    assert below == ["Figure 2. Time to recovery", "Plus signs: censored."]
+    above, below, notes = words(report)
+    assert above == ["Figure 2", "Time to recovery"]
+    assert notes == ["Plus signs: censored."]

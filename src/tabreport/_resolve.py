@@ -63,7 +63,7 @@ from ._model import (
 )
 from ._nesting import blanks, continued, parents, words
 from ._settings import Settings, Spanner
-from ._text import Markdown, line, pieces
+from ._text import Markdown, line, merge, pieces
 
 HEADING = Look(bold=True, align="left")
 """The heading of a section."""
@@ -258,10 +258,11 @@ def frame(says: Settings, titles: Sequence[Text], notes: Sequence[Text] = ()) ->
     bold = Look(bold=True, align="center")
     plain = Look(align="left")
     looks = line_looks(says, "footnote", plain, len(notes)) if notes else []
+    titles, title_looks = _in_line(says, titles, bold)
     return Table(
         page=says.page,
         widths=(),
-        titles=_lines(titles, line_looks(says, "title", bold, len(titles))),
+        titles=_lines(titles, title_looks),
         notes=_lines(notes, looks, says.lines.get("footnote")),
         page_header=bands(
             says.page_header, "page_header", part_look(says, "page_header", PLAIN)
@@ -271,6 +272,23 @@ def frame(says: Settings, titles: Sequence[Text], notes: Sequence[Text] = ()) ->
         ),
         gaps=_gaps(says),
     )
+
+
+def _in_line(
+    says: Settings, titles: Sequence[Text], base: Look
+) -> tuple[Sequence[Text], list[Look]]:
+    """The lines of the title and their looks.
+
+    In an article the number of a table and its text share a line.
+    """
+    looks = line_looks(says, "title", base, len(titles))
+    if not says.title_in_line or len(titles) < 2:
+        return titles, looks
+    (*start, last), text, *rest = titles
+    last = replace(last, text=last.text.rstrip(" .:") + ". ")
+    weight = Look(bold=looks[0].bold)
+    number = (replace(one, look=merge(weight, one.look)) for one in (*start, last))
+    return [(*number, *text), *rest], looks[1:]
 
 
 def notes_below(table: Table) -> Table:

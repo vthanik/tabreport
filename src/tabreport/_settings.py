@@ -132,6 +132,9 @@ class Settings:
     blocks: tuple[int, ...] | None = None
     """For each row, the block that a page break should not divide."""
     titles: tuple[str, ...] = ()
+    title_in_line: bool = False
+    """The first two lines of the title on one line: ``Table 1. Age by arm``, and the
+    title of a figure below it, as in articles."""
     notes: tuple[str, ...] = ()
     last_notes: tuple[str, ...] = ()
     """Notes below those with a mark: the abbreviations."""

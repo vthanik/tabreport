@@ -6,6 +6,9 @@ What the version on GitHub can do. The newest change is at the top.
 
 ### Tables and pages
 
+- **Titles as in an article.** With `.theme("journal")`, `.title("Table 1", "Baseline characteristics")` prints one line with
+  only the number in bold, and a figure has its title below. [The look of a journal
+  article](guide/house-style.md#the-look-of-a-journal-article).
 - **LaTeX for an article**: `report.save("table1.tex")` writes the table with its titles, indents and notes, ready for
   `\input{table1.tex}`. [LaTeX](guide/great-tables.md#latex-for-an-article).
 - **A figure stands directly below its title**, also on a portrait page. The notes stay at the bottom of

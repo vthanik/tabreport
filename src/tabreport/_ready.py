@@ -66,7 +66,8 @@ class Ready:
         else:
             assert self.data is not None
             tables = resolve(self.data, says, grows=grows)
-        if says.footnote_place == "table":
+        below = self.figure is not None and says.title_in_line
+        if says.footnote_place == "table" or below:
             tables = tuple(map(notes_below, tables))
         if says.empty_place == "middle" and not grows:
             from ._formats.pdf_layout import filled

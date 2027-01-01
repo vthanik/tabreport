@@ -608,15 +608,27 @@ def test_a_journal_table_follows_the_rules_of_journals(made):
         assert made(journal(), kind)
 
 
-def test_only_the_first_title_line_of_a_journal_table_is_bold():
-    def bold(report):
-        return [line.look.bold for line in table_of(report).titles]
+def test_a_journal_title_stands_on_one_line_and_only_its_number_is_bold():
+    def printed(*lines, **look):
+        report = small().title(*lines, **look).theme("journal")
+        return [
+            [(piece.text, (piece.look or line.look).bold) for piece in line.text]
+            for line in table_of(report).titles
+        ]
 
-    look = small().theme("journal")
-    assert bold(look) == []
-    assert bold(look.title("Table 1")) == [True]
-    assert bold(look.title("Table 1", "By arm", "In 2025")) == [True, False, False]
-    assert bold(look.title("Table 1", "By arm", bold=True)) == [True, True]
+    number, text = ("Table 1. ", True), ("By arm", False)
+    assert printed("Table 1", "By arm") == [[number, text]]
+    assert printed("Table 1.", "By arm") == [[number, text]]
+    assert printed("eTable 3", "By arm", "In 2025") == [
+        [("eTable 3. ", True), text],
+        [("In 2025", False)],
+    ]
+    assert printed("Table 1") == [[("Table 1", True)]]
+    assert printed("Table 1", "By arm", bold=True) == [[number, ("By arm", True)]]
+    assert printed("Table 1", "By arm", bold=False) == [[("Table 1. ", False), text]]
+    mixed = printed("Table 1", tr.markdown("By *arm*"))
+    assert [piece[0] for piece in mixed[0]] == ["Table 1. ", "By ", "arm"]
+    assert len(table_of(small().title("Table 1", "By arm")).titles) == 2
 
 
 def test_a_step_wins_over_the_theme_in_any_order():

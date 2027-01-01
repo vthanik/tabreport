@@ -165,6 +165,8 @@ def lay_out(figure: Figure, says: Settings) -> Table:
         line(text, "add_footnote()", known) for text in (*says.notes, *says.last_notes)
     ]
     around = frame(says, titles, notes)
+    if says.title_in_line:
+        around = replace(around, titles=(), notes=(*around.titles, *around.notes))
     wide, high = room(around)
     if high < 36:
         raise InputError(

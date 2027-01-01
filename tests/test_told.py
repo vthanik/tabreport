@@ -67,7 +67,7 @@ def test_every_argument_and_every_step_has_its_name_as_a_key():
             theme="journal",
         )
     )
-    assert titles(report) == ["Table 2", "Events"]
+    assert titles(report) == ["Table 2. Events"]
     assert notes(report) == ["Safety population."]
     assert headings(report) == [["", "Arm"], ["", "Placebo", "Drug"]]
     assert labels(report) == ["page: F", "page: M"]

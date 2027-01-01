@@ -220,6 +220,7 @@ def journal(draft: Around) -> None:
         ),
         lines=dict.fromkeys(DEFAULT, line),
         numbers="center",
+        title_in_line=True,
         styles=(
             Style({"align": "left", "bold": False}, part="title"),
             Style({"bold": True}, part="title", rows=(1,)),
