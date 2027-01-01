@@ -287,7 +287,7 @@ def _band(
     least: float,
     broken: dict[object, tuple[TextLine, ...]] | None = None,
 ) -> Band:
-    """``broken``: the lines of each text so far, because a listing repeats its texts."""
+    """``broken``: the lines of each text so far. A listing repeats its texts."""
     broken = {} if broken is None else broken
     boxes = []
     at = 0
