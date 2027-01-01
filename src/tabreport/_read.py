@@ -12,9 +12,9 @@ from ._errors import InputError
 from ._frame import Frame, check_one, from_rows, is_frame
 from ._great_tables import Styled, from_great_tables
 from ._look import LookSteps
-from ._table import Source
+from ._table import USES, Source
 from ._theme import Step
-from ._words import RIGHT, names
+from ._words import RIGHT, names, one_of
 
 if TYPE_CHECKING:
     from ._report import Report
@@ -32,6 +32,10 @@ class SupportsReport(Protocol):
     gives the numbers of the rows with a name, ``"empty_rows"``, the numbers of the
     rows that only hold the place of a page or a section without data, and
     ``"row_values"``, the columns that say what a row stands for.
+
+    An object that can print its numbers with a comma says which mark they have now,
+    ``"decimal_mark": "."``. Then a report with ``.texts(decimal_mark=",")`` calls
+    ``__tabreport__(decimal_mark=",")``.
     """
 
     def __tabreport__(self) -> Mapping[str, Any]: ...
@@ -56,12 +60,12 @@ class OnePage:
 Given = Source | Styled | _figure.Figure | Several | OnePage
 Read = tuple[Given, tuple[Step, ...]]
 
-TABLE = ("row_labels", "indent", "sections", "pages")
+TABLE = USES
 PICTURE = ("width", "height", "align", "alt")
 """The arguments of ``Report()``."""
 FRAME = (
     "numbers", "lines", "section_cells", "labels", "own_steps", "find_rows",
-    "empty_rows", "row_values",
+    "empty_rows", "row_values", "decimal_mark",
 )  # fmt: skip
 """What only an object of another package can say about its data frame."""
 
@@ -84,9 +88,10 @@ def tells(given: Any) -> bool:
     return hasattr(type(given), "__tabreport__")
 
 
-def _told(given: Any, said: Mapping[str, Any]) -> Read:
+def _told(given: Any, said: Mapping[str, Any], mark: str | None = None) -> Read:
     where = f"__tabreport__() of {type(given).__name__!r}"
-    out = type(given).__tabreport__(given)
+    words = {} if mark is None else {"decimal_mark": mark}
+    out = type(given).__tabreport__(given, **words)
     if not isinstance(out, Mapping):
         raise InputError(
             f'{where} must give a dictionary, such as {{"data": frame, "row_labels": '
@@ -113,12 +118,18 @@ def _told(given: Any, said: Mapping[str, Any]) -> Read:
         if "own_steps" in more:
             own_steps = (_checked(one, where) for one in more["own_steps"])
             more["own_steps"] = (*held.own_steps, *own_steps)
-        held = replace(held, told=True, **more)
+        if "decimal_mark" in more:
+            more["mark"] = more.pop("decimal_mark")
+            one_of(".", ",")(more["mark"], f"{where}: decimal_mark")
+            more["ask"] = lambda mark: _told(given, said, mark)[0]
+        held = replace(held, **{"told": True, "ask": None, **more})
         held.check()
     elif more:
         raise InputError(f"{where}: {next(iter(more))} are only for a data frame.")
     new = [_as_step(name, value, where) for name, value in told.items()]
     new += [_checked(one, where) for one in steps]
+    if isinstance(held, Source):
+        held = replace(held, steps=tuple(new))
     return held, (*first, *new)
 
 

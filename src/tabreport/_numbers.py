@@ -10,7 +10,7 @@ from typing import Any
 from ._conditions import COUNTS, Stats, is_number
 from ._errors import InputError
 from ._frame import as_text
-from ._text import Markdown
+from ._text import Markdown, swapped
 
 Format = str | Callable[[Any], Any]
 
@@ -27,10 +27,14 @@ def _decimal(value: Any) -> Any:
 class _Exact:
     """A number that a format rounds as it is written, halves away from zero."""
 
-    def __init__(self, value: Any) -> None:
-        self.value = value
+    def __init__(self, value: Any, comma: bool = False) -> None:
+        self.value, self.comma = value, comma
 
     def __format__(self, spec: str) -> str:
+        text = self._text(spec)
+        return swapped(text) if self.comma else text
+
+    def _text(self, spec: str) -> str:
         exact, kind = _decimal(self.value), spec[-1:].lower()
         digits = re.search(r"\.(\d+)", spec)
         if kind in ("f", "%"):
@@ -45,19 +49,26 @@ class _Exact:
         return format(float(most.plus(exact)), spec)
 
 
-def as_said(value: Any, wanted: Format) -> str:
-    """One number in a format. Halves are rounded away from zero, as in SAS."""
+def as_said(value: Any, wanted: Format, comma: bool = False) -> str:
+    """One number in a format. Halves are rounded away from zero, as in SAS.
+
+    ``comma``: 1,5 and not 1.5. What a function of the user gives stays as it is.
+    """
     if callable(wanted):
         made = wanted(value)
         return made if isinstance(made, str) else str(made)
-    exact = _Exact(value)
+    exact = _Exact(value, comma)
     out = wanted.format(exact) if "{" in wanted else format(exact, wanted)
     # Not "-0.0" for a small number below 0.
-    return re.sub(r"-(?=0+(?:\.0*)?(?![\d.]))", "", out)
+    return re.sub(r"-(?=0+(?:[.,]0*)?(?!\d|[.,]\d))", "", out)
 
 
 def formatted(
-    values: Sequence[Any], name: str, wanted: Format, numeric: bool
+    values: Sequence[Any],
+    name: str,
+    wanted: Format,
+    numeric: bool,
+    comma: bool = False,
 ) -> list[str]:
     """Every value of a column in this format."""
     if not numeric and not callable(wanted):
@@ -71,7 +82,7 @@ def formatted(
             out.append("")
             continue
         try:
-            out.append(_kept(as_said(value, wanted), name))
+            out.append(_kept(as_said(value, wanted, comma), name))
         except Exception as error:
             raise InputError(
                 f"precision(): the format failed for the column {name!r} on the value "
@@ -94,17 +105,21 @@ def printed_again(
     texts: Sequence[str],
     stats: Sequence[Stats | None],
     wanted: Mapping[str, Format],
+    comma: bool = False,
 ) -> list[str]:
-    """The cells with some of their numbers in another format."""
+    """The cells with some of their numbers in another format.
+
+    ``comma``: the cells have a decimal comma, and get one.
+    """
     return [
-        _again(text, own, wanted) if own else text
+        _again(text, own, wanted, comma) if own else text
         for text, own in zip(texts, stats, strict=True)
     ]
 
 
-def _again(text: str, own: Stats, wanted: Mapping[str, Format]) -> str:
+def _again(text: str, own: Stats, wanted: Mapping[str, Format], comma: bool) -> str:
     """Find each number of the cell by its value, and print it again."""
-    tokens = list(_TOKEN.finditer(text))
+    tokens = list(_TOKEN.finditer(swapped(text) if comma else text))
     fits = [
         (*_distance(token[0], name, value), at, name)
         for at, token in enumerate(tokens)
@@ -121,7 +136,8 @@ def _again(text: str, own: Stats, wanted: Mapping[str, Format]) -> str:
     for at, token in enumerate(tokens):
         name = names.get(at, "")
         if name in wanted:
-            out += [text[end : token.start()], as_said(own[name], wanted[name])]
+            new = as_said(own[name], wanted[name], comma)
+            out += [text[end : token.start()], new]
             end = token.end()
     made = "".join([*out, text[end:]])
     return type(text)(made) if isinstance(text, Markdown) else made
@@ -146,9 +162,9 @@ def _is_rounded(token: str, value: Any) -> bool:
     return bool(abs(shown - exact) <= step / 2)
 
 
-def journal_p(value: Any) -> str:
+def journal_p(value: Any, comma: bool = False) -> str:
     """0.35, and three decimals below 0.10: 0.049, <0.001."""
     exact = _decimal(value)
     if exact < Decimal("0.001"):
-        return "<0.001"
-    return as_said(value, ".3f" if exact < Decimal("0.1") else ".2f")
+        return "<0,001" if comma else "<0.001"
+    return as_said(value, ".3f" if exact < Decimal("0.1") else ".2f", comma)

@@ -79,12 +79,19 @@ def in_order(steps: Sequence[Step]) -> tuple[str, list[Step], list[Step]]:
     return base, own, _with_new_notes(rest)
 
 
+def decimal_mark(steps: Sequence[Step]) -> str | None:
+    """The mark that the steps ask for. Any step wins over one of the theme."""
+    _, theme, rest = in_order(steps)
+    said = [one.words.get("decimal_mark") for one in (*theme, *rest)]
+    return next(filter(None, reversed(said)), None)
+
+
 def _with_new_notes(steps: Sequence[Step]) -> list[Step]:
     """``texts()`` changes the notes of the steps before it. "" takes one away."""
     out: list[Step] = []
     for step in steps:
         if step.name == "texts":
-            new = step.words["changes"]
+            new = step.words.get("changes", {})
             for i, one in enumerate(out):
                 if one.name == "add_footnote":
                     args = [
@@ -167,7 +174,7 @@ def _borders(draft: Around, args: tuple[Any, ...], words: Mapping[str, Any]) -> 
 
 def _own_texts(draft: Around, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
     """The texts of the package. Those of a table are changed where it is built."""
-    changes = words["changes"]
+    changes = words.get("changes", {})
     if "(continued)" in changes:
         draft.change(continued=changes["(continued)"])
 
@@ -265,4 +272,9 @@ def around(
                 f"and this is {what}."
             )
         known[name](draft, args, words)
+    if any("decimal_mark" in one.words for one in rest):
+        raise InputError(
+            "texts(): decimal_mark= is for the numbers of a table, and this is "
+            f"{what}. Write its numbers with a comma where you make it."
+        )
     return finish(draft)

@@ -12,6 +12,8 @@ from collections import Counter
 from collections.abc import Callable, Hashable, Mapping, Sequence
 from dataclasses import dataclass
 
+from ._text import swapped
+
 NBSP = "\u00a0"
 MARKERS = frozenset({"NR", "NE", "NC", "ND", "BLQ"})
 """Texts that stand for a number and are never split."""
@@ -23,7 +25,9 @@ _NUMBER = re.compile(
 _PARTS = re.compile(
     r"([<>=]?[-+\u2212]?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)?)(?:(\.)([0-9]*))?"
 )
-_SWAP = str.maketrans(".,", ",.")
+
+_OTHER = re.compile(r"[0-9],(?![0-9]{3}(?![0-9]))[0-9]")
+"""A text with the other mark, such as "1,5" in a column with points."""
 
 Measure = Callable[[str], int]
 
@@ -81,7 +85,7 @@ def align(
     texts = [re.sub(r"([(\[]) ", r"\1", t).strip() for t in texts]
     comma = mark == "," if mark else _decimal_comma(texts)
     if comma:
-        texts = [t.translate(_SWAP) for t in texts]
+        texts = [*map(swapped, texts)]
     splits = [_split(t) for t in texts]
     floor = max((measure(s.numbers[0].whole) for s in splits if s.numbers), default=0)
     out = [""] * len(texts)
@@ -103,7 +107,7 @@ def align(
     widest = max(widths, default=0)
     out = [t + NBSP * (widest - w) for t, w in zip(out, widths, strict=True)]
     out = _trim(out)
-    return [t.translate(_SWAP) for t in out] if comma else out
+    return [*map(swapped, out)] if comma else out
 
 
 def _align_lines(
@@ -131,7 +135,8 @@ def _decimal_comma(texts: Sequence[str]) -> bool:
 
 
 def _split(text: str) -> _Split:
-    if text in MARKERS or re.search(r"[0-9][eE][+-]?[0-9]", text):
+    exponent = re.search(r"[0-9][eE][+-]?[0-9]", text)
+    if text in MARKERS or exponent or _OTHER.search(text):
         return _Split([], (text,), [])
     found = list(_NUMBER.finditer(text))
     # The 8 of "Week 8" is part of a name.

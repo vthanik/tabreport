@@ -154,6 +154,8 @@ class Settings:
     """Below what the notes stand. On a screen there is only the table."""
     thousands: frozenset[str] = frozenset()
     """Columns of numbers that we printed with a comma between the thousands."""
+    commas: frozenset[str] = frozenset()
+    """Columns of numbers that we printed with a decimal comma."""
     empty_text: str = "No data"
     """What a page without any row prints, or a section without records."""
     empty_place: Literal["top", "middle"] = "top"

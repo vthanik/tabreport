@@ -26,6 +26,7 @@ from .._model import (
     Table,
     Text,
 )
+from .._text import swapped
 from . import above, joined
 
 _SPACES = "\u00a0\u2004\u2007"
@@ -103,7 +104,7 @@ class _Sheet:
         for row in table.body:
             at = 0
             for cell in row.cells:
-                if _THOUSANDS.search(cell.plain):
+                if _THOUSANDS.search(self.point(cell.plain, at)):
                     self.thousands.add(at)
                 at += cell.columns
         self.rows(table.body)
@@ -223,12 +224,18 @@ class _Sheet:
 
     # ---- cells --------------------------------------------------------------
 
+    def point(self, text: str, column: int) -> str:
+        """The text with a decimal point, which Excel prints as its user wants it."""
+        return swapped(text) if column in self.table.commas else text
+
     def cell(self, cell: Cell, wide: float, column: int, body: bool) -> None:
         at, sheet = self.at, self.sheet
         look, runs = _runs(cell)
         said = {**self.around(cell, wide), **self.letters(look)}
         plain = "".join(text for text, _, _ in runs)
-        number = _NUMBER.fullmatch(plain) if body and len(runs) == 1 else None
+        number = None
+        if body and len(runs) == 1:
+            number = _NUMBER.fullmatch(self.point(plain, column))
         if number and "," in number[3] and column not in self.thousands:
             number = None
         if number and not runs[0][2] and _is_exact(number):

@@ -257,6 +257,8 @@ class Table:
     columns that did not fit beside the first ones, or with more rows."""
     thousands: frozenset[int] = frozenset()
     """The columns in which 1,234 is surely 1234. In a text it can be 1.234."""
+    commas: frozenset[int] = frozenset()
+    """The columns in which 1,5 is one and a half."""
     foot: int = 0
     """How many of the last rows of the body are notes, as ``great_tables`` has them."""
     strips: tuple[Strip, ...] = ()

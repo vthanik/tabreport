@@ -725,8 +725,13 @@ class Steps:
         return self
 
     @step
-    def texts(self, changes: Mapping[str, str] | None = None) -> Self:
-        """Print another text instead of one of the table.
+    def texts(
+        self,
+        changes: Mapping[str, str] | None = None,
+        *,
+        decimal_mark: Literal[".", ","] | None = None,
+    ) -> Self:
+        """Print another text, or a decimal comma.
 
         Args:
             changes: The printed text and the new one. The text can be a whole cell, a
@@ -736,12 +741,18 @@ class Steps:
                 time, so two texts can change places. A table of tabsummary explains its
                 short forms, such as ``"NE"``. They also change inside a cell,
                 ``61.0 (NE)``, and in their explanation.
+            decimal_mark: ``","`` prints 1,5 and not 1.5. This is for numbers: columns
+                of numbers in your data, the formats of ``precision()``, and the cells
+                of a table of tabsummary. Two numbers then have a semicolon between
+                them, ``45,1; 80,2``, and thousands have a point. Text in your data
+                stays as it is, such as ``"10.5% cream"``. Excel still gets numbers.
 
         Returns:
             A new report with the new texts.
 
         Raises:
-            ReportError: If nothing in the table has this text.
+            ReportError: If nothing in the table has this text, or if the table has
+                only finished text and no numbers for ``decimal_mark=``.
 
         Examples:
             >>> import pandas as pd
@@ -761,7 +772,17 @@ class Steps:
             Mean and standard deviation  63.3 (9.1)  61.1 (8.9)
             Median                       64.0        61.0
             ───────────────────────────────────────────────────
+            >>> dose = pd.DataFrame({"visit": ["Day 1", "Day 8"], "mg": [2.5, 10.0]})
+            >>> tr.Report(dose).precision(".1f").texts(decimal_mark=",")
+            ───────────
+            visit   mg
+            ───────────
+            Day 1   2,5
+            Day 8  10,0
+            ───────────
         """
+        if changes is None:
+            return self
         if not isinstance(changes, Mapping) or not changes:
             raise InputError(
                 'texts() takes a dictionary: .texts({"(continued)": "(cont.)"}).'
