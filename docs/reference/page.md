@@ -23,12 +23,25 @@ report = (
 report.page(size="a4", orientation="portrait", margins=0.75, fontsize=8)
 ```
 
+`margins=` is in inches, one number for all sides. A list has the top, the right, the bottom and the left margin, as here
+1 inch at the top and 0.5 inches elsewhere:
+
+```{.python .pages}
+report.page(margins=[1, 0.5, 0.5, 0.5])
+```
+
 ### Set the width of the table
 
-`"100%"` is the width between the margins. `"89mm"` is one column of many journals:
+`"100%"` is the width between the margins:
 
 ```{.python .pages}
 report.page(width="100%")
+```
+
+`"89mm"` is one column of many journals. Text breaks into more lines if it needs to:
+
+```{.python .pages}
+report.page(width="89mm")
 ```
 
 ### Move a narrow table to the left

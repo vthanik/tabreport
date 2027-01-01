@@ -26,6 +26,12 @@ def add_source(report, study, draft=False):
 report.pipe(add_source, "ABC-123").title("Age")
 ```
 
+What stands behind the function goes to it, also by name. Here it prints "Draft" in the margin:
+
+```{.python .pages}
+report.pipe(add_source, "ABC-123", draft=True)
+```
+
 ### When the function returns nothing
 
 ```{.python .error}

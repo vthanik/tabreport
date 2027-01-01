@@ -52,7 +52,7 @@ tr.Report(pl.DataFrame({"team": ["Red", "Blue"], "won": [7, 4], "lost": [2, 5]})
 
 ### Print a plot
 
-`width=`, `height=`, `align=` and `alt=` are for pictures:
+`width=`, `height=`, `align=` and `alt=` are for pictures. `alt=` describes the plot for people who cannot see it:
 
 ```python
 import matplotlib.pyplot as plt
@@ -62,6 +62,13 @@ axes.bar(["Placebo", "Drug 50", "Drug 100"], [75.2, 76.0, 73.8], color="steelblu
 axes.set_ylabel("Mean age (years)")
 
 tr.Report(plot, width=5, alt="Bars: the mean age is 74 to 76 years.").title("Figure 1")
+```
+
+`width=` and `height=` are in inches, or text such as `"89mm"`. With one of them, the other follows the shape of the plot.
+`align=` moves a picture that is narrower than the page:
+
+```python
+tr.Report(plot, height="50mm", align="left").title("Figure 1")
 ```
 
 ### Put several tables and figures in one file
@@ -117,11 +124,17 @@ tr.Report(SexTable()).cells(when={"percent": ">=50"}, bold=True)
   is the dictionary of the headings.
 - `"numbers"` is not needed. It holds the numbers behind the cells: for each row a dictionary with the columns, and in it
   the statistics. Then `when={"percent": ...}` and `.precision(percent=".0f")` work.
+- `"lines"` is not needed. It goes with `"numbers"` and says which rows line up with each other. The list has one text for
+  each row, such as its variable: `["age", "age", "weight", "weight"]`. Cells with the same statistics line up if this text
+  is the same too, so a mean age does not line up with a mean weight.
+- `"decimal_mark"` is not needed. It is for an object that can print its numbers with a comma too. Give the mark that they
+  have at the moment: `"."`. Then `.texts(decimal_mark=",")` calls `__tabreport__(decimal_mark=",")`.
 - `"section_cells"` is not needed. It holds texts for the row with the name of a section, such as its number of subjects:
   `{"visit": {"placebo": ["(N=53)", "(N=53)"]}}`. The first name is the column of the sections, the second one the column
-  in which the text stands. If it is the column of the sections too, the text stands directly behind the name. The list has one text for each row of the data, and all rows of a section have the same one. If the
-  section stands in a column of its own, the text stands there beside its name. This works if all columns have the same
-  text; else tabreport stops and asks for sections in rows.
+  in which the text stands. If it is the column of the sections too, the text stands directly behind the name. The list
+  has one text for each row of the data, and all rows of a section have the same one. If the section stands in a column
+  of its own, the text stands there beside its name. This works if all columns have the same text; else tabreport stops
+  and asks for sections in rows.
 - `"labels"` is not needed. It holds headings by column, also for `pages=` and `sections=`: `{"sex": "Sex"}` prints "Sex: F"
   above a page, and with an empty text only "F".
 - `"own_steps"` is not needed. It holds the steps that your object needs by itself, before every other step, each as

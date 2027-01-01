@@ -7,6 +7,8 @@
 
 ## Examples
 
+### Print text at the top of each page
+
 ```{.python .pages}
 import tabreport as tr
 
@@ -20,6 +22,41 @@ report = (
 report.page_header(
     left=["Study ABC-123", "Final analysis"], right="Page {page} of {pages}"
 )
+```
+
+A list prints one line for each of its texts.
+
+### Print text in the middle
+
+A later call changes only the sides that it names. Here `left=` and `right=` stay:
+
+```{.python .pages}
+report = report.page_header(left="Study ABC-123", right="Page {page} of {pages}")
+
+report.page_header(center="Draft")
+```
+
+### Change the look
+
+The look is for all three sides:
+
+```{.python .pages}
+report.page_header(fontsize=8, italic=True, color="dimgray")
+```
+
+```{.python .pages}
+report.page_header(bold=True, underline=True, background="#e8eef6")
+```
+
+### Print no page header
+
+`visible=False` is useful if [your theme](own_theme.md) has a page header and one table needs none:
+
+```{.python .pages}
+ours = tr.Theme().page_header(right="Page {page} of {pages}")
+
+age = tr.Report(demo.head(5), row_labels="stat_label").column_headings({"placebo": "Placebo"})
+age.theme(ours).page_header(visible=False)
 ```
 
 ### When a word is not known

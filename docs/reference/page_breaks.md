@@ -20,6 +20,15 @@ report = tr.Report(events, row_labels="term", indent="indent_level").column_head
 report.page_breaks(keep_together=True)
 ```
 
+A report without sections and indents does not say which rows belong together. Name a column: its rows with the same
+value stay on one page. Here it is the system organ class, which the table does not print:
+
+```{.python .pages}
+flat = tr.Report(events, row_labels="term").column_headings(arms)
+
+flat.page_breaks(keep_together="soc")
+```
+
 ### Choose the columns of each page
 
 The row labels are printed on both:
@@ -27,6 +36,26 @@ The row labels are printed on both:
 ```python
 tr.Report(events.head(9), row_labels="term").column_headings(arms).page_breaks(
     column_groups=[["placebo"], ["drug_50", "drug_100"]]
+)
+```
+
+### Repeat a column
+
+`repeat_columns=` names the columns that each page starts with. Here each page has the placebo group to compare with:
+
+```python
+wide = tr.Report(events.head(9), row_labels="term").column_headings(arms)
+
+wide.page_breaks(
+    column_groups=[["drug_50"], ["drug_100"]], repeat_columns=["term", "placebo"]
+)
+```
+
+With `repeat_columns=[]` nothing is repeated, so the row labels stand on the first page only:
+
+```python
+wide.page_breaks(
+    column_groups=[["term", "placebo"], ["drug_50", "drug_100"]], repeat_columns=[]
 )
 ```
 

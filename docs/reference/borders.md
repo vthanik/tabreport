@@ -40,6 +40,12 @@ report.borders("all")
 report.borders(visible=False)
 ```
 
+With a place, `visible=False` removes only this line:
+
+```python
+report.borders("below table", visible=False)
+```
+
 ### When there is no such place
 
 ```{.python .error}

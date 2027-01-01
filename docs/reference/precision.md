@@ -28,6 +28,12 @@ report = tr.Report(lab, row_labels="label").column_headings(
 report.precision(".2f")
 ```
 
+Without `columns=` the decimals are for all columns. With it, by the heading or the name, only for these:
+
+```python
+report.precision(".2f", columns="Placebo").precision(".3f", columns="drug")
+```
+
 ### Each laboratory test has its own
 
 ```python
@@ -51,6 +57,8 @@ It knows the numbers behind its cells, so you name the statistic:
 ```{.python .skip}
 table.precision(mean=".2f", sd=".3f")
 ```
+
+If the name of a statistic has a space, write an underscore: `geometric_mean=".3g"`.
 
 ### When a column holds text
 

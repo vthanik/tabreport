@@ -29,10 +29,34 @@ report.section_headings({"param": "row", "visit": "column"})
 
 ### Change the look
 
-For all headings, for those of one column, or for one by its text:
+`sections=` names a column of the sections, or one name by its text. Without it the look is for all names:
 
 ```python
 report.section_headings(sections="param", color="navy").section_headings(
     sections="Week 8", italic=True
 )
+```
+
+The names are bold by default, so `bold=False` makes them plain:
+
+```python
+report.section_headings(bold=False, underline=True, fontsize=9)
+```
+
+```python
+report.section_headings(sections="param", align="center", background="#e8eef6")
+```
+
+### Print no names
+
+The rows stay in their groups, with the empty lines between them:
+
+```python
+report.section_headings(visible=False)
+```
+
+### When there is no such section
+
+```{.python .error}
+report.section_headings(sections="Week 9", italic=True)._repr_html_()
 ```

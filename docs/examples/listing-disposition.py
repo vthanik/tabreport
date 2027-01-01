@@ -29,12 +29,12 @@ data = pd.DataFrame(
 
 report = (
     tr.Report(data)
-    .title("Listing 16.2.1.1", "Disposition of Subjects", "Randomized Population")
+    .title("Listing 16.2.1.1", "Disposition of Subjects", "Randomised Population")
     .column_headings(
         {
             "subject": "Subject",
             "arm": "Treatment",
-            "randomized": "Randomized",
+            "randomized": "Randomised",
             "Dosing": {"first": "First\ndose", "last": "Last\ndose", "days": "Days"},
             "End of study": {"ended": "Date", "status": "Status", "reason": "Reason"},
         }
