@@ -80,8 +80,8 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demogr
 | Other words around N, or none | `n_text="N={n}"`, `n=False` |
 | A heading above the row labels | `.row_labels("Statistic")` |
 | Names of the sections in a column of their own | `.section_headings("column")` |
-| Bold, color or other text in some cells | `.cells(rows={"row_type": "soc"}, bold=True)`, `.cells(when="missing", text="NE")` |
-| Color by the number in the cell | `.cells(columns=["week_8"], when=">=160", color="firebrick")` |
+| Bold, colour or other text in some cells | `.cells(rows={"row_type": "soc"}, bold=True)`, `.cells(when="missing", text="NE")` |
+| Colour by the number in the cell | `.cells(columns=["week_8"], when=">=160", color="firebrick")` |
 | Decimals | `.precision(".2f", columns="mean")`, `.precision(".1f", rows={"PARAMCD": "K"})` |
 | Hide a row or a column | `.cells(rows="Other", visible=False)` |
 | A line | `.borders("below headings", linewidth=1)`, `.borders("above", rows="Total")` |
