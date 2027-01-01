@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING, Any, Literal, NamedTuple
 
 from ._bands import program
-from ._conditions import nearest
+from ._conditions import WORDS, nearest
 from ._errors import InputError
 from ._look import Steps
 from ._measure import generic, named
@@ -142,13 +142,20 @@ _NOT_HERE: tuple[tuple[Rule, str], ...] = (
         and any(
             word in words
             for word in (
-                "rows", "columns", "sections", "when", "text", "after",
+                "rows", "columns", "sections", "after",
                 "column_groups", "repeat_columns",
             )
         ))
         or not isinstance(words.get("own_column", True), bool)
         or (name == "page_breaks" and not isinstance(words["keep_together"], bool)),
         "rows and columns belong to one table. Write this step on the report.",
+    ),
+    (
+        lambda name, args, words: name == "cells"
+        and not isinstance(words.get("when", {}), Mapping)
+        and words["when"] not in WORDS,
+        'a table can have several numbers in a cell. Name the one: '
+        'cells(when={"percent": ">=20"}).',
     ),
 )  # fmt: skip
 

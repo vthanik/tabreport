@@ -21,7 +21,7 @@ from ._build import (
     look_of,
     theme_steps,
 )
-from ._conditions import Mask, Stats, cell_hits, nearest, picked, rows_of
+from ._conditions import Mask, Stats, cell_hits, is_missing, nearest, picked, rows_of
 from ._errors import InputError, warn
 from ._frame import Frame, as_texts
 from ._header import holds_n, without_n
@@ -665,7 +665,11 @@ def _hit(
         every = rows or (True,) * draft.frame.height
         return dict.fromkeys(draft.printed if named is None else named, every)
     names = draft.values if named is None else named
+    if when == "missing" and rows is None:
+        rows = tuple(not one for one in _only_names(draft))
     if when == "zero" and draft.source.numbers is None:
+        if draft.of_theme:
+            return {}
         if rows is None and named is None:
             raise InputError(
                 f'{step}: when="zero" means a count of 0, and a data frame does not '
@@ -674,8 +678,8 @@ def _hit(
                 'when="zero", text="0").'
             )
         names = [name for name in names if name != draft.source.indent]
-    if isinstance(when, Mapping):
-        _check_statistics(draft, when, names, step)
+    if isinstance(when, Mapping) and not _has_statistics(draft, when, names, step):
+        return {}
     out = {}
     for name in names:
         values, stats = draft.frame.columns[name], draft.stats(name)
@@ -690,13 +694,25 @@ def _hit(
     return out
 
 
-def _check_statistics(
+def _only_names(draft: Draft) -> list[bool]:
+    """The rows that only name the indented rows below them. They miss no value."""
+    depths, values = _depths(draft), [draft.frame.columns[n] for n in draft.values]
+    return [
+        after > depth and all(is_missing(own[i]) for own in values)
+        for i, (depth, after) in enumerate(pairwise((*depths, 0)))
+    ]
+
+
+def _has_statistics(
     draft: Draft, when: Mapping[str, Any], names: Sequence[str], step: str
-) -> None:
+) -> bool:
     if draft.source.bare:
-        return
+        return True
     known = {k for name in names for one in draft.stats(name) for k in one or ()}
     for statistic in when:
+        skips = draft.of_theme and statistic not in known
+        if skips and not _misspelled(statistic, known):
+            return False
         if draft.source.numbers is None:
             raise InputError(
                 f"{step}: this data frame does not say which numbers are behind its "
@@ -708,6 +724,7 @@ def _check_statistics(
                 f"{step}: no cell has the statistic {statistic!r}. "
                 f"{nearest(statistic, sorted(known))}"
             )
+    return True
 
 
 def _show(

@@ -75,6 +75,7 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demogr
 | A footnote | `.add_footnote("Text.")` |
 | A footnote with a mark at a cell | `.add_footnote("Text.", rows="Mean (SD)", columns="Placebo")` |
 | Abbreviations in one line | `.add_footnote({"SD": "standard deviation"})` |
+| A dash in the empty cells of all tables | `tr.Theme().cells(when="missing", text="-")` |
 | One list of abbreviations for the study | `tr.Theme().add_footnote({"SD": "standard deviation", "AE": "adverse event"})`: each table prints only those that stand in it |
 | The program and the time below every table | `tr.Theme().add_footnote("Program: {program}, {datetime} UTC")` |
 | N below the column labels | `n={"Placebo": 86}` in `.column_labels()`, or `n=safety`, the subject data of `tabsummary` |

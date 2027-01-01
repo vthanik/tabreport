@@ -66,6 +66,10 @@ table.cells(when={"percent": ">=20"}, bold=True)
 report.cells(when="missing", text="NE")
 ```
 
+A row that only names the indented rows below it, such as `Age` above `Mean` and `Median`, stays empty.
+
+For all tables of a study, write this step in [your own theme](own_theme.md#a-text-for-every-empty-cell).
+
 `when="zero"` finds the cells that count nobody, also `0 (0.0)`. For a data frame, name the columns too:
 
 ```python

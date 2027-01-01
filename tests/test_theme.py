@@ -5,7 +5,7 @@ import sys
 import pandas as pd
 import pytest
 from great_tables import GT
-from seen import Told, notes, texts
+from seen import Told, looks, notes, texts
 
 import tabreport as tr
 
@@ -210,3 +210,75 @@ def test_a_page_with_parts_has_one_line_of_abbreviations(plot):
     other = counts().title("AEs")
     page = tr.one_page([means(), [other, plot]]).theme(listed())
     assert notes(page) == [f"Abbreviations: {AE}; {SD}."]
+
+
+# ---- cells by their own value ----------------------------------------------------
+
+GAPS = pd.DataFrame(
+    {
+        "stat": ["Age", "Mean", "SD", "Race", "Asian"],
+        "depth": [0, 1, 1, 0, 1],
+        "drug": ["", "60.1", "9.2", None, "3"],
+        "placebo": ["", "61.0", None, None, None],
+    }
+)
+
+
+def gaps():
+    return tr.Report(GAPS, row_labels="stat", indent="depth")
+
+
+def test_a_theme_has_a_text_for_empty_cells():
+    ours = tr.Theme().cells(when="missing", text="-")
+    want = [["SD", "9.2", "-"], ["Race", "", ""], ["Asian", "3", "-"]]
+    assert [row for row in texts(gaps().theme(ours)) if row[0]][2:] == want
+    # A step of the table wins, and a table without empty cells stays as it is.
+    own = gaps().theme(ours).cells(when="missing", text="NE")
+    assert texts(own)[2] == ["SD", "9.2", "NE"]
+    assert first(counts().theme(ours)) == "53 (61.6)"
+
+
+def test_the_row_above_indented_rows_has_no_missing_value():
+    report = gaps().cells(when="missing", text="-")
+    assert texts(report)[0] == ["Age", "", ""]
+    assert texts(report.cells(rows="Age", when="missing", text="x"))[0] == [
+        "Age",
+        "x",
+        "x",
+    ]
+    flat = tr.Report(GAPS.drop(columns="depth"), row_labels="stat")
+    assert texts(flat.cells(when="missing", text="-"))[0] == ["Age", "-", "-"]
+
+
+def test_a_theme_chooses_cells_by_a_statistic_that_some_tables_have():
+    ours = tr.Theme().cells(when={"percent": ">=20"}, bold=True)
+    assert looks(counts().theme(ours), "bold")[0][1] is True
+    assert looks(means().theme(ours), "bold")[0][1] is not True
+    assert looks(gaps().theme(ours), "bold")[1][1] is not True
+    with pytest.raises(tr.ReportError, match=r"'percnet'.*'percent'"):
+        first(counts().theme(tr.Theme().cells(when={"percnet": ">=20"}, bold=True)))
+
+
+def test_a_theme_leaves_out_zeros_that_nobody_counted():
+    ours = tr.Theme().cells(when="zero", text="0")
+    data = pd.DataFrame({"stat": ["Min"], "drug": [0.0]})
+    assert first(tr.Report(data, row_labels="stat").theme(ours)) == "0"
+    none = Told(
+        pd.DataFrame({"stat": ["Men"], "drug": ["0 (0.0)"]}),
+        row_labels="stat",
+        numbers=[{"drug": {"n": 0, "percent": 0.0}}],
+    )
+    assert first(tr.Report(none).theme(ours)) == "0"
+
+
+@pytest.mark.parametrize(
+    ("words", "message"),
+    [
+        ({"when": ">=20", "bold": True}, r'when=\{"percent": ">=20"\}'),
+        ({"when": "missing", "rows": "Age", "text": "-"}, "belong to one table"),
+        ({"columns": "drug", "text": "-"}, "belong to one table"),
+    ],
+)
+def test_cells_of_a_theme_name_no_row_column_or_bare_number(words, message):
+    with pytest.raises(tr.ReportError, match=message):
+        tr.Theme().cells(**words)

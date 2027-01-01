@@ -572,8 +572,9 @@ class Steps:
             when: The cells by their own number: ``">=160"``, or ``{"percent": ">=20"}``
                 for a cell with several numbers. ``"zero"`` is a count of nobody; for
                 a data frame, name its columns or rows too. ``"missing"`` is an empty
-                cell and ``"not missing"`` the others. It looks at the value in the
-                data, not at the rounded or changed text.
+                cell and ``"not missing"`` the others; a row that only names the
+                indented rows below it has no empty cell. It looks at the value in
+                the data, not at the rounded or changed text.
             text: Print this text instead.
             bold: Whether the text is bold.
             italic: Whether the text is italic.

@@ -56,6 +56,22 @@ report.theme(study)
 - In a figure, only the words of matplotlib can be searched. For another plot, name the short forms in the
   `.add_footnote()` of the figure.
 
+### A text for every empty cell
+
+`.cells()` in a theme chooses cells with `when=`: `"missing"`, `"not missing"`, `"zero"`, or a statistic such as
+`{"percent": ">=20"}`. A table without such cells stays as it is:
+
+```python
+import pandas as pd
+
+visits = pd.DataFrame({"visit": ["Day 1", "Day 8"], "high": [142, None], "low": [88, 79]})
+dashes = tr.Theme().cells(when="missing", text="-")
+
+tr.Report(visits, row_labels="visit").theme(dashes)
+```
+
+Rows and columns belong to one table, so `rows=` and `columns=` stop in a theme.
+
 ### A theme without empty lines
 
 The body of the table then has no empty line, in every table with this theme:

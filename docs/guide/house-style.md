@@ -74,6 +74,7 @@ report.theme(ours)
 - What belongs to one table, such as the words of a title or the names of rows, cannot stand in a theme.
 - A footnote in a theme stands below every table, as the last line:
   [A footnote for every table](../reference/own_theme.md#a-footnote-for-every-table).
+- `tr.Theme().cells(when="missing", text="-")` prints a dash in every empty cell of every table.
 - A theme can hold the abbreviations of the whole study, and each table explains only those that stand in it:
   [One list of abbreviations](../reference/own_theme.md#one-list-of-abbreviations).
 - What a table does not have is left out: `tr.Theme().precision(mean=".2f")` changes the tables with a mean, and the
