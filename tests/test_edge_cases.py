@@ -158,7 +158,7 @@ COUNTS = {
 @pytest.mark.parametrize("library", [pd, pl])
 def test_zero_needs_a_place_in_a_data_frame(library):
     report = tr.Report(library.DataFrame(COUNTS), row_labels="row", indent="level")
-    with pytest.raises(tr.ReportError, match='columns=.*when="zero"'):
+    with pytest.raises(tr.ReportError, match=r'columns=.*when="zero"'):
         texts(report.cells(when="zero", text="-"))
     rash = report.cells(rows="Rash", when="Zero", text="-")
     assert texts(rash)[1] == ["Rash", "-", "-", "0", "-"]

@@ -497,8 +497,8 @@ def _hit(
     if when == "zero" and draft.source.numbers is None:
         if rows is None and named is None:
             raise InputError(
-                f'{step}: when="zero" means a count of 0, and a data frame does not say '
-                "which of its numbers are counts: a minimum can be 0 too. Name the "
+                f'{step}: when="zero" means a count of 0, and a data frame does not '
+                "say which of its numbers are counts: a minimum can be 0 too. Name the "
                 f"columns or the rows: .cells(columns={(names or ['drug'])[0]!r}, "
                 'when="zero", text="0").'
             )

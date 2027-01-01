@@ -181,9 +181,8 @@ def cell_hits(
     if when == "not missing":
         return tuple(not is_missing(value) for value in values)
     if when == "zero":
-        numbers = [float(value) for value in values if is_number(value)]
         # A 0 between numbers with decimals is measured, not counted.
-        counts = all(number.is_integer() for number in numbers)
+        counts = all(float(v).is_integer() for v in values if is_number(v))
         return tuple(map(_is_zero, texts, values, stats, [counts] * len(texts)))
     if isinstance(when, Mapping):
         read = {name: _reader(one, step) for name, one in when.items()}

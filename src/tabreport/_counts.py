@@ -74,7 +74,9 @@ def headings(
                 if found.pop(old, None) and one.n is False and draft.below_n:
                     without[old] = (draft.below_n.format(n=""),) * len(leaves)
         of_pages = ()
-        if one.n is False or (not leaves[0].rows and draft.source.pages):
+        if one.n is False:
+            continue
+        if not leaves[0].rows and draft.source.pages and not _every_page(draft, one.n):
             continue
         if own := _of_pages(draft, one, every, leaves):
             of_pages = tuple(draft.n_text.format(n=as_text(n, "n=")) for n in own)
@@ -95,6 +97,14 @@ def headings(
     } | without
     spanners = tuple(_with_n(one, texts) for one in every if isinstance(one, Spanner))
     return spanners, {k: v for k, v in texts.items() if isinstance(k, str)}, of_pages
+
+
+def _every_page(draft: Draft, n: Any) -> bool:
+    """Is each number for "all" pages? Then it is right for an empty table too."""
+    pages = len(draft.source.pages)
+    return isinstance(n, Mapping) and all(
+        len(key) > pages and {*key[:pages]} == {EVERY_PAGE} for key in map(_as_key, n)
+    )
 
 
 def _of_pages(

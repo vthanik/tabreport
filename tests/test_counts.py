@@ -492,3 +492,15 @@ def test_a_page_and_a_heading_can_have_the_same_name(grades):
     report = tr.Report(data, row_labels="term", pages="arm")
     counted = report.column_headings(n={"High": 86, "Low": 72})
     assert labels_of(counted) == ["arm: High (N=86)", "arm: Low (N=72)"]
+
+
+def test_a_number_for_all_pages_is_printed_on_an_empty_table_too():
+    empty = pd.DataFrame({"visit": [], "stat": [], "p": [], "d": []})
+    report = tr.Report(empty, row_labels="stat", pages="visit")
+    every = report.column_headings(BOTH, n={("all", "Placebo"): 86, ("all", "Drug"): 9})
+    assert headings(every) == [["", "Placebo\n(N=86)", "Drug\n(N=9)"]]
+    # Nobody knows which visit an empty table is for.
+    one = report.column_headings(
+        BOTH, n={("Week 8", "Placebo"): 86, ("all", "Drug"): 9}
+    )
+    assert headings(one) == [["", "Placebo", "Drug"]]
