@@ -388,6 +388,14 @@ TABLE = pd.DataFrame({"a": ["x"], "lvl": [0]})
         (lambda: tr.Report("\x00"), "null"),
         (lambda: tr.Report(TABLE.assign(lvl=0.5), indent="lvl"), "whole numbers"),
         (lambda: tr.Report(TABLE.assign(lvl=-1), indent="lvl"), "whole numbers"),
+        (lambda: tr.Report(TABLE.assign(lvl=11), indent="lvl"), "value 11 in row 1"),
+        (lambda: tr.Report(TABLE.assign(lvl=None), indent="lvl"), "no value in row 1"),
+        (
+            lambda: tr.Report(
+                pd.DataFrame({"t": ["a", "b"], "l": [10, None]}), indent="l"
+            ),
+            "no value in row 2",
+        ),
     ],
 )
 def test_a_wrong_input_says_what_to_write(call, message):

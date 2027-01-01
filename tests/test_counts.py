@@ -504,3 +504,15 @@ def test_a_number_for_all_pages_is_printed_on_an_empty_table_too():
         BOTH, n={("Week 8", "Placebo"): 86, ("all", "Drug"): 9}
     )
     assert headings(one) == [["", "Placebo", "Drug"]]
+
+
+def test_a_number_for_a_heading_that_two_columns_have_stops():
+    data = pd.DataFrame({"stat": ["n"], "p": ["1"], "d": ["2"]})
+    report = tr.Report(data, row_labels="stat")
+    report = report.column_headings({"p": "Mild", "d": "Mild"})
+    with pytest.raises(tr.ReportError, match=r"2 columns are .* n=\{\"p\": "):
+        headings(report.column_headings(n={"Mild": 5}))
+    named = report.column_headings(n={"p": 5, "d": 6})
+    assert headings(named) == [["", "Mild\n(N=5)", "Mild\n(N=6)"]]
+    one = report.column_headings(columns="d", n={"Mild": 6})
+    assert headings(one) == [["", "Mild", "Mild\n(N=6)"]]

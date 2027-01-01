@@ -252,11 +252,29 @@ def _reader(
         return _from_object(draft, n, before), lambda: None
     if isinstance(n, Mapping):
         numbers = {_as_key(k): v for k, v in n.items()}
+        _only_one(draft, one, numbers)
         find, used = _from_keys(draft, numbers, every, leaves, before)
         return find, lambda: _check_used(draft, one.then, numbers, used, every, leaves)
     return _from_keys(draft, _from_table(draft, n, every), every, leaves, before)[
         0
     ], lambda: None
+
+
+def _only_one(draft: Draft, one: Counts, numbers: Iterable[tuple[str, ...]]) -> None:
+    """Stop at a number for a heading that several columns have."""
+    scope = draft.values if one.columns is None else one.columns
+    under: dict[Path, list[str]] = {}
+    for name in draft.printed:
+        if name in scope:
+            under.setdefault(_path(draft, name), []).append(name)
+    for key in numbers:
+        same = under.get(key[len(draft.source.pages) :], ())
+        if len(same) > 1:
+            names = ", ".join(f'"{name}": ...' for name in same)
+            raise InputError(
+                f"{WHERE} has a number for {key[-1]!r}, and {len(same)} columns are "
+                f"called so. Write the names of the columns: n={{{names}}}."
+            )
 
 
 def _all_nodes(nodes: Sequence[Node]) -> list[Node]:

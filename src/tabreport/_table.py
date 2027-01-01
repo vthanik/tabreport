@@ -24,6 +24,10 @@ MISSING = "Missing"
 """The name of a page whose value is missing. It is the last one."""
 
 
+_DEEPEST = 10
+"""Levels of indent. More is a wrong column, such as an age."""
+
+
 @dataclass(frozen=True, slots=True)
 class Source:
     """A data frame, and what each of its columns is for."""
@@ -65,11 +69,8 @@ class Source:
                         f"in {word}=."
                     )
                 used[name] = word
-        if self.indent and not self._good_indent(self.indent):
-            raise InputError(
-                f"Report(): indent={self.indent!r} must be a column of whole numbers: "
-                "0 for no indent, 1 for one level."
-            )
+        if self.indent:
+            self._check_indent(self.indent)
         if self.numbers is not None and len(self.numbers) != self.frame.height:
             raise InputError(
                 f"Report(): numbers has {len(self.numbers)} rows, and the data have "
@@ -79,11 +80,27 @@ class Source:
             self.frame.check(name, "Report(): labels")
         self._check_section_cells()
 
-    def _good_indent(self, name: str) -> bool:
-        if name not in self.frame.numeric:
-            return not self.frame.height
-        values = self.frame.columns[name]
-        return all(v is None or (v >= 0 and float(v).is_integer()) for v in values)
+    def _check_indent(self, name: str) -> None:
+        values, said = self.frame.columns[name], f"Report(): indent={name!r}"
+        good = name in self.frame.numeric or not any(v is not None for v in values)
+        if not good or any(
+            v is not None and (v < 0 or not float(v).is_integer()) for v in values
+        ):
+            raise InputError(
+                f"{said} must be a column of whole numbers: 0 for no indent, 1 for one "
+                "level."
+            )
+        for row, value in enumerate(values, 1):
+            if value is None:
+                raise InputError(
+                    f"{said} has no value in row {row} of the data. Write 0 for no "
+                    "indent."
+                )
+            if value > _DEEPEST:
+                raise InputError(
+                    f"{said} has the value {value:g} in row {row} of the data, and a "
+                    f"row can be indented by at most {_DEEPEST} levels."
+                )
 
     def _check_section_cells(self) -> None:
         where = "Report(): section_cells"
@@ -1267,7 +1284,7 @@ def _indent(draft: Draft) -> tuple[int, ...] | None:
     name = draft.source.indent
     if name is None:
         return None if draft.source.row_labels is None else (0,) * draft.frame.height
-    return tuple(max(0, int(v or 0)) for v in draft.frame.columns[name])
+    return tuple(int(v) for v in draft.frame.columns[name])
 
 
 def _depths(draft: Draft) -> list[int]:
