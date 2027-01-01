@@ -209,6 +209,29 @@ def test_other_kinds_of_rows_stay_apart_in_all_sections():
     ]
 
 
+def test_the_short_form_of_a_cell_looks_the_same_in_every_section():
+    texts = ["4/12 (33.3)", "0/12", "0/3", "0/12"]
+    data = pd.DataFrame({"g": list("aabb"), "label": list("abab"), "x": texts})
+    for given in (data, told(data, ["n N percent"] * 4)):
+        out = cells(tr.Report(given, row_labels="label", sections="g"))
+        assert [text.strip("_") for text in out] == texts
+
+
+def test_rows_line_up_only_with_rows_of_the_same_line():
+    data = pd.DataFrame({"label": list("abab"), "x": LIMITS})
+    given = told(data, ["min max"] * 4, lines=list("xxyy"))
+    assert [text.strip("_") for text in cells(tr.Report(given))] == LIMITS
+
+
+def test_lines_has_one_text_for_each_row():
+    data = pd.DataFrame({"label": ["a"], "x": ["1, 2"]})
+    with pytest.raises(
+        tr.ReportError, match=r"lines has 2 text\(s\), and the data have 1"
+    ):
+        tr.Report(told(data, ["min max"], lines=["x", "y"]))
+
+
+LIMITS = ["1, 2", "1, 9", "1000, 2000", "900, 1800"]
 MIXED = pd.DataFrame(
     {"label": ["Age", "Women", "Stage"], "a": ["75.2 (8.59)", "53 (61.6)", "3"]}
 )

@@ -194,14 +194,22 @@ def _loosen(
     kinds: Sequence[Hashable],
     shapes: Sequence[_Shape | None],
 ) -> None:
-    """Find the cells with significant figures, in the whole column."""
+    """Find the cells whose numbers behind the first one get no spaces.
+
+    They have significant figures, or they are the short form of other cells of their
+    kind: "0/3" looks the same in a section of its own and beside "4/12 (33.3)".
+    """
     alike: dict[tuple[Hashable, tuple[str, ...]], list[int]] = {}
     for i, split in enumerate(splits):
         alike.setdefault((kinds[i], split.key), []).append(i)
-    for (_, key), rows in alike.items():
+    for (kind, key), rows in alike.items():
         inside = key[0].endswith(("(", "["))
         behind = [splits[i].numbers[0 if inside else 1 :] for i in rows]
-        if any(map(_significant, zip(*behind, strict=True))):
+        short = any(
+            own == kind and len(one) > len(key) and one[: len(key) - 1] == key[:-1]
+            for own, one in alike
+        )
+        if short or any(map(_significant, zip(*behind, strict=True))):
             for shape in (shapes[i] for i in rows):
                 if shape is not None and shape.key == key:
                     shape.loose = True

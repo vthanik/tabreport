@@ -26,6 +26,7 @@ class SupportsReport(Protocol):
     ``__tabreport__()`` returns a dictionary. Its keys are the arguments of ``Report``
     and the names of its steps, such as ``{"data": frame, "row_labels": "term",
     "title": ["Table 2"]}``. There are more: ``"numbers"`` behind the cells,
+    ``"lines"`` that say which rows line up, such as the variable of each row,
     ``"section_cells"`` beside the names of sections, ``"labels"`` of columns,
     ``"own_steps"`` that the object needs by itself, and ``"find_rows"``, a function
     that gives the numbers of the rows with a name.
@@ -56,7 +57,7 @@ Read = tuple[Given, tuple[Step, ...]]
 TABLE = ("row_labels", "indent", "sections", "pages")
 PICTURE = ("width", "height", "align", "alt")
 """The arguments of ``Report()``."""
-FRAME = ("numbers", "section_cells", "labels", "own_steps", "find_rows")
+FRAME = ("numbers", "lines", "section_cells", "labels", "own_steps", "find_rows")
 """What only an object of another package can say about its data frame."""
 
 
@@ -102,6 +103,8 @@ def _told(given: Any, said: Mapping[str, Any]) -> Read:
     if isinstance(held, Source):
         if "numbers" in more:
             more["numbers"] = tuple(more["numbers"])
+        if "lines" in more:
+            more["lines"] = tuple(more["lines"])
         if "own_steps" in more:
             own_steps = (_checked(one, where) for one in more["own_steps"])
             more["own_steps"] = (*held.own_steps, *own_steps)

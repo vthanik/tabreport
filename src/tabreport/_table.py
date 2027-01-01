@@ -39,6 +39,9 @@ class Source:
     pages: tuple[str, ...] = ()
     numbers: tuple[Mapping[str, Stats], ...] | None = None
     """For each row, the numbers behind its cells, by column."""
+    lines: tuple[str, ...] | None = None
+    """For each row, what it is about, such as its variable: numbers behind the first
+    one line up only in rows with the same text."""
     section_cells: Mapping[str, Mapping[str, Sequence[str]]] = field(
         default_factory=dict
     )
@@ -75,6 +78,11 @@ class Source:
             raise InputError(
                 f"Report(): numbers has {len(self.numbers)} rows, and the data have "
                 f"{self.frame.height}."
+            )
+        if self.lines is not None and len(self.lines) != self.frame.height:
+            raise InputError(
+                f"Report(): lines has {len(self.lines)} text(s), and the data have "
+                f"{self.frame.height} rows."
             )
         for name in self.labels:
             self.frame.check(name, "Report(): labels")
@@ -985,7 +993,9 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
             if name in known:
                 known[name](draft, args, words)
 
-    if any("n_text" in one.words for one in rest) and not has_n(ordered):
+    # An object with headings of its own, such as "8 persons", has its N in them.
+    unsaid = not own and not has_n(ordered)
+    if unsaid and any("n_text" in one.words for one in rest):
         warn(
             "column_headings(): n_text= says how N is printed, and nothing says N, so "
             'it changes nothing. Add n=, such as n={"Placebo": 86}.'
@@ -1091,11 +1101,15 @@ def _finished(draft: Draft) -> Settings:
 
 
 def _kinds(draft: Draft, printed: Sequence[str]) -> dict[str, tuple[str, ...]]:
-    """What each cell holds, so that means line up with means."""
+    """What each cell holds, so that means line up with means of the same variable."""
     if draft.source.numbers is None:
         return {}
+    lines = draft.source.lines or ("",) * draft.frame.height
     return {
-        name: tuple(" ".join(map(str, stats or ())) for stats in draft.stats(name))
+        name: tuple(
+            "\n".join((line, " ".join(map(str, stats or ()))))
+            for line, stats in zip(lines, draft.stats(name), strict=True)
+        )
         for name in printed
     }
 
