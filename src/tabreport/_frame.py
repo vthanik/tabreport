@@ -144,8 +144,8 @@ def _zeros(frame: nw.DataFrame[Any]) -> nw.DataFrame[Any]:
     small = [
         name
         for name in frame.columns
-        if frame[name].dtype.is_float()
-        and any(v and plain(v) == 0 for v in frame[name].to_list())
+        if (values := frame[name]).dtype.is_float()
+        and ((values != 0) & (values.abs() < _SAS_ZERO)).any()
     ]
     if not small:
         return frame
