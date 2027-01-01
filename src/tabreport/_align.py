@@ -249,10 +249,14 @@ def _render(split: _Split, shape: _Shape | None, measure: Measure) -> str:
     if count == 1 and after[:1] in ("]", ")"):
         close, after = after, ""
     if split.key == shape.key and not close:
-        out = split.between[0]
+        out, later = split.between[0], ""
         for k, number in enumerate(split.numbers):
             loose = shape.loose and (k > 0 or out.endswith(("(", "[")))
             slot = split.raw[k] if loose else _slot(number, k, shape, measure)
+            slot, later = slot + later, ""
+            if split.between[k + 1] == "/":  # "3/10" stays in one piece
+                bare = slot.rstrip(NBSP)
+                slot, later = bare, slot[len(bare) :]
             out += _before_comma(slot, split.between[k + 1], False)
         return out
     rest = after + "".join(
