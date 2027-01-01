@@ -52,6 +52,8 @@ class _Shape:
     whole: list[int]
     decimals: list[int]
     marked: list[bool]
+    loose: bool = False
+    """The numbers behind the first one get no spaces, because they never line up."""
 
 
 def align(
@@ -68,6 +70,8 @@ def align(
     ``kinds`` says what each value is. Two blocks of the same kind share one place for
     their brackets, unless their first numbers have other decimals: "4.25 (0.425)"
     would push the bracket of "140 (3.2)" away from its number.
+    Of numbers with significant figures, such as "0.976 (0.0961)" and "138 (30.5)", only
+    the first ones line up: the points of the others stand nowhere in one line.
     ``measure`` gives the width of a text in spaces. ``mark`` is the decimal mark;
     without it, the texts decide.
     """
@@ -90,6 +94,7 @@ def align(
     }
     if kinds is not None:
         _share(shapes, {block: kinds[rows[0]] for block, rows in blocks.items()})
+    _loosen(splits, kinds or [""] * len(splits), [shapes[one] for one in sections])
     for block, rows in blocks.items():
         for i in rows:
             out[i] = _render(splits[i], shapes[block], measure)
@@ -184,6 +189,32 @@ def _share(shapes: dict[int, _Shape | None], kinds: Mapping[int, Hashable]) -> N
                 shape.marked[k] = marked
 
 
+def _loosen(
+    splits: Sequence[_Split],
+    kinds: Sequence[Hashable],
+    shapes: Sequence[_Shape | None],
+) -> None:
+    """Find the cells with significant figures, in the whole column."""
+    alike: dict[tuple[Hashable, tuple[str, ...]], list[int]] = {}
+    for i, split in enumerate(splits):
+        alike.setdefault((kinds[i], split.key), []).append(i)
+    for (_, key), rows in alike.items():
+        inside = key[0].endswith(("(", "["))
+        behind = [splits[i].numbers[0 if inside else 1 :] for i in rows]
+        if any(map(_significant, zip(*behind, strict=True))):
+            for shape in (shapes[i] for i in rows):
+                if shape is not None and shape.key == key:
+                    shape.loose = True
+
+
+def _significant(numbers: Sequence[_Number]) -> bool:
+    """Do their decimals differ, while the digits that count are equally many?"""
+    texts = [one.whole + one.decimals for one in numbers if one.decimals]
+    digits = {len(re.sub(r"\D", "", text).lstrip("0")) for text in texts}
+    decimals = {len(one.decimals) for one in numbers if one.decimals}
+    return len(decimals) > 1 and len(digits) == 1 and max(digits) > 1
+
+
 def _slot(number: _Number, k: int, shape: _Shape, measure: Measure) -> str:
     text = NBSP * (shape.whole[k] - measure(number.whole)) + number.whole
     if not shape.marked[k]:
@@ -205,24 +236,22 @@ def _render(split: _Split, shape: _Shape | None, measure: Measure) -> str:
     if split.key == shape.key and not close:
         out = split.between[0]
         for k, number in enumerate(split.numbers):
-            out += _before_comma(
-                _slot(number, k, shape, measure), number, split.between[k + 1], False
-            )
+            loose = shape.loose and (k > 0 or out.endswith(("(", "[")))
+            slot = split.raw[k] if loose else _slot(number, k, shape, measure)
+            out += _before_comma(slot, split.between[k + 1], False)
         return out
     rest = after + "".join(
         raw + text for raw, text in zip(split.raw[1:], split.between[2:], strict=True)
     )
     first = split.numbers[0]
-    out = split.between[0] + _before_comma(
-        _slot(first, 0, shape, measure), first, rest, True
-    )
+    out = split.between[0] + _before_comma(_slot(first, 0, shape, measure), rest, True)
     if close:
         bare = out.rstrip(NBSP)
         out = bare + close + out[len(bare) :]
     return out
 
 
-def _before_comma(slot: str, number: _Number, rest: str, after_space: bool) -> str:
+def _before_comma(slot: str, rest: str, after_space: bool) -> str:
     """Put a comma or a closing bracket right after its number.
 
     The padding goes behind it.
@@ -231,7 +260,7 @@ def _before_comma(slot: str, number: _Number, rest: str, after_space: bool) -> s
     if closed:
         bare = slot.rstrip(NBSP)
         return bare + closed[0] + slot[len(bare) :] + rest[closed.end() :]
-    if number.decimals or rest[:1] not in (",", ";"):
+    if rest[:1] not in (",", ";"):
         return slot + rest
     bare = slot.rstrip(NBSP)
     gap = slot[len(bare) :]

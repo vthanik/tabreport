@@ -269,3 +269,49 @@ def test_numbers_that_line_up_stay_on_one_line_in_a_narrow_window():
     page = tr.Report(data, row_labels="Event")._repr_html_()
     cell = page[: page.index("19 (22.1)")].rsplit("<", 1)[1]
     assert "white-space:pre" in cell and "pre-wrap" not in cell
+
+
+def lined_up(*texts):
+    return [text.replace(NBSP, "_") for text in align(texts, [0] * len(texts), len)]
+
+
+def test_a_comma_stands_directly_behind_its_number():
+    assert lined_up("(0.5, 2.5)", "(0.25, 2.25)") == ["(0.5, _2.5)_", "(0.25, 2.25)"]
+
+
+def test_three_significant_figures_get_no_gaps_inside_brackets():
+    # The decimals differ with the size, so their points stand nowhere in one line.
+    times = "0.0132 (0.0116, 0.0148)", "0.976 (0.898, 1.05)", "138 (118, 157)"
+    assert lined_up(*times) == [
+        "__0.0132 (0.0116, 0.0148)",
+        "__0.976_ (0.898, 1.05)___",
+        "138_____ (118, 157)______",
+    ]
+    assert lined_up("(0.0996, 0.102)", "(0.541, 0.551)", "(1.19, 1.21)") == [
+        "(0.0996, 0.102)",
+        "(0.541, 0.551)_",
+        "(1.19, 1.21)___",
+    ]
+
+
+def test_percentages_and_fixed_decimals_still_line_up():
+    assert lined_up("5 (12.5)", "40 (100)", "13 (32.5)") == [
+        "_5 (_12.5)",
+        "40 (100)__",
+        "13 (_32.5)",
+    ]
+    assert lined_up("75.2 (8.59)", "162.8 (12.77)") == [
+        "_75.2 (_8.59)",
+        "162.8 (12.77)",
+    ]
+    # Three significant figures print no 0.0.
+    assert lined_up("54 (0.0)", "74 (14.4)", "7 (1.44)")[0] == "54 (_0.0)_"
+
+
+def test_significant_figures_in_sections_get_no_gaps_either():
+    texts = ["0.0132 (0.00248)", "0.976 (0.122)", "138 (30.5)", "2500 (447)"]
+    data = pd.DataFrame({"g": list("abcd"), "label": ["Mean (SD)"] * 4, "x": texts})
+    report = tr.Report(told(data, ["mean sd"] * 4, sections="g"))
+    assert [text.strip("_").split("(")[1].rstrip("_") for text in cells(report)] == [
+        *("0.00248)", "0.122)", "30.5)", "447)")
+    ]
