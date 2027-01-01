@@ -9,12 +9,12 @@ STAMP = PROGRAM + r" \d{2}[A-Z]{3}\d{4} \d\d:\d\d:\d\d"
 
 
 def brackets(text: str) -> str:
-    """What R wrote, with the spaces that line numbers up behind a closing bracket.
+    """What R wrote, with the gaps that line numbers up behind a bracket or a comma.
 
     R writes "(100  )" where another cell has "(62.5)". Here it is "(100)  ": the gap
-    before the bracket looked like a mistake in tables of n (%).
+    before the bracket looked like a mistake in tables of n (%). So did "0.5 , 0.75".
     """
-    return re.sub(r"((?:\\u160\?|\u00a0)+)(%?[)\]])", r"\2\1", unnumbered(text))
+    return re.sub(r"((?:\\u160\?|\u00a0)+)(%?[)\]]|[,;] )", r"\2\1", unnumbered(text))
 
 
 def unnumbered(text: str) -> str:
