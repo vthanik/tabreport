@@ -494,6 +494,15 @@ def _hit(
         every = rows or (True,) * draft.frame.height
         return dict.fromkeys(draft.printed if named is None else named, every)
     names = draft.values if named is None else named
+    if when == "zero" and draft.source.numbers is None:
+        if rows is None and named is None:
+            raise InputError(
+                f'{step}: when="zero" means a count of 0, and a data frame does not say '
+                "which of its numbers are counts: a minimum can be 0 too. Name the "
+                f"columns or the rows: .cells(columns={(names or ['drug'])[0]!r}, "
+                'when="zero", text="0").'
+            )
+        names = [name for name in names if name != draft.source.indent]
     if isinstance(when, Mapping):
         _check_statistics(draft, when, names, step)
     out = {}

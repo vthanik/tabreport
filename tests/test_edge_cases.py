@@ -5,6 +5,7 @@ import io
 from decimal import Decimal
 
 import pandas as pd
+import polars as pl
 import pytest
 from openpyxl import load_workbook
 from seen import headings, notes, texts
@@ -129,18 +130,48 @@ def test_rows_and_when_together_mean_both():
         (">2", "1,234", True),
         ("zero", "0", True),
         ("zero", "0 (0.0)", True),
+        ("zero", "0 (0)", True),
+        ("zero", "0 ( 0.00%)", True),
+        ("zero", "0 (1.2)", False),
+        ("zero", "0 (0, 9)", False),
+        ("zero", "0.0", False),
         ("zero", "0.5 (1)", False),
         ("zero", "-2.5", False),
     ],
 )
 def test_a_condition_reads_text(when, text, hit):
-    report = tr.Report(pd.DataFrame({"a": [text]})).cells(when=when, text="hit")
+    data = pd.DataFrame({"a": [text]})
+    report = tr.Report(data).cells(columns="a", when=when, text="hit")
     assert texts(report) == [["hit" if hit else text]]
 
 
-def test_a_number_below_zero_is_not_zero():
-    report = tr.Report(pd.DataFrame({"a": [-2.5, 0.0]})).cells(when="zero", text="-")
-    assert texts(report) == [["-2.5"], ["-"]]
+COUNTS = {
+    "row": ["Headache", "Rash", "Minimum"],
+    "level": [0, 1, 0],
+    "n": [-2, 0, 0],
+    "some": [7.0, 0.0, None],  # pandas makes whole numbers with a gap to floats.
+    "mean": [1.5, 0.0, 0.0],
+    "drug": ["5 (9.1)", "0 (0.0)", "0"],
+}
+
+
+@pytest.mark.parametrize("library", [pd, pl])
+def test_zero_needs_a_place_in_a_data_frame(library):
+    report = tr.Report(library.DataFrame(COUNTS), row_labels="row", indent="level")
+    with pytest.raises(tr.ReportError, match='columns=.*when="zero"'):
+        texts(report.cells(when="zero", text="-"))
+    rash = report.cells(rows="Rash", when="Zero", text="-")
+    assert texts(rash)[1] == ["Rash", "-", "-", "0", "-"]
+    assert texts(rash)[-1] == ["Minimum", "0", "", "0", "0"]
+    every = ["level", "n", "some", "mean", "drug"]
+    shown = report.column_headings({"row": "Row", **{name: name for name in every}})
+    named = texts(shown.cells(columns=every, when="zero", text="-"))
+    assert named == [
+        ["Headache", "0", "-2", "7", "1.5", "5 (9.1)"],
+        ["Rash", "1", "-", "-", "0", "-"],
+        [""],
+        ["Minimum", "0", "-", "", "0", "-"],
+    ]
 
 
 def test_rows_by_value_take_missing_in_a_list_and_a_number_as_text():
