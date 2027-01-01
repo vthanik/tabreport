@@ -1183,7 +1183,7 @@ def _leaves(draft: Draft) -> list[Leaf]:
     if not rows:
         return [Leaf((), values=dict.fromkeys(pages, ""))]
     if not pages:
-        return [Leaf(tuple(rows))]
+        return [Leaf(_gathered(draft, rows))]
     own = {name: _page_values(draft, name) for name in pages}
     found: dict[tuple[str, ...], list[int]] = {}
     for i in rows:
@@ -1193,10 +1193,33 @@ def _leaves(draft: Draft) -> list[Leaf]:
         seen = dict.fromkeys(own[name][i] for i in rows)
         ranks.append(sorted(seen, key=lambda text: text == MISSING))
     return [
-        Leaf(tuple(found[key]), "", dict(zip(pages, key, strict=True)))
+        Leaf(_gathered(draft, found[key]), "", dict(zip(pages, key, strict=True)))
         for key in product(*ranks)
         if key in found
     ]
+
+
+def _gathered(draft: Draft, rows: Sequence[int]) -> tuple[int, ...]:
+    """The rows of each section together, in the order in which the sections begin.
+
+    Inside a section the order stays. Rows without a section name are no section.
+    """
+    names = draft.source.sections
+    first: dict[tuple[str | int, ...], int] = {}
+    places: dict[int, list[int]] = {}
+    last: tuple[str | int, ...] = ()
+    for at, i in enumerate(rows):
+        key: tuple[str | int, ...] = ()
+        for level, name in enumerate(names):
+            text = draft.texts[name][i].strip()
+            before = last[level] if last[:level] == key and last else at
+            # A number stands for rows without a name that follow each other.
+            key += (text or (before if isinstance(before, int) else at),)
+        last = key
+        places[i] = [
+            first.setdefault(key[: level + 1], at) for level in range(len(names))
+        ]
+    return tuple(sorted(rows, key=places.__getitem__))
 
 
 def _page_values(draft: Draft, name: str) -> list[str]:

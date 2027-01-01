@@ -8,7 +8,7 @@ import pdfplumber
 import polars as pl
 import pytest
 from readers import docx_parts, pdf_lines, plain, rtf_rows
-from seen import headings, labels, pages, texts, whole
+from seen import headings, labels, looks, pages, texts, whole
 from tables import ae, spans, wide
 
 import tabreport as tr
@@ -469,3 +469,64 @@ def test_page_steps_change_only_what_they_name():
     assert pages(again)[0].page.size == pages(report)[0].page.size
     assert headings(again)[-1] == ["id", "a", "b"]
     assert texts(again) == [["x", "1", "2"]]
+
+
+# ---- sections whose rows do not follow each other ----------------------------------
+
+
+@pytest.mark.parametrize("how", ["row", "column"])
+def test_the_rows_of_a_section_are_printed_together(how):
+    data = {"region": ["EU", "AS", "EU", "AS"], "city": [*"abcd"], "n": [1, 2, 3, 4]}
+    report = tr.Report(pd.DataFrame(data), row_labels="city", sections="region")
+    report = report.section_headings(how).cells(rows={"n": 3}, bold=True)
+    rows = [[cell for cell in row if cell] for row in texts(report)]
+    if how == "row":
+        assert rows == [
+            *(["EU"], ["a", "1"], ["c", "3"], []),
+            *(["AS"], ["b", "2"], ["d", "4"]),
+        ]
+    else:
+        assert rows == [["EU", "a", "1"], ["c", "3"], [], ["AS", "b", "2"], ["d", "4"]]
+    bold = [
+        row for row, look in zip(rows, looks(report, "bold"), strict=True) if look[-1]
+    ]
+    assert ["c", "3"] in bold and ["b", "2"] not in bold
+
+
+def test_an_inner_section_belongs_to_its_outer_one():
+    data = pd.DataFrame(
+        {
+            "test": ["ALT", "ALT", "AST", "ALT", "", "AST", ""],
+            "visit": ["W4", "W8", "W4", "W4", "", "W4", ""],
+            "row": [*"abcdefg"],
+        }
+    )
+    report = tr.Report(data, row_labels="row", sections=["test", "visit"])
+    rows = [row[0] for row in texts(report) if row[0]]
+    assert rows == ["ALT", "W4", "a", "d", "W8", "b", "AST", "W4", "c", "f", "e", "g"]
+    # On each page for itself.
+    data["page"] = [1, 2, 1, 1, 2, 1, 2]
+    report = tr.Report(data, row_labels="row", sections=["test", "visit"], pages="page")
+    first, second = (
+        [row.cells[0].plain.strip() for row in table.body if row.cells[0].plain.strip()]
+        for table in pages(report)
+    )
+    assert first == ["ALT", "W4", "a", "d", "AST", "W4", "c", "f"]
+    assert second == ["ALT", "W8", "b", "e", "g"]
+
+
+def test_rows_without_a_section_stay_where_they_are():
+    data = pd.DataFrame(
+        {"s": ["", "", "A", "A", "", "B"], "row": [*"abcdef"], "n": [*"123456"]}
+    )
+    rows = texts(tr.Report(data, row_labels="row", sections="s"))
+    assert [row[0] for row in rows if row[0]] == [
+        "a",
+        "b",
+        "A",
+        "c",
+        "d",
+        "e",
+        "B",
+        "f",
+    ]

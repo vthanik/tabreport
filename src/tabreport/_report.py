@@ -65,7 +65,8 @@ class Report(LookSteps):
         row_labels: The column that names the rows. It is the first column.
         indent: The column that says how far each row label is indented: 0, 1, 2.
         sections: The column whose values stand as headings above their rows, or a list
-            of columns, from the outer to the inner one.
+            of columns, from the outer to the inner one. The rows of a section are
+            printed together, in the order of the data.
         pages: The column whose values each start on a new page, or a list of columns.
             The first one changes slowest. In Excel each value has a sheet.
         width: For a picture: its width in inches, or text such as ``"89mm"``. Default:

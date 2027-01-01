@@ -9,7 +9,8 @@ the blocks:
 | `sections="visit"` and `.section_headings("column")` | The visit stands in a column of its own, printed once |
 | `indent="level"` | The names are rows of the table, and the rows below them are indented |
 
-The rows must already be in order: tabreport does not sort.
+The rows must already be in order: tabreport does not sort. Only if the rows of a section stand in several places, they
+are printed together where the section begins, in the order that they have in the data.
 
 ## A heading above each block
 
