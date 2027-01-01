@@ -310,6 +310,19 @@ def rows(table):
     return [[cell.plain.strip() for cell in row.cells] for row in table.body]
 
 
+def test_a_text_for_the_column_of_the_sections_stands_behind_the_name():
+    said = {"visit": ["(N=53)"] * 2 + ["", "(N=33)"]}
+    first, second = pages(visits(cells=said))
+    assert rows(first)[0] == ["Week 4 (N=53)"]
+    assert rows(first)[4] == ["Week 8"]
+    assert rows(second)[0] == ["Week 4 (N=33)"]
+    made = tr.Report(
+        Told(VISITS[:3], row_labels="stat", sections=["visit"],
+             section_cells={"visit": {"visit": said["visit"][:3]}})
+    )  # fmt: skip
+    assert "Week 4 (N=53)" in made.to_great_tables().as_raw_html()
+
+
 def test_the_heading_of_a_section_shows_its_numbers_of_subjects():
     first, second = pages(visits())
     assert rows(first) == [

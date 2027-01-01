@@ -537,7 +537,7 @@ def _rows(
             pairs = zip(column.texts, starts[column.name], strict=True)
             column.texts = [text if start else "" for text, start in pairs]
     host = next(column for column in columns if column.name == says.host)
-    above = [texts[name] for name in says.headings]
+    above = [_named(says, name, texts[name], order) for name in says.headings]
     flat = [row in says.one_line for row in order]
     for i in (i for i, alone in enumerate(flat) if alone):
         host.texts[i] = above[0][i]
@@ -563,6 +563,17 @@ def _rows(
         if not flat[i]:
             columns[0].indent[i] += sum(bool(own[i].strip()) for own in above)
     return _Rows(above, heads, run, flat, keep, _above(host, begins), names)
+
+
+def _named(
+    says: Settings, section: str, names: list[str], order: Sequence[int]
+) -> list[str]:
+    """The names of a section, each with the text that stands directly behind it."""
+    behind = says.section_cells.get(section, {}).get(section)
+    if behind is None:
+        return names
+    pairs = zip(names, order, strict=True)
+    return [" ".join(filter(None, (name, behind[i]))) for name, i in pairs]
 
 
 def _beside(
