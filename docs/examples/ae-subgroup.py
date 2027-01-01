@@ -1,7 +1,7 @@
 """Adverse events by age group
 
-Two header rows: the arm above, the age groups below. The number of subjects is part
-of each column label. The numbers come from the public CDISC pilot study.
+Two rows of headings: the arm above, the age groups below. `n=` prints the number of
+subjects below each age group. The numbers come from the public CDISC pilot study.
 """
 
 import pandas as pd

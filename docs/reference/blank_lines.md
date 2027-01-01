@@ -23,7 +23,7 @@ report = (
 report.blank_lines(after="param")
 ```
 
-### None
+### Print no empty lines
 
 ```python
 report.blank_lines(visible=False)

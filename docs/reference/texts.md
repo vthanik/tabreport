@@ -26,11 +26,14 @@ report.texts({"Age (years)": "Age at first dose (years)", "Mean (SD)": "Mean ± 
 
 ### Where a table goes on
 
-This prints `(cont.)` instead of `(continued)`:
+If a section goes on on the next page, its name is printed again with `(continued)`, as in
+[Page layout](../guide/pages.md#a-table-that-is-too-long). This prints `(cont.)` instead:
 
 ```{.python .same}
 report.texts({"(continued)": "(cont.)"})
 ```
+
+An empty text prints nothing in this place: `.texts({"(continued)": ""})` leaves only the name.
 
 ### A decimal comma
 

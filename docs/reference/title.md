@@ -24,8 +24,31 @@ report
 
 ### Change only the look
 
+A call without lines keeps the lines. This title stands on the left, in 11 points:
+
 ```python
 report.title(align="left", fontsize=11)
+```
+
+The title is bold by default, so `bold=False` makes it plain. `italic=` and `underline=` take `True` or
+`False` too:
+
+```python
+report.title(bold=False, italic=True, underline=True)
+```
+
+`color=` is for the letters, `background=` for the area behind them:
+
+```python
+report.title(color="navy", background="#e8eef6")
+```
+
+### Print no title
+
+`visible=False` hides the title, for example when it stands in the text of your article already:
+
+```python
+report.title(visible=False)
 ```
 
 ### Print the value of the page

@@ -29,10 +29,23 @@ report.column_headings(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})
 If a heading stands over several columns, it gets the number, and the columns below it do not have to:
 
 ```python
-events = tr.data.adverse_events().head(5).assign(pn=["26", "22", "8", "5", "3"])
+import pandas as pd
+
+events = pd.DataFrame(
+    {
+        "term": ["Any adverse event", "General disorders", "Skin disorders"],
+        "p_subjects": ["65 (75.6)", "21 (24.4)", "20 (23.3)"],
+        "p_events": ["281", "46", "45"],
+        "d_subjects": ["84 (87.5)", "51 (53.1)", "39 (40.6)"],
+        "d_events": ["427", "124", "111"],
+    }
+)
 
 tr.Report(events, row_labels="term").column_headings(
-    {"Placebo": {"pn": "Subjects", "placebo": "n (%)"}, "Drug 50": {"drug_50": "n (%)"}},
+    {
+        "Placebo": {"p_subjects": "n (%)", "p_events": "Events"},
+        "Drug 50": {"d_subjects": "n (%)", "d_events": "Events"},
+    },
     n={"Placebo": 86, "Drug 50": 96},
 )
 ```
@@ -86,8 +99,6 @@ none.
 The same label can stand under two headings. A look for one heading names it in `columns=`:
 
 ```python
-import pandas as pd
-
 age = pd.DataFrame(
     {
         "stat": ["Mean (SD)", "Median"],

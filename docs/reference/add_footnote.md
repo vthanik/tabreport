@@ -45,6 +45,42 @@ report.add_footnote(
 )
 ```
 
+### Mark rows by a condition
+
+`rows=` also takes a column of the data and its value. The column does not have to be printed. Every row with this value
+gets the mark:
+
+```python
+report.add_footnote(
+    "Missing values are not counted.", rows={"stat_label": ["Mean (SD)", "Median"]}
+)
+```
+
+### Change the look of all footnotes
+
+The look is always for all footnotes, also if the call adds one. `bold=` and `underline=` take `True` or `False`, as
+`italic=` does:
+
+```python
+noted = report.add_footnote("SD = standard deviation.").add_footnote(
+    "Source: the public CDISC pilot study."
+)
+
+noted.add_footnote(italic=True, fontsize=8, color="dimgray")
+```
+
+```python
+noted.add_footnote(bold=True, underline=True, align="center", background="#f2f2f2")
+```
+
+### Print no footnotes
+
+`visible=False` hides all of them, and their marks in the table:
+
+```python
+noted.add_footnote(visible=False)
+```
+
 ### When the place does not exist
 
 ```{.python .error}

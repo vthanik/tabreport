@@ -1,4 +1,4 @@
-"""Prior and concomitant medication
+"""Prior medication
 
 A medication table groups the drugs by class. The numbers come from the public CDISC pilot study.
 """

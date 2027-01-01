@@ -9,6 +9,8 @@
 
 ### The look of a journal article
 
+Without this step a report has the theme `"clinical"`. `"journal"` has another font, upright paper and no empty lines:
+
 ```python
 import tabreport as tr
 
@@ -28,6 +30,14 @@ It does not matter which of the two you write first:
 
 ```python
 report.section_headings(bold=False).theme("journal")
+```
+
+### Your own theme
+
+```python
+ours = tr.Theme("journal").column_headings(color="navy")
+
+report.theme(ours)
 ```
 
 ### When there is no such theme
