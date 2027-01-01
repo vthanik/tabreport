@@ -4,12 +4,13 @@ import ast
 import datetime as dt
 import io
 import pickle
+import re
 from pathlib import Path
 
 import pandas as pd
 import polars as pl
 import pytest
-from seen import headings, looks, notes, table_of, texts, titles
+from seen import headings, looks, notes, pages, table_of, texts, titles
 from tables import demo
 
 import tabreport as tr
@@ -221,8 +222,47 @@ def test_numbers_wrap_when_nothing_else_makes_the_table_fit():
 
 
 def test_a_warning_when_it_cannot_fit():
+    wide = small(a=["x " * 60], b=["y " * 60]).cells(columns=["a", "b"], wrap=False)
     with pytest.warns(tr.ReportWarning, match="wider than the page"):
-        table_of(small(a=["x" * 60], b=["y" * 60]))
+        table_of(wide)
+
+
+LINK = "https://example.org/" + "x" * 150 + ".rtf"
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"file": [LINK, "short"], "n": ["1", "2"], "ok": ["yes", "no"]},
+        {"id": ["1", "2"], "file": [LINK, "short"], "ok": ["yes", "no"]},
+        {LINK: ["a", "b"], "n": ["1", "2"], "ok": ["yes", "no"]},
+        {"a": ["v" * 300, "w"], "b": ["x" * 300, "y"], "c": ["1", "2"]},
+    ],
+)
+def test_a_word_wider_than_the_page_breaks_and_no_column_is_lost(data):
+    report = small(**data)  # A warning would be an error here.
+    table = table_of(report)
+    assert len(table.widths) == len(data)
+    assert sum(table.widths) <= 9.0 + 1e-6
+    names = ["".join(lines_of(report, name)) for name in data]
+    assert names == [*data]
+
+
+def test_a_word_that_is_repeated_on_each_page_leaves_room_for_the_others():
+    data = {"file": ["y" * 118, "short"], "n": ["1", "2"], "label": ["yes", "no"]}
+    for table in pages(small(**data)):
+        assert sum(table.widths) <= 9.0 + 1e-6
+
+
+def test_a_word_wider_than_the_page_breaks_in_html():
+    html = small(file=[LINK, "short"], n=["1", "2"])._repr_html_()
+    cells = re.findall(r'<td style="([^"]*)">([^<]*)', html)
+    assert {text: "overflow-wrap:anywhere" in look for look, text in cells} == {
+        LINK: True,
+        "short": False,
+        "1": False,
+        "2": False,
+    }
 
 
 def lines_of(report, name):

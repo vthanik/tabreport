@@ -26,7 +26,8 @@ _CONDITION = re.compile(r"\s*(>=|<=|!=|==|>|<|=)\s*(.*?)\s*", re.DOTALL)
 _DIGITS = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+"
 _NUMBER = re.compile(rf"([<>]?)\s*([-+\u2212]?)\s*({_DIGITS})\s*[%*]*")
 _ANY_NUMBER = re.compile(_DIGITS)
-_COUNT_OF_ZERO = re.compile(r"0(?:\s*\(.*\))?")
+_COUNT_OF_ZERO = re.compile(r"0(?:\s*\(\s*0(?:\.0+)?\s*%?\s*\))?")
+"""``0``, ``0 (0)`` and ``0 (0.0%)``, but not the mean and SD ``0 (1.2)``."""
 WORDS = ("zero", "missing", "not missing")
 
 
@@ -180,7 +181,9 @@ def cell_hits(
     if when == "not missing":
         return tuple(not is_missing(value) for value in values)
     if when == "zero":
-        return tuple(map(_is_zero, texts, values, stats))
+        # A 0 between numbers with decimals is measured, not counted.
+        counts = all(float(v).is_integer() for v in values if is_number(v))
+        return tuple(map(_is_zero, texts, values, stats, [counts] * len(texts)))
     if isinstance(when, Mapping):
         read = {name: _reader(one, step) for name, one in when.items()}
         return tuple(
@@ -210,13 +213,13 @@ COUNTS = ("n", "events")
 """The statistics that count subjects or events."""
 
 
-def _is_zero(text: str, value: Any, stats: Stats | None) -> bool:
+def _is_zero(text: str, value: Any, stats: Stats | None, counts: bool) -> bool:
     """Is it a count of nobody? A smallest value of 0 is a measurement, not a count."""
     if stats is not None:
         count = next((stats[name] for name in COUNTS if name in stats), None)
         return is_number(count) and float(count) == 0  # type: ignore[arg-type]
     if is_number(value):
-        return float(value) == 0
+        return counts and float(value) == 0
     return _COUNT_OF_ZERO.fullmatch(text.strip()) is not None
 
 

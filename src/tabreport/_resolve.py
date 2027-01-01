@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
+from math import inf
 from typing import Any
 
 from ._align import NBSP, align
@@ -31,6 +32,7 @@ from ._marks import Body, Marks, find_marks
 from ._measure import (
     FIGURE,
     MIN_WIDTH,
+    SCRIPT_SIZE,
     SYSTEM,
     em,
     family,
@@ -38,6 +40,7 @@ from ._measure import (
     generic,
     in_digits,
     in_lines,
+    squeeze,
     widest_line,
     widest_part,
     widest_value,
@@ -101,6 +104,8 @@ class _Column:
     """Texts that stand in this column in the headings of sections."""
     room: float = 0
     """How wide its lined up numbers are, as in `Cell`."""
+    lined: bool = False
+    """Its numbers have the spaces that line them up."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -161,6 +166,7 @@ def resolve(
     found = _rows(says, columns, order, sections)
     for column in columns:
         if column.decimal and lined_up:
+            column.lined = True
             for part in sections:
                 here = slice(part.start, part.stop)
                 column.texts[here] = _aligned(column, here, found.run[here], says)
@@ -178,6 +184,10 @@ def resolve(
     )
     for column in columns:
         column.labels = [marks.add(t, "header", column.name) for t in column.labels]
+        own = {marks.text("body", column.name, i) for i in range(len(order))}
+        if column.room and any(own):  # A mark stands behind the numbers.
+            widest = max(in_digits(mark, page.font) for mark in own)
+            column.room = round(column.room + SCRIPT_SIZE * widest, 1)
     lines = says.lines
     sizes = _sizes(columns, page, marks)
     limit = _limit(says)
@@ -189,7 +199,7 @@ def resolve(
         for some in panels
     ]
     widths = (
-        _widths(columns, says, sizes, panels, heads, grows)
+        _widths(columns, says, sizes, panels, heads, grows, divides)
         if fitted
         else [(MIN_WIDTH,) * len(picked) for picked in panels]
     )
@@ -676,24 +686,28 @@ class _Sizes:
     natural: list[float]
     """Every text on one line."""
     least: list[float]
-    """Every word on one line."""
+    """Every word on one line, but a word wider than the page."""
     better: list[float]
     """Lines of the headings, and a date with its time, stay whole."""
     firm: list[float]
     """Every number on one line, and else every word."""
     fixed: list[bool]
     """The user said how wide."""
+    breaks: list[bool]
+    """A word can break if the page has no room for it."""
 
 
 def _sizes(columns: Sequence[_Column], page: Page, marks: Marks) -> _Sizes:
-    out = _Sizes([], [], [], [], [])
+    out = _Sizes([], [], [], [], [], [])
+    most = page.available * 72
     for column in columns:
         by_font: dict[tuple[str, float, bool, bool, float], set[str]] = {}
         for i, (text, look, depth) in enumerate(
             zip(column.texts, column.looks, column.indent, strict=True)
         ):
             plain = _plain(pieces(text, "")) if text else ""
-            plain += marks.text("body", column.name, i)
+            mark = marks.text("body", column.name, i)
+            plain += mark * 2 if column.lined and column.padded[i] else mark
             own = by_font.setdefault((*_font(look, page), _pads(look, page)), set())
             own.add(NBSP * len(INDENT) * depth + plain)
         for text, look in column.above:
@@ -708,10 +722,13 @@ def _sizes(columns: Sequence[_Column], page: Page, marks: Marks) -> _Sizes:
             widest: Callable[..., float],
             groups: Mapping[tuple[str, float, bool, bool, float], set[str]] = by_font,
             head: float = head,
+            most: float = inf,
         ) -> float:
             points = max(
                 (
-                    widest(list(texts), font, bold, italic) * size + pads * 1000
+                    widest(list(texts), font, bold, italic, (most - pads) * 1000 / size)
+                    * size
+                    + pads * 1000
                     for (font, size, bold, italic, pads), texts in groups.items()
                 ),
                 default=0,
@@ -725,12 +742,15 @@ def _sizes(columns: Sequence[_Column], page: Page, marks: Marks) -> _Sizes:
             width = float(width[:-1]) / 100 * page.available
         out.natural.append(max(wide, lines) if width is None else width)
         whole = column.decimal or not column.wrap
-        out.least.append(wide if whole else inches(widest_word))
+        out.least.append(wide if whole else inches(widest_word, most=most))
         whole = whole or column.number
-        out.better.append(max(wide if whole else inches(widest_value), lines))
+        out.better.append(
+            max(wide if whole else inches(widest_value, most=most), lines)
+        )
         firm = wide if whole else out.least[-1]
         out.firm.append(firm if width is None else width)
         out.fixed.append(width is not None)
+        out.breaks.append(width is None and not (column.decimal or not column.wrap))
     return out
 
 
@@ -741,6 +761,7 @@ def _widths(
     panels: Sequence[Sequence[int]],
     heads: Sequence[Sequence[Sequence[Sequence[Heading]]]],
     grows: bool,
+    divides: bool,
 ) -> list[tuple[float, ...]]:
     """The widths of the columns on each of the pages that stand side by side."""
     page, limit = says.page, _limit(says)
@@ -768,6 +789,8 @@ def _widths(
         for page_heads in above:
             for level in reversed(page_heads):
                 _make_room(level, page, fixed, most, low)
+        if divides and sum(low) > page.available:  # Beside the repeated columns.
+            low = squeeze(low, [sizes.breaks[i] for i in picked], page.available)
         room = max(limit, sum(low)) if grows else limit
         most = _fewer_lines([columns[i] for i in picked], fixed, most, room, page)
         out.append(fit(most, low, fixed, room, says.width is not None))
@@ -776,7 +799,8 @@ def _widths(
 
 def _label_width(labels: Sequence[str], look: Look, page: Page) -> float:
     font, size, bold, italic = _font(look, page)
-    return widest_part(labels, font, bold, italic) * size
+    most = (page.available * 72 - _pads(look, page)) * 1000 / size
+    return widest_part(labels, font, bold, italic, most) * size
 
 
 def _heading_lines(column: _Column, page: Page) -> float:
@@ -898,7 +922,10 @@ def _body(
         key = (value, isinstance(value, Markdown))
         if key not in known:
             known[key] = pieces(value, f"column {column.name!r}")
-        return marks.add(known[key], "body", column.name, i) if marks.at else known[key]
+        mark = marks.text("body", column.name, i)
+        if mark and column.lined and column.padded[i] and value.strip(NBSP + FIGURE):
+            return _marked(known[key], mark, says.page.font)
+        return marks.add(known[key], "body", column.name, i) if mark else known[key]
 
     def look_of(k: int, look: Look, i: int) -> Look:
         first, last = i == part.start, i == part.stop - 1
@@ -1026,6 +1053,24 @@ def _body(
         out.append(replace(row, under=whole, first=first))
     out[-1] = replace(out[-1], keep=False)
     return tuple(out)
+
+
+def _marked(text: Text, mark: str, font: str) -> Text:
+    """The mark directly behind the number, and not behind the spaces that line it up.
+
+    As much room stands before the number, so that it stays below the others.
+    """
+    *first, last = text
+    number = last.text.rstrip(NBSP + FIGURE)
+    room = NBSP * max(1, round(em(mark, font) / em(NBSP, font)))
+    parts = (
+        Piece(room, script="super"),
+        *first,
+        replace(last, text=number),
+        Piece(mark, script="super"),
+        replace(last, text=last.text[len(number) :]),
+    )
+    return tuple(part for part in parts if part.text)
 
 
 def _spaces_bare(cell: Cell) -> Cell:

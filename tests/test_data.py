@@ -71,3 +71,11 @@ def test_conditions_see_the_zero_of_a_sas_file(frame, zero):
 def test_a_sas_zero_in_a_column_of_mixed_values():
     data = pd.DataFrame({"x": pd.Series([SAS_ZERO, "a"], dtype=object)})
     assert texts(tr.Report(data)) == [["0"], ["a"]]
+
+
+@pytest.mark.parametrize("kind", ["Float64", "Float32", "double[pyarrow]"])
+def test_a_missing_number_is_an_empty_cell(kind):
+    data = pd.DataFrame({"x": pd.array([1.5, None, SAS_ZERO], dtype=kind)})
+    assert texts(tr.Report(data)) == [["1.5"], [""], ["0"]]
+    found = pd.DataFrame({"x": [1.5, None]}).convert_dtypes()
+    assert texts(tr.Report(found)) == [["1.5"], [""]]

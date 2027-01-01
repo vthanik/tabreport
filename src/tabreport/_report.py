@@ -15,10 +15,10 @@ from ._quarto import in_quarto, quarto_target
 from ._read import Given, OnePage, Several, read, rows_of_page
 from ._ready import Ready
 from ._settings import Settings
-from ._table import Source, settings
+from ._table import Source, has_n, settings
 from ._text import line
 from ._theme import Step
-from ._words import only_known, wrong_step
+from ._words import SIDES, in_small, only_known, wrong_step
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -65,7 +65,8 @@ class Report(LookSteps):
         row_labels: The column that names the rows. It is the first column.
         indent: The column that says how far each row label is indented: 0, 1, 2.
         sections: The column whose values stand as headings above their rows, or a list
-            of columns, from the outer to the inner one.
+            of columns, from the outer to the inner one. The rows of a section are
+            printed together, in the order of the data.
         pages: The column whose values each start on a new page, or a list of columns.
             The first one changes slowest. In Excel each value has a sheet.
         width: For a picture: its width in inches, or text such as ``"89mm"``. Default:
@@ -123,7 +124,7 @@ class Report(LookSteps):
             "pages": pages,
             "width": width,
             "height": height,
-            "align": align,
+            "align": in_small(align, SIDES),
             "alt": alt,
         }
         self._given: Given
@@ -134,7 +135,12 @@ class Report(LookSteps):
     def _add_look(
         self, name: str, args: tuple[Any, ...], words: dict[str, Any]
     ) -> Report:
-        return _new(self._given, (*self._steps, Step(name, args, words)))
+        given = self._given
+        if name == "title" and not isinstance(given, Several):
+            pages = given.pages if isinstance(given, Source) else ()
+            for text in args:  # A name that is no page column stops here.
+                line(text, "title()", dict.fromkeys(pages, ""))
+        return _new(given, (*self._steps, Step(name, args, words)))
 
     def __getattr__(self, name: str) -> Any:
         if name.startswith("_"):
@@ -213,6 +219,11 @@ class Report(LookSteps):
             ]
         if any("headings" in one.words for one in self._steps):
             fits = [one for one in fits if "headings" not in one.words]
+        if isinstance(given, Source) and not has_n(
+            (*given.own_steps, *fits, *self._steps)
+        ):  # The text for N is for the other tables.
+            fits = [_without_n_text(one) for one in fits]
+            fits = [one for one in fits if one.words or one.args]
         before = [one for one in fits if one.name != "add_footnote"]
         after = [one for one in fits if one.name == "add_footnote"]
         return _new(given, (*before, *self._steps, *after))
@@ -334,6 +345,10 @@ def _new(given: Given, steps: tuple[Step, ...]) -> Report:
     return new
 
 
+def _without_n_text(one: Step) -> Step:
+    return one._replace(words={k: v for k, v in one.words.items() if k != "n_text"})
+
+
 def _is_for(one: Step, given: Source) -> bool:
     return one.name != "section_headings" or bool(given.sections)
 
@@ -398,7 +413,7 @@ def one_page(parts: Sequence[Any]) -> Report:
         ``page_footer()`` are those of the page.
 
     Raises:
-        ReportError: If the parts do not fit on one page.
+        ReportError: If the parts do not fit on one page. HTML and Excel have no page.
 
     Examples:
         >>> import pandas as pd

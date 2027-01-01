@@ -30,7 +30,11 @@ from . import above, joined
 
 _SPACES = "\u00a0\u2004\u2007"
 """What lines numbers up below each other."""
-_NUMBER = re.compile(rf"([{_SPACES}]*)(-?)((?:0|[1-9]\d*)(\.\d+)?)([{_SPACES}]*)")
+_NUMBER = re.compile(
+    rf"([{_SPACES}]*)(-?)((?:0|[1-9]\d*|[1-9]\d{{0,2}}(?:,\d{{3}})+)(\.\d+)?)([{_SPACES}]*)"
+)
+_THOUSANDS = re.compile(r"(?<![\d.,])[1-9]\d{0,2}(?:,\d{3})+(?:\.\d|(?<=,\d{3},\d{3}))")
+"""1,234.5 and 1,234,567. In some countries 1,234 alone is a bit more than 1."""
 _LINES = {"dashed": 3, "dotted": 4, "double": 6, "dashdot": 9}
 _VALIGN = {"top": "top", "middle": "vcenter", "bottom": "bottom"}
 _LOOKS = {"font": "font_name", "size": "font_size", "color": "font_color",
@@ -86,6 +90,8 @@ class _Sheet:
     ) -> None:
         self.book, self.formats, self.sheet = book, formats, sheet
         self.table = table
+        self.thousands: set[int] = set()
+        """The columns whose commas part the thousands."""
         self.at = 0
         """The next row."""
         for i, width in enumerate(self.table.widths):
@@ -94,6 +100,12 @@ class _Sheet:
         """A heading such as 2026 is text."""
         head = self.rows([*_head(table)])
         self.heading = False
+        for row in table.body:
+            at = 0
+            for cell in row.cells:
+                if _THOUSANDS.search(cell.plain):
+                    self.thousands.add(at)
+                at += cell.columns
         self.rows(table.body)
         blank = [Line(())] * table.gaps.notes_above if table.notes else []
         self.rows([_as_row(x, table) for x in [*blank, *table.notes]])
@@ -217,6 +229,8 @@ class _Sheet:
         said = {**self.around(cell, wide), **self.letters(look)}
         plain = "".join(text for text, _, _ in runs)
         number = _NUMBER.fullmatch(plain) if body and len(runs) == 1 else None
+        if number and "," in number[3] and column not in self.thousands:
+            number = None
         if number and not runs[0][2] and _is_exact(number):
             said["num_format"] = _pattern(number)
             said.pop("text_wrap", None)
@@ -229,7 +243,7 @@ class _Sheet:
             self.check(done)
         link = next((p.link for p in cell.text if p.link), None)
         if number:
-            done = sheet.write_number(at, column, float(number[2] + number[3]), style)
+            done = sheet.write_number(at, column, _value(number), style)
         elif not plain.strip(_SPACES + " "):
             done = sheet.write_blank(at, column, None, style)
         elif link and re.match(r"(https?|ftp|mailto):", link) and len(link) < 2000:
@@ -369,16 +383,21 @@ def _over(look: Look, own: Look, link: bool) -> Look:
     return replace(look, **said)
 
 
+def _value(number: re.Match[str]) -> float:
+    return float(number[2] + number[3].replace(",", ""))
+
+
 def _is_exact(number: re.Match[str]) -> bool:
     """Does Excel show this number as it is printed? It keeps 15 digits."""
-    digits = number[3].replace(".", "").lstrip("0")
-    return len(digits) <= 15 and not (number[2] and not float(number[3]))
+    digits = re.sub("[.,]", "", number[3]).lstrip("0")
+    return len(digits) <= 15 and not (number[2] and not _value(number))
 
 
 def _pattern(number: re.Match[str]) -> str:
     """The number format: its decimals, and the spaces that line it up."""
-    before, minus, _, decimals, after = number.groups()
-    digits = "0" + ("." + "0" * (len(decimals) - 1) if decimals else "")
+    before, minus, whole, decimals, after = number.groups()
+    digits = "#,##0" if "," in whole else "0"
+    digits += "." + "0" * (len(decimals) - 1) if decimals else ""
     left, right = (f'"{space}"' if space else "" for space in (before, after))
     shown = f"{left}{digits}{right}"
     # Without a second part, Excel puts the minus before the spaces.

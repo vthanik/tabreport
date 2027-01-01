@@ -492,3 +492,27 @@ def test_a_page_and_a_heading_can_have_the_same_name(grades):
     report = tr.Report(data, row_labels="term", pages="arm")
     counted = report.column_headings(n={"High": 86, "Low": 72})
     assert labels_of(counted) == ["arm: High (N=86)", "arm: Low (N=72)"]
+
+
+def test_a_number_for_all_pages_is_printed_on_an_empty_table_too():
+    empty = pd.DataFrame({"visit": [], "stat": [], "p": [], "d": []})
+    report = tr.Report(empty, row_labels="stat", pages="visit")
+    every = report.column_headings(BOTH, n={("all", "Placebo"): 86, ("all", "Drug"): 9})
+    assert headings(every) == [["", "Placebo\n(N=86)", "Drug\n(N=9)"]]
+    # Nobody knows which visit an empty table is for.
+    one = report.column_headings(
+        BOTH, n={("Week 8", "Placebo"): 86, ("all", "Drug"): 9}
+    )
+    assert headings(one) == [["", "Placebo", "Drug"]]
+
+
+def test_a_number_for_a_heading_that_two_columns_have_stops():
+    data = pd.DataFrame({"stat": ["n"], "p": ["1"], "d": ["2"]})
+    report = tr.Report(data, row_labels="stat")
+    report = report.column_headings({"p": "Mild", "d": "Mild"})
+    with pytest.raises(tr.ReportError, match=r"2 columns are .* n=\{\"p\": "):
+        headings(report.column_headings(n={"Mild": 5}))
+    named = report.column_headings(n={"p": 5, "d": 6})
+    assert headings(named) == [["", "Mild\n(N=5)", "Mild\n(N=6)"]]
+    one = report.column_headings(columns="d", n={"Mild": 6})
+    assert headings(one) == [["", "Mild", "Mild\n(N=6)"]]

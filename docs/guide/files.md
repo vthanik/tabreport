@@ -35,6 +35,7 @@ and footnotes.
 | In the table | In Excel |
 |---|---|
 | `75.0`, a single number | The number 75, shown as `75.0`. You can add and sort such cells |
+| `1,234.50` | The number 1234.5, shown as `1,234.50` |
 | `12 (34.5)`, `<0.001`, `001`, `1,234`, `1-2` | Text, exactly as printed. Excel does not turn it into a date or another number |
 | `=A1+1` | Text too. The file has no formulas |
 | Page header and footer | Only on the printed page, with the page numbers |
@@ -43,6 +44,8 @@ and footnotes.
 - A long or wide table is one table. The pages of the PDF do not count here.
 - If the table has more than 30 rows, the headings stay in view while you scroll.
 - The sheet has the paper size and margins of the report. When you print it, it is as wide as one page.
+- In some countries `1,234` is a bit more than 1. So it is a number only if its column also has a value such as
+  `1,234.50` or `1,234,567`, which shows that the comma parts the thousands.
 - Excel keeps 15 digits of a number, so a longer one is text.
 - Excel shows a number with the decimal mark of your computer, so `75.0` can read `75,0`.
 

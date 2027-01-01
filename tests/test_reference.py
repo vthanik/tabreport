@@ -3,9 +3,10 @@
 In the files of R, tools/half_up.py has rounded a half up, as SAS does. The only
 differences allowed here are the name of the program that made the file, no
 "(continued)" behind the title of the second panel of a wide table, the names of panels
-in Markdown, which has no pages, the gap between the lines below two headings, and the
-line at the end of each page of a long table. R can divide a block that is longer than a
-page after some rows, so the marks that keep rows together are not compared there.
+in Markdown, where each page value has a table of its own, the gap between the lines
+below two headings, and the line at the end of each page of a long table. R can divide a
+block that is longer than a page after some rows, so the marks that keep rows together
+are not compared there.
 """
 
 import re
@@ -15,7 +16,7 @@ import pandas as pd
 import polars as pl
 import pytest
 from readers import docx_parts
-from same import open_ended
+from same import open_ended, table_for_each_page
 from tables import TABLES, sales, styled
 
 HERE = Path(__file__).parent / "reference"
@@ -65,6 +66,7 @@ def test_word_is_the_same_as_r(name, made, lines_as_in_r, size_as_in_r, blocks_a
 def test_markdown_is_the_same_as_r(name, made):
     file = HERE / f"{name}.md"
     theirs = re.sub(r"\*Panel \d\*<br/>", "", file.read_text("utf-8"))
+    theirs = table_for_each_page(theirs)
     assert made(TABLES[name](), "md").decode("utf-8") == theirs
 
 

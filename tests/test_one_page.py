@@ -303,13 +303,19 @@ def test_a_picture_file_has_a_least_size_too(made, tmp_path):
         made(tr.one_page([tr.Report(file), table(20)]), "pdf")
 
 
-@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize("kind", PAGED)
 def test_parts_that_do_not_fit_are_an_error(made, kind):
     with pytest.raises(tr.ReportError) as error:
-        made(tr.one_page([table(20), table(20)]), kind if kind != "md" else "pdf")
+        made(tr.one_page([table(20), table(20)]), kind)
     message = str(error.value)
     assert "in too high for one page" in message and ".save(" in message
     assert ".page(fontsize=8)" in message
+
+
+def test_a_screen_has_no_page_that_can_be_too_short(plot, made):
+    report = tr.one_page([plot, table(20), table(20)]).title("Both")
+    for html in (made(report, "html").decode(), report._repr_html_()):
+        assert html.count("<table") == 3 and html.count("<img") == 1
 
 
 def test_parts_that_are_too_wide_are_an_error(made):

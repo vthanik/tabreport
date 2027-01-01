@@ -11,7 +11,7 @@ from typing import Any
 from . import _counts
 from ._build import EVERY, FIXED, Around, finish, in_order, journal, look_of
 from ._conditions import Mask, Stats, cell_hits, nearest, picked, rows_of
-from ._errors import InputError
+from ._errors import InputError, warn
 from ._frame import Frame, as_texts
 from ._lines import SIDES, as_border, changed
 from ._nesting import blanks
@@ -22,6 +22,10 @@ from ._words import as_width
 
 MISSING = "Missing"
 """The name of a page whose value is missing. It is the last one."""
+
+
+_DEEPEST = 10
+"""Levels of indent. More is a wrong column, such as an age."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,11 +69,8 @@ class Source:
                         f"in {word}=."
                     )
                 used[name] = word
-        if self.indent and not self._good_indent(self.indent):
-            raise InputError(
-                f"Report(): indent={self.indent!r} must be a column of whole numbers: "
-                "0 for no indent, 1 for one level."
-            )
+        if self.indent:
+            self._check_indent(self.indent)
         if self.numbers is not None and len(self.numbers) != self.frame.height:
             raise InputError(
                 f"Report(): numbers has {len(self.numbers)} rows, and the data have "
@@ -79,11 +80,27 @@ class Source:
             self.frame.check(name, "Report(): labels")
         self._check_section_cells()
 
-    def _good_indent(self, name: str) -> bool:
-        if name not in self.frame.numeric:
-            return not self.frame.height
-        values = self.frame.columns[name]
-        return all(v is None or (v >= 0 and float(v).is_integer()) for v in values)
+    def _check_indent(self, name: str) -> None:
+        values, said = self.frame.columns[name], f"Report(): indent={name!r}"
+        good = name in self.frame.numeric or not any(v is not None for v in values)
+        if not good or any(
+            v is not None and (v < 0 or not float(v).is_integer()) for v in values
+        ):
+            raise InputError(
+                f"{said} must be a column of whole numbers: 0 for no indent, 1 for one "
+                "level."
+            )
+        for row, value in enumerate(values, 1):
+            if value is None:
+                raise InputError(
+                    f"{said} has no value in row {row} of the data. Write 0 for no "
+                    "indent."
+                )
+            if value > _DEEPEST:
+                raise InputError(
+                    f"{said} has the value {value:g} in row {row} of the data, and a "
+                    f"row can be indented by at most {_DEEPEST} levels."
+                )
 
     def _check_section_cells(self) -> None:
         where = "Report(): section_cells"
@@ -494,6 +511,15 @@ def _hit(
         every = rows or (True,) * draft.frame.height
         return dict.fromkeys(draft.printed if named is None else named, every)
     names = draft.values if named is None else named
+    if when == "zero" and draft.source.numbers is None:
+        if rows is None and named is None:
+            raise InputError(
+                f'{step}: when="zero" means a count of 0, and a data frame does not '
+                "say which of its numbers are counts: a minimum can be 0 too. Name the "
+                f"columns or the rows: .cells(columns={(names or ['drug'])[0]!r}, "
+                'when="zero", text="0").'
+            )
+        names = [name for name in names if name != draft.source.indent]
     if isinstance(when, Mapping):
         _check_statistics(draft, when, names, step)
     out = {}
@@ -959,6 +985,11 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
             if name in known:
                 known[name](draft, args, words)
 
+    if any("n_text" in one.words for one in rest) and not has_n(ordered):
+        warn(
+            "column_headings(): n_text= says how N is printed, and nothing says N, so "
+            'it changes nothing. Add n=, such as n={"Placebo": 86}.'
+        )
     run({"column_headings": _headings, "section_headings": _places})
     if not draft.printed:
         raise InputError(
@@ -987,6 +1018,10 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
             )
         draft.together = False
     return _finished(draft)
+
+
+def has_n(steps: Sequence[Step]) -> bool:
+    return any(one.name == "column_headings" and "n" in one.words for one in steps)
 
 
 def _below_n(steps: Sequence[Step]) -> list[str]:
@@ -1165,7 +1200,7 @@ def _leaves(draft: Draft) -> list[Leaf]:
     if not rows:
         return [Leaf((), values=dict.fromkeys(pages, ""))]
     if not pages:
-        return [Leaf(tuple(rows))]
+        return [Leaf(_gathered(draft, rows))]
     own = {name: _page_values(draft, name) for name in pages}
     found: dict[tuple[str, ...], list[int]] = {}
     for i in rows:
@@ -1175,10 +1210,33 @@ def _leaves(draft: Draft) -> list[Leaf]:
         seen = dict.fromkeys(own[name][i] for i in rows)
         ranks.append(sorted(seen, key=lambda text: text == MISSING))
     return [
-        Leaf(tuple(found[key]), "", dict(zip(pages, key, strict=True)))
+        Leaf(_gathered(draft, found[key]), "", dict(zip(pages, key, strict=True)))
         for key in product(*ranks)
         if key in found
     ]
+
+
+def _gathered(draft: Draft, rows: Sequence[int]) -> tuple[int, ...]:
+    """The rows of each section together, in the order in which the sections begin.
+
+    Inside a section the order stays. Rows without a section name are no section.
+    """
+    names = draft.source.sections
+    first: dict[tuple[str | int, ...], int] = {}
+    places: dict[int, list[int]] = {}
+    last: tuple[str | int, ...] = ()
+    for at, i in enumerate(rows):
+        key: tuple[str | int, ...] = ()
+        for level, name in enumerate(names):
+            text = draft.texts[name][i].strip()
+            before = last[level] if last[:level] == key and last else at
+            # A number stands for rows without a name that follow each other.
+            key += (text or (before if isinstance(before, int) else at),)
+        last = key
+        places[i] = [
+            first.setdefault(key[: level + 1], at) for level in range(len(names))
+        ]
+    return tuple(sorted(rows, key=places.__getitem__))
 
 
 def _page_values(draft: Draft, name: str) -> list[str]:
@@ -1226,7 +1284,7 @@ def _indent(draft: Draft) -> tuple[int, ...] | None:
     name = draft.source.indent
     if name is None:
         return None if draft.source.row_labels is None else (0,) * draft.frame.height
-    return tuple(max(0, int(v or 0)) for v in draft.frame.columns[name])
+    return tuple(int(v) for v in draft.frame.columns[name])
 
 
 def _depths(draft: Draft) -> list[int]:

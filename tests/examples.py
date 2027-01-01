@@ -10,7 +10,7 @@ R writes in another way. R has no page with several parts.
 
 from pathlib import Path
 
-from tables import as_in_r
+from tables import as_in_r, with_n_text
 
 HERE = Path(__file__).parent / "examples"
 FILES = sorted((HERE.parents[1] / "docs/examples").glob("*.py"))
@@ -39,7 +39,7 @@ def _report(path):
 def _as_in_r(report, name):
     report = as_in_r(report, True if name in APART else None)
     if name in BRACKETS:
-        report = report.column_headings(n_text="(N={n})")
+        report = with_n_text(report, "(N={n})")
     return report
 
 

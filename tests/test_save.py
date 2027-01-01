@@ -90,6 +90,13 @@ def test_a_list_with_a_file_for_each_value(tmp_path):
     assert [page[0] for page in found["M"]] == ["One", "Two"]
 
 
+def test_a_name_and_a_format_that_say_different_things_stop(tmp_path):
+    with pytest.raises(tr.ReportError, match=r"'t\.pdf' says pdf, and format='docx'"):
+        events().save(tmp_path / "t.pdf", format="docx")
+    events().save(tmp_path / "t.PDF", tmp_path / "t_14.1", format="Pdf")
+    assert names(tmp_path) == ["t.PDF", "t_14.1"]
+
+
 def test_the_printed_values_beside_each_file(tmp_path):
     events(pages="SEX").save(tmp_path / "ae_{SEX}.rtf", data=True)
     assert names(tmp_path) == ["ae_F.csv", "ae_F.rtf", "ae_M.csv", "ae_M.rtf"]

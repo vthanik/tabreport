@@ -117,7 +117,7 @@ class Ready:
         if not paper:
             says = replace(says, page=says.page.on_screen)
         if self.parts:
-            return (_one_page.lay_out(self.parts, says, fitted, drawn),)
+            return (_one_page.lay_out(self.parts, says, fitted, drawn, not paper),)
         if self.figure is not None:
             return (_figure.lay_out(self.figure, says),)
         if self.styled is not None:

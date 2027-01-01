@@ -81,10 +81,13 @@ events = pd.DataFrame(
 | `when=` | Which cells |
 |---|---|
 | `">=160"` | the number in the cell is 160 or higher |
-| `"zero"` | a count of nobody: `0` or `0 (0.0)`. Never a minimum of 0 |
+| `"zero"` | a count of nobody: `0`, `0 (0)` or `0 (0.0)`. Never a minimum of 0 |
 | `"missing"` | an empty cell. The opposite is `"not missing"` |
 
-`text=` prints other words there, for example `.cells(when="zero", text="0")`.
+`text=` prints other words there, for example `.cells(columns="drug", when="zero", text="0")`.
+
+A table of `tabsummary` knows which of its numbers are counts. A data frame does not say that, so name the columns or the
+rows that hold them. In a column with decimals, such as 1.5 and 0.0, no number is a count.
 
 ## Other parts of the table
 
