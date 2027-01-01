@@ -39,6 +39,8 @@ class Ready:
     """Columns of the data that are not printed and have no other use."""
     name: str = ""
     """What the dictionary of reports calls it."""
+    told: bool = False
+    """Does the table come from an object of another package, and not from data?"""
     goes_on: bool = False
     """Is it a page of the same object as the one before it?"""
 
