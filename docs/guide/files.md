@@ -263,8 +263,8 @@ Every title in a Word or RTF file has a hidden mark, and Word can make a list of
 You can also type it: press Ctrl+F9, write `TOC \h \z \f T` between the curly brackets, and press F9.
 
 - All lines of a title are one entry: `Table 14.1.1, Demographics, Safety Population`.
-- A table with several pages is one entry. With `pages=`, a title with the value, such as `Sex: {sex}`, gives one entry for
-  each value.
+- A table with several pages is one entry. Two tables with the same title are two entries.
+- With `pages=`, a title with the value, such as `Sex: {sex}`, gives one entry for each value.
 - A report without a title is not in the list. Nor is a figure in the theme `"journal"`, where the title stands below the
   figure.
 

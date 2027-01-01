@@ -153,17 +153,21 @@ def field_code(field: Field, mark: str, alone: bool) -> str:
 def entries(tables: Sequence[Table]) -> dict[int, tuple[str, str]]:
     """What a list of tables says about each table, by its ``id``.
 
-    With the letter of the list in Word: T for tables and F for figures. Pages with the
-    same title are one entry. If a page with several parts has no title, its parts have.
+    With the letter of the list in Word: T for tables and F for figures. Pages of one
+    report with the same title are one entry. If a page with several parts has no title,
+    its parts have.
     """
     out: dict[int, tuple[str, str]] = {}
-    before = ""
+    before: set[str] = set()
     for table in tables:
-        for one in [table] if table.entry else table.every[1:]:
-            if one.entry and not one.panel and one.entry != before:
+        some = [table] if table.entry else table.every[1:]
+        if not table.goes_on:
+            before = set()
+        for one in some:
+            if one.entry and one.entry not in before:
                 drawn = any(r.kind == "figure" for t in one.every for r in t.body)
                 out[id(one)] = "F" if drawn else "T", one.entry
-            before = one.entry or before
+        before = {one.entry for one in some}
     return out
 
 

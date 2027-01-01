@@ -83,6 +83,16 @@ def test_the_pages_of_one_table_are_one_entry(made):
     assert in_word(made(named, "docx")) == in_rtf(made(named, "rtf")) == want
 
 
+def test_two_tables_with_the_same_title_are_two_entries(made):
+    sexes = tr.Report(SEX, row_labels="stat", pages="sex").title("Table 1")
+    wide = pd.DataFrame({f"column {i}": ["a long text " * 2] for i in range(30)})
+    many = [age("Table 1"), sexes, tr.Report(wide).title("Table 1"), age("Table 1")]
+    parts = tr.one_page([age("Table 1"), age("Table 1")])
+    for report, number in ((tr.Report(many), 4), (parts, 2)):
+        want = [("T", "Table 1")] * number
+        assert in_word(made(report, "docx")) == in_rtf(made(report, "rtf")) == want
+
+
 def test_a_page_with_parts_has_its_own_title_or_those_of_its_parts(made, plot):
     parts = [tr.Report(plot).title("Figure 1"), age("Table 1")]
     page = tr.one_page(parts)
