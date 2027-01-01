@@ -106,7 +106,7 @@ def lay_out(
         middle += (_filled(text, part.values) for text in part.report.says.notes)
         if part.figure:
             continue
-        part.tables = _tables(part, says, known, fitted, says.page)
+        part.tables = _tables(part, known, fitted, says.page)
         if fitted and len(part.tables) > 1:
             raise InputError(
                 f"one_page(): part {part.number} has {len(part.tables)} pages of its "
@@ -137,7 +137,7 @@ def lay_out(
 
 
 def _tables(
-    part: _Part, says: Settings, known: dict[str, str], fitted: bool, page: Page
+    part: _Part, known: dict[str, str], fitted: bool, page: Page
 ) -> tuple[Table, ...]:
     """A table without what the page has: its paper, header, footer and notes."""
     own = part.report.says
@@ -253,7 +253,7 @@ def _widen(
                 with warnings.catch_warnings():
                     # It has told all this already, when it had the whole page.
                     warnings.simplefilter("ignore")
-                    part.tables = _tables(part, says, known, True, own)
+                    part.tables = _tables(part, known, True, own)
         tables = sum(sum(part.tables[0].widths) for part in row if part.tables)
         _check_width(wide + tables - left, wide, sizes)
     free = [part for part in figures if part.least[0] < part.most[0]]
