@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, Protocol
@@ -229,6 +230,11 @@ def _plain(given: Any) -> Given:
     return Source(Frame(given))
 
 
+def _names_picture(text: str) -> bool:
+    """Is it the name of a file, and not the text of a cell?"""
+    return text.lower().endswith((".png", ".jpg", ".jpeg")) or os.path.exists(text)
+
+
 def _with_names(given: Mapping[str, Any]) -> Several:
     """A dictionary of reports. Each name can stand in the name of a file."""
     from ._report import Report
@@ -236,8 +242,10 @@ def _with_names(given: Mapping[str, Any]) -> Several:
     if not given:
         raise InputError("Report(): the dictionary is empty.")
     for one in given.values():
-        first = one[0] if isinstance(one, list | tuple) and one else one
-        if first is None or isinstance(first, int | float):
+        many = isinstance(one, list | tuple) and one
+        first = one[0] if many else one
+        cell = many and isinstance(first, str) and not _names_picture(first)
+        if cell or first is None or isinstance(first, int | float):
             raise InputError(
                 "Report(): this dictionary holds columns. Make a data frame of it "
                 "first: pandas.DataFrame(data)."

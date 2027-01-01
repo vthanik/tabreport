@@ -223,6 +223,9 @@ def test_a_file_that_cannot_be_put_back_is_named(tmp_path, monkeypatch, error):
         ({}, "the dictionary is empty"),
         ({"a": [1, 2], "b": [3, 4]}, r"columns.*pandas\.DataFrame"),
         ({"a": 1}, r"columns.*pandas\.DataFrame"),
+        ({"stat": ["n", "Mean"], "drug": ["90", "63.3"]}, r"columns.*pandas\.DataF"),
+        ({"stat": ["", "x" * 9999]}, r"columns.*pandas\.DataFrame"),
+        ({"a": ["no.png", "b.PNG"]}, r"cannot read 'no\.png'"),
         ({1: AGE}, "1 is not a name"),
         ({"a/b": AGE}, "'a/b'.*file"),
         ({" ": AGE}, "' '.*file"),
@@ -317,6 +320,14 @@ def test_name_without_names_says_how_to_give_them(tmp_path):
     data = pd.DataFrame({"name": ["Ann", "Bo"], "x": ["1", "2"]})
     tr.Report(data, pages="name").save(tmp_path / "{name}.md")
     assert files(tmp_path) == ["Ann.md", "Bo.md"]
+
+
+def test_a_list_of_pictures_has_a_name_too(tmp_path):
+    picture = tmp_path / "plot"  # Its name has no ending.
+    figure = Figure()
+    figure.savefig(picture, format="png")
+    tr.Report({"a": [str(picture), picture]}).save(tmp_path / "{name}.html")
+    assert files(tmp_path) == ["a.html", "plot"]
 
 
 def test_a_dictionary_is_no_part_of_a_page():
