@@ -85,6 +85,7 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demogr
 | N behind the name, on one line | `{"placebo": "Placebo (N={n})"}` in `.column_labels()` |
 | A label above the row labels | `.column_labels(row_labels="Statistic")` |
 | Names of the sections in a column of their own | `.section_labels(own_column=True)` |
+| "n (%)" or "Mean (SD)" with another text, hidden or in a column of their own | `.stat_labels({"n (%)": "No. (%)"})`, `.stat_labels(visible=False)`, `.stat_labels(own_column=True)`; for tables of `tabsummary`. In a data frame they are your own text: `.texts({"Mean (SD)": "Mean"})` |
 | Bold, colour or other text in some cells | `.cells(rows={"row_type": "soc"}, bold=True)`, `.cells(when="missing", text="NE")` |
 | Colour by the number in the cell | `.cells(columns=["week_8"], when=">=160", color="firebrick")` |
 | Decimals | `.precision(".2f", columns="mean")`, `.precision(".1f", rows={"PARAMCD": "K"})` |

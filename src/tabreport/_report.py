@@ -164,7 +164,7 @@ class Report(LookSteps):
     def _worked_out(self) -> list[Ready]:
         given, steps = self._given, self._steps
         if isinstance(given, Source):
-            given, own = given.with_mark(steps)
+            given, own = given.asked(steps)
             says = settings(given, own)
             used = {*says.shown, *given.sections, *given.pages, given.indent}
             names = () if given.told else given.frame.names
@@ -268,6 +268,8 @@ class Report(LookSteps):
             isinstance(given, Source) and (given.ask or given.numeric)
         ):  # So is the mark of the numbers.
             fits = _without(fits, "decimal_mark")
+        if isinstance(given, Source) and given.stat_labels is None:
+            fits = [one for one in fits if one.name != "stat_labels"]
         fits = [new for one in fits for new in _with_dates(one, given)]
         before = [one for one in fits if one.name != "add_footnote"]
         after = [one for one in fits if one.name == "add_footnote"]

@@ -119,8 +119,8 @@ REFERENCE = {
     ),
     "labels": (
         "Labels",
-        "Name the columns, the rows and the sections.",
-        "column_labels row_labels section_labels",
+        "Name the columns, the rows, the sections and the statistics.",
+        "column_labels row_labels section_labels stat_labels",
     ),
     "look": (
         "Cells and lines",

@@ -467,6 +467,61 @@ class Steps:
         return self
 
     @step
+    def stat_labels(
+        self,
+        names: Mapping[str, str] | None = None,
+        *,
+        visible: bool | None = None,
+        own_column: bool | None = None,
+    ) -> Self:
+        """Say how the names of the statistics print, such as "n (%)" and "Mean (SD)".
+
+        It is for the tables of tabsummary, which know these names. A number always
+        keeps a name: a row that is called only "Mean (SD)" is never without it.
+
+        Args:
+            names: Other texts, by the statistic or by what prints now:
+                ``{"n (%)": "No. (%)"}``. They stand wherever this name stands.
+            visible: ``False`` leaves the name out behind another one and below a
+                treatment: "Severity" in place of "Severity, n (%)".
+            own_column: ``True`` prints the names in a column of their own, beside the
+                row labels. In ``.column_labels()`` and ``.cells()`` this column is
+                called ``"statistic"``.
+
+        Returns:
+            A new report with these names.
+
+        Raises:
+            ReportError: If the table does not say which texts are names of
+                statistics, such as a data frame, or if it has no such statistic. In a
+                theme, such a name is skipped.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import tabreport as tr
+            >>> import tabsummary as ts  # doctest: +SKIP
+            >>> people = pd.DataFrame({"arm": [*"AAB"], "sex": [*"FMF"]})
+            >>> study = ts.subject_data(people, id=ts.ROW, by="arm")  # doctest: +SKIP
+            >>> table = study.table().add_count("sex")  # doctest: +SKIP
+            >>> tr.Report(table).stat_labels(own_column=True)  # doctest: +SKIP
+            ─────────────────────────────
+                           A         B
+            sex          (N=2)     (N=1)
+            ─────────────────────────────
+            F    n (%)  1 (50.0)  1 (100)
+            M           1 (50.0)  0
+            ─────────────────────────────
+        """
+        if names is not None:
+            _check_names(names)
+        if own_column and visible is False:
+            raise InputError(
+                "stat_labels(): a name cannot be hidden and stand in a column of its "
+                "own, both. Leave out visible=False or own_column=True."
+            )
+        return self
+
+    @step
     def section_labels(
         self,
         *,
@@ -1053,6 +1108,28 @@ class Steps:
             ─────────────────────────────────
         """
         return self
+
+
+def _check_names(names: Any) -> None:
+    """The new names of ``stat_labels()``."""
+    if not isinstance(names, Mapping):
+        raise InputError(
+            "stat_labels(): write the new names in a dictionary, such as "
+            f'{{"n (%)": "No. (%)"}}, not {names!r}. For a column of their own, write '
+            "own_column=True."
+        )
+    if not names:
+        raise InputError(
+            'stat_labels(): the dictionary is empty. Write {"n (%)": "No. (%)"}.'
+        )
+    for old, new in names.items():
+        text(old, "stat_labels(): a name")
+        text(new, f"stat_labels(): the name for {old!r}")
+        if not new.strip():
+            raise InputError(
+                f"stat_labels(): the new name for {old!r} is empty. To print no names, "
+                "write visible=False."
+            )
 
 
 class LookSteps(Steps):

@@ -345,3 +345,59 @@ def test_a_theme_leaves_out_zeros_that_nobody_counted():
 def test_cells_of_a_theme_name_no_row_column_or_bare_number(words, message):
     with pytest.raises(tr.ReportError, match=message):
         tr.Theme().cells(**words)
+
+
+# ---- the theme of a study ------------------------------------------------------
+
+
+def of_study(theme, **words):
+    """A table whose study has a theme, as tabsummary hands it over."""
+    from tabreport._theme import for_study
+
+    said = {"row_labels": "stat", "numbers": BEHIND["mean"], **words}
+    return Told(MEANS, steps=[("theme", (), {"theme": for_study(theme)})], **said)
+
+
+def says(report):
+    return report._ready()[0].says
+
+
+def test_a_theme_of_the_table_lies_on_top_of_that_of_the_study():
+    study = tr.Theme().precision(mean=".2f", sd=".2f").add_footnote("Source: x.")
+    report = tr.Report(of_study(study))
+    assert first(report) == "63.34 (9.12)"
+    for given in (report, tr.Report([of_study(study)])):
+        own = given.theme(tr.Theme().precision(sd=".3f"))
+        assert first(own) == "63.34 (9.120)"
+        assert notes(own) == ["Source: x."]
+    again = own.theme(tr.Theme().precision(sd=".0f"))
+    assert first(again) == "63.34 (9)"
+
+
+def test_a_theme_leaves_the_decimals_that_the_table_says():
+    """``own_decimals``: the table says those of its mean, and not those of its SD."""
+    words = {"row_labels": "stat", "numbers": BEHIND["mean"]}
+    own = [{name: ["mean"] for name in BEHIND["mean"][0]}, *[{}] * (len(MEANS) - 1)]
+    table = Told(MEANS, own_decimals=own, **words)
+    before = first(tr.Report(table))
+    ours = tr.Theme().precision(mean=".3f", sd=".3f")
+    assert first(tr.Report(table).theme(ours)) == before.replace("9.1", "9.120")
+    step = tr.Report(table).precision(mean=".3f")
+    assert first(step) != before
+    with pytest.raises(tr.ReportError, match="own_decimals has 5 rows"):
+        str(tr.Report(Told(MEANS, own_decimals=[{}] * 5, **words)))
+
+
+def test_the_look_of_journals_replaces_that_of_the_study():
+    study = tr.Theme().font("Courier New", fontsize=8).add_footnote("Source: x.")
+    assert says(tr.Report(of_study(study))).page.font_size == 8
+    for name in ("journal", tr.Theme("journal")):
+        own = says(tr.Report(of_study(study)).theme(name))
+        assert (own.page.font, own.page.font_size) == ("Times New Roman", 10)
+        assert own.theme_notes == ("Source: x.",)
+
+
+def test_a_theme_with_steps_keeps_the_journal_of_the_study():
+    ours = tr.Theme().title(align="center")
+    own = says(tr.Report(of_study("journal")).theme(ours))
+    assert own.page.font == "Times New Roman"

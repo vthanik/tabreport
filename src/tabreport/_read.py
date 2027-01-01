@@ -40,6 +40,14 @@ class SupportsReport(Protocol):
     An object that can print its numbers with a comma says which mark they have now,
     ``"decimal_mark": "."``. Then a report with ``.texts(decimal_mark=",")`` calls
     ``__tabreport__(decimal_mark=",")``.
+
+    In the same way ``"stat_labels"`` says how the names of its statistics print now:
+    ``{"names": {}, "visible": True, "own_column": False}``, the words of
+    ``.stat_labels()``. For another look it is called with ``stat_labels=``, such a
+    dictionary that also has ``"must"``, the names that have to exist.
+    ``"stat_column"`` is the column that holds the names. ``"own_decimals"`` has a
+    dictionary for each row, ``{"placebo": ["mean"]}``: the statistics whose decimals
+    a theme leaves as they are.
     """
 
     def __tabreport__(self) -> Mapping[str, Any]: ...
@@ -72,7 +80,7 @@ PICTURE = ("width", "height", "align", "alt")
 FRAME = (
     "numbers", "lines", "section_cells", "labels", "own_steps", "find_rows",
     "empty_rows", "row_values", "row_n", "decimal_mark", "empty_lines",
-    "wide_rows",
+    "wide_rows", "stat_labels", "stat_column", "own_decimals",
 )  # fmt: skip
 """What only an object of another package can say about its data frame."""
 
@@ -95,10 +103,11 @@ def tells(given: Any) -> bool:
     return hasattr(type(given), "__tabreport__")
 
 
-def _told(given: Any, said: Mapping[str, Any], mark: str | None = None) -> Read:
+def _told(
+    given: Any, said: Mapping[str, Any], words: Mapping[str, Any] | None = None
+) -> Read:
     where = f"__tabreport__() of {type(given).__name__!r}"
-    words = {} if mark is None else {"decimal_mark": mark}
-    out = type(given).__tabreport__(given, **words)
+    out = type(given).__tabreport__(given, **(words or {}))
     if not isinstance(out, Mapping):
         raise InputError(
             f'{where} must give a dictionary, such as {{"data": frame, "row_labels": '
@@ -122,13 +131,16 @@ def _told(given: Any, said: Mapping[str, Any], mark: str | None = None) -> Read:
             more["numbers"] = tuple(more["numbers"])
         if "lines" in more:
             more["lines"] = tuple(more["lines"])
+        if "own_decimals" in more:
+            more["own_decimals"] = tuple(more["own_decimals"])
         if "own_steps" in more:
             own_steps = (_checked(one, where) for one in more["own_steps"])
             more["own_steps"] = (*held.own_steps, *own_steps)
         if "decimal_mark" in more:
             more["mark"] = more.pop("decimal_mark")
             one_of(".", ",")(more["mark"], f"{where}: decimal_mark")
-            more["ask"] = lambda mark: _told(given, said, mark)[0]
+        if "mark" in more or "stat_labels" in more:
+            more["ask"] = lambda words: _told(given, said, words)[0]
         held = replace(held, **{"told": True, "ask": None, **more})
         held.check()
     elif more:

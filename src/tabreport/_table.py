@@ -13,13 +13,15 @@ from . import _counts, _dates, _row_counts
 from ._build import (
     EVERY,
     FIXED,
+    SAID_STATS,
     Around,
     decimal_mark,
     finish,
     in_order,
     journal,
     look_of,
-    theme_steps,
+    stat_labels,
+    theme_of,
 )
 from ._conditions import (
     USUAL,
@@ -64,6 +66,8 @@ class Source:
     pages: tuple[str, ...] = ()
     numbers: tuple[Mapping[str, Stats], ...] | None = None
     """For each row, the numbers behind its cells, by column."""
+    own_decimals: tuple[Mapping[str, Collection[str]], ...] = ()
+    """For each row, the statistics of a cell whose decimals a theme leaves."""
     lines: tuple[str, ...] | None = None
     """For each row, what it is about, such as its variable: numbers behind the first
     one line up only in rows with the same text."""
@@ -80,8 +84,12 @@ class Source:
     """An object said what its columns are for, also those that are not printed."""
     mark: str = "."
     """The decimal mark in the texts of the data."""
-    ask: Callable[[str | None], Source] | None = None
-    """Gives the same table with this mark."""
+    stat_labels: Mapping[str, Any] | None = None
+    """How the names of the statistics print now, if the object knows them."""
+    stat_column: str | None = None
+    """The column with these names. It holds no values."""
+    ask: Callable[[Mapping[str, Any]], Source] | None = None
+    """Gives the same table with another mark, or with other names of statistics."""
     steps: tuple[Step, ...] = ()
     """The steps that an object brought with it. The report has them too."""
     own_steps: tuple[Step, ...] = ()
@@ -119,15 +127,21 @@ class Source:
         """The columns whose numbers we make to text."""
         return {*self.frame.numeric} - {self.indent or ""}
 
-    def with_mark(self, steps: Sequence[Step]) -> tuple[Source, Sequence[Step]]:
-        """This table with the decimal mark of the steps, and the steps.
+    def asked(self, steps: Sequence[Step]) -> tuple[Source, Sequence[Step]]:
+        """This table with the texts that the steps ask for, and the steps.
 
-        Only who made the texts of the cells knows which of them are numbers.
+        Only who made the texts knows which of them are numbers, and which are names
+        of statistics.
         """
-        mark = decimal_mark(steps)
-        if self.ask is None or mark in (None, self.mark):
+        words: dict[str, Any] = {}
+        if (mark := decimal_mark(steps)) not in (None, self.mark):
+            words["decimal_mark"] = mark
+        have = self.stat_labels
+        if have is not None and (said := stat_labels(steps)) != {**SAID_STATS, **have}:
+            words["stat_labels"] = said
+        if self.ask is None or not words:
             return self, steps
-        new = self.ask(mark)
+        new = self.ask(words)
         # Its own steps can name a row, such as "P2.5, P97.5".
         theirs = {id(a): b for a, b in zip(self.steps, new.steps, strict=False)}
         kept = {word: getattr(self, word) for word in USES}
@@ -157,6 +171,11 @@ class Source:
                 f"Report(): numbers has {len(self.numbers)} rows, and the data have "
                 f"{self.frame.height}."
             )
+        if self.own_decimals and len(self.own_decimals) != self.frame.height:
+            raise InputError(
+                f"Report(): own_decimals has {len(self.own_decimals)} rows, and the "
+                f"data have {self.frame.height}."
+            )
         if self.lines is not None and len(self.lines) != self.frame.height:
             raise InputError(
                 f"Report(): lines has {len(self.lines)} text(s), and the data have "
@@ -166,6 +185,8 @@ class Source:
             self.frame.check(name, "Report(): labels")
         for name in self.row_values:
             self.frame.check(name, "Report(): row_values")
+        if self.stat_column is not None:
+            self.frame.check(self.stat_column, "Report(): stat_column")
         for word in ("empty_rows", "wide_rows"):
             held = getattr(self, word)
             if isinstance(held, str) or not {*held} <= {*range(self.frame.height)}:
@@ -304,8 +325,8 @@ class Draft(Around):
     @property
     def values(self) -> list[str]:
         """The columns with the numbers: neither row labels nor sections."""
-        host = self.source.row_labels
-        return [n for n in self.printed if n != host and n not in self.in_column]
+        aside = {self.source.row_labels, self.source.stat_column, *self.in_column}
+        return [name for name in self.printed if name not in aside]
 
     def label(self, name: str, said: bool = True) -> str:
         """The label of a column. Without ``said``: the one that no step changed."""
@@ -606,9 +627,25 @@ def _precision(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) ->
             old = draft.texts[name]
             comma = draft.source.mark == ","
             new = printed_again(old, draft.stats(name), own, comma)
+            if draft.of_theme and draft.source.own_decimals:
+                new = _with_own_decimals(draft, name, own, old, new)
             draft.texts[name] = _where(rows, new, old)
             if any(map(_parts_thousands, own.values())):
                 draft.change(thousands=draft.says.thousands | {name})
+
+
+def _with_own_decimals(
+    draft: Draft, name: str, wanted: Mapping[str, Any], old: Sequence[str],
+    new: Sequence[str],
+) -> list[str]:  # fmt: skip
+    """A theme lies below the decimals that the table says itself."""
+    out, stats = [*new], draft.stats(name)
+    for i, row in enumerate(draft.source.own_decimals):
+        if its := row.get(name):
+            rest = {k: v for k, v in wanted.items() if k not in its}
+            comma = draft.source.mark == ","
+            out[i] = printed_again([old[i]], [stats[i]], rest, comma)[0]
+    return out
 
 
 def _skips(draft: Draft, statistic: str, known: Collection[str], step: str) -> bool:
@@ -1206,7 +1243,7 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
     draft.row_text = _row_counts.text_of([*theme, *rest])
     draft.said_notes = [
         note
-        for one in (*steps, *theme_steps(steps))
+        for one in (*steps, *theme_of(steps)[1])
         if one.name == "add_footnote"
         for note in one.args
         if isinstance(note, str)
@@ -1219,6 +1256,11 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
     draft.said_n = "\n".join((*_below_n(source.own_steps), *_below_n([*theme, *rest])))
     if not source.sections:
         own, theme = _without_sections(own), _without_sections(theme)
+    if source.stat_labels is None and any(one.name == "stat_labels" for one in rest):
+        raise InputError(
+            "stat_labels(): this table does not say which of its texts are names of "
+            'statistics. Write the text itself: .texts({"Mean (SD)": "Mean"}).'
+        )
     ordered = [*own, *rest]
     of_theme = range(len(own) - len(theme), len(own))
 

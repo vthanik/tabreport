@@ -135,6 +135,12 @@ tr.Report(SexTable()).cells(when={"percent": ">=50"}, bold=True)
   is the same too, so a mean age does not line up with a mean weight.
 - `"decimal_mark"` is not needed. It is for an object that can print its numbers with a comma too. Give the mark that they
   have at the moment: `"."`. Then `.texts(decimal_mark=",")` calls `__tabreport__(decimal_mark=",")`.
+- `"own_decimals"` is not needed. It goes with `"numbers"` and names the statistics whose decimals the user gave to the
+  object itself: for each row a dictionary such as `{"placebo": ["mean"]}`. A theme leaves these decimals as they are.
+- `"stat_labels"` is not needed. It is for an object that knows which of its texts are names of statistics. Say how they
+  print at the moment: `{"names": {}, "visible": True, "own_column": False}`. Then a step
+  [`.stat_labels()`](stat_labels.md) calls `__tabreport__(stat_labels=...)` with the new words. `"stat_column"` is the
+  name of the column that holds them if they have one.
 - `"section_cells"` is not needed. It holds texts for the row with the name of a section, or its number of subjects:
   `{"visit": {"placebo": [53, 53]}}`. A number prints as "(N=53)", or in the text that the user gives with `n_text=`. A
   text prints as it is. The first name is the column of the sections, the second one the column

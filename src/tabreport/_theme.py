@@ -58,7 +58,7 @@ class Theme(Steps):
         ──────────
     """
 
-    __slots__ = ("base", "steps")
+    __slots__ = ("base", "of_study", "steps")
 
     def __init__(self, base: Literal["clinical", "journal"] = "clinical") -> None:
         base = in_small(base, BASES)
@@ -66,6 +66,7 @@ class Theme(Steps):
             raise InputError(f"Theme(): there is no theme {base!r}. Use {_KNOWN}.")
         self.base = base
         self.steps: tuple[Step, ...] = ()
+        self.of_study = False
 
     def _add_look(
         self, name: str, args: tuple[Any, ...], words: dict[str, Any]
@@ -78,7 +79,7 @@ class Theme(Steps):
                 if isinstance(one, str):
                     line(one, "Theme(): a footnote", program())
         new = object.__new__(type(self))
-        new.base = self.base
+        new.base, new.of_study = self.base, self.of_study
         new.steps = (*self.steps, Step(name, args, words))
         return new
 
@@ -178,3 +179,12 @@ def check_theme(theme: Any) -> None:
         return
     hint = nearest(theme, BASES) if isinstance(theme, str) else f"Use {_KNOWN}."
     raise InputError(f"theme(): {theme!r} is not a theme. {hint}")
+
+
+def for_study(theme: Theme | str) -> Theme:
+    """The theme of a whole study. A theme of one table lies on top of it."""
+    check_theme(theme)
+    own = Theme(theme) if isinstance(theme, str) else theme  # type: ignore[arg-type]
+    new = object.__new__(Theme)
+    new.base, new.steps, new.of_study = own.base, own.steps, True
+    return new

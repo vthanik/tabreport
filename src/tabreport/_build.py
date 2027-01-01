@@ -71,18 +71,57 @@ def look_of(words: Mapping[str, Any]) -> dict[str, Any]:
 
 def in_order(steps: Sequence[Step]) -> tuple[str, list[Step], list[Step]]:
     """The base of the theme, the steps of the theme, and all other steps."""
-    themes = [one.words["theme"] for one in steps if one.name == "theme"]
-    last = themes[-1] if themes else "clinical"
-    base = last.base if isinstance(last, Theme) else last
-    own, rest = theme_steps(steps), [one for one in steps if one.name != "theme"]
+    base, own = theme_of(steps)
+    rest = [one for one in steps if one.name != "theme"]
     done = _with_new_notes([*own, *rest])
     return base, done[: len(own)], done[len(own) :]
 
 
-def theme_steps(steps: Sequence[Step]) -> list[Step]:
-    """The steps of the last theme, as they were written."""
+def theme_of(steps: Sequence[Step]) -> tuple[str, list[Step]]:
+    """The base and the steps of the last theme, on top of that of the study."""
     themes = [one.words["theme"] for one in steps if one.name == "theme"]
-    return list(themes[-1].steps) if themes and isinstance(themes[-1], Theme) else []
+    every = [one if isinstance(one, Theme) else Theme(one) for one in themes]
+    study = next((one for one in reversed(every) if one.of_study), None)
+    own = next((one for one in reversed(every) if not one.of_study), None)
+    if own is None or study is None:
+        last = own or study or Theme()
+        return last.base, [*last.steps]
+    named = themes[every.index(own)] == own.base
+    if own.base == study.base or (own.base == "clinical" and not named):
+        return study.base, [*study.steps, *own.steps]
+    # Another base: its paper, letters and lines take the place of those of the study.
+    left = [one for one in study.steps if one.name not in _OF_A_BASE]
+    return own.base, [*left, *own.steps]
+
+
+_OF_A_BASE = ("font", "page", "borders", "title", "blank_lines")
+"""The steps about what each base theme says itself."""
+
+
+def stat_labels(steps: Sequence[Step]) -> dict[str, Any]:
+    """How the names of the statistics print. Any step wins over one of the theme.
+
+    ``"must"``: the names that a step of the table has, not a theme. They must exist.
+    """
+    _, theme, rest = in_order(steps)
+    out: dict[str, Any] = {**SAID_STATS, "names": {}, "must": []}
+    for i, (name, _, words) in enumerate((*theme, *rest)):
+        if name != "stat_labels":
+            continue
+        new = words.get("names", {})
+        out["names"] |= new
+        out["must"] += new if i >= len(theme) else []
+        # Hidden names have no column, and names in a column are not hidden.
+        out |= {"own_column": False} if words.get("visible") is False else {}
+        out |= {"visible": True} if words.get("own_column") else {}
+        out |= {k: words[k] for k in ("visible", "own_column") if k in words}
+    return out
+
+
+SAID_STATS: Mapping[str, Any] = {
+    "names": {}, "visible": True, "own_column": False, "must": [],
+}  # fmt: skip
+"""What an object does without ``stat_labels()``."""
 
 
 def decimal_mark(steps: Sequence[Step]) -> str | None:

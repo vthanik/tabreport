@@ -77,6 +77,9 @@ report.theme(ours)
 - `tr.Theme().cells(when="missing", text="-")` prints a dash in every empty cell of every table.
 - A theme can hold the abbreviations of the whole study, and each table explains only those that stand in it:
   [One list of abbreviations](../reference/own_theme.md#one-list-of-abbreviations).
+- For a study with `tabsummary`, give the theme to the subjects, `safety.theme(ours)`. Then every table, listing and
+  figure has it.
+- Decimals that a table of `tabsummary` says itself win over those of a theme.
 - What a table does not have is left out: `tr.Theme().precision(mean=".2f")` changes the tables with a mean, and the
   others stay as they are. The same step on a single table stops if there is no mean.
 - A typing mistake stops in every table: `tr.Theme().precision(percnt=".0f")` asks `Did you mean 'percent'?`.
