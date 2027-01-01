@@ -3,9 +3,10 @@ from dataclasses import replace
 
 import matplotlib.pyplot as plt
 import pytest
+from reportlab.pdfbase import pdfmetrics
 
 from tabreport import Report, _align, _marks, _resolve, _table
-from tabreport._formats import docx, rtf
+from tabreport._formats import docx, pdf_fonts, rtf
 from tabreport._model import Piece, Table
 
 
@@ -19,6 +20,15 @@ def made():
         return out.getvalue()
 
     return make
+
+
+@pytest.fixture
+def no_faces(monkeypatch):
+    """No font is read yet, and ReportLab forgets the fonts of this test."""
+    before = dict(pdfmetrics._fonts)
+    monkeypatch.setattr(pdf_fonts, "_FACES", {})
+    yield
+    pdfmetrics._fonts.update(before)
 
 
 @pytest.fixture

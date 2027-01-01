@@ -368,10 +368,9 @@ def test_wrong_files(tmp_path):
     assert list(tmp_path.iterdir()) == []
 
 
-def test_an_error_leaves_the_old_files(tmp_path, monkeypatch):
+def test_an_error_leaves_the_old_files(tmp_path, monkeypatch, no_faces):
     old = tmp_path / "a.rtf"
     old.write_text("old")
-    monkeypatch.setattr(pdf_fonts, "_FACES", {})
     monkeypatch.setattr(pdf_fonts, "_folders", lambda: iter([]))
     monkeypatch.setattr(pdf_fonts, "installed", lambda font: None)
     with pytest.raises(tr.ReportError):

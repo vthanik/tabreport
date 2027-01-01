@@ -23,13 +23,12 @@ def font(name, fontsize=None):
 
 
 @pytest.fixture
-def fonts(monkeypatch, tmp_path):
+def fonts(monkeypatch, tmp_path, no_faces):
     """Adds fonts to those of this computer: ``fonts("Name", "Bold", one=400)``."""
     folder = tmp_path / "fonts"
     folder.mkdir()
     ours = list(pdf_fonts._folders())
     monkeypatch.setattr(pdf_fonts, "_folders", lambda: iter([*ours, folder]))
-    monkeypatch.setattr(pdf_fonts, "_FACES", {})
     caches = (pdf_fonts.installed, pdf_fonts._files, pdf_fonts._names, pdf_fonts.serif)
     forget = [cache.cache_clear for cache in (*caches, _measure._mono)]
 
@@ -88,14 +87,13 @@ def test_a_font_is_found_by_the_name_that_word_shows(fonts, made, name):
 
 @pytest.mark.parametrize("name", ["Courier", "Nimbus Mono PS"])
 def test_a_pdf_without_courier_new_takes_the_next_font(
-    fonts, made, monkeypatch, tmp_path, name
+    fonts, made, monkeypatch, tmp_path, name, no_faces
 ):
     want = made(tr.Report(NUMBERS).title("Title"), "pdf")
     fonts(name, like="mono")
     fonts(name, "Bold", like="mono")
     monkeypatch.setattr(pdf_fonts, "_folders", lambda: iter([tmp_path / "fonts"]))
     monkeypatch.setattr(pdf_fonts, "_OF_A_MAC", ())
-    monkeypatch.setattr(pdf_fonts, "_FACES", {})
     assert pdf_fonts._names().keys() == {pdf_fonts._stem(name)}
     raw = made(tr.Report(NUMBERS).title("Title"), "pdf")
     assert pdf_words(raw) == pdf_words(want)
@@ -137,9 +135,10 @@ def test_numbers_stand_in_line_though_the_1_is_narrow(fonts, made):
     assert own.face.hmetrics[own.face.charToGlyph[ord("1")]] == (819, 0)
 
 
-def test_arial_does_not_take_a_font_that_the_program_registered(monkeypatch, made):
+def test_arial_does_not_take_a_font_that_the_program_registered(
+    monkeypatch, made, no_faces
+):
     metrics = pdf_fonts.pdfmetrics
-    monkeypatch.setattr(pdf_fonts, "_FACES", {})
     monkeypatch.setattr(metrics, "_fonts", dict(metrics._fonts))
     monkeypatch.setattr(metrics, "_dynFaceNames", {})
     path, place = pdf_fonts._find("sans")[0]

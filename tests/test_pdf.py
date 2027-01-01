@@ -209,8 +209,9 @@ def test_a_pdf_of_several_tables_has_a_bookmark_for_each(made, tmp_path):
     assert marks(long)[1] == []
 
 
-def test_without_the_font_the_error_says_what_to_install(monkeypatch, made, tmp_path):
-    monkeypatch.setattr(pdf_fonts, "_FACES", {})
+def test_without_the_font_the_error_says_what_to_install(
+    monkeypatch, made, tmp_path, no_faces
+):
     monkeypatch.setattr(pdf_fonts, "_folders", lambda: iter([tmp_path]))
     monkeypatch.setattr(pdf_fonts, "installed", lambda font: None)
     with pytest.raises(tr.ReportError, match="fonts-liberation"):
@@ -229,7 +230,7 @@ def test_without_the_font_the_error_says_what_to_install(monkeypatch, made, tmp_
     ],
 )
 def test_a_computer_with_only_a_free_font_makes_the_same_pdf(
-    monkeypatch, made, tmp_path, font, free
+    monkeypatch, made, tmp_path, font, free, no_faces
 ):
     kind = generic(font)[1]
     report = demo().theme(tr.Theme().font(font))
@@ -237,7 +238,7 @@ def test_a_computer_with_only_a_free_font_makes_the_same_pdf(
     ends = ("Regular", "Bold", "Italic", "BoldItalic")
     for (file, _), end in zip(pdf_fonts._find(kind), ends, strict=True):
         shutil.copy(file, tmp_path / f"{free}-{end}.ttf")
-    monkeypatch.setattr(pdf_fonts, "_FACES", {})
+    pdf_fonts._FACES.clear()
     monkeypatch.setattr(pdf_fonts, "_folders", lambda: iter([tmp_path]))
     again = demo().theme(tr.Theme().font(font))
     assert made(again, "pdf") == want
