@@ -8,7 +8,7 @@ from typing import IO, TYPE_CHECKING, Any, Literal, cast
 
 from . import _figure, _one_page
 from ._build import EVERY, LINES, STYLED, around
-from ._errors import InputError, warn
+from ._errors import ALONE, InputError, warn
 from ._great_tables import Styled, from_html
 from ._look import LookSteps
 from ._quarto import in_quarto, quarto_target
@@ -167,7 +167,8 @@ class Report(LookSteps):
             says = around(steps, Settings(), EVERY, "a figure")
             return [Ready(says, figure=_figure.titled(given, says.titles))]
         if isinstance(given, Several):
-            return [r for one in given.reports for r in one._below(steps)._ready()]
+            pages = self._pages() or [one._below(steps) for one in given.reports]
+            return [ready for page in pages for ready in page._ready()]
         for one in steps:
             if one.name == "add_footnote" and {"rows", "columns"} & set(one.words):
                 raise InputError(
@@ -187,9 +188,18 @@ class Report(LookSteps):
         says = around(own, Settings(), LINES, "a page with several parts")
         return [Ready(_one_page.settings(says, parts), parts=parts)]
 
+    def _pages(self) -> list[Report]:
+        """The pages of one object, each with the steps of this report as its own."""
+        given = self._given
+        if not (isinstance(given, Several) and given.one):
+            return []
+        return [_new(one._given, (*one._steps, *self._steps)) for one in given.reports]
+
     def _below(self, steps: Sequence[Step]) -> Report:
         """This report in a list or on a page that has steps too. Its own ones win."""
         given = self._given
+        if pages := self._pages():
+            return _new(Several(tuple(one._below(steps) for one in pages)), ())
         if isinstance(given, Source):
             fits = [one for one in steps if _is_for(one, given)]
         elif isinstance(given, Several | OnePage):
@@ -424,7 +434,13 @@ def one_page(parts: Sequence[Any]) -> Report:
             "tr.one_page([[figure, table]])."
         )
     every = tuple(tuple(Report(one) for one in row) for row in rows)
-    for one in (one for row in every for one in row):
+    for number, one in enumerate((one for row in every for one in row), 1):
+        if pages := one._pages():
+            raise InputError(
+                f"one_page(): part {number} has {len(pages)} pages of its own, because "
+                "of pages=. Give a part that has one page, for example with "
+                f'where={{"SEX": "F"}} in the function of the figure, {ALONE}.'
+            )
         if isinstance(one._given, Several | OnePage):
             raise InputError(
                 "one_page(): a page or a list of reports cannot stand inside a page. "

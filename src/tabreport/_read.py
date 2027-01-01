@@ -39,6 +39,8 @@ class Several:
     """Reports one after another in one file."""
 
     reports: tuple[Report, ...]
+    one: bool = False
+    """Are they the pages of one object? Then a step after it is a step of each page."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -95,6 +97,8 @@ def _told(given: Any, said: Mapping[str, Any]) -> Read:
     if isinstance(held, _figure.Figure):
         held = replace(held, source=given)
     held = _with(held, {**own, **said})
+    if isinstance(held, Several):
+        held = replace(held, one=True)
     if isinstance(held, Source):
         if "numbers" in more:
             more["numbers"] = tuple(more["numbers"])

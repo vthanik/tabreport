@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import re
 import warnings
-from collections.abc import Callable, Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, fields, replace
 from operator import attrgetter
 from typing import TYPE_CHECKING, Any
@@ -51,6 +51,11 @@ class _Part:
     @property
     def figure(self) -> _figure.Figure | None:
         return self.report.figure
+
+    @property
+    def values(self) -> Mapping[str, str]:
+        """What its titles and notes can name in braces. A table fills them itself."""
+        return self.figure.values if self.figure else {}
 
     def at(self, width: float, size: _figure.Size) -> float:
         """How high it is, in points, with a figure of ``size`` or as wide as fits."""
@@ -98,7 +103,7 @@ def lay_out(
     every = [part for row in rows for part in row]
     middle: list[str | Text] = []
     for part in every:
-        middle += part.report.says.notes
+        middle += (_filled(text, part.values) for text in part.report.says.notes)
         if part.figure:
             continue
         part.tables = _tables(part, says, known, fitted, says.page)
@@ -158,8 +163,13 @@ def _tables(
 # ---- titles and notes -------------------------------------------------------
 
 
-def _titles(says: Settings) -> list[Text]:
-    return [line(text, "title()") for text in says.titles]
+def _titles(says: Settings, values: Mapping[str, str] | None = None) -> list[Text]:
+    return [line(text, "title()", values) for text in says.titles]
+
+
+def _filled(text: str, values: Mapping[str, str]) -> str | Text:
+    """A note of a part. Without a name in it, it can be the same as another one."""
+    return line(text, "add_footnote()", values) if values and "{" in text else text
 
 
 def _notes(
@@ -476,7 +486,8 @@ def _around(part: _Part, says: Settings) -> Table:
     """The titles of a figure, as wide as its place."""
     own = part.report.says
     around = frame(
-        replace(own, page=says.page, page_header={}, page_footer={}), _titles(own)
+        replace(own, page=says.page, page_header={}, page_footer={}),
+        _titles(own, part.values),
     )
     gaps = replace(around.gaps, title_above=0)
     return replace(around, widths=(part.width or 1.0,), gaps=gaps)
@@ -497,7 +508,7 @@ def _alt(part: _Part, says: Settings) -> str:
     figure, titles = part.figure, part.report.says.titles or says.titles
     if figure is not None and figure.alt is not None:
         return figure.alt
-    texts = [line(text, "title()") for text in titles]
+    texts = [line(text, "title()", part.values) for text in titles]
     return " ".join("".join(piece.text for piece in text) for text in texts)
 
 

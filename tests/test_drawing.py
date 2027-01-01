@@ -159,3 +159,61 @@ def test_a_drawing_hears_the_titles_of_the_report():
 def test_a_name_that_no_drawing_says_is_an_error():
     with pytest.raises(tr.ReportError, match="arm"):
         tr.Report(OfOneSex("F")).title("Age, {arm}").save(io.BytesIO(), format="pdf")
+
+
+class Titled(BySex):
+    """An object with a title of its own on each of its pages."""
+
+    def __tabreport__(self):
+        pages = [tr.Report(OfOneSex(sex)).title("Own, {sex}") for sex in "FM"]
+        return {"data": pages}
+
+
+def texts_of(report):
+    with pdf_of(report) as pdf:
+        return [page.extract_text() for page in pdf.pages]
+
+
+def test_the_title_of_a_report_replaces_that_of_an_object_with_pages():
+    here = texts_of(tr.Report(Titled()).title("Report, {sex}"))
+    assert [p.splitlines()[0] for p in here] == ["Report, F", "Report, M"]
+    assert [p.splitlines()[0] for p in texts_of(tr.Report(Titled()))] == [
+        "Own, F",
+        "Own, M",
+    ]
+
+
+def test_every_line_of_a_report_reaches_each_page_of_an_object():
+    report = tr.Report(Titled()).add_footnote("Fourth.")
+    report = report.page_header(left="Head").page_footer(left="Foot")
+    for page in texts_of(report):
+        lines = page.splitlines()
+        assert lines[0] == "Head" and lines[-1] == "Foot"
+        assert lines.index("Third.") < lines.index("Fourth.")
+
+
+def test_a_step_for_tables_is_an_error_for_an_object_of_figures():
+    with pytest.raises(tr.ReportError, match="column_headings"):
+        tr.Report(Titled()).column_headings({"a": "A"}).save(io.BytesIO(), format="pdf")
+
+
+def test_an_object_in_a_list_keeps_its_title_with_and_without_pages():
+    several = tr.Report([Titled(), tr.Report(Curve()).title("Own")]).title("List")
+    assert [p.splitlines()[0] for p in texts_of(several)] == ["Own, F", "Own, M", "Own"]
+    said = tr.Report(Titled()).title("Said")
+    (one, *_) = texts_of(tr.Report([said, Curve()]).title("List"))
+    assert one.splitlines()[0] == "Said"
+
+
+def test_the_parts_of_a_page_name_their_values():
+    part = tr.Report(OfOneSex("F")).title("Age, {sex}")
+    part = part.add_footnote("Sex: {sex}.")
+    (text,) = texts_of(tr.one_page([part, tr.Report(Curve()).title("All")]))
+    assert all(one in text for one in ("Age, F", "All", "Sex: F."))
+    assert "Age, F" in repr(tr.one_page([part]))
+
+
+def test_an_object_with_pages_as_part_of_a_page_says_what_to_write():
+    with pytest.raises(tr.ReportError, match="part 2 has 2 pages of its own") as error:
+        tr.one_page([Curve(), Titled()])
+    assert "where=" in str(error.value)

@@ -68,7 +68,8 @@ tr.Report([table, *figures]).save("all.pdf", "all.docx")
 ```
 
 A step after the list is for all its parts: `tr.Report([plot_1, plot_2]).title("Figure 2")` prints the same title above
-both. A part that has a title of its own keeps it.
+both. A part that has a title of its own keeps it. To replace the title of one figure, write the step for that figure:
+`tr.Report(plot_1).title("Figure 2")`.
 
 ## A figure and a table on one page
 
