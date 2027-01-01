@@ -61,6 +61,22 @@ def test_a_zero_from_a_sas_file_is_zero(frame):
     assert texts(two.precision("g"))[0] == ["0"]
 
 
+@pytest.mark.parametrize("frame", [pd.DataFrame, pl.DataFrame])
+def test_a_very_small_number_stays(frame):
+    """A p-value of 1e-80 is no zero of a SAS file."""
+    data = frame({"p": [1e-80, 3e-75, -1e-100]})
+    assert texts(tr.Report(data).precision(".2e")) == [
+        ["1.00e-80"], ["3.00e-75"], ["-1.00e-100"],
+    ]  # fmt: skip
+    marked = tr.Report(data).cells(when=0, bold=True)
+    assert looks(marked, "bold") == [[None]] * 3
+
+
+def test_a_column_name_in_a_list_of_rows_is_text():
+    with pytest.raises(tr.ReportError, match=r"name 1 is not text.*\{'1': \.\.\.\}"):
+        tr.Report([{"a": "x", 1: 123}])
+
+
 @pytest.mark.parametrize("zero", [{"rows": {"x": 0}}, {"when": 0}, {"when": "<=0"}])
 @pytest.mark.parametrize("frame", [pd.DataFrame, pl.DataFrame])
 def test_conditions_see_the_zero_of_a_sas_file(frame, zero):

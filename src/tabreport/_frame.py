@@ -15,9 +15,9 @@ from ._conditions import nearest
 from ._errors import InputError
 from ._text import Markdown, clean
 
-_SAS_ZERO = 1e-70
-"""pandas reads a 0 in a SAS transport file as about 5e-79. So a number nearer to 0
-than this is 0."""
+_SAS_ZERO = 16.0**-65
+"""pandas reads each 0 of a SAS transport file as this number, about 5e-79. Any other
+small number stays: a p-value can be 1e-80."""
 
 
 class Frame:
@@ -105,7 +105,13 @@ def a_library() -> Any:
 
 def from_rows(rows: Sequence[Mapping[str, Any]]) -> Any:
     """A list of dictionaries, one for each row, as a data frame."""
-    names = dict.fromkeys(str(name) for row in rows for name in row)
+    names = dict.fromkeys(name for row in rows for name in row)
+    for name in names:
+        if not isinstance(name, str):
+            raise InputError(
+                f"The column name {name!r} is not text. Write it in quotes in each "
+                f"row: {{{str(name)!r}: ...}}."
+            )
     columns = {name: [row.get(name) for row in rows] for name in names}
     return nw.from_dict(columns, backend=a_library()).to_native()
 
@@ -145,12 +151,12 @@ def _zeros(frame: nw.DataFrame[Any]) -> nw.DataFrame[Any]:
         name
         for name in frame.columns
         if (values := frame[name]).dtype.is_float()
-        and ((values != 0) & (values.abs() < _SAS_ZERO)).any()
+        and (values.abs() == _SAS_ZERO).any()
     ]
     if not small:
         return frame
     return frame.with_columns(
-        nw.when(nw.col(name).abs() < _SAS_ZERO)
+        nw.when(nw.col(name).abs() == _SAS_ZERO)
         .then(0.0)
         .otherwise(nw.col(name))
         .alias(name)
@@ -165,7 +171,7 @@ def plain(value: Any) -> Any:
     if isinstance(value, float):
         if math.isnan(value):
             return None
-        if 0 < abs(value) < _SAS_ZERO:
+        if abs(value) == _SAS_ZERO:
             return 0.0
     return value
 
