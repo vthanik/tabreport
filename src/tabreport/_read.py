@@ -25,8 +25,10 @@ class SupportsReport(Protocol):
 
     ``__tabreport__()`` returns a dictionary. Its keys are the arguments of ``Report``
     and the names of its steps, such as ``{"data": frame, "row_labels": "term",
-    "title": ["Table 2"]}``. There are three more: ``"numbers"`` behind the cells,
-    ``"section_cells"`` beside the names of sections, and ``"labels"`` of columns.
+    "title": ["Table 2"]}``. There are more: ``"numbers"`` behind the cells,
+    ``"section_cells"`` beside the names of sections, ``"labels"`` of columns,
+    ``"own_steps"`` that the object needs by itself, and ``"find_rows"``, a function
+    that gives the numbers of the rows with a name.
     """
 
     def __tabreport__(self) -> Mapping[str, Any]: ...
@@ -52,7 +54,7 @@ Read = tuple[Given, tuple[Step, ...]]
 TABLE = ("row_labels", "indent", "sections", "pages")
 PICTURE = ("width", "height", "align", "alt")
 """The arguments of ``Report()``."""
-FRAME = ("numbers", "section_cells", "labels")
+FRAME = ("numbers", "section_cells", "labels", "own_steps", "find_rows")
 """What only an object of another package can say about its data frame."""
 
 
@@ -96,6 +98,9 @@ def _told(given: Any, said: Mapping[str, Any]) -> Read:
     if isinstance(held, Source):
         if "numbers" in more:
             more["numbers"] = tuple(more["numbers"])
+        if "own_steps" in more:
+            own_steps = (_checked(one, where) for one in more["own_steps"])
+            more["own_steps"] = (*held.own_steps, *own_steps)
         held = replace(held, told=True, **more)
         held.check()
     elif more:

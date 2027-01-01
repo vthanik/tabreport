@@ -64,12 +64,15 @@ def headings(
     """
     every = _tree(draft.printed, draft.paths, ())
     found: dict[Node, tuple[str, ...]] = {}
+    without: dict[Node, tuple[str, ...]] = {}
+    """The headings that lost their N, with what an object prints below it."""
     of_pages: tuple[str, ...] = ()
     for one in draft.counts:
         scope = set(draft.values) if one.columns is None else set(one.columns)
         for node in _covered(every, scope):
             for old in _with_all_under(node):
-                found.pop(old, None)
+                if found.pop(old, None) and one.n is False and draft.below_n:
+                    without[old] = (draft.below_n.format(n=""),) * len(leaves)
         of_pages = ()
         if one.n is False or (not leaves[0].rows and draft.source.pages):
             continue
@@ -84,11 +87,12 @@ def headings(
             )
             if _label(draft, node).strip() or by_name:
                 found |= _numbers(node, find, leaves)
+        without = {k: v for k, v in without.items() if k not in found}
         check()
     texts = {
         node: tuple(draft.n_text.format(n=as_text(n, "n=")) for n in numbers)
         for node, numbers in found.items()
-    }
+    } | without
     spanners = tuple(_with_n(one, texts) for one in every if isinstance(one, Spanner))
     return spanners, {k: v for k, v in texts.items() if isinstance(k, str)}, of_pages
 

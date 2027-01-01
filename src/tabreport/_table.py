@@ -43,6 +43,10 @@ class Source:
     """The headings of columns, pages and sections, if no step says another one."""
     told: bool = False
     """An object said what its columns are for, also those that are not printed."""
+    own_steps: tuple[Step, ...] = ()
+    """What the object does by itself. Every step of the user comes after it."""
+    find_rows: Callable[[str], Sequence[int]] | None = None
+    """The rows that the object calls so, also if no row prints this name."""
 
     def check(self) -> None:
         """Stop at a column that does not exist or has two uses."""
@@ -130,6 +134,8 @@ class Draft(Around):
     then: list[_counts.Names] = field(default_factory=list)
     """The headings at the time of each ``n=``."""
     n_text: str = "(N={n})"
+    below_n: str = ""
+    """What an object prints below N by itself. It stays if N goes."""
     after: tuple[str, ...] | None = None
     together: bool | tuple[str, ...] = False
     column_groups: list[list[str]] | None = None
@@ -266,6 +272,10 @@ class Draft(Around):
         hits, section = self._by_text(name)
         if any(hits) or not self.frame.height:
             return hits, section
+        find = self.source.find_rows or (lambda one: ())
+        for one in (name, *self.also(name)):
+            if found := {*find(one)}:
+                return [i in found for i in range(self.frame.height)], None
         every = [self.texts[n] for n in (self.host, *self.source.sections)]
         known = dict.fromkeys(t.strip() for own in every for t in own if t.strip())
         raise InputError(f"{step}: there is no row {name!r}. {nearest(name, known)}")
@@ -651,11 +661,8 @@ def _heading_look(
             # The name of a heading over columns does not mean those below it.
             named += [] if over else columns
     if "n_text" in words:
-        lines = words["n_text"].split("\n")
-        for new in draft.renamed:
-            own = {k: v.replace("{", "{{").replace("}", "}}") for k, v in new.items()}
-            lines = [x if "{n}" in x else _line_by_line(x, own) for x in lines]
-        draft.n_text = "\n".join(lines)
+        draft.n_text = _renamed_below(draft, words["n_text"].split("\n"))
+        draft.below_n = _renamed_below(draft, _below_n(draft.source.own_steps))
     if "n" in words:
         then = draft.then[len(draft.counts)]
         draft.counts.append(_counts.Counts(words["n"], then, _counted(draft, words)))
@@ -673,6 +680,14 @@ def _heading_look(
                 'heading, name it: {"placebo": ""}.'
             )
         draft.hide("header", words)
+
+
+def _renamed_below(draft: Draft, lines: Sequence[str]) -> str:
+    """The text below a heading, with the new texts of ``texts()``."""
+    for new in draft.renamed:
+        own = {k: v.replace("{", "{{").replace("}", "}}") for k, v in new.items()}
+        lines = [x if "{n}" in x else _line_by_line(x, own) for x in lines]
+    return "\n".join(lines)
 
 
 def _counted(draft: Draft, words: Mapping[str, Any]) -> frozenset[str] | None:
@@ -916,7 +931,11 @@ THEN: Mapping[str, Apply] = {
 
 def settings(source: Source, steps: Sequence[Step]) -> Settings:
     """Everything that the layout must know about this table."""
-    base, own, rest = in_order(steps)
+    below = _below_n(source.own_steps)
+    steps = (*source.own_steps, *(_with_line(one, below) for one in steps))
+    base, theme, rest = in_order(steps)
+    first = len(source.own_steps)
+    own, rest = [*rest[:first], *theme], rest[first:]
     draft = Draft(source=source)
     draft.said_notes = [
         note
@@ -968,6 +987,21 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
             )
         draft.together = False
     return _finished(draft)
+
+
+def _below_n(steps: Sequence[Step]) -> list[str]:
+    """The lines below N that an object prints by itself, such as "n (%)"."""
+    said = [one.words["n_text"] for one in steps if "n_text" in one.words][-1:]
+    return [line for text in said for line in text.split("\n") if "{n}" not in line]
+
+
+def _with_line(step: Step, below: Sequence[str]) -> Step:
+    """Another ``n_text=`` changes the line of N, and not what stands below it."""
+    if "n_text" not in step.words:
+        return step
+    lines = step.words["n_text"].split("\n")
+    lines += [line for line in below if line not in lines]
+    return step._replace(words={**step.words, "n_text": "\n".join(lines)})
 
 
 def _p_values(draft: Draft) -> None:
@@ -1097,9 +1131,17 @@ def _divided(draft: Draft, says: Settings) -> Settings:
         twice = [n for n in named if named.count(n) > 1 and n not in repeat]
         lost = [n for n in printed if n not in named and n not in repeat]
         if twice or lost:
-            what = "names {!r} twice" if twice else "leaves out {!r}"
+            name = (twice or lost)[0]
+            hidden = draft.source.told and name == draft.source.row_labels
+            what = "names {} twice" if twice else "leaves out {}"
+            what = what.format("the row labels" if hidden else repr(name))
+            if hidden:
+                raise InputError(
+                    f"page_breaks(): column_groups= {what}. Leave repeat_columns= "
+                    "out, then they stand on every page."
+                )
             raise InputError(
-                f"page_breaks(): column_groups= {what.format((twice or lost)[0])}. "
+                f"page_breaks(): column_groups= {what}. "
                 "Each column stands on one page. To print it on every page, write "
                 "repeat_columns=."
             )

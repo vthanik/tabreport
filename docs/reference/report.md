@@ -124,6 +124,11 @@ tr.Report(SexTable()).cells(when={"percent": ">=50"}, bold=True)
   tabreport stops and asks for sections in rows.
 - `"labels"` is not needed. It holds headings by column, also for `pages=` and `sections=`: `{"sex": "Sex"}` prints "Sex: F"
   above a page, and with an empty text only "F".
+- `"own_steps"` is not needed. It holds the steps that your object needs by itself, before every other step, each as
+  `("column_headings", (), {"n_text": "(N={n})\nn (%)"})`. A line below N in this text, here "n (%)", stays if the user
+  writes another `n_text=` or `n=False`. In a list of reports the steps of the list win over your steps.
+- `"find_rows"` is not needed. It holds a function that gives the numbers of the rows with a name, for names that no row
+  prints: `.cells(rows="Any event")`. The first row has the number 0.
 - What the user writes comes after your steps: `.title()` replaces your title, and `.add_footnote()` adds one.
 
 !!! note "Not final"

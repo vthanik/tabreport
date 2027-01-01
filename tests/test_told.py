@@ -733,3 +733,88 @@ def test_an_underscore_stands_for_the_space_of_a_statistic():
         data, row_labels="label", numbers=[{"drug": {"geometric mean": 12.345}}]
     )
     assert texts(tr.Report(told).precision(geometric_mean=".2f")) == [["AUC", "12.35"]]
+
+
+# ---- what the object does by itself, and what the user says ----------------------
+
+ARMS = pd.DataFrame(
+    {"label": ["n", "Mean"], "placebo": ["5", "1.2"], "drug": ["6", "2"]}
+)
+
+
+def arms(*steps):
+    """A table that prints N and the name of its statistic below its headings."""
+    headings = {"placebo": "Placebo", "drug": "Drug"}
+    n = {"n": {"Placebo": 5, "Drug": 6}, "n_text": "(N={n})\nMean (SD)"}
+    own = [("column_headings", (headings,), {}), ("column_headings", (), n)]
+    return Told(ARMS, row_labels="label", own_steps=own, steps=[*steps])
+
+
+def test_without_n_the_line_below_it_stays():
+    plain = [["", "Placebo\nMean (SD)", "Drug\nMean (SD)"]]
+    for report in (
+        tr.Report(arms(("column_headings", (), {"n": False}))),
+        tr.Report(arms()).column_headings(n=False),
+        tr.Report([arms()]).column_headings(n=False),
+    ):
+        assert headings(report) == plain
+    some = tr.Report(arms()).column_headings(n=False, columns="Drug")
+    assert headings(some) == [["", "Placebo\n(N=5)\nMean (SD)", "Drug\nMean (SD)"]]
+    new = tr.Report(arms()).column_headings(n=False).texts({"Mean (SD)": "Average"})
+    assert headings(new) == [["", "Placebo\nAverage", "Drug\nAverage"]]
+
+
+def test_another_text_for_n_keeps_the_line_below_it():
+    want = [["", "Placebo\n5 subjects\nMean (SD)", "Drug\n6 subjects\nMean (SD)"]]
+    said = ("column_headings", (), {"n_text": "{n} subjects"})
+    for report in (
+        tr.Report(arms(said)),
+        tr.Report(arms()).column_headings(n_text="{n} subjects"),
+        tr.Report([arms()]).column_headings(n_text="{n} subjects"),
+        tr.Report(arms()).column_headings(n_text="{n} subjects\nMean (SD)"),
+    ):
+        assert headings(report) == want
+
+
+def test_a_step_of_a_list_wins_over_what_the_object_does_by_itself():
+    own = ("column_headings", (), {"n_text": "n={n}"})
+    both = tr.Report([arms(own), arms()]).column_headings(n_text="{n} subjects")
+    one, two = (page.says for page in both._ready())
+    assert one.n["placebo"] == ("n=5\nMean (SD)",)  # it said so itself
+    assert two.n["placebo"] == ("5 subjects\nMean (SD)",)
+
+
+def test_a_plain_data_frame_has_no_line_of_its_own_below_n():
+    report = tr.Report(ARMS, row_labels="label").column_headings(
+        n={"placebo": 5, "drug": 6}, n_text="(N={n})\nMean (SD)"
+    )
+    assert headings(report.column_headings(n_text="{n}"))[0][1] == "placebo\n5"
+    assert headings(report.column_headings(n=False))[0][1] == "placebo"
+
+
+# ---- rows by the names that the object knows --------------------------------------
+
+
+def test_the_object_can_find_a_row_by_another_name():
+    def find(name):
+        return [1] if name == "Week 8 > Average" else []
+
+    report = tr.Report(Told(ARMS, row_labels="label", find_rows=find))
+    for one in (
+        report.cells(rows="Week 8 > Average", columns="placebo", text="x"),
+        tr.Report([report]).cells(rows="Week 8 > Average", columns="placebo", text="x"),
+    ):
+        assert texts(one) == [["n", "5", "6"], ["Mean", "x", "2"]]
+    with pytest.raises(tr.ReportError, match="there is no row 'Week 9 > Average'"):
+        pages(report.cells(rows="Week 9 > Average", bold=True))
+
+
+def test_a_message_has_no_name_that_only_the_object_knows():
+    report = tr.Report(arms())
+    groups = [["Placebo"], ["Drug"]]
+    with pytest.raises(tr.ReportError) as found:
+        pages(report.page_breaks(column_groups=groups, repeat_columns=[]))
+    assert "leaves out the row labels" in str(found.value)
+    assert "'label'" not in str(found.value)
+    with pytest.raises(tr.ReportError, match="leaves out 'drug'"):
+        pages(report.page_breaks(column_groups=[["Placebo"]]))
