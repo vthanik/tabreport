@@ -153,6 +153,11 @@ class Settings:
     footnote_place: Literal["page", "table"] = "page"
     """Below what the notes stand. On a screen there is only the table."""
     empty_text: str = "No data"
+    """What a page without any row prints, or a section without records."""
+    empty_place: Literal["top", "middle"] = "top"
+    """Where it stands on such a page of a file."""
+    empty_headed: bool = True
+    """Does such a page have the column headings?"""
     numbers: Literal["decimal", "center"] = "decimal"
     """How columns of numbers stand if the user says nothing."""
 

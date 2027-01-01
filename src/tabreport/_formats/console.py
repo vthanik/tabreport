@@ -62,17 +62,19 @@ def _grid(table: Table, some: bool) -> list[str]:
     total = sum(width) + 2 * (len(width) - 1)
     rule = "─" * total
     out = [_put(line, total, "left") for r in names for line in _split(r.cells[0])]
-    out.append(rule)
+    bare = not heads and any(row.kind == "nothing" for row in body)
+    lines = [] if bare else [rule]
+    out += lines
     for row in heads:
-        lines = _row(row, width)
-        out += lines if any(line.strip() for line in lines) else []
+        texts = _row(row, width)
+        out += texts if any(line.strip() for line in texts) else []
         if row.kind == "spanner":
             out.append(_under(row, width))
     if any(cell.plain for row in heads for cell in row.cells):
         out.append(rule)
     for row in body:
         out += [""] if row.kind == "blank" else _row(row, width)
-    out.append(rule)
+    out += lines
     if left := end - len(body):
         out.append(f"… and {left} more rows. A file from .save() holds all of them.")
     for row in table.body[end:]:
@@ -89,7 +91,8 @@ def _widths(rows: Sequence[Row], count: int) -> list[int]:
             for cell in row.cells:
                 end = at + cell.columns
                 # The heading of a group may be longer than the table.
-                if (cell.columns > 1) == wide and (not wide or len(row.cells) > 1):
+                counts = len(row.cells) > 1 or row.kind == "nothing"
+                if (cell.columns > 1) == wide and (not wide or counts):
                     need = max(map(len, _split(cell)))
                     room = sum(width[at:end]) + 2 * (cell.columns - 1)
                     width[end - 1] += max(0, need - room)

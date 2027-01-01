@@ -25,7 +25,7 @@ report = (
         }
     )
     .cells(columns=["placebo", "drug_50", "drug_100"], width=0.9)
-    .texts({"No data": "No subject had an event."})
+    .no_data("No subject had an event.")
 )
 
 report.save("no-data.pdf", "no-data.docx", "no-data.rtf", "no-data.xlsx", "no-data.md")

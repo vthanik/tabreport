@@ -27,7 +27,7 @@ LOOK = {
     "valign": "valign",
 }
 """The words of a look, and their names in a `Look`."""
-FIXED = ("(continued)", "No data")
+FIXED = ("(continued)",)
 """Texts of the package itself, which ``texts()`` can change in every table."""
 
 
@@ -168,8 +168,6 @@ def _own_texts(draft: Around, args: tuple[Any, ...], words: Mapping[str, Any]) -
     changes = words["changes"]
     if "(continued)" in changes:
         draft.change(continued=changes["(continued)"])
-    if "No data" in changes:
-        draft.change(empty_text=changes["No data"])
 
 
 def _keep(draft: Around, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:

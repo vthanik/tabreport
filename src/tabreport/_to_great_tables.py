@@ -11,7 +11,7 @@ import narwhals as nw
 
 from ._errors import InputError, warn
 from ._formats.console import plain
-from ._model import Look, Row, Table
+from ._model import Cell, Look, Row, Table
 from ._resolve import resolve
 from ._settings import Settings, Spanner
 
@@ -88,7 +88,7 @@ def _kept(says: Settings, steps: Collection[str]) -> Settings:
         says = replace(says, section_cells=kept)
     if lost:
         warn(f"A great_tables table has no place for: {'; '.join(lost)}.")
-    return replace(says, page_header={}, page_footer={}, panels=())
+    return replace(says, page_header={}, page_footer={}, panels=(), empty_headed=True)
 
 
 def _every(spanners: Sequence[str | Spanner]) -> Iterator[Spanner]:
@@ -114,6 +114,11 @@ def _rows(tables: Sequence[Table], says: Settings) -> Iterator[tuple[str, Row]]:
                 within = [*within[:level], plain(row.cells[0].text)]
             elif row.kind == "body" and len(row.cells) == len(says.shown):
                 yield ", ".join([*page, *within]), row
+            elif row.kind == "nothing":
+                (cell,) = row.cells
+                rest = [Cell((), cell.look)] * (cell.columns - 1)
+                cells = (replace(cell, columns=1), *rest)
+                yield ", ".join(page), replace(row, cells=cells)
 
 
 def _headed(

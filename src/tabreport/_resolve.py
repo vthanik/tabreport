@@ -197,8 +197,16 @@ def resolve(
     for number, picked in enumerate(panels):
         some = [columns[i] for i in picked]
         for at, part in enumerate(sections):
+            empty = part.start == part.stop
+            headed = says.headed and (says.empty_headed or not empty)
+            bare = empty and not headed
+            if bare and number:  # The words stand there once.
+                continue
+            wide = widths[number]
+            if empty and fitted:
+                wide = _for_words(wide, says)
             labels = [(c.labels[at], c.head) for c in some]
-            header = rows(heads[number][at], labels, lines) if says.headed else ()
+            header = rows(heads[number][at], labels, lines) if headed else ()
             if part.label:
                 look = part_look(says, "section", Look(bold=True, align="left"))
                 cell = Cell(part.label, look, len(some))
@@ -208,6 +216,8 @@ def resolve(
             notes += [line(t, "add_footnote()", part.values) for t in says.last_notes]
             looks = line_looks(says, "footnote", note, len(notes))
             base = frame(says, [line(t, "title()", part.values) for t in says.titles])
+            if bare and "footnote" not in lines:  # No line parts the notes either.
+                base = replace(base, gaps=replace(base.gaps, notes_above=1))
             out.append(
                 replace(
                     base,
@@ -215,9 +225,11 @@ def resolve(
                     continued=says.continued,
                     sheet=", ".join(part.values.values()),
                     place=says.place or "center",
-                    widths=widths[number],
+                    widths=wide,
                     header=header,
-                    body=_body(says, some, host, found, order, part, marks),
+                    body=(_nothing(says, len(some), bare),)
+                    if empty
+                    else _body(says, some, host, found, order, part, marks),
                     notes=_lines(notes, looks, lines.get("footnote")),
                     panel=number,
                 )
@@ -774,6 +786,16 @@ def _widths(
     return out
 
 
+def _for_words(widths: tuple[float, ...], says: Settings) -> tuple[float, ...]:
+    """Wide enough for the words of a page without data, if the page is."""
+    page = says.page
+    plain = [_plain(pieces(says.empty_text, "no_data()"))]
+    need = widest_line(plain, page.font, False, False) * page.font_size / 1000
+    need = min((need + 2 * page.pad_side) / 72 + 0.01, _limit(says))
+    more = need / sum(widths)
+    return tuple(width * more for width in widths) if more > 1 else widths
+
+
 def _label_width(labels: Sequence[str], look: Look, page: Page) -> float:
     font, size, bold, italic = _font(look, page)
     return widest_part(labels, font, bold, italic) * size
@@ -871,6 +893,14 @@ def _empty(sides: Sequence[Align | None], lines: Mapping[str, Border]) -> Row:
     return Row(tuple(cells), "blank")
 
 
+def _nothing(says: Settings, count: int, bare: bool) -> Row:
+    """The words of a page without data. ``bare``: it has no headings and no lines."""
+    sides = () if bare else ("bottom", "left", "right")
+    look = lined(Look(align="center"), **{side: says.lines.get(side) for side in sides})
+    text = pieces(says.empty_text, "no_data()")
+    return Row((Cell(text, look, count),), "nothing")
+
+
 def _body(
     says: Settings,
     columns: Sequence[_Column],
@@ -884,11 +914,6 @@ def _body(
     count, lines = len(columns), says.lines
     left, right, bottom = lines.get("left"), lines.get("right"), lines.get("bottom")
     between = lines.get("columns")
-    if part.start == part.stop:
-        look = Look(align="center")
-        look = lined(look, bottom=bottom, left=left, right=right)
-        text = pieces(says.empty_text, "texts()")
-        return (Row((Cell(text, look, count),)),)
     above = None if says.headed else lines.get("top")
     known: dict[tuple[str, bool], Text] = {}
     finished: dict[tuple[int, int, bool, bool], Look] = {}

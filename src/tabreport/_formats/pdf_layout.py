@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import contextlib
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from itertools import chain
 
-from .._errors import InputError, too_high
-from .._measure import SCRIPT_SIZE, em
+from .._errors import InputError, ReportError, too_high
+from .._measure import SCRIPT_SIZE, basic, em
 from .._model import Band as Edge
 from .._model import (
     Border,
@@ -123,6 +124,8 @@ class Layout:
     """The same for the page header."""
     foot: float
     """Height of the page footer."""
+    room: float = 0.0
+    """Height that the rows of a page can have."""
     parts: tuple[tuple[tuple[Band, ...], float, float], ...] = ()
     """The rows of each part of a page from ``one_page()``, and how far it stands from
     the left margin and below ``top``."""
@@ -170,10 +173,29 @@ def lay_out(table: Table) -> Layout:
     room -= _width(table.closing)
     if table.strips:
         parts = _placed(table, _height(first), room, least)
-        return Layout(first, later, ((),), notes, start, top, page_top, foot, parts)
+        return Layout(
+            first, later, ((),), notes, start, top, page_top, foot, room, parts
+        )
     body = _ruled(_spans(_nested(table, edges, least)), later[-1] if later else None)
     pages = _closed(_pages(body, room), table.closing)
-    return Layout(first, later, pages, notes, start, top, page_top, foot)
+    return Layout(first, later, pages, notes, start, top, page_top, foot, room)
+
+
+def filled(table: Table) -> Table:
+    """A page without data: its words stand in the middle of the free room."""
+    made = None
+    for font in dict.fromkeys((table.page.font, basic(table.page.font))):
+        # A Word file can have a font that a PDF cannot take.
+        with contextlib.suppress(ReportError):
+            made = lay_out(replace(table, page=replace(table.page, font=font)))
+            break
+    if made is None or len(made.pages) > 1:  # Full without it, or too full.
+        return table
+    words, *rest = table.body
+    (cell,) = words.cells
+    cell = replace(cell, look=replace(cell.look, valign="middle"))
+    high = made.room - _height(made.pages[0][1:])
+    return replace(table, body=(replace(words, cells=(cell,), height=high), *rest))
 
 
 def _placed(

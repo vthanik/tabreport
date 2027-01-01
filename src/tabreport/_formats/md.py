@@ -67,7 +67,13 @@ def _table(sections: list[Table]) -> list[str]:
         return out + _end(first)
     if any(row.kind == "figure" for row in first.body):
         return [*out, *_figure(first.body[0].cells[0]), *_end(first)]
-    heads = [_labels(table) for table in sections]
+    alone = len(sections) == 1 and _is_empty(first)
+    if alone and not _headed(first):
+        out += [_start(_text(r.cells[0].text, r.cells[0].look)) for r in first.header]
+        return [*out, *[""] * bool(first.header), *_words(first), *_end(first)]
+    # A page without headings has none that differ from those of the others.
+    headed = next((table for table in sections if _headed(table)), first)
+    heads = [_labels(t if _headed(t) else headed) for t in sections]
     # A number of subjects for each section stands in the section, not above all.
     same = [_common(column) for column in zip(*heads, strict=True)]
     out += [_bars("<br/>".join(c[:n]) for c, n in zip(heads[0], same, strict=True))]
@@ -80,9 +86,8 @@ def _table(sections: list[Table]) -> list[str]:
         out += [_bars(rest)] if any(rest) else []
         gaps = [row for row in table.header if row.kind == "blank"]
         out += [_row(row, len(table.widths)) for row in gaps]
-        if _is_empty(table):
-            message = _text(table.body[0].cells[0].text, PLAIN)
-            out += ["", f'<div align="center">{message}</div>']
+        if alone:
+            out += ["", *_words(table)]
         else:
             out += [_row(row, len(table.widths)) for row in table.body]
     return out + _end(first)
@@ -137,11 +142,17 @@ def figures(tables: Sequence[Table]) -> str:
 
 
 def _is_empty(table: Table) -> bool:
-    """A table without rows holds one cell as wide as the table."""
-    if len(table.body) != 1 or len(table.widths) < 2:
-        return False
-    row = table.body[0]
-    return row.kind == "body" and row.cells[0].columns == len(table.widths)
+    return table.body[0].kind == "nothing"
+
+
+def _headed(table: Table) -> bool:
+    return any(row.kind != "section" for row in table.header)
+
+
+def _words(table: Table) -> list[str]:
+    """What a page without data says."""
+    text = _text(table.body[0].cells[0].text, PLAIN)
+    return [f'<div align="center">{text}</div>']
 
 
 def _band(band: Band) -> str:

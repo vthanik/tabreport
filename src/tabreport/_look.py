@@ -13,7 +13,7 @@ from typing import IO, TYPE_CHECKING, Any, Literal
 from ._bands import as_band
 from ._errors import InputError
 from ._lines import as_border, check_where
-from ._words import step, text
+from ._words import RIGHT, step, text
 
 if TYPE_CHECKING:
     from typing import Self
@@ -730,12 +730,11 @@ class Steps:
         Args:
             changes: The printed text and the new one. The text can be a whole cell, a
                 row label, a heading, one line of a heading or a footnote,
-                ``"(continued)"`` for a table that goes on on the next page, or
-                ``"No data"`` for a table without rows. An empty text takes a footnote
-                away. All changes of one call are made at the same time, so two texts
-                can change places. A table of tabsummary explains its short forms, such
-                as ``"NE"``. They also change inside a cell, ``61.0 (NE)``, and in their
-                explanation.
+                or ``"(continued)"`` for a table that goes on on the next page. An empty
+                text takes a footnote away. All changes of one call are made at the same
+                time, so two texts can change places. A table of tabsummary explains its
+                short forms, such as ``"NE"``. They also change inside a cell,
+                ``61.0 (NE)``, and in their explanation.
 
         Returns:
             A new report with the new texts.
@@ -769,6 +768,60 @@ class Steps:
         for old, new in changes.items():
             text(old, "texts():")
             text(new, f"texts(): {old!r}")
+        return self
+
+    @step
+    def no_data(
+        self,
+        text: str | None = None,
+        *,
+        valign: Literal["top", "middle"] | None = None,
+        column_headings: bool | None = None,
+    ) -> Self:
+        """Say what a page without data prints, and where.
+
+        It is for pages that have no row at all. All other pages stay as they are, and
+        no page is added. If several pages have no data, each of them gets the text. A
+        second call changes only what it names.
+
+        Args:
+            text: The words on the page. They go on in the next line where the page
+                ends. Default: ``"No data"``. A table of tabsummary prints them also
+                below the heading of a part or section that has no records.
+            valign: ``"top"`` puts the text directly below the column headings.
+                ``"middle"`` puts it in the middle of the free room, between the column
+                headings and the footnotes. It is for PDF, Word and RTF files: in Excel,
+                HTML, Markdown and PNG files, in notebooks and in a part of
+                ``one_page()`` there is no page to fill, so there the text always stands
+                directly below. Default: ``"top"``.
+            column_headings: ``False`` leaves out the column headings and the lines of
+                the table on such a page. Titles, the page label, footnotes, page header
+                and page footer stay. Default: ``True``.
+
+        Returns:
+            A new report with these words.
+
+        Raises:
+            ReportError: If the text is empty.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import tabreport as tr
+            >>> deaths = pd.DataFrame({"term": [], "placebo": [], "drug": []})
+            >>> report = tr.Report(deaths, row_labels="term").title("Deaths")
+            >>> report.no_data("No subject died.", valign="middle")
+                 Deaths
+            ────────────────
+               placebo  drug
+            ────────────────
+            No subject died.
+            ────────────────
+        """
+        if text is not None and not text.strip():
+            raise InputError(
+                "no_data(): the text is empty, and nobody knows why a page is empty. "
+                f"Write, for example, {RIGHT['no_data']}."
+            )
         return self
 
     @step

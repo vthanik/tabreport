@@ -68,6 +68,13 @@ class Ready:
             tables = resolve(self.data, says, grows=grows)
         if says.footnote_place == "table":
             tables = tuple(map(notes_below, tables))
+        if says.empty_place == "middle" and not grows:
+            from ._formats.pdf_layout import filled
+
+            tables = [
+                filled(t) if t.body and t.body[0].kind == "nothing" else t
+                for t in tables
+            ]
         return list(tables)
 
     def picture(self) -> list[Table]:
@@ -173,7 +180,9 @@ class Ready:
         assert self.data is not None
         # Also a page that the title names, because nobody sees the title here.
         leaves = tuple(replace(one, label=one.whole) for one in self.says.leaves)
-        says = replace(self.says, marked=(), panels=(), leaves=leaves)
+        says = replace(
+            self.says, marked=(), panels=(), leaves=leaves, empty_headed=True
+        )
         values = _values.of_tables(resolve(self.data, says, False, False))
         if not any(leaf.rows for leaf in says.leaves):
             values = replace(values, rows=[])  # Else the words that say so.

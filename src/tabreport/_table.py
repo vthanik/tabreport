@@ -18,7 +18,7 @@ from ._nesting import blanks
 from ._numbers import formatted, printed_again
 from ._settings import Leaf, Note, Path, Settings, Style
 from ._theme import Step
-from ._words import as_width
+from ._words import RIGHT, as_width
 
 MISSING = "Missing"
 """The name of a page whose value is missing. It is the last one."""
@@ -47,6 +47,14 @@ class Source:
     """What the object does by itself. Every step of the user comes after it."""
     find_rows: Callable[[str], Sequence[int]] | None = None
     """The rows that the object calls so, also if no row prints this name."""
+    empty_rows: Collection[int] = ()
+    """The rows that only hold the place of a page or a section without data. They print
+    the text of ``no_data()``, and a page that has no other row is an empty page."""
+
+    @property
+    def bare(self) -> bool:
+        """Is there no row with data? Then no step can name a wrong one."""
+        return len({*self.empty_rows}) >= self.frame.height
 
     def check(self) -> None:
         """Stop at a column that does not exist or has two uses."""
@@ -77,6 +85,13 @@ class Source:
             )
         for name in self.labels:
             self.frame.check(name, "Report(): labels")
+        if isinstance(self.empty_rows, str) or not {*self.empty_rows} <= {
+            *range(self.frame.height)
+        }:
+            raise InputError(
+                f"Report(): empty_rows holds numbers of rows from 0 to "
+                f"{self.frame.height - 1}, not {self.empty_rows!r}."
+            )
         self._check_section_cells()
 
     def _good_indent(self, name: str) -> bool:
@@ -249,9 +264,13 @@ class Draft(Around):
             mask = [True] * self.frame.height
             for name, one in wanted.items():
                 values = self.frame.columns[self.frame.check(name, f"{step}: rows=")]
-                hits = rows_of(name, values, one, step)
+                hits = (
+                    [False] * len(values)
+                    if self.source.bare
+                    else rows_of(name, values, one, step)
+                )
                 mask = [a and b for a, b in zip(mask, hits, strict=True)]
-            if not any(mask) and self.frame.height:
+            if not any(mask) and not self.source.bare:
                 raise InputError(f"{step}: rows={dict(wanted)!r} matches no row.")
             return tuple(mask)
         out = [False] * self.frame.height
@@ -270,7 +289,7 @@ class Draft(Around):
             if any(hits):
                 return hits, section
         hits, section = self._by_text(name)
-        if any(hits) or not self.frame.height:
+        if any(hits) or self.source.bare:
             return hits, section
         find = self.source.find_rows or (lambda one: ())
         for one in (name, *self.also(name)):
@@ -509,7 +528,7 @@ def _hit(
 def _check_statistics(
     draft: Draft, when: Mapping[str, Any], names: Sequence[str], step: str
 ) -> None:
-    if not draft.frame.height:
+    if draft.source.bare:
         return
     known = {k for name in names for one in draft.stats(name) for k in one or ()}
     for statistic in when:
@@ -725,7 +744,7 @@ def _section_look(
                 places.append((name, None))
                 continue
             texts = [t.strip() for n in sections for t in draft.texts[n]]
-            if name.strip() not in texts and draft.frame.height:
+            if name.strip() not in texts and not draft.source.bare:
                 known = [*sections, *dict.fromkeys(texts)]
                 raise InputError(
                     f"{step}: there is no section {name!r}. {nearest(name, known)}"
@@ -870,7 +889,15 @@ def _texts(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> Non
     names = {*draft.printed, *draft.source.sections, *draft.source.pages}
     known = {t.strip() for name in names for t in draft.texts[name]}
     for old in new:
-        if old not in met and old not in known and draft.frame.height:
+        if old in met or old in known:
+            continue
+        if old == Settings().empty_text:
+            new_ = new[old].strip() and f'.no_data("{new[old]}")'
+            raise InputError(
+                f"texts(): {old!r} has a step of its own. Write "
+                f"{new_ or RIGHT['no_data']}."
+            )
+        if not draft.source.bare:
             some = _headings_of(draft)
             some += [x.strip() for one in some for x in one.split("\n")]
             some += [t.strip() for n in draft.printed for t in draft.texts[n]]
@@ -912,6 +939,15 @@ def _page_breaks(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) 
         draft.repeat = draft.columns({"columns": words["repeat_columns"]}, step)
 
 
+def _no_data(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
+    fields = {
+        "text": "empty_text",
+        "valign": "empty_place",
+        "column_headings": "empty_headed",
+    }
+    draft.change(**{fields[word]: value for word, value in words.items()})
+
+
 Apply = Callable[[Any, tuple[Any, ...], Mapping[str, Any]], None]
 THEN: Mapping[str, Apply] = {
     **EVERY,
@@ -922,6 +958,7 @@ THEN: Mapping[str, Apply] = {
     "borders": _borders,
     "blank_lines": _blank_lines,
     "page_breaks": _page_breaks,
+    "no_data": _no_data,
 }
 """The steps that come after the cells have their texts."""
 
@@ -978,8 +1015,10 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
     run({"cells": _cells})
     run({"texts": _texts})
     run(THEN)
+    for i in source.empty_rows:
+        draft.texts[draft.host][i] = draft.says.empty_text
     if draft.together is True and not source.sections and not any(_depths(draft)):
-        if any(name == "page_breaks" for name, _, _ in rest) and source.frame.height:
+        if any(name == "page_breaks" for name, _, _ in rest) and not source.bare:
             raise InputError(
                 "page_breaks(): keep_together=True is for sections and indented rows, "
                 "and this table has neither. Name a column: "
@@ -1030,6 +1069,8 @@ def _finished(draft: Draft) -> Settings:
     alone = _alone(draft, leaves, named, beside)
     spanners, n, of_pages = _counts.headings(draft, leaves)
     titled = [text for text in says.titles]
+    empty = {*source.empty_rows}
+    leaves = [one if {*one.rows} - empty else replace(one, rows=()) for one in leaves]
     out = replace(
         says,
         columns=tuple((name, draft.label(name)) for name in printed),

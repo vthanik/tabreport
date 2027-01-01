@@ -13,7 +13,9 @@ from typing import Any, Literal
 
 Align = Literal["left", "center", "right"]
 VAlign = Literal["top", "middle", "bottom"]
-Kind = Literal["body", "group", "blank", "spanner", "section", "title", "figure"]
+Kind = Literal[
+    "body", "group", "blank", "spanner", "section", "title", "figure", "nothing"
+]
 Script = Literal["super", "sub"]
 Field = Literal["page", "pages"]
 
@@ -127,7 +129,8 @@ class Row:
     In the header, ``"spanner"`` is a row of headings over several columns and
     ``"section"`` the line that names a section. ``"title"`` is a title that is part
     of the table, as ``great_tables`` has it. A ``"figure"`` is a row with one cell
-    that holds a plot, and is all that stands in the body.
+    that holds a plot, and is all that stands in the body. ``"nothing"`` is the one row
+    of a page without data, with the words that say so.
     """
 
     cells: tuple[Cell, ...]

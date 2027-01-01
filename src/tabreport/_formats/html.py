@@ -73,8 +73,9 @@ def by_page(tables: Sequence[Table], pages: Pages) -> str:
         _table(table, False, i > 0, parts, many)
         for i, (table, parts) in enumerate(zip(tables, pages.tables, strict=True))
     )
-    body = tables[0].body[: len(tables[0].body) - tables[0].foot]
-    line = body[-1].cells[0].look.border_bottom
+    lasts = (table.body[len(table.body) - table.foot - 1] for table in tables)
+    lines = (row.cells[0].look.border_bottom for row in lasts)
+    line = next(filter(None, lines), None)
     return around(pages, inner, _border(line) if line else "")
 
 
