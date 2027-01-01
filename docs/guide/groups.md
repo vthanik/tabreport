@@ -48,6 +48,10 @@ report.section_headings({"param": "row", "visit": "column"}).row_labels(
 
 If a page of a PDF ends inside a section, the next page starts with the names again.
 
+Names in rows are the default, because a long name has the whole line there and the table is narrower. Columns are better
+for listings, and for two or more sections with short names, such as "Dose 1" and "Dose 2". If all tables of a study need
+columns, write it once in a [theme](house-style.md): `tr.Theme().section_headings("column")`.
+
 ## A listing
 
 A listing has one row for each record. Take the subject as the section, and put its number in a column:
