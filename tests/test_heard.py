@@ -2,6 +2,8 @@
 
 import math
 import re
+import subprocess
+import sys
 import zipfile
 
 import pandas as pd
@@ -366,3 +368,32 @@ def test_a_table_in_the_word_file_of_another_program_has_no_such_marks():
     """There a style of that file could print the first column bold."""
     xml = embedded(tr.Report(DATA, **GROUPS)._ready()[0].whole(), lambda *_: "")
     assert re.findall(r"<w:tblLook[^>]*>", xml) == ['<w:tblLook w:val="0000"/>']
+
+
+def test_a_long_table_with_buttons_is_the_same_in_each_run_of_a_program():
+    """And shown twice, the buttons of one copy do not turn the pages of the other."""
+    program = """
+import tabreport as tr, hashlib
+report = tr.Report([{"a": str(i), "b": "x"} for i in range(130)])
+first, again = report._repr_html_(), report._repr_html_()
+print(hashlib.md5((first + again).encode()).hexdigest())
+import re
+ids = re.findall(r' id="([^"]+)"', first + again)
+assert "radio" in first and len(ids) == len({*ids}) >= 10
+"""
+    done = [
+        subprocess.run([sys.executable, "-c", program], capture_output=True, text=True)
+        for _ in range(2)
+    ]
+    assert not done[0].stderr and done[0].stdout == done[1].stdout != ""
+
+
+def test_tables_on_one_page_have_ids_of_their_own(tmp_path):
+    one = tr.Report(DATA, **GROUPS)
+    tr.one_page([one, one]).save(tmp_path / "t.html")
+    html = (tmp_path / "t.html").read_text("utf-8")
+    ids = re.findall(r' id="([^"]+)"', html)
+    assert len(ids) == len({*ids}) >= 10
+    assert {x for y in re.findall(r' headers="([^"]+)"', html) for x in y.split()} <= {
+        *ids
+    }

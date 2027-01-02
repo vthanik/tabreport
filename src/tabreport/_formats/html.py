@@ -29,7 +29,7 @@ from .._model import (
 )
 from . import above, beyond, inset
 from .html_headers import Headers, Marks, plain
-from .html_pages import Pages, Part, around
+from .html_pages import NAME, Pages, Part, around, named
 
 _GENERIC = {"sans": "sans-serif", "serif": "serif", "mono": "monospace"}
 _SIDES = ("top", "right", "bottom", "left")
@@ -43,8 +43,6 @@ _SIDES_FREE = {
     "right": "minmax(0,1fr) auto 0",
 }
 """The table with the free room of the page beside it, as the columns of a grid."""
-_NAME = "\0"
-"""Stands for the start of each id until the whole HTML is known. No text has it."""
 _TITLES = "caption-side:top;padding:0;color:inherit;text-align:inherit"
 
 
@@ -67,10 +65,10 @@ def fragment(tables: Sequence[Table], converted: bool = False) -> str:
     cells and gives a caption its own look, so indents become spaces and titles
     rows.
     """
-    html = _named(tables, _NAME, converted)
+    html = _named(tables, NAME, converted)
     # The other page may hold more tables. Another text or look gives other ids, and
     # the same program the same ones, so that a notebook does not change each time.
-    return html.replace(_NAME, f"t{crc32(html.encode()):08x}-")
+    return html.replace(NAME, f"t{crc32(html.encode()):08x}-")
 
 
 def _named(tables: Sequence[Table], name: str, converted: bool = False) -> str:
@@ -90,7 +88,7 @@ def by_page(tables: Sequence[Table], pages: Pages) -> str:
     lasts = (table.body[len(table.body) - table.foot - 1] for table in tables)
     lines = (row.cells[0].look.border_bottom for row in lasts)
     line = next(filter(None, lines), None)
-    return around(pages, inner, _border(line) if line else "")
+    return named(around(pages, inner, _border(line) if line else ""))
 
 
 def _table(

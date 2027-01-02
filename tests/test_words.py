@@ -179,7 +179,7 @@ def test_a_step_that_does_not_exist_shows_the_right_line(name, right):
         (lambda: lab().cells(), "cells() says nothing"),
         (
             lambda: lab().cells("Mean"),
-            "a value needs its word before it, such as .cells(",
+            "write the name of the parameter in front of the value, such as .cells(",
         ),
         (lambda: lab().page(orientation="tall"), "one of 'landscape', 'portrait'"),
         (lambda: lab().cells(bold="yes"), "True or False"),

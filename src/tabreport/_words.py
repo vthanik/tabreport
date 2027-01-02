@@ -250,8 +250,8 @@ def step(function: F) -> F:
         if not many:
             if len(args) > len(places):
                 raise InputError(
-                    f"{name}(): a value needs its word before it, such as "
-                    f"{RIGHT[name]}."
+                    f"{name}(): write the name of the parameter in front of the "
+                    f"value, such as {RIGHT[name]}."
                 )
             said, args = {**dict(zip(places, args, strict=False)), **said}, ()
         said = {

@@ -9,9 +9,10 @@ printer.
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
-from uuid import uuid4
+from zlib import crc32
 
 from .._model import Row, Table
 
@@ -21,6 +22,11 @@ ROWS = 50
 """The rows of such a page."""
 DATA = ("body", "nothing")
 """The kinds of rows that count. A page without data counts as one."""
+
+NAME = "\0"
+"""Stands for the start of each id until the whole HTML is known. No text has it."""
+_shown: Counter[int] = Counter()
+"""How often this program has shown each long table."""
 
 _HIDDEN = "display:none"
 _INK = "#212529"
@@ -55,7 +61,7 @@ def pages(tables: Sequence[Table]) -> Pages | None:
     count = sum(row.kind in DATA for table in tables for row in _rows(table))
     if count <= LONG:
         return None
-    name = f"trp{uuid4().hex[:10]}"
+    name = NAME
     out: list[tuple[Part, ...]] = []
     number, done = 0, 0
     for table in tables:
@@ -66,6 +72,19 @@ def pages(tables: Sequence[Table]) -> Pages | None:
             done += rows
         out.append(tuple(parts))
     return Pages(name, tuple(out)) if number > 1 else None
+
+
+def named(html: str) -> str:
+    """The HTML with a name of its own, which comes from its text.
+
+    The same program gives the same names, so that a notebook that runs from the start
+    does not change. A table that is shown again gets other ones: else the buttons of
+    the second copy would turn the pages of the first.
+    """
+    own = crc32(html.encode())
+    _shown[own] += 1
+    again = crc32(str(_shown[own]).encode(), own)
+    return html.replace(NAME, f"trp{again:08x}")
 
 
 def _rows(table: Table) -> tuple[Row, ...]:
