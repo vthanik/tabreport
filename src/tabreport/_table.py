@@ -1590,8 +1590,7 @@ def _check_rows(draft: Draft) -> None:
         lambda at: "page" if at < pages else "row group" if at < outer else "row",
     )
     for name in draft.spread(draft.printed) if draft.changes else ():
-        if name != source.row_labels:
-            _names_stay.check_values(draft.names[name], draft.changes)
+        _names_stay.check_values(draft.names[name], draft.changes)
 
 
 def _row_paths(
@@ -1612,7 +1611,7 @@ def _row_paths(
     return {
         i: (*(plain(own[i]) for own in outer), *(plain(label[j]) for j in places))
         for i, places in enumerate(above)
-        if i not in source.empty_rows and (outer or places)
+        if outer or places
     }
 
 

@@ -3,6 +3,7 @@
 import pandas as pd
 import pytest
 from seen import texts
+from test_told import Told
 
 import tabreport as tr
 
@@ -172,6 +173,31 @@ def test_names_from_a_merge_may_stand_below_their_headers():
     swap = {"Placebo": {"n": "n_trt"}, "Active": {"n_trt": "n"}}
     with pytest.raises(tr.ReportError, match="is the name of another column"):
         str(tr.Report(data, row_labels="row").column_headers(swap))
+
+
+def two_arms(labels):
+    """A table of another package, with its own headers, and one more step."""
+    data = pd.DataFrame({"p1": ["1"], "p2": ["2"], "a1": ["3"], "a2": ["4"]})
+    own = {"Placebo": {"p1": "n", "p2": "%"}, "Active": {"a1": "n", "a2": "%"}}
+    steps = [("column_headers", (own,), {})]
+    return str(tr.Report(Told(data, own_steps=steps)).column_headers(labels))
+
+
+def test_headers_below_one_treatment_cannot_swap():
+    """The header of the same name below the other treatment is no excuse."""
+    with pytest.raises(tr.ReportError, match="'%' is the name of another column"):
+        two_arms({"p1": "%", "p2": "n"})
+
+
+def test_capitals_alone_are_no_other_name():
+    assert "Subjects" in two_arms({"p1": "N", "a1": "Subjects"})
+
+
+def test_an_empty_header_is_no_name():
+    steps = [("column_headers", ({"Placebo": "", "Active": "Drug"},), {})]
+    made = tr.Report(Told(FRAME, row_labels="row", own_steps=steps))
+    made = made.column_headers({"Placebo": "Control", "Active": ""})
+    assert "Control" in str(made)
 
 
 def test_a_cell_step_cannot_give_a_row_the_name_of_another_one():
