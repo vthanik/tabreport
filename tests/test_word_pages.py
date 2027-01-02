@@ -88,8 +88,10 @@ def long(rows=130, each=7):
 
 
 def subjects(data=None, **words):
-    report = tr.Report(long() if data is None else data, sections="id")
-    report = report.section_labels(own_column=True).blank_lines(visible=False)
+    report = tr.Report(
+        long() if data is None else data, row_groups="id", layout="tabular"
+    )
+    report = report.blank_lines(visible=False)
     report = report.title("Listing 1", "Terms")
     return report.page(**words) if words else report
 
@@ -172,7 +174,7 @@ def test_no_page_is_higher_than_that_of_word(font, fontsize, paper, extra, made)
     report = subjects(data, size=size, orientation=orientation, fontsize=fontsize)
     report = report.theme(tr.Theme().font(font)).cells(columns="text", width=2.2)
     labels = {"id": "Subject\nidentifier\nof the study", "term": "T", "text": "Text"}
-    report = report.column_labels(labels)
+    report = report.column_headers(labels)
     if extra == "full":
         report = (
             report.page_header(left=["a", "b"], right=["Page {page}", "c"])
@@ -210,7 +212,7 @@ def same_as_word_would(report, made, monkeypatch):
 
 def test_a_table_without_such_rows_or_pages_keeps_its_file(made, monkeypatch):
     plain = tr.Report(long()).title("T")
-    unnamed = tr.Report(long(), sections="id").section_labels(visible=False)
+    unnamed = tr.Report(long(), row_groups="id").row_groups(visible=False)
     for report in (plain, unnamed, subjects(long(20))):
         report = report.page_header(left="A").page_footer(left="B").add_footnote("N")
         assert same_as_word_would(report, made, monkeypatch) == [True, True]
@@ -225,7 +227,7 @@ def test_a_table_that_fills_one_page_stays_on_it(rows, made, monkeypatch):
 
 
 def test_a_label_without_the_word_continued(made):
-    report = small(by_sections().texts({"(continued)": ""}))
+    report = small(by_sections().replace_text({"(continued)": ""}))
     pages = sheets(made(report, "docx"))
     assert pages[1][0] == ["Class 0"] and "(" not in str(pages)
     assert b"continued" not in made(report, "rtf")
@@ -263,8 +265,8 @@ def test_one_section_and_one_entry_for_all_pages(made):
 
 def test_each_value_of_pages_begins_again(made):
     data = pd.concat([long(90).assign(arm="A"), long(50).assign(arm="B")])
-    report = tr.Report(data, pages="arm", sections="id").blank_lines(visible=False)
-    report = report.section_labels(own_column=True).title("Listing")
+    report = tr.Report(data, pages="arm", row_groups="id", layout="tabular")
+    report = report.blank_lines(visible=False).title("Listing")
     raw = made(report, "docx")
     xml = docx_parts(raw)["word/document.xml"]
     assert xml.count("<w:sectPr>") == 2
@@ -343,7 +345,9 @@ def test_random_nesting(depths, lines, margin, together, made):
             "k": [i // 9 for i in range(len(depths))],
         }
     )
-    report = tr.Report(data, row_labels="x", indent="d").column_labels({"x": "x"})
+    report = tr.Report(data, row_labels="x", indent="d", columns=[]).column_headers(
+        {"x": "x"}
+    )
     report = report.page(margins=(margin, 1, margin, 1)).cells(columns="x", width=3)
     report = report.page_breaks(keep_together="k" if together else False)
     raw = made(report, "docx")
@@ -410,7 +414,7 @@ def test_no_page_has_only_labels(words, made):
         rows += [("S-2", f"r{i:04} term") for i in range(14, 20)]
         rows[at] = ("S-1", f"r{at:04} " + "w " * words)
         data = pd.DataFrame(rows, columns=["id", "term"]).assign(n="1")
-        report = tr.Report(data, row_labels="term", sections="id").title("T")
+        report = tr.Report(data, row_labels="term", row_groups="id").title("T")
         report = report.cells(columns="term", width=3)
         for pages in (sheets(made(report, "docx")), drawn(report)):
             seen = [row[0][:5] for page in pages for row in page if row[0][:1] == "r"]
@@ -426,13 +430,14 @@ def test_the_labels_stand_again_after_a_record_that_word_divides(made):
     rows = [("S-0", "r00 " + "w " * 1500, "1")]
     rows += [("S-0", f"r{i:02} term", "1") for i in range(1, 30)]
     data = pd.DataFrame(rows, columns=["id", "term", "n"])
-    report = tr.Report(data, sections="id").cells(columns="term", width=3)
-    for one in (report, report.section_labels(own_column=True)):
-        pages = sheets(made(one, "docx"))
+    for layout in ("compact", "tabular"):
+        report = tr.Report(data, row_groups="id", layout=layout)
+        report = report.cells(columns="term", width=3)
+        pages = sheets(made(report, "docx"))
         assert all(page[0][0].startswith("S-0") for page in pages)
         assert "r01 term" in str(pages[1][:2])
         assert "r01" not in str(pages[0]) and "r29" in str(pages[-1])
-        assert names(rtf_sheets(made(one, "rtf"))) == names(pages)
+        assert names(rtf_sheets(made(report, "rtf"))) == names(pages)
 
 
 def names(pages):
@@ -445,7 +450,7 @@ def test_a_record_longer_than_a_page_follows_its_labels(made):
     rows += [("Class 0", "Term 0.1", f"Grade {g}", "1") for g in range(1, 40)]
     data = pd.DataFrame(rows, columns=["soc", "term", "grade", "n"])
     for some in (data, data.iloc[[*range(3), 4, 3, *range(5, 43)]]):
-        report = tr.Report(some, row_labels="grade", sections=["soc", "term"])
+        report = tr.Report(some, row_labels="grade", row_groups=["soc", "term"])
         report = report.cells(columns="grade", width=3).title("T")
         raw = made(report, "docx")
         pages = sheets(raw)
@@ -485,7 +490,7 @@ def test_small_letters_end_with_a_line_as_high_as_that_of_the_page(made):
 def test_a_label_is_left_out_if_its_row_would_not_fit_below_it(lines, made):
     """Word moves a row that it does not divide, and the label would stand alone."""
     data = pd.DataFrame({"g": "A", "x": ["\n".join("abcdefgh" * 5)[: 2 * lines]] * 4})
-    report = tr.Report(data, sections="g").cells(columns="x", width=3)
+    report = tr.Report(data, row_groups="g").cells(columns="x", width=3)
     raw = made(report.page(margins=(1.5, 1, 1.5, 1)), "docx")
     assert min(fits(raw)) >= 2
     rows = [row for page in sheets(raw) for row in page if MORE not in row[0]]

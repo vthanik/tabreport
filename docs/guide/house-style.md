@@ -22,9 +22,9 @@ import tabreport as tr
 demo = tr.data.demographics()
 
 report = (
-    tr.Report(demo, row_labels="stat_label", sections="variable")
+    tr.Report(demo, row_labels="stat_label", row_groups="variable")
     .title("Table 1", "Baseline characteristics")
-    .column_labels(
+    .column_headers(
         {"placebo": "Placebo", "drug_50": "Drug 50"}, n={"Placebo": 86, "Drug 50": 96}
     )
     .add_footnote({"SD": "standard deviation"})
@@ -47,8 +47,8 @@ What journals often ask for, and how you write it:
 | The width of one or two columns | `.page(width="89mm")` |
 | *n* and *P* in italics | `tr.markdown("Race, *n* (%)")` in a label, a title or a footnote |
 | A table for LaTeX | `.save("table-1.tex")`, see [LaTeX for an article](great-tables.md#latex-for-an-article) |
-| No number of subjects in the column labels | `.column_labels(n=False)` |
-| "N = 86" in place of "(N=86)" | `.column_labels(n_text="N = {n}")` |
+| No number of subjects in the column labels | `.column_headers(n=False)` |
+| "N = 86" in place of "(N=86)" | `.column_headers(n_text="N = {n}")` |
 | Figures with 600 dots per inch | `.save("figure.docx", dpi=600)` |
 
 ## Your own theme
@@ -61,8 +61,8 @@ ours = (
     tr.Theme()
     .font("Arial", fontsize=9)
     .page(size="a4")
-    .borders("above column labels", "below table", linewidth=1.5, color="seagreen")
-    .column_labels(background="honeydew")
+    .borders("above column headers", "below table", linewidth=1.5, color="seagreen")
+    .column_headers(background="honeydew")
     .page_header(right="Page {page} of {pages}")
 )
 

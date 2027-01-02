@@ -26,17 +26,13 @@ report = (
     tr.Report(data, row_labels="stat_label")
     .title("Table 14.3.1.7", "Overview of Adverse Events", "Safety Population")
     .theme(tr.Theme().font("Arial", fontsize=10))
-    .column_labels(
-        {
+    .column_headers({
             "placebo": "Placebo",
             "drug_50": "Drug 50",
             "drug_100": "Drug 100",
             "Total": "Total",
-        },
-        color="white",
-        background="navy",
-        row_labels="Subjects with",
-    )
+        }, color="white", background="navy")
+    .row_labels(header="Subjects with")
     .cells(
         columns=["placebo", "drug_50", "drug_100", "Total"], align="decimal", width=0.9
     )

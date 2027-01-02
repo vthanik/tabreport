@@ -14,9 +14,9 @@ import tabreport as tr
 
 demo = tr.data.demographics()
 report = (
-    tr.Report(demo, row_labels="stat_label", sections="variable")
+    tr.Report(demo, row_labels="stat_label", row_groups="variable")
     .title("Demographics")
-    .column_labels({"placebo": "Placebo", "drug_50": "Drug 50"})
+    .column_headers({"placebo": "Placebo", "drug_50": "Drug 50"})
 )
 
 report.add_footnote("Source: the public CDISC pilot study.")

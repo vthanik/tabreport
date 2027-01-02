@@ -17,7 +17,9 @@ OWN = "{table_page} of {table_pages}, {page} of {pages}"
 def long(rows, name="Long", **words):
     data = pd.DataFrame({"row": [f"{name} {i}" for i in range(rows)], "x": "1"})
     data["part"] = ["A" if i < rows / 2 else "B" for i in range(rows)]
-    return tr.Report(data, row_labels="row", **words).column_labels({"x": "x"})
+    return tr.Report(data, row_labels="row", **words, columns=["x"]).column_headers(
+        {"x": "x"}
+    )
 
 
 def file_of(*reports, **words):
@@ -118,7 +120,7 @@ def test_a_table_inside_a_quarto_document_has_no_page_header(monkeypatch):
 
 @pytest.mark.parametrize("kind", ["docx", "rtf"])
 def test_every_number_has_its_bookmark_also_without_a_title(made, kind, plot):
-    hidden = long(3).column_labels(visible=False)
+    hidden = long(3).column_headers(visible=False)
     raw = made(file_of(plot, long(3), plot, hidden, long(70)), kind)
     text = "".join(docx_parts(raw).values()) if kind == "docx" else raw.decode("ascii")
     marks = re.findall(r'(?:bkmkstart |w:name=")(table_\w+)', text)

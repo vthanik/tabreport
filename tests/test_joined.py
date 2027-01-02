@@ -7,7 +7,7 @@ import pytest
 from openpyxl import load_workbook
 from readers import docx_rows, pdf_lines, rtf_rows
 from seen import Told, looks
-from seen import column_labels as labels_of
+from seen import column_headers as labels_of
 from seen import texts as texts_of
 
 import tabreport as tr
@@ -37,7 +37,7 @@ def texts(report):
     return [row for row in texts_of(report) if any(row)]
 
 
-def column_labels(report):
+def column_headers(report):
     return labels_of(report)[0]
 
 
@@ -45,14 +45,14 @@ def report(**words):
     said = {
         "joined": {"who": ["id", "arm"], "when": ["start", "end", "dose"]},
         "labels": LABELS,
-        "sections": "who",
-        "own_steps": [("section_labels", (), {"own_column": True})],
+        "row_groups": "who",
+        "layout": "tabular",
     }
     return tr.Report(Told(DATA, **(said | words)))
 
 
 def test_the_values_and_the_labels_stand_below_each_other():
-    assert column_labels(report()) == [
+    assert column_headers(report()) == [
         "Patient/\nArm",
         "Start/\nEnd/\nDose",
         "Event",
@@ -70,46 +70,45 @@ def test_a_cell_without_any_value_is_empty():
     assert [row[2] for row in texts(made)] == ["", "", ""]
 
 
-@pytest.mark.parametrize("sections", ["who", "sex"])
-def test_a_section_without_any_value_is_named(sections):
+@pytest.mark.parametrize("group", ["who", "sex"])
+def test_a_section_without_any_value_is_named(group):
     """An empty line stands above every record, so nothing else would mark it."""
     data = DATA.assign(
         id=["S1", "S1", None], arm=["Drug", "Drug", None], sex=["F", "F", None]
     )
     words = {"joined": {"who": ["id", "arm"], "when": ["start", "end"]}}
-    steps = [("section_labels", (), {"own_column": True})]
-    lines = {"empty_lines": {1: True, 2: True}, "own_steps": steps}
-    made = tr.Report(Told(data, sections=sections, **words, **lines))
-    first = "S1/\nDrug" if sections == "who" else "F"
+    lines = {"empty_lines": {1: True, 2: True}, "layout": "tabular"}
+    made = tr.Report(Told(data, row_groups=group, **words, **lines))
+    first = "S1/\nDrug" if group == "who" else "F"
     assert [row[0] for row in texts(made)] == [first, "", "Missing"]
 
 
 def test_dates_and_decimals_reach_each_variable():
-    made = report().texts(dates="%d%b%Y").precision(".2f", columns="dose")
+    made = report().formats(dates="%d%b%Y").precision(".2f", columns="dose")
     assert texts(made)[0][1] == "02Jan2027/\n03Jan2027/\n1.25"
     assert texts(made.precision(".1f"))[1][1] == "05Jan2027/\n/\n2.5"
 
 
 def test_the_decimal_comma_reaches_each_variable():
-    assert texts(report().texts(decimal_mark=","))[0][1].endswith("\n1,25")
+    assert texts(report().formats(decimal_mark=","))[0][1].endswith("\n1,25")
 
 
 def test_a_text_for_one_variable():
     assert texts(report().cells(when="missing", text="-"))[2][1] == "2027-01-07/\n-/\n-"
     one = report().cells(columns="end", when="missing", text="Ongoing")
     assert texts(one)[2][1] == "2027-01-07/\nOngoing/\n"[:-1]
-    assert texts(report().texts({"Drug": "Cream"}))[0][0] == "S1/\nCream"
+    assert texts(report().replace_text({"Drug": "Cream"}))[0][0] == "S1/\nCream"
 
 
 def test_a_step_finds_the_column_by_each_of_its_variables():
     for name in ("end", "End"):
         made = report().cells(columns=name, visible=False)
-        assert column_labels(made) == ["Patient/\nArm", "Event"]
+        assert column_headers(made) == ["Patient/\nArm", "Event"]
 
 
 def test_a_new_label_for_one_variable_leaves_the_others():
-    made = report().column_labels({"end": "Last day", "term": "Term"})
-    assert column_labels(made) == ["Patient/\nArm", "Start/\nLast day/\nDose", "Term"]
+    made = report().column_headers({"end": "Last day", "term": "Term"})
+    assert column_headers(made) == ["Patient/\nArm", "Start/\nLast day/\nDose", "Term"]
 
 
 def test_a_condition_reads_the_data_of_one_variable():
@@ -130,11 +129,11 @@ def test_a_section_is_new_if_any_of_its_variables_is_new():
 def test_a_date_in_a_wrong_format_still_stops():
     bare = tr.Report(Told(DATA[["id", "term"]], joined={"x": ["id", "term"]}))
     with pytest.raises(tr.ReportError, match="no column of dates"):
-        texts(bare.texts(dates="%d%b%Y"))
+        texts(bare.formats(dates="%d%b%Y"))
 
 
 def test_every_file_has_all_lines(tmp_path):
-    made = report().texts(dates="%d%b%Y")
+    made = report().formats(dates="%d%b%Y")
     names = [tmp_path / f"a.{kind}" for kind in ("pdf", "docx", "rtf", "xlsx")]
     made.save(*names)
     flat = str(pdf_lines(names[0].read_bytes()))
@@ -160,7 +159,7 @@ def test_every_file_has_all_lines(tmp_path):
 )
 def test_a_wrong_name_stops(said):
     with pytest.raises(tr.ReportError, match="joined"):
-        report(joined=said, sections=None, own_steps=[])
+        report(joined=said, row_groups=None, own_steps=[])
 
 
 def test_dates_print_as_dates_without_a_format():

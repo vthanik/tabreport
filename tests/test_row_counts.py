@@ -1,4 +1,4 @@
-"""N inside the table, beside "Women" or behind "Hour 0": ``section_labels(n=)``."""
+"""N inside the table, beside "Women" or behind "Hour 0": ``row_groups(n=)``."""
 
 import io
 import re
@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 from openpyxl import load_workbook
 from readers import docx_rows, html_rows, pdf_lines, rtf_rows
-from seen import Told, column_labels, looks, pages, texts
+from seen import Told, column_headers, looks, pages, texts
 
 import tabreport as tr
 
@@ -22,9 +22,9 @@ EVENTS = pd.DataFrame(
 )
 SIZES = {"sex": {"p": [53, 53, 33, 33], "d": [35, 35, 37, 37]}}
 OWN = [
-    ("column_labels", ({"p": "Placebo", "d": "Drug"},), {}),
+    ("column_headers", ({"p": "Placebo", "d": "Drug"},), {}),
     (
-        "column_labels",
+        "column_headers",
         (),
         {"n": {"Placebo": 86, "Drug": 72}, "n_text": "(N={n})\nn (%)"},
     ),
@@ -33,7 +33,7 @@ OWN = [
 
 def by_sex(*steps, cells=SIZES, **said):
     """A section for women and one for men, each with its N in the columns."""
-    said = {"row_labels": "term", "sections": ["sex"], "own_steps": OWN} | said
+    said = {"row_labels": "term", "row_groups": ["sex"], "own_steps": OWN} | said
     return Told(EVENTS, section_cells=cells, steps=[*steps], **said)
 
 
@@ -84,47 +84,47 @@ def test_a_number_prints_as_the_text_did():
 
 def test_n_in_the_body_follows_the_text_of_the_labels():
     words = {"n_text": "N = {n}\nn (%)"}
-    ours = tr.Theme().column_labels(**words)
+    ours = tr.Theme().column_headers(**words)
     for report in (
-        tr.Report(by_sex()).column_labels(**words),
-        tr.Report(by_sex(("column_labels", (), words))),
+        tr.Report(by_sex()).column_headers(**words),
+        tr.Report(by_sex(("column_headers", (), words))),
         tr.Report(by_sex()).theme(ours),
-        tr.Report([by_sex()]).column_labels(**words),
+        tr.Report([by_sex()]).column_headers(**words),
         tr.Report([by_sex()]).theme(ours),
     ):
         assert beside(report) == SPACED
-        assert column_labels(report)[-1][1] == "Placebo\nN = 86\nn (%)"
+        assert column_headers(report)[-1][1] == "Placebo\nN = 86\nn (%)"
     # A text for one label is not for the rows, which have several columns.
-    one = tr.Report(by_sex()).column_labels(columns="Drug", n_text="all {n}")
+    one = tr.Report(by_sex()).column_headers(columns="Drug", n_text="all {n}")
     assert beside(one) == DEFAULT
     # Nor is the text that the object writes by itself.
-    own = [OWN[0], ("column_labels", (), {**OWN[1][2], "n_text": "all {n}"})]
+    own = [OWN[0], ("column_headers", (), {**OWN[1][2], "n_text": "all {n}"})]
     assert beside(tr.Report(by_sex(own_steps=own))) == DEFAULT
 
 
 def test_n_in_the_body_can_have_a_text_of_its_own():
     report = tr.Report(by_sex())
-    bare = report.section_labels(n_text="{n}")
+    bare = report.row_groups(n_text="{n}")
     assert beside(bare) == BARE
-    assert column_labels(bare) == column_labels(report)
+    assert column_headers(bare) == column_headers(report)
     # Wherever the text of the labels is said.
-    assert beside(bare.column_labels(n_text="N = {n}")) == BARE
-    assert beside(report.theme(tr.Theme().section_labels(n_text="{n}"))) == BARE
-    assert beside(tr.Report([by_sex()]).section_labels(n_text="{n}")) == BARE
-    assert beside(bare.section_labels(n_text="N = {n}")) == SPACED
+    assert beside(bare.column_headers(n_text="N = {n}")) == BARE
+    assert beside(report.theme(tr.Theme().row_groups(n_text="{n}"))) == BARE
+    assert beside(tr.Report([by_sex()]).row_groups(n_text="{n}")) == BARE
+    assert beside(bare.row_groups(n_text="N = {n}")) == SPACED
 
 
 def test_n_in_the_body_can_go():
     report = tr.Report(by_sex())
-    gone = report.section_labels(n=False)
+    gone = report.row_groups(n=False)
     assert beside(gone) == NONE
-    assert column_labels(gone) == column_labels(report)
-    assert beside(gone.section_labels(n=True)) == DEFAULT
-    assert beside(gone.section_labels(n_text="{n}")) == BARE
-    assert beside(gone.section_labels(bold=False)) == NONE
+    assert column_headers(gone) == column_headers(report)
+    assert beside(gone.row_groups(n=True)) == DEFAULT
+    assert beside(gone.row_groups(n_text="{n}")) == BARE
+    assert beside(gone.row_groups(bold=False)) == NONE
     # It is the 100 % of the rows below it, so the labels do not take it away.
-    assert beside(report.column_labels(n=False)) == DEFAULT
-    none = tr.Theme().column_labels(n=False)
+    assert beside(report.column_headers(n=False)) == DEFAULT
+    none = tr.Theme().column_headers(n=False)
     assert beside(report.theme(none)) == DEFAULT
 
 
@@ -133,13 +133,13 @@ def test_n_in_the_body_can_go():
     [
         ({"n": 53}, r"n=.*True or False"),
         ({"n_text": "N"}, r"n_text= needs \{n\}"),
-        ({"n_text": "{n}", "sections": "Women"}, "n_text= is for all sections"),
-        ({"n": False, "sections": "Women"}, "n= is for all sections"),
+        ({"n_text": "{n}", "names": "Women"}, "n_text= is for all row groups"),
+        ({"n": False, "names": "Women"}, "n= is for all row groups"),
     ],
 )
 def test_wrong_words_for_n_in_the_body(words, right):
     with pytest.raises(tr.ReportError, match=right):
-        tr.Report(by_sex()).section_labels(**words)
+        tr.Report(by_sex()).row_groups(**words)
 
 
 def test_rows_without_sections_have_the_same_words():
@@ -149,17 +149,20 @@ def test_rows_without_sections_have_the_same_words():
         return [row[1:] for row in texts(one)[1::2]]
 
     assert sizes(report) == [["(N=53)", "(N=35)"], ["(N=33)", "(N=37)"]]
-    said = report.column_labels(n_text="N = {n}")
+    said = report.column_headers(n_text="N = {n}")
     assert sizes(said) == [["N = 53", "N = 35"], ["N = 33", "N = 37"]]
     for bare in (
-        report.section_labels(n_text="{n}"),
-        report.theme(tr.Theme().section_labels(n_text="{n}")),
-        tr.Report([subgroups()]).section_labels(n_text="{n}", bold=True),
+        report.row_groups(n_text="{n}"),
+        report.theme(tr.Theme().row_groups(n_text="{n}")),
+        tr.Report([subgroups()]).row_groups(n_text="{n}", bold=True),
     ):
         assert sizes(bare) == [["53", "35"], ["33", "37"]]
-    assert sizes(report.section_labels(n=False)) == [["", ""], ["", ""]]
-    with pytest.raises(tr.ReportError, match="this table has no sections"):
-        pages(report.section_labels(bold=True))
+    assert sizes(report.row_groups(n=False)) == [["", ""], ["", ""]]
+    (table,) = pages(report.row_groups(italic=True))
+    look = [(row.cells[0].plain, row.cells[0].look.italic) for row in table.body]
+    assert [name for name, italic in look if italic] == ["Sex", "Women", "Men"]
+    with pytest.raises(tr.ReportError, match="no name in this table has rows below it"):
+        pages(tr.Report(pd.DataFrame({"a": ["1"]})).row_groups(bold=True))
 
 
 def test_n_behind_a_label():
@@ -168,7 +171,7 @@ def test_n_behind_a_label():
     report = tr.Report(said)
     assert [row[0] for row in texts(report)] == ["Hour 0 (N=5)", "Mean"]
     words = tr.markdown("*N* = {n}")
-    leaning = report.section_labels(n_text=words)
+    leaning = report.row_groups(n_text=words)
     (cell, _), *_ = (row.cells for row in pages(leaning)[0].body)
     assert cell.plain == "Hour 0 N = 5"
     assert [p.text for p in cell.text if p.look and p.look.italic] == ["N"]
@@ -181,31 +184,33 @@ def test_n_behind_the_name_of_a_section():
     report = tr.Report(by_sex(cells=cells))
     assert beside(report) == [["Women (N=53)"], ["Men (N=33)"]]
     words = tr.markdown("*N* = {n}")
-    leaning = report.column_labels(n_text=words)
+    leaning = report.column_headers(n_text=words)
     assert beside(leaning) == [["Women N = 53"], ["Men N = 33"]]
     row = next(r for r in pages(leaning)[0].body if r.kind == "group")
     italic = [p.text for p in row.cells[0].text if p.look and p.look.italic]
     assert italic == ["N"]
-    column = leaning.section_labels(own_column=True)
+    column = tr.Report(by_sex(cells=cells, layout="tabular")).column_headers(
+        n_text=words
+    )
     assert [row[0] for row in texts(column) if row[0]] == ["Women N = 53", "Men N = 33"]
-    assert beside(report.section_labels(n=False)) == NONE
+    assert beside(report.row_groups(n=False)) == NONE
     pytest.importorskip("great_tables")
     assert "Women N = 53" in leaning.to_gt().as_raw_html()
 
 
 def test_different_n_beside_a_name_in_a_column_can_be_left_out():
     cells = {"sex": {"p": [53, 53, 33, 33], "d": [35, 35, 37, 37]}}
-    report = tr.Report(by_sex(cells=cells))
-    with pytest.raises(tr.ReportError, match=r"own_column=True, n=False\)"):
-        pages(report.section_labels(own_column=True))
-    column = report.section_labels(own_column=True, n=False)
+    report = tr.Report(by_sex(cells=cells, layout="tabular"))
+    with pytest.raises(tr.ReportError, match=r"row_groups\(n=False\).*compact"):
+        pages(report)
+    column = report.row_groups(n=False)
     assert [row[0] for row in texts(column) if row[0]] == ["Women", "Men"]
 
 
 def test_n_is_no_number_of_the_cells():
     one = {"p": {"percent": 75.5}, "d": {"percent": 94.3}}
     table = subgroups(numbers=[{}, {}, one, {}, one])
-    report = tr.Report(table).section_labels(n_text="{n}")
+    report = tr.Report(table).row_groups(n_text="{n}")
     for when in ({"percent": ">=50"}, "missing"):
         hit = report.cells(columns=["p"], rows="Women", when=when, text="x")
         assert texts(hit)[1] == ["Women", "53", "35"]
@@ -215,21 +220,21 @@ def test_n_is_no_number_of_the_cells():
 
 
 def test_a_text_for_an_n_that_no_row_has_says_so():
-    plain = tr.Report(EVENTS, row_labels="term", sections="sex")
+    plain = tr.Report(EVENTS, row_labels="term", row_groups="sex")
     flat = tr.Report(EVENTS, row_labels="term")
     for report in (plain, flat, tr.Report([plain, flat])):
-        with pytest.warns(tr.ReportWarning, match=r"section_labels\(\): n_text=.*no"):
-            pages(report.section_labels(n_text="{n}"))
+        with pytest.warns(tr.ReportWarning, match=r"row_groups\(\): n_text=.*no"):
+            pages(report.row_groups(n_text="{n}"))
     # In a theme, or for a list with one that has it, it is for the others.
-    pages(plain.theme(tr.Theme().section_labels(n_text="{n}")))
-    both = tr.Report([plain, by_sex(own_steps=[])]).section_labels(n_text="{n}")
+    pages(plain.theme(tr.Theme().row_groups(n_text="{n}")))
+    both = tr.Report([plain, by_sex(own_steps=[])]).row_groups(n_text="{n}")
     got = [row for page in pages(both) for row in page.body if row.kind == "group"]
     assert [[c.plain for c in row.cells] for row in got] == [*NONE, *BARE]
     # A table with N only in its rows needs no n= for the text of the labels.
-    alone = tr.Report(by_sex(own_steps=[])).column_labels(n_text="N = {n}")
+    alone = tr.Report(by_sex(own_steps=[])).column_headers(n_text="N = {n}")
     assert beside(alone) == SPACED
-    assert beside(tr.Report([alone]).column_labels(n_text="{n}")) == SPACED
-    assert beside(tr.Report([by_sex(own_steps=[])]).column_labels(n_text="{n}")) == (
+    assert beside(tr.Report([alone]).column_headers(n_text="{n}")) == SPACED
+    assert beside(tr.Report([by_sex(own_steps=[])]).column_headers(n_text="{n}")) == (
         BARE
     )
 
@@ -264,7 +269,7 @@ READ = {
 @pytest.mark.parametrize("told", [by_sex, subgroups])
 @pytest.mark.parametrize("kind", READ)
 def test_every_file_prints_the_text_of_n(kind, told, made):
-    report = tr.Report(told()).section_labels(n_text=tr.markdown("*N* = {n}"))
+    report = tr.Report(told()).row_groups(n_text=tr.markdown("*N* = {n}"))
     found = [" ".join(map(str, row)) for row in READ[kind](made(report, kind))]
     text = "\n".join(re.sub(r"[\s\u00a0\u2007]+", " ", one) for one in found)
     assert "Women N = 53 N = 35" in text
@@ -272,7 +277,7 @@ def test_every_file_prints_the_text_of_n(kind, told, made):
 
 
 def test_a_latex_file_prints_the_text_of_n(made):
-    report = tr.Report(subgroups()).section_labels(n_text=tr.markdown("*N* = {n}"))
+    report = tr.Report(subgroups()).row_groups(n_text=tr.markdown("*N* = {n}"))
     assert r"\textit{N} = 53 & \textit{N} = 35" in made(report, "tex").decode()
 
 
@@ -282,7 +287,7 @@ def test_the_text_of_n_moves_no_column():
     report = tr.Report(table)
     sides = [
         [row.cells[1].look.align for row in pages(one)[0].body]
-        for one in (report, report.section_labels(n_text="{n}"))
+        for one in (report, report.row_groups(n_text="{n}"))
     ]
     assert sides[0] == sides[1]
 
@@ -319,7 +324,7 @@ def test_great_tables_gets_a_section_with_its_n_as_a_row():
 def test_without_n_a_section_stays_a_group_of_great_tables():
     found = as_gt(tr.Report(by_sex(cells={})))
     assert {row[3] for row in found} == {"Women", "Men"}
-    hidden = tr.Report(by_sex()).section_labels(n=False)
+    hidden = tr.Report(by_sex()).row_groups(n=False)
     assert as_gt(hidden) == found
 
 
@@ -327,23 +332,23 @@ def test_sections_in_sections_and_pages_with_n_beside_the_name():
     data = pd.concat([EVENTS.assign(week="Week 1"), EVENTS.assign(week="Week 2")])
     sizes = {"sex": {"p": [53, 53, 33, 33] * 2, "d": [35, 35, 37, 37] * 2}}
     said = {"row_labels": "term", "section_cells": sizes}
-    within = as_gt(tr.Report(Told(data, sections=["week", "sex"], **said)))
+    within = as_gt(tr.Report(Told(data, row_groups=["week", "sex"], **said)))
     assert within[:3] == [
         ["Week 1", "", ""],
         ["Women", "(N=53)", "(N=35)"],
         ["Any event", "40 (75.5)", "33 (94.3)"],
     ]
-    paged = as_gt(tr.Report(Told(data, sections=["sex"], pages=["week"], **said)))
+    paged = as_gt(tr.Report(Told(data, row_groups=["sex"], pages=["week"], **said)))
     assert paged[0] == ["Women", "(N=53)", "(N=35)", "week: Week 1"]
     assert {row[3] for row in paged} == {"week: Week 1", "week: Week 2"}
 
 
-def test_an_empty_text_takes_a_line_of_the_labels_away():
-    report = tr.Report(by_sex()).texts({"n (%)": ""})
-    assert column_labels(report) == [["", "Placebo\n(N=86)", "Drug\n(N=72)"]]
-    later = report.column_labels(n_text="N = {n}\nn (%)")
-    assert column_labels(later) == [["", "Placebo\nN = 86", "Drug\nN = 72"]]
-    two = tr.Report(EVENTS, row_labels="term", sections="sex").column_labels(
-        {"p": "Placebo\nn (%)", "d": "n (%)"}
-    )
-    assert column_labels(two.texts({"n (%)": ""})) == [["", "Placebo", ""]]
+def test_another_line_below_n_takes_the_place_of_the_one_of_the_table():
+    report = tr.Report(by_sex()).column_headers(n_text="(N={n})")
+    want = ["", "Placebo\n(N=86)\nn (%)", "Drug\n(N=72)\nn (%)"]
+    assert column_headers(report) == [want]
+    later = report.column_headers(n_text="N = {n}\nSubjects")
+    assert column_headers(later)[0][1:] == [
+        "Placebo\nN = 86\nSubjects",
+        "Drug\nN = 72\nSubjects",
+    ]

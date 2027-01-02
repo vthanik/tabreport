@@ -14,7 +14,7 @@ word, and the package prints the value. Each word works only in its own place.
 | `{program}` | The name of the Python file that makes the table | `t_14_1_1.py` | `.page_header()`, `.page_footer()`, `.add_footnote()` |
 | `{program_path}` | The same, with its folders | `/study/t_14_1_1.py` | `.page_header()`, `.page_footer()`, `.add_footnote()` |
 | `{datetime}` | The date and time when the table is made, in UTC (world time) | `28DEC2026 17:55:14` | `.page_header()`, `.page_footer()`, `.add_footnote()` |
-| `{n}` | The number of subjects in the column | `86` | `n_text=`, and the labels of `.column_labels()` |
+| `{n}` | The number of subjects in the column | `86` | `n_text=`, and the labels of `.column_headers()` |
 | `{name}` | The name of the table in `tr.Report({"t_14_1_1": table})` | `t_14_1_1` | file names in `.save()` |
 | The name of a page column, for example `{sex}` | The value of this page | `F` | `.title()`, `.add_footnote()`, file names in `.save()` |
 
@@ -29,7 +29,7 @@ word, and the package prints the value. Each word works only in its own place.
 import tabreport as tr
 
 demo = tr.data.demographics()
-report = tr.Report(demo, row_labels="stat_label", sections="variable").column_labels(
+report = tr.Report(demo, row_labels="stat_label", row_groups="variable").column_headers(
     {"placebo": "Placebo", "drug_50": "Drug 50"}
 )
 
@@ -64,13 +64,13 @@ time, so print one sheet at a time if you need the total of one table.
 `{n}` stands for the number in `n_text=`. If you say nothing, the text is `(N={n})`.
 
 ```python
-report.column_labels(n={"Placebo": 86, "Drug 50": 96}, n_text="N={n}")
+report.column_headers(n={"Placebo": 86, "Drug 50": 96}, n_text="N={n}")
 ```
 
 In the label itself, `{n}` prints the number behind the name, on the same line:
 
 ```python
-report.column_labels(
+report.column_headers(
     {"placebo": "Placebo (N={n})", "drug_50": "Drug 50 (N={n})"},
     n={"Placebo": 86, "Drug 50": 96},
 )
@@ -92,8 +92,8 @@ bp = tr.data.blood_pressure_by_sex().query("visit == 'Baseline' and paramcd == '
 (
     tr.Report(bp, row_labels="stat_label", pages="sex")
     .title("Diastolic blood pressure, {sex}")
-    .column_labels({"placebo": "Placebo", "drug_50": "Drug 50"})
-    .texts({"F": "women", "M": "men"})
+    .column_headers({"placebo": "Placebo", "drug_50": "Drug 50"})
+    .replace_text({"F": "women", "M": "men"})
 )
 ```
 

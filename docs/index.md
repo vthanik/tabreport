@@ -25,9 +25,9 @@ demo = tr.data.demographics()
 arms = {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"}
 subjects = {"Placebo": 86, "Drug 50": 96, "Drug 100": 72}
 (
-    tr.Report(demo, row_labels="stat_label", sections="variable")
+    tr.Report(demo, row_labels="stat_label", row_groups="variable")
     .title("Table 14.1.1", "Demographics", "Safety Population")
-    .column_labels(arms, n=subjects)
+    .column_headers(arms, n=subjects)
     .add_footnote({"SD": "standard deviation"})
 )
 ```
@@ -71,7 +71,7 @@ A report is one chain. Each step adds one thing. The new lines are marked.
 
     ```{.python .skip hl_lines="2 3 4 5 6"}
     (
-        tr.Report(demo, row_labels="stat_label").column_labels(
+        tr.Report(demo, row_labels="stat_label").column_headers(
             {
                 "placebo": "Placebo",
                 "drug_50": "Drug 50",
@@ -87,7 +87,7 @@ A report is one chain. Each step adds one thing. The new lines are marked.
     <div markdown>
 
     ```{.python .quiet}
-    tr.Report(demo.head(8), row_labels="stat_label").column_labels(arms)
+    tr.Report(demo.head(8), row_labels="stat_label").column_headers(arms)
     ```
 
     </div>
@@ -101,8 +101,8 @@ A report is one chain. Each step adds one thing. The new lines are marked.
     ```{.python .skip hl_lines="3 6"}
     (
         tr.Report(
-            demo, row_labels="stat_label", sections="variable"
-        ).column_labels(
+            demo, row_labels="stat_label", row_groups="variable"
+        ).column_headers(
             {...},
             n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72},
         )
@@ -116,8 +116,8 @@ A report is one chain. Each step adds one thing. The new lines are marked.
     <div markdown>
 
     ```{.python .quiet}
-    step = tr.Report(demo, row_labels="stat_label", sections="variable")
-    step = step.column_labels(arms, n=subjects)
+    step = tr.Report(demo, row_labels="stat_label", row_groups="variable")
+    step = step.column_headers(arms, n=subjects)
     step
     ```
 
@@ -131,8 +131,8 @@ A report is one chain. Each step adds one thing. The new lines are marked.
 
     ```{.python .skip hl_lines="4 5 6"}
     (
-        tr.Report(demo, row_labels="stat_label", sections="variable")
-        .column_labels({...}, n={...})
+        tr.Report(demo, row_labels="stat_label", row_groups="variable")
+        .column_headers({...}, n={...})
         .title("Table 14.1.1", "Demographics")
         .add_footnote("Source: the public CDISC pilot study.")
         .add_footnote("Standard deviation.", rows="Mean (SD)")
@@ -163,12 +163,12 @@ A report is one chain. Each step adds one thing. The new lines are marked.
 
     ```{.python .skip hl_lines="6 7 8"}
     (
-        tr.Report(demo, row_labels="stat_label", sections="variable")
-        .column_labels({...}, n={...})
+        tr.Report(demo, row_labels="stat_label", row_groups="variable")
+        .column_headers({...}, n={...})
         .title("Table 14.1.1", "Demographics")
         .add_footnote(...)
         .theme(tr.Theme().font("Arial", fontsize=9))
-        .section_labels(color="seagreen")
+        .row_groups(color="seagreen")
         .cells(columns="Drug 100", background="honeydew")
     )
     ```
@@ -181,7 +181,7 @@ A report is one chain. Each step adds one thing. The new lines are marked.
     ```{.python .quiet}
     step = (
         step.theme(tr.Theme().font("Arial", fontsize=9))
-        .section_labels(color="seagreen")
+        .row_groups(color="seagreen")
         .cells(columns="Drug 100", background="honeydew")
     )
     step
@@ -194,7 +194,7 @@ A report is one chain. Each step adds one thing. The new lines are marked.
 
     ```{.python .skip hl_lines="4"}
     (
-        tr.Report(demo, row_labels="stat_label", sections="variable")
+        tr.Report(demo, row_labels="stat_label", row_groups="variable")
         ...
         .save("demo.pdf", "demo.docx", "demo.rtf", "demo.xlsx")
     )

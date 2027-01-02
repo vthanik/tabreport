@@ -16,9 +16,9 @@ import tabreport as tr
 
 demo = tr.data.demographics()
 report = (
-    tr.Report(demo, row_labels="stat_label", sections="variable")
+    tr.Report(demo, row_labels="stat_label", row_groups="variable")
     .title("Table 1", "Demographics")
-    .column_labels({"placebo": "Placebo", "drug_50": "Drug 50"})
+    .column_headers({"placebo": "Placebo", "drug_50": "Drug 50"})
 )
 
 report.theme("journal")
@@ -29,13 +29,13 @@ report.theme("journal")
 It does not matter which of the two you write first:
 
 ```python
-report.section_labels(bold=False).theme("journal")
+report.row_groups(bold=False).theme("journal")
 ```
 
 ### Your own theme
 
 ```python
-ours = tr.Theme("journal").column_labels(color="navy")
+ours = tr.Theme("journal").column_headers(color="navy")
 
 report.theme(ours)
 ```

@@ -19,9 +19,9 @@ SEX = pd.DataFrame(
 
 def test_a_report_prints_its_table() -> None:
     report = (
-        tr.Report(SEX, row_labels="row", sections="what")
+        tr.Report(SEX, row_labels="row", row_groups="what", columns=["a", "b"])
         .title("Table 1")
-        .column_labels(
+        .column_headers(
             {"Both": {"a": "Placebo", "b": "Drug"}}, n={"Placebo": 86, "Drug": 9}
         )
         .add_footnote("SD: standard deviation.")
@@ -67,7 +67,7 @@ def test_labels_and_empty_lines_are_no_hidden_rows() -> None:
     data = pd.DataFrame(
         {"visit": [f"Week {i // 2}" for i in range(80)], "n": range(80)}
     )
-    text = str(tr.Report(data, sections="visit").blank_lines(after="visit"))
+    text = str(tr.Report(data, row_groups="visit").blank_lines(after="visit"))
     shown = sum(line.strip().isdigit() for line in text.splitlines())
     assert 0 < shown < 25
     assert f"… and {80 - shown} more rows." in text
@@ -108,8 +108,8 @@ def heads(report) -> list[str]:
 
 def three_lines(label):
     data = pd.DataFrame({"row": ["Women"], "a": ["1 (50.0)"], "b": ["1 (100)"]})
-    report = tr.Report(data, row_labels="row").column_labels(row_labels=label)
-    return report.column_labels({"a": "A\nn (%)", "b": "B\nn (%)"}, n={"a": 2, "b": 1})
+    report = tr.Report(data, row_labels="row").row_labels(header=label)
+    return report.column_headers({"a": "A\nn (%)", "b": "B\nn (%)"}, n={"a": 2, "b": 1})
 
 
 def test_a_label_stands_beside_the_last_line_of_the_others() -> None:
@@ -126,7 +126,7 @@ def test_a_label_stands_beside_the_last_line_of_the_others() -> None:
 
 
 def test_a_label_at_the_top_or_in_the_middle() -> None:
-    top = heads(three_lines("sex").column_labels(columns="sex", valign="top"))
+    top = heads(three_lines("sex").column_headers(columns="sex", valign="top"))
     assert [line.startswith("sex") for line in top] == [True, False, False]
-    middle = heads(three_lines("sex").column_labels(columns="sex", valign="middle"))
+    middle = heads(three_lines("sex").column_headers(columns="sex", valign="middle"))
     assert [line.startswith("sex") for line in middle] == [False, True, False]

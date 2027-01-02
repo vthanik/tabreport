@@ -274,7 +274,7 @@ def test_a_house_style_for_tables_works_on_a_figure(made):
 @pytest.mark.parametrize(
     ("step", "words"),
     [
-        (lambda r: r.column_labels({"a": "A"}), "column_labels()"),
+        (lambda r: r.column_headers({"a": "A"}), "column_headers()"),
         (lambda r: r.row_labels(bold=True), "row_labels()"),
         (lambda r: r.cells(bold=True), "cells()"),
         (lambda r: r.precision(".1f"), "precision()"),
@@ -302,7 +302,7 @@ def test_a_step_for_tables_says_so(step, words):
         (lambda: tr.Report(WIDE, width="40%"), "of a picture is in inches"),
         (lambda: tr.Report(WIDE, dpi=100), 'write .save("figure.png", dpi=600)'),
         (lambda: tr.Report(WIDE, align="middle"), "align= must be one of"),
-        (lambda: tr.Report(WIDE, sections="a"), "sections= is for a data frame"),
+        (lambda: tr.Report(WIDE, row_groups="a"), "row_groups= is for a data frame"),
     ],
 )
 def test_wrong_input(make, words):

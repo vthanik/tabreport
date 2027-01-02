@@ -21,20 +21,17 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(data, row_labels="base", sections="param")
+    tr.Report(data, row_labels="base", row_groups="param")
     .title(
         "Table 14.3.4.2",
         "Laboratory Shift from Baseline to Worst Value after Baseline",
         "Safety Population",
     )
-    .column_labels(
-        {
+    .column_headers({
             "Placebo": {"p_low": "Low", "p_norm": "Normal", "p_high": "High"},
             "Drug 100": {"d_low": "Low", "d_norm": "Normal", "d_high": "High"},
-        },
-        n={"Placebo": 86, "Drug 100": 72},
-        row_labels="Lab Test\n  Baseline",
-    )
+        }, n={"Placebo": 86, "Drug 100": 72})
+    .row_labels(header="Lab Test\n  Baseline")
     .add_footnote(
         "Low, Normal and High refer to the normal range of the laboratory.",
         "Percentages are based on the subjects in the same baseline category.",

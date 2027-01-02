@@ -53,7 +53,7 @@ of them were lost.
 
 ```python
 demo = tr.data.demographics().head(5)
-report = tr.Report(demo, row_labels="stat_label").column_labels({"placebo": "Placebo"})
+report = tr.Report(demo, row_labels="stat_label").column_headers({"placebo": "Placebo"})
 
 print(type(report.to_gt()).__name__)
 ```

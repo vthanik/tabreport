@@ -216,7 +216,7 @@ def test_the_view_shows_no_scrollbar_and_stands_in_the_middle():
 def test_a_notebook_with_a_style_of_its_own_changes_no_label():
     # marimo gives labels the colour of its page, which is white in dark mode, and
     # makes a table a block, which then stands on the left.
-    report = tr.Report(SMALL).column_labels(columns="b", color="navy")
+    report = tr.Report(SMALL).column_headers(columns="b", color="navy")
     tags = html_read(report._repr_html_()).tags
     (table,) = [a["style"] for t, a in tags if t == "table"]
     assert table.startswith("display:table;") and "margin:0 auto;" in table

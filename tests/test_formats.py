@@ -107,7 +107,7 @@ def test_letters_have_room_below_them_in_word():
 BLUE = Border("solid", 0.5, "#0000FF")
 
 
-def column_labels(**more):
+def column_headers(**more):
     """Two labels side by side, each with a line below it."""
     look = Look(align="center", pad_bottom=3, border_bottom=BLUE, **more)
     cells = [Cell((Piece(text),), look, 2) for text in ("Alone", "Together")]
@@ -116,11 +116,11 @@ def column_labels(**more):
 
 def test_the_lines_below_two_labels_do_not_touch():
     """The line of a cell runs into the next cell, that of a paragraph does not."""
-    text = rtf.render([column_labels()]).decode()
+    text = rtf.render([column_headers()]).decode()
     assert "\\clbrdrb\\brdrs" not in text
     assert text.count("\\brdrb\\brdrs\\brdrw10\\brsp60\\brdrcf1") == 2
     assert "\\clpadb0\\" in text
-    word = docx_parts(docx.render([column_labels()]))["word/document.xml"]
+    word = docx_parts(docx.render([column_headers()]))["word/document.xml"]
     line = 'w:val="single" w:sz="4" w:color="0000FF"'
     assert f'<w:pBdr><w:bottom w:space="3" {line}/></w:pBdr>' in word
     assert word.count("<w:pBdr>") == 2
@@ -140,10 +140,10 @@ def test_the_lines_below_labels_stand_at_one_height():
 @pytest.mark.parametrize("more", [{"border_left": BLUE}, {"rotate": 90}])
 def test_a_line_below_a_label_that_stays_with_the_cell(more):
     """It meets a line between the columns, and turned text has no line below it."""
-    text = rtf.render([column_labels(**more)]).decode()
+    text = rtf.render([column_headers(**more)]).decode()
     assert "\\clbrdrb\\brdrs" in text
     assert "\\brdrb\\" not in text.replace("\\clbrdrb", "")
-    word = docx_parts(docx.render([column_labels(**more)]))["word/document.xml"]
+    word = docx_parts(docx.render([column_headers(**more)]))["word/document.xml"]
     assert "pBdr" not in word
     assert "tcBorders" in word
 

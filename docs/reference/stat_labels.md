@@ -7,8 +7,8 @@ It is for a table that knows which of its texts are names of statistics, such as
 ## See also
 
 - [`Report.texts`](texts.md) prints another text in place of any other one.
-- [`Report.column_labels`](column_labels.md) changes the labels of the columns, also those of a comparison.
-- [`Report.section_labels`](section_labels.md) says where the names of the sections stand.
+- [`Report.column_headers`](column_headers.md) changes the labels of the columns, also those of a comparison.
+- [`Report.row_groups`](row_groups.md) says where the names of the sections stand.
 
 ## Examples
 
@@ -117,7 +117,7 @@ Sex      n (%)
 ────────────────────────────────────────────
 ```
 
-The column is called `"statistic"`. Give it a label with `.column_labels({"statistic": "Statistic"})`.
+The column is called `"statistic"`. Give it a label with `.column_headers({"statistic": "Statistic"})`.
 
 ### The same names in all tables
 

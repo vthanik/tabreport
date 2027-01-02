@@ -32,8 +32,8 @@ def font(name):
 def test_decimals_as_in_r(case, layout_as_in_r):
     data = pd.DataFrame({"g": list("aabb"), "l": list("abcd"), "x": case["cells"]})
     sections = "g" if case["grouped"] else None
-    report = tr.Report(data, row_labels="l", sections=sections)
-    report = report.column_labels({"x": "x"}).cells(columns="x", align="decimal")
+    report = tr.Report(data, row_labels="l", row_groups=sections, columns=["x"])
+    report = report.column_headers({"x": "x"}).cells(columns="x", align="decimal")
     report = report.theme(font(case["font"]))
     table = table_of(report)
     got = [row.cells[-1].plain for row in table.body if row.kind == "body"]
@@ -58,7 +58,9 @@ def test_no_gap_stands_before_a_closing_bracket():
         }
     )
     names = ["n", "p", "ci", "e"]
-    report = tr.Report(data).column_labels({name: name for name in ["l", *names]})
+    report = tr.Report(data, columns=["l", "n", "p", "ci", "e"]).column_headers(
+        {name: name for name in ["l", *names]}
+    )
     report = report.cells(columns=names, align="decimal")
     assert cells(report, 1) == [
         "123 (100)___",
@@ -116,7 +118,7 @@ def test_cells_with_the_same_statistics_line_up_together():
 
 def test_cells_with_the_same_statistics_line_up_in_all_sections():
     data = statistics().assign(g=list("aaaabbbb"))
-    report = tr.Report(told(data, KINDS, sections="g"))
+    report = tr.Report(told(data, KINDS, row_groups="g"))
     assert cells(report)[1] == "_75.2 (_8.59)"
     assert cells(report)[5] == "162.8 (12.77)"
 
@@ -183,7 +185,7 @@ def body_side(report):
 
 def in_groups(texts):
     data = pd.DataFrame({"g": list("aaabbb"), "l": list("abcdef"), "x": texts})
-    report = tr.Report(data, row_labels="l", sections="g")
+    report = tr.Report(data, row_labels="l", row_groups="g")
     return cells(report.cells(columns="x", align="decimal"))
 
 
@@ -212,7 +214,7 @@ def test_other_kinds_of_rows_stay_apart_in_all_sections():
     texts = ["86 (0)", "8 (12.5)", "72 (1)", "2 (2.5)"]
     data = pd.DataFrame({"g": list("aabb"), "label": list("abcd"), "x": texts})
     kinds = ["n missing", "n percent"] * 2
-    out = cells(tr.Report(told(data, kinds, sections="g")))
+    out = cells(tr.Report(told(data, kinds, row_groups="g")))
     assert [text.strip("_") for text in out] == [
         *("86 (0)", "8 (12.5)", "72 (1)", "2 (_2.5)")
     ]
@@ -222,7 +224,7 @@ def test_the_short_form_of_a_cell_looks_the_same_in_every_section():
     texts = ["4/12 (33.3)", "0/12", "0/3", "0/12"]
     data = pd.DataFrame({"g": list("aabb"), "label": list("abab"), "x": texts})
     for given in (data, told(data, ["n N percent"] * 4)):
-        out = cells(tr.Report(given, row_labels="label", sections="g"))
+        out = cells(tr.Report(given, row_labels="label", row_groups="g"))
         assert [text.strip("_") for text in out] == texts
 
 
@@ -267,7 +269,7 @@ def test_mixed_values_are_centered_except_in_a_typewriter_font(steps, lined_up, 
     if said:
         report = tr.Report(MIXED, row_labels="label")
     else:
-        report = tr.Report(MIXED).column_labels({"label": "", "a": "A"}, n={"A": 9})
+        report = tr.Report(MIXED).column_headers({"label": "", "a": "A"}, n={"A": 9})
     texts, sides = column_a(steps(report))
     assert sides == {"center"}
     assert (texts != list(MIXED["a"])) is lined_up
@@ -276,7 +278,7 @@ def test_mixed_values_are_centered_except_in_a_typewriter_font(steps, lined_up, 
 def in_a_journal(values):
     data = pd.DataFrame({"label": [str(i) for i in range(len(values))], "a": values})
     report = tr.Report(data, row_labels="label")
-    return column_a(report.column_labels({"a": "A"}, n={"A": 9}).theme("journal"))
+    return column_a(report.column_headers({"a": "A"}, n={"A": 9}).theme("journal"))
 
 
 def begins(text, sign):
@@ -399,12 +401,12 @@ def test_a_journal_lines_up_decimal_commas():
     data = pd.DataFrame({"label": [*"xyz"], "a": [0.049, 12.25, 1234.5]})
     report = tr.Report(data, row_labels="label").theme("journal")
     points, _ = column_a(report)
-    commas, _ = column_a(report.texts(decimal_mark=","))
+    commas, _ = column_a(report.formats(decimal_mark=","))
     assert commas == [text.replace(".", ",") for text in points]
     data = data.assign(a=[0.049, 12, 3])  # Alone, "0,049" could be a thousand.
     report = tr.Report(data, row_labels="label").theme("journal")
     points, _ = column_a(report)
-    commas, _ = column_a(report.texts(decimal_mark=","))
+    commas, _ = column_a(report.formats(decimal_mark=","))
     assert commas == [text.replace(".", ",") for text in points]
     texts, _ = in_a_journal(["0,58", "0,002", "12,5"])
     at = [begins(text, ",") for text in texts]
@@ -513,7 +515,7 @@ def test_percentages_and_fixed_decimals_still_line_up():
 def test_significant_figures_in_sections_get_no_gaps_either():
     texts = ["0.0132 (0.00248)", "0.976 (0.122)", "138 (30.5)", "2500 (447)"]
     data = pd.DataFrame({"g": list("abcd"), "label": ["Mean (SD)"] * 4, "x": texts})
-    report = tr.Report(told(data, ["mean sd"] * 4, sections="g"))
+    report = tr.Report(told(data, ["mean sd"] * 4, row_groups="g"))
     assert [text.strip("_").split("(")[1].rstrip("_") for text in cells(report)] == [
         *("0.00248)", "0.122)", "30.5)", "447)")
     ]

@@ -29,16 +29,13 @@ report = (
         "Overview of Treatment-Emergent Adverse Events",
         "Safety Population",
     )
-    .column_labels(
-        {
+    .column_headers({
             "placebo": "Placebo",
             "drug_50": "Drug 50",
             "drug_100": "Drug 100",
             "Total": "Total",
-        },
-        n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72, "Total": 254},
-        row_labels="Subjects with",
-    )
+        }, n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72, "Total": 254})
+    .row_labels(header="Subjects with")
     .add_footnote("TEAE = treatment-emergent adverse event.")
 )
 

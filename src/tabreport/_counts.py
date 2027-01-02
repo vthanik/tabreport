@@ -18,7 +18,7 @@ from ._text import joined, like
 if TYPE_CHECKING:
     from ._table import Draft
 
-WHERE = "column_labels(): n="
+WHERE = "column_headers(): n="
 EVERY_PAGE = "all"
 """In a key of ``n=``: the same number on every page."""
 
@@ -114,7 +114,8 @@ def below_labels(
     """The labels over columns, and the numbers below the labels of columns.
 
     If the treatment is on the pages, the numbers are those of the pages instead.
-    ``below`` is what an object prints below N by itself. It stays if N goes.
+    ``below`` is what an object prints below N by itself. It stays if N goes, and
+    another line below N takes its place.
     """
     every = _tree(draft.printed, draft.paths, ())
     found = _Found()
@@ -176,7 +177,8 @@ def _printed(
     """What `with_n` prints with a label, for each page."""
     label = draft.label(node) if isinstance(node, str) else node.label
     lines = found.lines.get(node, LINES)
-    lines = (*lines, *(one for one in below if one not in lines))
+    if all("{n}" in one for one in lines):
+        lines = (*lines, *below)
     numbers = found.numbers.get(node, ())
     if not holds_n(label):
         if not numbers and node in found.hidden and below:
@@ -192,7 +194,7 @@ def _printed(
 
 def _no_number(label: str) -> InputError:
     return InputError(
-        f"column_labels(): {label!r} needs a number for {{n}}, and there is none. "
+        f"column_headers(): {label!r} needs a number for {{n}}, and there is none. "
         f'Write n={{"{without_n(label)}": 86}}, or take {{n}} out of the label.'
     )
 
@@ -443,7 +445,7 @@ def _before(
 
 _ESCAPE = (
     "If it is not a group of subjects, name its column in a second "
-    ".column_labels() without n=."
+    ".column_headers() without n=."
 )
 
 

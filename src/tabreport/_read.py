@@ -15,7 +15,7 @@ from ._great_tables import Styled, from_great_tables
 from ._look import LookSteps
 from ._table import USES, Source
 from ._theme import Step
-from ._words import CALLED, RIGHT, check_name, names, one_of
+from ._words import CALLED, RIGHT, as_layout, check_name, names, one_of
 
 if TYPE_CHECKING:
     from ._report import Report
@@ -32,20 +32,22 @@ class SupportsReport(Protocol):
     ``"own_steps"`` that the object needs by itself, ``"find_rows"``, a function that
     gives the numbers of the rows with a name, ``"empty_rows"``, the numbers of the
     rows that only hold the place of a page or a section without data,
-    ``"row_values"``, the columns that say what a row stands for, ``"row_n"``, the
+    ``"row_values"``, the columns that say what a row stands for, ``"variables"``, for
+    the column of the row labels or of a row group the variable of each row, for
+    ``.row_labels("SEX")``, ``"row_n"``, the
     numbers of subjects that stand in rows, ``"wide_rows"``, the numbers of the rows
     without numbers, whose label may go over the columns beside it, and
     ``"empty_lines"``, ``{4: True, 7: False}``: does an empty line stand above this row?
 
     An object that can print its numbers with a comma says which mark they have now,
-    ``"decimal_mark": "."``. Then a report with ``.texts(decimal_mark=",")`` calls
+    ``"decimal_mark": "."``. Then a report with ``.formats(decimal_mark=",")`` calls
     ``__tabreport__(decimal_mark=",")``.
 
     In the same way ``"stat_labels"`` says how the names of its statistics print now:
-    ``{"names": {}, "visible": True, "own_column": False}``, the words of
+    ``{"names": {}, "visible": True}``, the words of
     ``.stat_labels()``. For another look it is called with ``stat_labels=``, such a
     dictionary that also has ``"must"``, the names that have to exist.
-    ``"stat_column"`` is the column that holds the names. ``"own_decimals"`` has a
+    ``"own_decimals"`` has a
     dictionary for each row, ``{"placebo": ["mean"]}``: the statistics whose decimals
     a theme leaves as they are. An object that can follow the decimals of a theme says
     ``"theme_decimals": []``. It is called with ``theme_decimals=``, the words of each
@@ -83,8 +85,8 @@ PICTURE = ("width", "height", "align", "alt")
 FRAME = (
     "numbers", "lines", "section_cells", "labels", "own_steps", "find_rows",
     "empty_rows", "row_values", "row_n", "decimal_mark", "empty_lines",
-    "wide_rows", "stat_labels", "stat_column", "own_decimals",
-    "theme_decimals", "joined",
+    "wide_rows", "stat_labels", "own_decimals",
+    "theme_decimals", "joined", "variables",
 )  # fmt: skip
 """What only an object of another package can say about its data frame."""
 
@@ -116,6 +118,10 @@ def _told(
         raise InputError(
             f'{where} must give a dictionary, such as {{"data": frame, "row_labels": '
             f'"term"}}, not {type(out).__name__!r}.'
+        )
+    if "layout" in said:
+        raise InputError(
+            "Report(): layout= is for a data frame. Write it where this table is made."
         )
     told = dict(out)
     data = told.pop("data", given)
@@ -181,10 +187,9 @@ def _joining(held: Source, joined: Any, where: str) -> Source:
 
 _LINES = ("title", "add_footnote", "borders")
 _FIRST = {
-    "column_labels": "labels",
-    "section_labels": "own_column",
+    "column_headers": "headers",
     "blank_lines": "after",
-    "texts": "changes",
+    "replace_text": "changes",
     "no_data": "text",
     "theme": "theme",
     "precision": "format",
@@ -203,7 +208,7 @@ def _as_step(name: str, value: Any, where: str) -> Step:
     if name in _LINES:
         many = isinstance(value, list | tuple)
         return _checked((name, tuple(value) if many else (value,), {}), where)
-    if name in ("column_labels", "texts") or not isinstance(value, Mapping):
+    if name in ("column_headers", "replace_text") or not isinstance(value, Mapping):
         return _checked((name, (), {_FIRST.get(name, name): value}), where)
     return _checked((name, (), dict(value)), where)
 
@@ -321,11 +326,18 @@ def _with(held: Given, said: Mapping[str, Any]) -> Given:
             more = f" For a table write .page({wrong[0]}=...)." if table else ""
             raise InputError(f"Report(): {wrong[0]}= is for a picture.{more}")
         new = dict(said)
-        for name in ("sections", "pages"):
+        for name in ("row_groups", "pages", "columns"):
             if name in said:  # An empty list means none.
                 one = said[name]
                 new[name] = () if one in ([], ()) else names(one, f"Report(): {name}=")
+        if "layout" in said:
+            as_layout(said["layout"], "Report(): layout=")
         held = replace(held, **new)
+        if held.layout != "compact" and not held.row_groups:
+            raise InputError(
+                "Report(): layout= says where the names of the row groups stand, and "
+                'this report has none. Name their column too: row_groups="VISIT".'
+            )
         held.check()
         return held
     if isinstance(held, _figure.Figure):

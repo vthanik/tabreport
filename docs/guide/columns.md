@@ -1,6 +1,6 @@
 # Columns and numbers
 
-[`.column_labels()`](../reference/column_labels.md) decides which columns are printed, in which order, and under
+[`.column_headers()`](../reference/column_headers.md) decides which columns are printed, in which order, and under
 which label. [`row_labels=`](../reference/report.md) names the column that says what each row is.
 
 ```python
@@ -18,17 +18,17 @@ shops = pd.DataFrame(
 )
 
 report = tr.Report(shops, row_labels="shop")
-report.column_labels({"visitors": "Visitors", "rating": "Rating"}, row_labels="Shop")
+report.column_headers({"visitors": "Visitors", "rating": "Rating"}).row_labels(header="Shop")
 ```
 
-- Without `.column_labels()` every column is printed, under its own name.
+- Without `.column_headers()` every column is printed, under its own name.
 - If your pandas data frame has labels in `df.attrs["labels"]`, a dictionary such as
   `{"visitors": "Visitors in 2026"}`, they are the labels until you write others.
 
 Print the report to see which columns you left out:
 
 ```python
-print(report.column_labels({"visitors": "Visitors"}))
+print(report.column_headers({"visitors": "Visitors"}))
 ```
 
 Without `row_labels=`, all columns are treated alike, as in a [listing](groups.md#a-listing).
@@ -39,10 +39,7 @@ Without `row_labels=`, all columns are treated alike, as in a [listing](groups.m
 levels of its column.
 
 ```python
-tr.Report(shops, row_labels="shop").column_labels(
-    {"visitors": "Visitors\nin 2026"},
-    row_labels="City\n  Shop",
-)
+tr.Report(shops, row_labels="shop").column_headers({"visitors": "Visitors\nin 2026"}).row_labels(header="City\n  Shop")
 ```
 
 A long label breaks into two lines if the page has room, else into three or four. If you break it
@@ -62,7 +59,7 @@ It can also be a function that gets one value and gives back the text.
 
 ```python
 report = (
-    report.column_labels({"visitors": "Visitors", "change": "Change"})
+    report.column_headers({"visitors": "Visitors", "change": "Change"})
     .precision(",.0f", columns="visitors")
     .precision(lambda x: f"{x:+.1%}", columns="change")
     .cells(columns="change", when="missing", text="new shop")
@@ -90,7 +87,7 @@ lab = pd.DataFrame(
 
 (
     tr.Report(lab, row_labels="label")
-    .column_labels({"placebo": "Placebo"})
+    .column_headers({"placebo": "Placebo"})
     .precision(".2f", rows={"PARAMCD": "K"})
     .precision(".1f", rows={"PARAMCD": "ALB"})
 )
@@ -151,5 +148,5 @@ report.cells(rows="Linz", visible=False)
 [`.texts()`](../reference/texts.md) changes what is printed, wherever it stands in the table:
 
 ```python
-report.texts({"Graz": "Graz (new)", "Change": "Change since 2025"})
+report.replace_text({"Graz": "Graz (new)", "Change": "Change since 2025"})
 ```

@@ -8,7 +8,7 @@ import pandas as pd
 import polars as pl
 import pytest
 from openpyxl import load_workbook
-from seen import column_labels, notes, texts
+from seen import column_headers, notes, texts
 
 import tabreport as tr
 from tabreport._conditions import rows_of
@@ -43,33 +43,42 @@ def sheet(report):
 def test_all_texts_change_at_the_same_time():
     report = tr.Report(by_sex(), row_labels="stat", pages="SEX")
     with pytest.raises(tr.ReportError, match="'F' would print as 'M'"):
-        repr(report.texts({"F": "M", "M": "F"}))
+        repr(report.replace_text({"F": "M", "M": "F"}))
     grades = tr.Report(pd.DataFrame({"grade": ["1", "2", "3"]}))
-    assert texts(grades.texts({"1": "2", "2": "3", "3": "4"})) == [["2"], ["3"], ["4"]]
+    assert texts(grades.replace_text({"1": "2", "2": "3", "3": "4"})) == [
+        ["2"],
+        ["3"],
+        ["4"],
+    ]
 
 
-def test_a_swap_reaches_labels_over_columns_and_notes():
-    over = {"A": {"placebo": "x"}, "B": {"drug": "y"}}
-    report = tr.Report(by_sex(), row_labels="stat", pages="SEX").column_labels(over)
-    assert column_labels(report.texts({"A": "B", "B": "A"}))[0] == ["", "B", "A"]
+def test_a_swap_reaches_notes():
     noted = tr.Report(by_sex()).add_footnote("One.").add_footnote("Two.")
-    assert notes(noted.texts({"One.": "Two.", "Two.": "One."})) == ["Two.", "One."]
+    assert notes(noted.replace_text({"One.": "Two.", "Two.": "One."})) == [
+        "Two.",
+        "One.",
+    ]
 
 
-def test_a_second_call_works_on_the_texts_of_the_first():
-    report = tr.Report(pd.DataFrame({"grade": ["1"]}))
-    assert texts(report.texts({"1": "2"}).texts({"2": "3"})) == [["3"]]
+def test_a_second_call_writes_the_old_text_again():
+    report = tr.Report(pd.DataFrame({"grade": ["1"]})).replace_text({"1": "2"})
+    assert texts(report.replace_text({"1": "3"})) == [["3"]]
+    with pytest.raises(tr.ReportError, match="'2' is only the new text of '1'"):
+        texts(report.replace_text({"2": "3"}))
 
 
 def test_a_text_is_changed_only_as_a_whole():
     report = tr.Report(pd.DataFrame({"a": ["Rash", "Rash and fever"]}))
-    assert texts(report.texts({"Rash": "Skin"})) == [["Skin"], ["Rash and fever"]]
+    assert texts(report.replace_text({"Rash": "Skin"})) == [
+        ["Skin"],
+        ["Rash and fever"],
+    ]
 
 
 def test_two_pages_never_become_one():
     report = tr.Report(by_sex(), row_labels="stat", pages="SEX")
     with pytest.raises(tr.ReportError, match="'F' and 'M' would both print as 'All'"):
-        repr(report.texts({"F": "All", "M": "All"}))
+        repr(report.replace_text({"F": "All", "M": "All"}))
     dose = pd.DataFrame({"a": ["x", "y"], "DOSE": [0.25, 0.3]})
     with pytest.raises(tr.ReportError, match=r"'0.25' and '0.3' would both"):
         repr(tr.Report(dose, pages="DOSE").precision(".1f", columns="DOSE"))
@@ -80,15 +89,16 @@ def test_spaces_around_a_page_value_make_no_page():
     assert pages(tr.Report(data, pages="SEX")) == [{"SEX": "F"}, {"SEX": "M"}]
 
 
-def test_steps_take_the_old_and_the_new_text():
+def test_a_row_keeps_its_name_and_a_column_has_its_header_too():
     data = pd.DataFrame({"term": ["Rash", "Fever"], "a": ["1", "2"], "b": ["3", "4"]})
-    report = tr.Report(data, row_labels="term").texts({"Rash": "Rash (all)"})
-    for name in ("Rash", "Rash (all)"):
-        assert texts(report.cells(rows=name, columns="a", text="9"))[0][1] == "9"
-        assert "Note." in notes(report.add_footnote("Note.", rows=name))[0]
-        report.borders("above", rows=name).frame  # noqa: B018
-    renamed = report.column_labels({"a": "A", "b": "B"}).texts({"A": "Alpha"})
-    for name in ("a", "A", "Alpha"):
+    report = tr.Report(data, row_labels="term").replace_text({"Rash": "Rash (all)"})
+    assert texts(report.cells(rows="Rash", columns="a", text="9"))[0][1] == "9"
+    assert "Note." in notes(report.add_footnote("Note.", rows="Rash"))[0]
+    texts(report.borders("above", rows="Rash"))
+    with pytest.raises(tr.ReportError, match="only the new text of 'Rash'"):
+        texts(report.cells(rows="Rash (all)", columns="a", text="9"))
+    renamed = report.column_headers({"a": "Alpha", "b": "B"})
+    for name in ("a", "Alpha"):
         assert texts(renamed.cells(columns=name, text="9"))[0][1] == "9"
 
 
@@ -98,8 +108,8 @@ def test_steps_take_the_old_and_the_new_text():
 def test_a_hidden_column_can_be_shown_again():
     report = tr.Report(pd.DataFrame({"a": ["x"], "b": ["y"]}))
     hidden = report.cells(columns="b", visible=False)
-    assert column_labels(hidden) == [["a"]]
-    assert column_labels(hidden.cells(columns="b", visible=True)) == [["a", "b"]]
+    assert column_headers(hidden) == [["a"]]
+    assert column_headers(hidden.cells(columns="b", visible=True)) == [["a", "b"]]
 
 
 def test_when_looks_at_the_data_and_not_at_a_changed_text():
@@ -154,20 +164,25 @@ COUNTS = {
 
 @pytest.mark.parametrize("library", [pd, pl])
 def test_zero_needs_a_place_in_a_data_frame(library):
-    report = tr.Report(library.DataFrame(COUNTS), row_labels="row", indent="level")
+    report = tr.Report(
+        library.DataFrame(COUNTS),
+        row_labels="row",
+        indent="level",
+        columns=["n", "some", "mean", "drug"],
+    )
     with pytest.raises(tr.ReportError, match=r'columns=.*when="zero"'):
         texts(report.cells(when="zero", text="-"))
     rash = report.cells(rows="Rash", when="Zero", text="-")
     assert texts(rash)[1] == ["Rash", "-", "-", "0", "-"]
     assert texts(rash)[-1] == ["Minimum", "0", "", "0", "0"]
-    every = ["level", "n", "some", "mean", "drug"]
-    shown = report.column_labels({"row": "Row", **{name: name for name in every}})
+    every = ["n", "some", "mean", "drug"]
+    shown = report.column_headers({"row": "Row", **{name: name for name in every}})
     named = texts(shown.cells(columns=every, when="zero", text="-"))
     assert named == [
-        ["Headache", "0", "-2", "7", "1.5", "5 (9.1)"],
-        ["Rash", "1", "-", "-", "0", "-"],
+        ["Headache", "-2", "7", "1.5", "5 (9.1)"],
+        ["Rash", "-", "-", "0", "-"],
         [""],
-        ["Minimum", "0", "-", "", "0", "-"],
+        ["Minimum", "-", "", "0", "-"],
     ]
 
 
@@ -254,7 +269,7 @@ def test_midnight_in_a_time_zone_is_a_time():
 
 def of_sexes(n):
     report = tr.Report(by_sex(), row_labels="stat", pages="SEX")
-    return report.column_labels({"placebo": "Placebo", "drug": "Drug"}, n=n)
+    return report.column_headers({"placebo": "Placebo", "drug": "Drug"}, n=n)
 
 
 def numbers(report):
@@ -273,12 +288,12 @@ def test_the_number_of_a_page_wins_over_that_of_every_page(turned):
 
 def test_a_page_that_is_called_all_is_only_that_page():
     data = by_sex().assign(SEX=["all", "all", "M", "M"])
-    report = tr.Report(data, row_labels="stat", pages="SEX")
+    report = tr.Report(data, row_labels="stat", pages="SEX", columns=["placebo"])
     names = {"placebo": "Placebo"}
     with pytest.raises(tr.ReportError, match=r"no number for \('M', 'Placebo'\)"):
-        repr(report.column_labels(names, n={("all", "Placebo"): 86}))
+        repr(report.column_headers(names, n={("all", "Placebo"): 86}))
     both = {("all", "Placebo"): 86, ("M", "Placebo"): 33}
-    done = report.column_labels(names, n=both)
+    done = report.column_headers(names, n=both)
     assert numbers(done) == {"placebo": ("(N=86)", "(N=33)")}
 
 
@@ -293,8 +308,8 @@ def test_a_table_of_counts_has_a_number_for_the_page_of_missing_values():
     counts = pd.DataFrame(
         {"SEX": ["F", None], "TRT": ["Placebo", "Placebo"], "N": [53, 33]}
     )
-    report = tr.Report(data, row_labels="stat", pages="SEX")
-    report = report.column_labels({"placebo": "Placebo"}, n=counts)
+    report = tr.Report(data, row_labels="stat", pages="SEX", columns=["placebo"])
+    report = report.column_headers({"placebo": "Placebo"}, n=counts)
     assert numbers(report) == {"placebo": ("(N=53)", "(N=33)")}
 
 
@@ -303,13 +318,15 @@ def test_a_table_of_counts_can_have_the_groups_in_its_index():
     counts = subjects.groupby("T").agg(n=("id", "nunique"))
     report = tr.Report(by_sex()[["placebo", "drug"]])
     names = {"placebo": "Placebo", "drug": "Drug"}
-    done = report.column_labels(names, n=counts)
+    done = report.column_headers(names, n=counts)
     assert numbers(done) == {"placebo": ("(N=1)",), "drug": ("(N=2)",)}
 
 
 def test_an_empty_table_with_pages():
-    report = tr.Report(by_sex().iloc[:0], row_labels="stat", pages="SEX")
-    done = report.title("Events {SEX}").column_labels(
+    report = tr.Report(
+        by_sex().iloc[:0], row_labels="stat", pages="SEX", columns=["placebo"]
+    )
+    done = report.title("Events {SEX}").column_headers(
         {"placebo": "Placebo"}, n={("F", "Placebo"): 53}
     )
     assert "No data" in repr(done)
@@ -325,7 +342,7 @@ def test_saved_values_say_the_page_and_its_numbers():
     report = tr.Report(
         by_sex()[["stat", "placebo", "SEX"]], row_labels="stat", pages="SEX"
     )
-    report = report.column_labels({"placebo": "Placebo"}, n=n)
+    report = report.column_headers({"placebo": "Placebo"}, n=n)
     wanted = [["(N=53)"], ["53"], ["76.3"], ["(N=33)"], ["33"], ["73.4"]]
     first = ["SEX: F", "n", "Mean", "SEX: M", "n", "Mean"]
     for one in (report, report.title("Events, {SEX}")):
@@ -335,7 +352,9 @@ def test_saved_values_say_the_page_and_its_numbers():
 
 def test_two_page_columns_are_two_values():
     data = by_sex().assign(REGION="EU")
-    out = tr.Report(data, pages=["SEX", "REGION"]).column_labels({"placebo": "P"})
+    out = tr.Report(data, pages=["SEX", "REGION"], columns=["placebo"]).column_headers(
+        {"placebo": "P"}
+    )
     assert "SEX: F, REGION: EU" in repr(out)
     book = io.BytesIO()
     out.save(book, format="xlsx")

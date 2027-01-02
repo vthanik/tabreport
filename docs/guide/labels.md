@@ -1,13 +1,13 @@
 # Column labels and numbers of subjects
 
-`.column_labels()` names the columns. A label over several columns is a dictionary inside the dictionary.
+`.column_headers()` names the columns. A label over several columns is a dictionary inside the dictionary.
 
 ```python
 import tabreport as tr
 
 demo = tr.data.demographics().head(5)
 
-report = tr.Report(demo, row_labels="stat_label").column_labels(
+report = tr.Report(demo, row_labels="stat_label").column_headers(
     {
         "placebo": "Placebo",
         "Active drug": {"drug_50": "50 mg", "drug_100": "100 mg"},
@@ -23,7 +23,7 @@ A dictionary inside that one makes a third level.
 `n=` prints the number of subjects below each label. Write the labels as they are printed:
 
 ```python
-report.column_labels(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})
+report.column_headers(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})
 ```
 
 If a label stands over several columns, it gets the number, and the columns below it do not have to:
@@ -41,7 +41,7 @@ events = pd.DataFrame(
     }
 )
 
-tr.Report(events, row_labels="term").column_labels(
+tr.Report(events, row_labels="term").column_headers(
     {
         "Placebo": {"p_subjects": "n (%)", "p_events": "Events"},
         "Drug 50": {"d_subjects": "n (%)", "d_events": "Events"},
@@ -59,7 +59,7 @@ import tabsummary as ts
 
 safety = ts.subject_data(adsl, id="USUBJID", by="TRT01A", where={"SAFFL": "Y"})
 
-tr.Report(data, row_labels="stat", pages="SEX").column_labels(
+tr.Report(data, row_labels="stat", pages="SEX").column_headers(
     {"placebo": "Placebo", "drug_50": "Drug 50"}, n=safety
 )
 ```
@@ -82,8 +82,8 @@ The numbers are counted again for each page, here for women and for men.
 `n_text=` is the text with the number. Without it, you get "(N=86)":
 
 ```python
-counted = report.column_labels(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})
-counted.column_labels(n_text="N = {n}")
+counted = report.column_headers(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})
+counted.column_headers(n_text="N = {n}")
 ```
 
 | You want | You write |
@@ -95,13 +95,13 @@ counted.column_labels(n_text="N = {n}")
 | Another text for one column only | `columns="Placebo", n_text="all {n}"` |
 | Placebo (N=86) on one line | `{"placebo": "Placebo (N={n})"}` |
 | No number | `n=False` |
-| The same in all your tables | `tr.Theme().column_labels(n_text="N = {n}")`, and `.theme()` with it on each table |
+| The same in all your tables | `tr.Theme().column_headers(n_text="N = {n}")`, and `.theme()` with it on each table |
 
 Each of them has an example on the page of
-[`.column_labels()`](../reference/column_labels.md#n_text-write-n-in-another-way).
+[`.column_headers()`](../reference/column_headers.md#n_text-write-n-in-another-way).
 
 A table of tabsummary can have numbers inside the table too, such as "Women (N=53)". They take the same text.
-[`.section_labels()`](../reference/section_labels.md#n_text-write-n-beside-a-name-in-another-way) gives them a text of
+[`.row_groups()`](../reference/row_groups.md#n_text-write-n-beside-a-name-in-another-way) gives them a text of
 their own, or removes them.
 
 ### When a number is missing
@@ -132,13 +132,13 @@ age = pd.DataFrame(
 
 (
     tr.Report(age, row_labels="stat")
-    .column_labels(
+    .column_headers(
         {
             "Study 1": {"a1": "Active", "p1": "Placebo"},
             "Study 2": {"a2": "Active", "p2": "Placebo"},
         }
     )
-    .column_labels(columns="Study 1", color="seagreen")
+    .column_headers(columns="Study 1", color="seagreen")
 )
 ```
 
@@ -148,8 +148,8 @@ label has several lines, its first line is enough: `"Mild"` finds `"Mild\nn (%)"
 
 ## The label above the row labels
 
-`.column_labels(row_labels="Statistic")` sets it, because it stands above a column too. Without it, the place stays empty.
+`.column_headers(row_labels="Statistic")` sets it, because it stands above a column too. Without it, the place stays empty.
 
 ```python
-report.column_labels(row_labels="Statistic")
+report.row_labels(header="Statistic")
 ```

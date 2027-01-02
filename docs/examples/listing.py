@@ -21,10 +21,9 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(data, sections=["subject", "arm"])
+    tr.Report(data, row_groups=["subject", "arm"], layout="tabular")
     .title("Listing 16.2.7.1", "Adverse Events", "Safety Population")
-    .section_labels(own_column=True)
-    .column_labels(
+    .column_headers(
         {
             "subject": "Subject",
             "arm": "Arm",

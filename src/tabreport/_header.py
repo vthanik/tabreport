@@ -41,7 +41,7 @@ def side_by_side(spanners: Sequence[Spanner], shown: Sequence[str]) -> None:
         if at and at[-1] - at[0] >= len(at):
             between = [shown[i] for i in range(at[0], at[-1]) if i not in at]
             raise InputError(
-                f"column_labels(): the columns under {spanner.label!r} do not stand "
+                f"column_headers(): the columns under {spanner.label!r} do not stand "
                 f"side by side. {between[0]!r} is between them. Name the columns in "
                 "one call, in the order in which they are printed."
             )
@@ -69,7 +69,7 @@ def levels(
     return out
 
 
-def column_labels(
+def column_headers(
     says: Settings, names: Sequence[str], marks: Marks, at: int
 ) -> list[list[Label]]:
     """``at``: the page, which can have numbers of subjects of its own."""
@@ -80,7 +80,7 @@ def column_labels(
             text: Text = ()
             if spanner:
                 label = with_n(spanner.label, spanner.n[at] if spanner.n else "")
-                text = pieces(label, "column_labels()")
+                text = pieces(label, "column_headers()")
                 text = marks.add(text, "spanner", *spanner.path)
             cells.append(Label(text, columns, _look(says, spanner), spanner))
         out.append(cells)

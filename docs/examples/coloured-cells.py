@@ -33,23 +33,21 @@ data = pd.DataFrame(
 visits = ["base", "wk2", "wk4", "wk8", "wk16", "wk24"]
 
 report = (
-    tr.Report(data, row_labels="subject", sections="arm")
+    tr.Report(data, row_labels="subject", row_groups="arm")
     .title(
         "Listing 16.2.9.1",
         "Systolic Blood Pressure (mmHg) by Subject and Visit",
         "Safety Population",
     )
-    .column_labels(
-        {
+    .column_headers({
             "base": "Baseline",
             "wk2": "Week 2",
             "wk4": "Week 4",
             "wk8": "Week 8",
             "wk16": "Week 16",
             "wk24": "Week 24",
-        },
-        row_labels="Subject",
-    )
+        })
+    .row_labels(header="Subject")
     .add_footnote(
         "Red: 160 mmHg or higher. Grey: no measurement at the visit.",
         "Measured after lying down for 5 minutes.",

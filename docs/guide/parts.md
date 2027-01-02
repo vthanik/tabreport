@@ -10,10 +10,10 @@ of them.
 | Page header | Lines at the top edge of the paper, on every page | [`.page_header()`](pages.md#page-header-and-footer) |
 | Title | One or more lines above the table | [`.title()`](notes.md) |
 | Page label | The value this page is about. Each value starts a new page | [`pages=`](groups.md#one-page-for-each-value) |
-| Label over columns | A label over several columns | [`.column_labels()`](labels.md) |
-| Column label | The name of a column, as the reader sees it | [`.column_labels()`](columns.md) |
-| Number of subjects | How many people are in this column | [`.column_labels(n=)`](labels.md#the-number-of-subjects) |
-| Section label | A line above the rows that belong together | [`sections=`](groups.md) |
+| Label over columns | A label over several columns | [`.column_headers()`](labels.md) |
+| Column label | The name of a column, as the reader sees it | [`.column_headers()`](columns.md) |
+| Number of subjects | How many people are in this column | [`.column_headers(n=)`](labels.md#the-number-of-subjects) |
+| Section label | A line above the rows that belong together | [`row_groups=`](groups.md) |
 | Row labels | The first column, which says what each row is | [`row_labels=`](columns.md) and `.row_labels()` |
 | Cells | Your data. Bold, colours and alignment | [`.cells()`](styling.md) |
 | Borders | The lines | [`.borders()`](styling.md#lines) |
@@ -26,9 +26,9 @@ another package look for other words:
 | Here | `great_tables` | What it is |
 |---|---|---|
 | `.row_labels()` | stub | The texts at the left |
-| `.column_labels(row_labels=)` | stubhead | The text above them |
-| `.column_labels()` | column labels, spanner | The texts above the numbers |
-| `.section_labels()` | row group labels | The line above a group of rows |
+| `.column_headers(row_labels=)` | stubhead | The text above them |
+| `.column_headers()` | column labels, spanner | The texts above the numbers |
+| `.row_groups()` | row group labels | The line above a group of rows |
 | `.cells()` | body | The numbers |
 
 ## The code for this table
@@ -53,9 +53,9 @@ subjects = {
 }
 
 (
-    tr.Report(pressure, row_labels="stat_label", sections="visit", pages="sex")
+    tr.Report(pressure, row_labels="stat_label", row_groups="visit", pages="sex")
     .title("Table 14.3.7", "Systolic Blood Pressure (mmHg)")
-    .column_labels(
+    .column_headers(
         {
             "sex": "Sex",
             "placebo": "Placebo",

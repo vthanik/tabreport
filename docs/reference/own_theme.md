@@ -17,12 +17,12 @@ import tabreport as tr
 ours = (
     tr.Theme("journal")
     .font("Arial", fontsize=9)
-    .column_labels(background="#e8eef6")
+    .column_headers(background="#e8eef6")
     .page(size="a4")
 )
 
 demo = tr.data.demographics().head(5)
-report = tr.Report(demo, row_labels="stat_label").column_labels({"placebo": "Placebo"})
+report = tr.Report(demo, row_labels="stat_label").column_headers({"placebo": "Placebo"})
 
 report.theme(ours)
 ```
@@ -89,7 +89,7 @@ Rows and columns belong to one table, so `rows=` and `columns=` stop in a theme.
 Every table with dates gets the format, and every other table stays as it is:
 
 ```python
-study = tr.Theme().texts(dates="%d%b%Y")
+study = tr.Theme().formats(dates="%d%b%Y")
 starts = pd.DataFrame({"subject": ["101", "102"], "start": pd.to_datetime(["2027-01-02", "2027-01-15"])})
 
 tr.Report(starts).theme(study)
@@ -105,8 +105,8 @@ The body of the table then has no empty line, in every table with this theme:
 bare = tr.Theme().blank_lines(visible=False)
 visits = tr.data.vital_signs().query("visit in ['Baseline', 'Week 8']").head(8)
 table = (
-    tr.Report(visits, row_labels="stat_label", sections=["param", "visit"])
-    .column_labels({"placebo": "Placebo", "drug_50": "Drug 50"})
+    tr.Report(visits, row_labels="stat_label", row_groups=["param", "visit"])
+    .column_headers({"placebo": "Placebo", "drug_50": "Drug 50"})
 )
 
 table.theme(bare)

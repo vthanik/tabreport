@@ -3,7 +3,7 @@
 ## See also
 
 - [`Report`](report.md) names the column with `row_labels=`, and its indent with `indent=`.
-- [`Report.column_labels`](column_labels.md) sets the text above them, and the other column labels.
+- [`Report.column_headers`](column_headers.md) sets the text above them, and the other column labels.
 
 ## Examples
 
@@ -15,16 +15,16 @@
 import tabreport as tr
 
 demo = tr.data.demographics().head(5)
-report = tr.Report(demo, row_labels="stat_label").column_labels(
+report = tr.Report(demo, row_labels="stat_label").column_headers(
     {"placebo": "Placebo", "drug_50": "Drug 50"}
 )
 
-report.column_labels(row_labels="Age (years)").row_labels(width=2)
+report.row_labels(header="Age (years)").row_labels(width=2)
 ```
 
 ### Change the look
 
-The look is for the row labels. The text above them keeps its own, which [`.column_labels()`](column_labels.md) sets:
+The look is for the row labels. The text above them keeps its own, which [`.column_headers()`](column_headers.md) sets:
 
 ```python
 report.row_labels(italic=True, color="navy", background="#e8eef6")
@@ -37,7 +37,7 @@ report.row_labels(bold=True, underline=True, fontsize=9)
 `align=` moves the row labels and the text above them:
 
 ```python
-report.column_labels(row_labels="Age (years)").row_labels(align="right")
+report.row_labels(header="Age (years)").row_labels(align="right")
 ```
 
 ### Keep long labels on one line
@@ -48,7 +48,7 @@ label. Here the second table has it:
 ```python
 races = tr.data.demographics().tail(4)
 names = {"placebo": "Placebo", "drug_50": "Drug 50"}
-narrow = tr.Report(races, row_labels="stat_label").column_labels(names).page(width="3.5in")
+narrow = tr.Report(races, row_labels="stat_label").column_headers(names).page(width="3.5in")
 
 narrow
 ```

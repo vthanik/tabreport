@@ -15,7 +15,7 @@ import tabreport as tr
 
 events = tr.data.adverse_events()
 arms = {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"}
-report = tr.Report(events, row_labels="term", indent="indent_level").column_labels(arms)
+report = tr.Report(events, row_labels="term", indent="indent_level").column_headers(arms)
 
 report.page_breaks(keep_together=True)
 ```
@@ -24,7 +24,7 @@ A report without sections and indents does not say which rows belong together. N
 value stay on one page. Here it is the system organ class, which the table does not print:
 
 ```{.python .pages}
-flat = tr.Report(events, row_labels="term").column_labels(arms)
+flat = tr.Report(events, row_labels="term").column_headers(arms)
 
 flat.page_breaks(keep_together="soc")
 ```
@@ -34,7 +34,7 @@ flat.page_breaks(keep_together="soc")
 The row labels are printed on both:
 
 ```python
-tr.Report(events.head(9), row_labels="term").column_labels(arms).page_breaks(
+tr.Report(events.head(9), row_labels="term").column_headers(arms).page_breaks(
     column_groups=[["placebo"], ["drug_50", "drug_100"]]
 )
 ```
@@ -44,7 +44,7 @@ tr.Report(events.head(9), row_labels="term").column_labels(arms).page_breaks(
 `repeat_columns=` names the columns that each page starts with. Here each page has the placebo group to compare with:
 
 ```python
-wide = tr.Report(events.head(9), row_labels="term").column_labels(arms)
+wide = tr.Report(events.head(9), row_labels="term").column_headers(arms)
 
 wide.page_breaks(
     column_groups=[["drug_50"], ["drug_100"]], repeat_columns=["term", "placebo"]

@@ -15,10 +15,10 @@ data = tr.data.demographics()
 def one_line(report):
     """A house style: one line under the column labels and nothing in bold."""
     return (
-        report.borders("above column labels", "below table", visible=False)
+        report.borders("above column headers", "below table", visible=False)
         .title(bold=False)
-        .column_labels(bold=False)
-        .section_labels(bold=False)
+        .column_headers(bold=False)
+        .row_groups(bold=False)
         .page_header(
             left=["Protocol: ABC-123", "Population: Safety"],
             right=["Page {page} of {pages}", "Data as of: 01JAN2026"],
@@ -28,10 +28,10 @@ def one_line(report):
 
 
 report = (
-    tr.Report(data, row_labels="stat_label", sections="variable")
+    tr.Report(data, row_labels="stat_label", row_groups="variable")
     .pipe(one_line)
     .title("Table 14.1.12", "Summary of Demographic Characteristics")
-    .column_labels(
+    .column_headers(
         {
             "placebo": "Placebo",
             "Active treatment": {"drug_50": "Drug 50", "drug_100": "Drug 100"},

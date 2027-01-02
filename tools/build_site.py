@@ -120,7 +120,7 @@ REFERENCE = {
     "labels": (
         "Labels",
         "Name the columns, the rows, the sections and the statistics.",
-        "column_labels row_labels section_labels stat_labels",
+        "column_headers row_labels row_groups stat_labels",
     ),
     "look": (
         "Cells and lines",

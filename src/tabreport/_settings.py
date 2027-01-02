@@ -142,6 +142,8 @@ class Settings:
     """The section columns, from the outer to the inner one."""
     in_column: frozenset[str] = frozenset()
     """Those that print their values in a column of their own."""
+    repeated: frozenset[str] = frozenset()
+    """Those of them that print each value on every line."""
     unseen: frozenset[str] = frozenset()
     """Those whose values are not printed."""
     section_cells: Mapping[str, Mapping[str, Sequence[str]]] = field(

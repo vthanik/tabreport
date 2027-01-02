@@ -38,10 +38,9 @@ table = data.assign(
 )
 
 report = (
-    tr.Report(table, sections="subject", pages="arm")
+    tr.Report(table, row_groups="subject", pages="arm", layout="tabular")
     .title("Listing 16.2.9.1", "ECG Results", "Safety Population")
-    .section_labels(own_column=True)
-    .column_labels(
+    .column_headers(
         {
             "arm": "Treatment",
             "subject": "Subject\n  (Age/Sex/Race)",

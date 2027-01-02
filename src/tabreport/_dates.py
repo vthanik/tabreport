@@ -70,7 +70,7 @@ def as_said(value: Any, formats: Sequence[Format]) -> Any:
         return wanted(value)
     except Exception as error:
         raise InputError(
-            f"texts(): the function in dates= failed on {value!r}: {error}"
+            f"formats(): the function in dates= failed on {value!r}: {error}"
         ) from error
 
 
@@ -99,13 +99,13 @@ def check_use(columns: dict[str, list[Any]], wanted: Format) -> None:
         if fit([values], str):
             timed = _fits(dt.date.min, wanted)
             raise InputError(
-                f"texts(): the column {name!r} has {'a' if timed else 'no'} time of "
+                f"formats(): the column {name!r} has {'a' if timed else 'no'} time of "
                 f"day, and {wanted!r} has {'none' if timed else 'one'}, so dates= "
                 f"changes nothing. Write {'%d%b%Y %H:%M' if timed else '%d%b%Y'!r}."
             )
     if all(any(v is not None for v in values) for values in columns.values()):
         raise InputError(
-            "texts(): this table has no column of dates, so dates= changes nothing. "
+            "formats(): this table has no column of dates, so dates= changes nothing. "
             "If a column holds dates as text, make dates of it first, with "
             "pandas.to_datetime(...)."
         )
@@ -137,7 +137,8 @@ def warn_left(columns: Mapping[str, Printed], formats: Sequence[Format]) -> None
         timed = isinstance(value, dt.datetime)
         more = "%d%b%Y %H:%M" if timed else "%d%b%Y"
         warn(
-            f"texts(): dates={formats[-1]!r} does not fit {', '.join(map(repr, left))} "
-            f"with{'out' * (not timed)} a time of day, which still prints as {value}. "
-            f"Add a second call: .texts(dates={more!r})."
+            f"formats(): dates={formats[-1]!r} does not fit "
+            f"{', '.join(map(repr, left))} with{'out' * (not timed)} a time of "
+            f"day, which still prints as {value}. "
+            f"Add a second call: .formats(dates={more!r})."
         )

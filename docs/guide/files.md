@@ -91,11 +91,9 @@ import tabreport as tr
 demo = tr.data.demographics()
 
 report = (
-    tr.Report(demo, row_labels="stat_label", sections="variable")
-    .column_labels(
-        {"placebo": "Placebo", "drug_50": "Drug 50"}, n={"Placebo": 86, "Drug 50": 96},
-        row_labels="Statistic",
-    )
+    tr.Report(demo, row_labels="stat_label", row_groups="variable")
+    .column_headers({"placebo": "Placebo", "drug_50": "Drug 50"}, n={"Placebo": 86, "Drug 50": 96})
+    .row_labels(header="Statistic")
 )
 print(report.frame.head(4))
 ```

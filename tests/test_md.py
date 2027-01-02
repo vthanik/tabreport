@@ -105,9 +105,8 @@ def test_each_page_is_a_table_with_its_label_above_it_and_its_own_counts(made):
     report = (
         tr.Report(data, row_labels="stat", pages="sex")
         .title("T")
-        .column_labels(
-            {"sex": "Sex", "p": "Placebo", "q": "Drug"}, n=n, row_labels="Statistic"
-        )
+        .column_headers({"sex": "Sex", "p": "Placebo", "q": "Drug"}, n=n)
+        .row_labels(header="Statistic")
         .cells(columns=["p", "q"], align="left")
     )
     assert lines(report, made)[3:] == [

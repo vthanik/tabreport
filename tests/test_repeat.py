@@ -85,12 +85,14 @@ def check(pages):
 
 def wide(data, width=3, **words):
     """The labels of the rows in one column, and one column of values."""
-    report = tr.Report(data, **words).cells(columns=words["row_labels"], width=width)
-    return report.column_labels({"n": "N"}, row_labels="Label")
+    report = tr.Report(data, **words, columns=["n"]).cells(
+        columns=words["row_labels"], width=width
+    )
+    return report.column_headers({"n": "N"}).row_labels(header="Label")
 
 
 def by_sections():
-    return wide(nested(), row_labels="grade", sections=["soc", "term"])
+    return wide(nested(), row_labels="grade", row_groups=["soc", "term"])
 
 
 def by_section_and_indent():
@@ -102,7 +104,7 @@ def by_section_and_indent():
     data["soc"] = data["soc"].ffill()
     data = data[data["level"] > 0].reset_index(drop=True)
     data["level"] -= 1
-    return wide(data, row_labels="label", sections="soc", indent="level")
+    return wide(data, row_labels="label", row_groups="soc", indent="level")
 
 
 def by_indent():
@@ -167,10 +169,10 @@ def test_no_label_stands_alone_when_a_kept_group_is_too_long(lines, made):
 
 def test_other_words_or_none(made):
     for make in (by_sections, by_indent, by_gt_indent):
-        other = make().texts({"(continued)": "(cont.)"})
+        other = make().replace_text({"(continued)": "(cont.)"})
         text = str(bodies(made(small(other), "pdf")))
         assert "(cont.)" in text and "continued" not in text
-        bare = bodies(made(small(make().texts({"(continued)": ""})), "pdf"))
+        bare = bodies(made(small(make().replace_text({"(continued)": ""})), "pdf"))
         assert bare[1][0] == "Class 0" and "(" not in str(bare)
 
 
@@ -214,7 +216,7 @@ def test_a_group_of_one_row_has_no_label_to_repeat(made):
             + [f"d{i}" for i in range(14)],
         }
     )
-    report = tr.Report(data, sections="g").cells(columns="x", width=3)
+    report = tr.Report(data, row_groups="g").cells(columns="x", width=3)
     pages = bodies(made(small(report, margins=(2.75, 1, 2.75, 1)), "pdf"))
     assert [page[0] for page in pages[1:]] == ["A" + MORE, "C" + MORE, "d3"]
     assert sum(page.count("B") for page in pages) == 1
@@ -241,7 +243,7 @@ def test_a_page_that_starts_with_such_a_row(rows, made):
             "x": [f"a{i}" for i in range(rows)] + ["B"] + [f"c{i}" for i in range(3)],
         }
     )
-    report = tr.Report(data, sections="g").cells(columns="x", width=3)
+    report = tr.Report(data, row_groups="g").cells(columns="x", width=3)
     for page in bodies(made(small(report), "pdf")):
         if "A" + MORE in page:
             assert page[1].startswith("a")
@@ -257,7 +259,7 @@ def test_a_screen_and_files_without_pages_have_no_such_words(made):
 def test_a_long_label_is_counted_with_all_its_lines(made):
     data = nested()
     data["soc"] = data["soc"] + " " + "long words " * 14
-    report = wide(data, row_labels="grade", sections=["soc", "term"])
+    report = wide(data, row_labels="grade", row_groups=["soc", "term"])
     layout = lay_out(table_of(small(report)))
     room = 8.5 * 72 - 2 * 2.6 * 72
     around = sum(band.height for band in (*layout.head_later, *layout.notes))
@@ -267,7 +269,7 @@ def test_a_long_label_is_counted_with_all_its_lines(made):
 
 def test_no_room_for_the_labels_leaves_them_out(made):
     data = pd.DataFrame({"g": ["one two three " * 60] * 30, "x": ["y"] * 30})
-    report = tr.Report(data, sections="g").cells(columns="x", width=1)
+    report = tr.Report(data, row_groups="g").cells(columns="x", width=1)
     raw = made(report.page(margins=(3.4, 1, 3.4, 1)), "pdf")
     assert str(pdf_lines(raw)).count("'y'") == 30
 
@@ -287,7 +289,9 @@ def test_random_nesting(depths, lines, margin, together):
             "k": [i // 9 for i in range(len(depths))],
         }
     )
-    report = tr.Report(data, row_labels="x", indent="d").column_labels({"x": "x"})
+    report = tr.Report(data, row_labels="x", indent="d", columns=[]).column_headers(
+        {"x": "x"}
+    )
     report = report.page(margins=(margin, 1, margin, 1)).cells(columns="x", width=3)
     report = report.page_breaks(keep_together="k" if together else False)
     layout = lay_out(table_of(report))
@@ -315,8 +319,8 @@ def test_an_empty_line_starts_no_page(made):
     """The rows stay together, and the last one fills nearly the whole page."""
     data = pd.DataFrame({"x": [*"abcdefgh", "i" + "\nx" * 4], "k": 0})
     data["level"] = [0] * 7 + [1, 0]
-    report = tr.Report(data, row_labels="x", indent="level")
-    report = report.column_labels({"x": "x"}).page(margins=(3.75, 1, 3.75, 1))
+    report = tr.Report(data, row_labels="x", indent="level", columns=[])
+    report = report.column_headers({"x": "x"}).page(margins=(3.75, 1, 3.75, 1))
     found = pdf_lines(made(report.page_breaks(keep_together="k"), "pdf"))
     assert [page[1:] for page in found] == [[*"abcde"], [*"fgh"], ["i", *"xxxx"]]
 
@@ -326,7 +330,7 @@ def test_an_empty_line_starts_no_page(made):
 
 def listing(classes=2):
     data = nested(classes, terms=4, grades=5)
-    report = tr.Report(data, sections=["soc", "term"]).section_labels(own_column=True)
+    report = tr.Report(data, row_groups=["soc", "term"], layout="tabular")
     return small(report.blank_lines(visible=False))
 
 
@@ -365,7 +369,7 @@ def test_an_empty_line_does_not_end_a_label(made):
     )
     report = (
         wide(frame, row_labels="label", indent="level")
-        .column_labels({"n": "N"})
+        .column_headers({"n": "N"})
         .blank_lines(after="part")
     )
     pages = bodies(made(small(report, margins=(2.65, 1, 2.65, 1)), "pdf"))

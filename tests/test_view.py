@@ -27,10 +27,10 @@ def listing(rows=254, n=None, **words):
             "value": range(rows),
         }
     )
-    report = tr.Report(data, row_labels="subject", **words).column_labels(
-        row_labels="Subject"
-    )
-    report = report.column_labels({"value": "Value"}, n=n or {"Value": rows})
+    report = tr.Report(
+        data, row_labels="subject", **words, columns=["value"]
+    ).row_labels(header="Subject")
+    report = report.column_headers({"value": "Value"}, n=n or {"Value": rows})
     return report.title("Listing 1").add_footnote("End.")
 
 
@@ -186,7 +186,7 @@ def test_a_file_has_no_buttons(made):
 
 
 def test_a_group_that_goes_on():
-    report = listing(240, sections="arm")
+    report = listing(240, row_groups="arm")
     screen = Screen(report._repr_html_())
     page = screen.text(2)
     assert page[1:3] == ["Arm 0" + MORE, "S51"]
@@ -196,7 +196,7 @@ def test_a_group_that_goes_on():
     whole = screen.text(whole=True)
     assert MORE not in str(whole) and whole.count("Arm 0") == 1
     assert MORE not in str(Screen(screen.html, styles=False).text())
-    bare = Screen(report.texts({"(continued)": ""})._repr_html_())
+    bare = Screen(report.replace_text({"(continued)": ""})._repr_html_())
     assert bare.text(2)[1:3] == ["Arm 0", "S51"]
 
 
@@ -204,7 +204,7 @@ def test_a_page_that_starts_with_a_group():
     data = pd.DataFrame({"g": [i // 50 for i in range(150)], "x": range(150)})
     data["g"] = "G" + data["g"].astype(str)
     data["x"] = "S" + (data["x"] + 1).astype(str)
-    screen = Screen(tr.Report(data, sections="g")._repr_html_())
+    screen = Screen(tr.Report(data, row_groups="g")._repr_html_())
     # No empty line at the top, and no label alone at the bottom.
     assert screen.text(2)[:3] == ["x", "G1", "S51"]
     assert screen.text(1)[-1] == "S50"

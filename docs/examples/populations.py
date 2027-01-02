@@ -27,15 +27,13 @@ data = pd.DataFrame(
 report = (
     tr.Report(data, row_labels="row", indent="level")
     .title("Table 14.1.4", "Analysis Populations", "All Randomised Subjects")
-    .column_labels(
-        {
+    .column_headers({
             "placebo": "Placebo",
             "drug_50": "Drug 50",
             "drug_100": "Drug 100",
             "Total": "Total",
-        },
-        row_labels="Population\n  Reason for exclusion",
-    )
+        })
+    .row_labels(header="Population\n  Reason for exclusion")
     .cells(rows={"level": 0}, bold=True)
     .add_footnote("Percentages are based on the number of randomised subjects.")
 )

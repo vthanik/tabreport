@@ -55,7 +55,7 @@ def test_three_lines_without_a_step():
 
 
 def test_lines_you_do_not_name_stay():
-    report = small().borders("above column labels", visible=False)
+    report = small().borders("above column headers", visible=False)
     report = report.borders("below table", linestyle="double", linewidth=2, color="red")
     table = table_of(report)
     assert lines_at(table, "top") == ["...."] * 5
@@ -121,7 +121,7 @@ def test_a_line_around_a_column_ends_at_the_table():
 
 
 def test_a_section_in_a_grid_is_one_cell_and_an_empty_row_is_not():
-    table = table_of(small(sections="site").borders("all"))
+    table = table_of(small(row_groups="site").borders("all"))
     assert [(row.kind, len(row.cells)) for row in table.body] == [
         ("group", 1),
         *[("body", 3)] * 3,
@@ -135,7 +135,7 @@ def test_a_section_in_a_grid_is_one_cell_and_an_empty_row_is_not():
     ("where", "said", "message"),
     [
         (["middle"], {}, "there is no line 'middle'"),
-        (["below column labels"], {"rows": "x"}, "is a line of the whole table"),
+        (["below column headers"], {"rows": "x"}, "is a line of the whole table"),
         (["above"], {}, r"'above' of what\? Add rows= or columns="),
         ([], {"rows": "x"}, "name the side too"),
         (["left"], {"linestyle": "thin"}, "linestyle='thin'"),
@@ -156,11 +156,11 @@ def test_wrong_lines(where, said, message):
 def test_the_look_of_each_part():
     slanted = {"italic": True, "color": "navy", "fontsize": 7}
     report = (
-        small(sections="site", pages="arm")
+        small(row_groups="site", pages="arm")
         .title("T", **slanted)
         .add_footnote("N", **slanted)
-        .column_labels({"Both": {"id": "id", "n": "n"}}, **slanted)
-        .section_labels(**slanted)
+        .column_headers({"Both": {"id": "id", "n": "n"}}, **slanted)
+        .row_groups(**slanted)
         .page_header(left="L", **slanted)
         .page_footer(right="R", **slanted)
     )
@@ -177,19 +177,19 @@ def test_the_look_of_each_part():
 
 def test_the_look_of_one_label():
     over = {"site": "s", "arm": "a", "Both": {"id": "id", "n": "Number"}}
-    report = small().column_labels(over)
-    top, low = table_of(report.column_labels(columns="Both", color="blue")).header
+    report = small().column_headers(over)
+    top, low = table_of(report.column_headers(columns="Both", color="blue")).header
     assert [c.look.color for c in top.cells] == [None, "#0000FF"]
     assert {c.look.color for c in low.cells} == {None}
     for name in ("n", "Number"):
-        _, low = table_of(report.column_labels(columns=name, color="red")).header
+        _, low = table_of(report.column_headers(columns=name, color="red")).header
         assert [c.look.color for c in low.cells] == [None, None, None, "#FF0000"]
 
 
 def test_the_look_of_one_section():
-    report = small(sections=["site", "arm"])
-    report = report.section_labels(sections="2", color="blue")
-    report = report.section_labels(sections="arm", bold=False)
+    report = small(row_groups=["site", "arm"])
+    report = report.row_groups("2", color="blue")
+    report = report.row_groups("arm", bold=False)
     got = [
         (row.cells[0].plain.strip(), row.cells[0].look.color, row.cells[0].look.bold)
         for row in table_of(report).body
@@ -211,7 +211,7 @@ def test_a_title_that_is_not_bold_says_so_in_word(made):
 
 
 def test_each_part_can_be_hidden_and_shown_again():
-    report = small(sections="site").title("T").add_footnote("N")
+    report = small(row_groups="site").title("T").add_footnote("N")
     report = report.page_header(left="L").page_footer(left="F")
     for step in ("title", "add_footnote", "page_header", "page_footer"):
         parts = {
@@ -223,10 +223,10 @@ def test_each_part_can_be_hidden_and_shown_again():
         gone = getattr(report, step)(visible=False)
         assert parts[step](table_of(gone)) == ()
         assert parts[step](table_of(getattr(gone, step)(visible=True)))
-    assert table_of(report.column_labels(visible=False)).header == ()
-    assert "group" not in kinds(report.section_labels(visible=False))
+    assert table_of(report.column_headers(visible=False)).header == ()
+    assert "group" not in kinds(report.row_groups(visible=False))
     # The empty lines stay.
-    assert "blank" in kinds(report.section_labels(visible=False))
+    assert "blank" in kinds(report.row_groups(visible=False))
 
 
 # ---- marked notes -----------------------------------------------------------
@@ -234,9 +234,9 @@ def test_each_part_can_be_hidden_and_shown_again():
 
 def test_marks_follow_the_reading_order():
     report = (
-        small(sections="site")
+        small(row_groups="site")
         .title("T")
-        .column_labels({"arm": "arm", "Both": {"id": "id", "n": "n"}})
+        .column_headers({"arm": "arm", "Both": {"id": "id", "n": "n"}})
         .add_footnote("cell", rows={"id": "y"}, columns="n")
         .add_footnote("section", rows={"site": "2"})
         .add_footnote("label", columns="n")
@@ -265,7 +265,7 @@ def test_a_row_and_a_section_by_their_printed_text():
     data = pd.DataFrame(
         {"soc": ["Skin", "Skin"], "term": ["Rash", "Itch"], "drug": ["1", "2"]}
     )
-    report = tr.Report(data, row_labels="term", sections="soc")
+    report = tr.Report(data, row_labels="term", row_groups="soc")
     report = report.add_footnote("One.", rows="Itch").add_footnote("Two.", rows="Skin")
     assert notes(report) == ["a Two.", "b One."]
     assert [words(row)[0] for row in table_of(report).body] == [
@@ -438,7 +438,7 @@ def test_a_grid_is_closed_on_every_page():
 
 
 def test_the_rule_under_a_label_meets_the_lines_of_a_grid():
-    report = small().column_labels({"site": "s", "arm": "a", "Both": ["id", "n"]})
+    report = small().column_headers({"site": "s", "arm": "a", "Both": ["id", "n"]})
     alone, grid = (
         [band.inset for band in lay_out(table_of(r)).head]
         for r in (report, report.borders("all"))
@@ -471,45 +471,43 @@ def test_words_of_every_extra_table_are_in_the_pdf(made):
 
 
 def test_a_section_in_a_column_prints_each_value_once():
-    report = small(sections=["site", "arm"], row_labels="id").section_labels(
-        own_column=True
-    )
+    report = small(row_groups=["site", "arm"], row_labels="id", layout="tabular")
     got = [words(row)[:2] for row in table_of(report).body if row.kind == "body"]
     assert got == [["1", "A"], ["", ""], ["", "B"], ["2", "B"]]
 
 
 def test_one_section_in_a_row_and_the_inner_one_in_a_column():
-    report = small(sections=["site", "arm"], row_labels="id")
-    assert pages(report.section_labels(own_column=True)) != pages(report)
-    report = report.section_labels(own_column=True).section_labels(own_column="arm")
+    said = {"row_groups": ["site", "arm"], "row_labels": "id"}
+    report = small(**said, layout={"arm": "tabular"})
     got = [words(row)[:2] for row in table_of(report).body if row.kind != "blank"]
     assert got == [["1"], ["A", "x"], ["", "y"], ["B", "z"], ["2"], ["B", "w"]]
     with pytest.raises(
         tr.ReportError, match="'site' has a column of its own, so 'arm'"
     ):
-        pages(report.section_labels(own_column=["site"]))
-    with pytest.raises(tr.ReportError, match=r"'arms' is not a section.*'arm'"):
-        pages(report.section_labels(own_column=["arms"]))
+        small(**said, layout={"site": "tabular"})
+    with pytest.raises(tr.ReportError, match=r"'arms'.*not in row_groups.*'arm'"):
+        small(**said, layout={"arms": "tabular"})
+    assert pages(small(**said, layout="compact")) == pages(small(**said))
 
 
 def test_the_label_of_a_section_column():
-    report = small(sections="site").section_labels(own_column=True)
-    report = report.column_labels({"site": "Site", "n": "N"})
+    report = small(row_groups="site", columns="n", layout="tabular")
+    report = report.column_headers({"site": "Site", "n": "N"})
     assert words(table_of(report).header[0]) == ["Site", "N"]
-    with pytest.raises(tr.ReportError, match=r"section_labels\(own_column=True\)"):
-        pages(small(sections="site").column_labels({"site": "Site", "n": "N"}))
+    with pytest.raises(tr.ReportError, match=r"layout=\{'site': \"tabular\"\}"):
+        pages(small(row_groups="site").column_headers({"site": "Site", "n": "N"}))
 
 
-@pytest.mark.parametrize("own_column", [False, True])
-def test_where_empty_lines_stand(own_column):
+@pytest.mark.parametrize("layout", ["compact", "tabular"])
+def test_where_empty_lines_stand(layout):
     def blanks(**said):
-        report = small(sections=["site", "arm"]).section_labels(own_column=own_column)
+        report = small(row_groups=["site", "arm"], layout=layout)
         report = report.blank_lines(**said) if said else report
         found = [kind for kind in kinds(report) if kind != "group"]
         return [i for i, kind in enumerate(found) if kind == "blank"]
 
     # Between two sections, also of one row if its name has a line of its own.
-    want = [2] if own_column else [2, 4]
+    want = [2] if layout == "tabular" else [2, 4]
     assert blanks() == blanks(visible=True) == want
     assert blanks(after="site") == [3]
     assert blanks(after="arm") == [2, 4]
@@ -517,7 +515,7 @@ def test_where_empty_lines_stand(own_column):
 
 
 def test_empty_lines_after_a_column_that_is_not_printed():
-    report = small().column_labels({"n": "N"}).blank_lines(after="site")
+    report = small().column_headers({"n": "N"}).blank_lines(after="site")
     assert kinds(report) == ["body", "body", "body", "blank", "body"]
     with pytest.raises(tr.ReportError, match="'sit'"):
         pages(small().blank_lines(after="sit"))
@@ -526,7 +524,7 @@ def test_empty_lines_after_a_column_that_is_not_printed():
 def told(said, level=(0, 0, 1, 0, 0), **more):
     """An object that says above which of its rows an empty line stands."""
     data = {"term": list("ABCDE"), "level": list(level), "drug": list("12345")} | more
-    use = {"sections": "part"} if "part" in more else {}
+    use = {"row_groups": "part"} if "part" in more else {}
     words = {"row_labels": "term", "indent": "level", "empty_lines": said, **use}
     return tr.Report(Told(pd.DataFrame(data), **words))
 
@@ -627,13 +625,13 @@ def test_an_empty_line_between_blocks_of_indented_rows():
 @pytest.mark.parametrize("part", [["", "", " ", " "], [None, None, "", ""]])
 def test_a_section_without_a_name_has_no_label(part, made):
     data = pd.DataFrame({"part": part, "row": list("abcd"), "n": [1, 2, 3, 4]})
-    report = tr.Report(data, row_labels="row", sections="part")
+    report = tr.Report(data, row_labels="row", row_groups="part")
     assert set(kinds(report)) <= {"body", "blank"}
 
 
 @pytest.mark.parametrize("grid", [False, True])
 def test_no_rows(grid, made):
-    report = tr.Report(pd.DataFrame(DATA).iloc[:0], sections="site").title("T")
+    report = tr.Report(pd.DataFrame(DATA).iloc[:0], row_groups="site").title("T")
     assert table_of(report).body[0].cells[0].plain == "No data"
     report = report.no_data("Nobody.")
     report = report.borders("all") if grid else report
@@ -657,7 +655,7 @@ def test_the_width_of_the_table():
 
 @pytest.mark.parametrize("call", ["id", "No."])
 def test_a_width_for_each_column(call):
-    report = small().column_labels({"id": "No.", "arm": "Group"})
+    report = small(columns=["id", "arm"]).column_headers({"id": "No.", "arm": "Group"})
     found = report.cells(width={call: 1, "Group": "20%"})
     assert table_of(found).widths == pytest.approx((1.0, 1.8), abs=0.001)
     one = report.cells(columns=call, width=1).cells(columns="arm", width="20%")
@@ -693,10 +691,11 @@ def test_wrong_widths_for_columns(make, message):
 def journal():
     data = tr.data.demographics()
     return (
-        tr.Report(data, row_labels="stat_label", sections="variable")
-        .column_labels(
-            {"placebo": "Placebo"}, n={"Placebo": 86}, row_labels="Characteristic"
+        tr.Report(
+            data, row_labels="stat_label", row_groups="variable", columns=["placebo"]
         )
+        .column_headers({"placebo": "Placebo"}, n={"Placebo": 86})
+        .row_labels(header="Characteristic")
         .title("Table 1. Baseline characteristics")
         .add_footnote({"SD": "standard deviation"})
         .theme("journal")
@@ -782,7 +781,7 @@ def test_the_last_theme_replaces_the_one_before():
 def test_a_theme_of_your_own():
     ours = tr.Theme().font("Arial", fontsize=8).page_header(right="Page {page}")
     ours = ours.borders("below table", linewidth=2).blank_lines(visible=False)
-    table = table_of(small(sections="site").theme(ours))
+    table = table_of(small(row_groups="site").theme(ours))
     assert (table.page.font, table.page.font_size) == ("Arial", 8)
     assert table.page_header[0].right
     assert table.body[-1].cells[0].look.border_bottom.width == 2
@@ -796,9 +795,9 @@ def test_a_theme_of_your_own():
     ("make", "message"),
     [
         (lambda t: t.title("Table 1"), "belong to one table"),
-        (lambda t: t.column_labels({"a": "A"}), "belong to one table"),
-        (lambda t: t.column_labels(n={"A": 1}), "belongs to one table"),
-        (lambda t: t.column_labels(row_labels="Sex"), "belong to one table"),
+        (lambda t: t.column_headers({"a": "A"}), "belong to one table"),
+        (lambda t: t.column_headers(n={"A": 1}), "belongs to one table"),
+        (lambda t: t.row_labels(header="Sex"), "belong to one table"),
         (lambda t: t.cells(rows="F", bold=True), "belong to one table"),
         (lambda t: t.borders("below", rows="F"), "belong to one table"),
         (lambda t: t.blank_lines(after="SEX"), "belong to one table"),
@@ -842,7 +841,7 @@ def test_p_values_of_a_journal():
 
 def parts(rows, **said):
     data = pd.DataFrame(rows, columns=["part", "row", "a"])
-    return tr.Report(data, row_labels="row", sections="part", **said)
+    return tr.Report(data, row_labels="row", row_groups="part", **said)
 
 
 ONE_EACH = [("Baseline", "age, n", "2"), ("Safety", "Any event, n (%)", "2 (100)")]
@@ -868,18 +867,19 @@ def test_a_row_with_the_name_of_its_section_needs_to_be_the_only_one():
 
 def test_names_that_are_not_printed_in_rows_need_no_empty_line():
     report = parts(ONE_EACH)
-    assert kinds(report.section_labels(own_column=True)) == ["body", "body"]
-    assert kinds(report.section_labels(visible=False)) == ["body", "body"]
+    aside = parts(ONE_EACH, layout="tabular")
+    assert kinds(aside) == ["body", "body"]
+    assert kinds(report.row_groups(visible=False)) == ["body", "body"]
     assert kinds(parts([("", "x", "1"), ("", "y", "2")])) == ["body", "body"]
 
 
 def test_sections_in_sections_of_one_row_have_an_empty_line_each():
     rows = [("Skin", "Mild", "Rash", "1"), ("Skin", "Severe", "Itch", "2")]
     data = pd.DataFrame(rows, columns=["soc", "grade", "term", "a"])
-    report = tr.Report(data, row_labels="term", sections=["soc", "grade"])
+    report = tr.Report(data, row_labels="term", row_groups=["soc", "grade"])
     want = ["group", "group", "body", "blank", "group", "body"]
     assert kinds(report) == want
-    hidden = report.section_labels(sections="grade", visible=False)
+    hidden = report.row_groups("grade", visible=False)
     assert kinds(hidden) == ["group", "body", "body"]
 
 
@@ -887,14 +887,14 @@ def test_single_rows_in_a_section_with_a_name_stay_together():
     data = pd.DataFrame(
         {"part": "Skin", "term": list("abcd"), "level": [0, 0, 0, 1], "a": "1"}
     )
-    report = tr.Report(data, row_labels="term", indent="level", sections="part")
+    report = tr.Report(data, row_labels="term", indent="level", row_groups="part")
     assert kinds(report) == ["group", "body", "body", "blank", "body", "body"]
 
 
 def test_every_page_has_its_own_first_section():
     rows = [("F", *ONE_EACH[0]), ("F", *ONE_EACH[1]), ("M", *ONE_EACH[1])]
     data = pd.DataFrame(rows, columns=["sex", "part", "row", "a"])
-    report = tr.Report(data, row_labels="row", sections="part", pages="sex")
+    report = tr.Report(data, row_labels="row", row_groups="part", pages="sex")
     found = [[row.kind for row in table.body] for table in pages(report)]
     assert found == [["group", "body", "blank", "group", "body"], ["group", "body"]]
 

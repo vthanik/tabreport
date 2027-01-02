@@ -130,25 +130,25 @@ _NOT_HERE: tuple[tuple[Rule, str], ...] = (
     ),
 
     (
-        lambda name, args, words: "labels" in words or "row_labels" in words,
-        "labels belong to one table: tr.Report(data).column_labels(...).",
+        lambda name, args, words: "headers" in words or "header" in words,
+        "headers belong to one table: tr.Report(data).column_headers(...).",
     ),
     (
-        lambda name, args, words: name == "column_labels"
+        lambda name, args, words: name == "column_headers"
         and words.get("n", False) is not False,
-        "the number of subjects belongs to one table: .column_labels(n=...).",
+        "the number of subjects belongs to one table: .column_headers(n=...).",
     ),
     (
         lambda name, args, words: (name != "no_data"
         and any(
             word in words
             for word in (
-                "rows", "columns", "sections", "after",
+                "rows", "columns", "after",
                 "column_groups", "repeat_columns",
             )
         ))
         or isinstance(words.get("width"), Mapping)
-        or not isinstance(words.get("own_column", True), bool)
+        or (name in ("row_labels", "row_groups") and "names" in words)
         or (name == "page_breaks" and not isinstance(words["keep_together"], bool)),
         "rows and columns belong to one table. Write this step on the report.",
     ),

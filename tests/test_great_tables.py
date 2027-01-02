@@ -347,9 +347,9 @@ def test_a_look_can_be_used_twice(sales):
 
 
 STEPS = {
-    "column_labels": lambda r: r.column_labels({"units": "Units"}),
+    "column_headers": lambda r: r.column_headers({"units": "Units"}),
     "row_labels": lambda r: r.row_labels(bold=True),
-    "section_labels": lambda r: r.section_labels(bold=False),
+    "row_groups": lambda r: r.row_groups(bold=False),
     "cells": lambda r: r.cells(columns="units", bold=True),
     "precision": lambda r: r.precision(".1f"),
     "borders": lambda r: r.borders("all"),
@@ -365,7 +365,7 @@ def test_a_step_for_data_frames_says_what_to_do(sales, step):
         saved(STEPS[step](tr.Report(sales)))
 
 
-@pytest.mark.parametrize("word", ["row_labels", "indent", "sections", "pages"])
+@pytest.mark.parametrize("word", ["row_labels", "indent", "row_groups", "pages"])
 def test_a_column_has_no_use_in_a_great_tables_table(sales, word):
     with pytest.raises(tr.ReportError, match=f"{word}="):
         tr.Report(sales, **{word: "area"})

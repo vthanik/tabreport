@@ -28,7 +28,7 @@ ARTICLE = r"""\documentclass{article}
 def table():
     return (
         tr.Report(DATA, row_labels="term", indent="level")
-        .column_labels({"drug": "Drug\n(N=53)", "placebo": "Placebo\n(N=55)"})
+        .column_headers({"drug": "Drug\n(N=53)", "placebo": "Placebo\n(N=55)"})
         .title("Table 1", "Change & risk, 5% α_1")
         .add_footnote("SD: standard deviation; Δ: change; 10 µg × 2.")
     )
@@ -94,9 +94,9 @@ def test_bold_cells_and_names_of_sections_are_bold(tmp_path):
         text = written(table().cells(rows="Change", bold=True), tmp_path)
         assert r"\textbf{Change}" in text
         data = DATA.assign(visit=["Week 1", "Week 1", "Week 2"])
-        report = tr.Report(data, row_labels="term", sections="visit")
+        report = tr.Report(data, row_labels="term", row_groups="visit")
         assert r"{\textbf{Week 1}}" in written(report, tmp_path)
-        plain = written(report.section_labels(bold=False), tmp_path)
+        plain = written(report.row_groups(bold=False), tmp_path)
     assert "textbf" not in plain and "{Week 1}" in plain
 
 
@@ -107,8 +107,10 @@ def test_several_tables_stand_below_each_other(tmp_path):
 
 def test_sections_and_a_second_row_of_labels_have_no_line_down(tmp_path):
     data = DATA.assign(visit=["Week 1", "Week 1", "Week 2"])
-    report = tr.Report(data, row_labels="term", indent="level", sections="visit")
-    report = report.column_labels({"Treatment": {"drug": "Drug", "placebo": "Placebo"}})
+    report = tr.Report(data, row_labels="term", indent="level", row_groups="visit")
+    report = report.column_headers(
+        {"Treatment": {"drug": "Drug", "placebo": "Placebo"}}
+    )
     text = written(report, tmp_path)
     assert "Week 2" in text
     assert "Treatment" in text
@@ -126,7 +128,7 @@ def test_a_figure_is_no_latex(tmp_path):
 def with_sections():
     data = DATA.assign(visit=["Week 1", "Week 1", "Week 2"], drug=["[a] x", "1", "*2"])
     data["term"] = ["[a] first", "* second", "[1, 2)"]
-    return tr.Report(data, row_labels="term", sections="visit").theme("journal")
+    return tr.Report(data, row_labels="term", row_groups="visit").theme("journal")
 
 
 def too_wide():
@@ -144,10 +146,12 @@ def odd_ends():
 def with_marks():
     data = DATA.assign(visit=["Week 1", "Week 1", "Week 2"])
     data["drug"] = ["12 (3.0)^ab^", "1", "2"]
-    report = tr.Report(data, row_labels="term", sections="visit").theme("journal")
+    report = tr.Report(
+        data, row_labels="term", row_groups="visit", columns=["drug", "placebo"]
+    ).theme("journal")
     report = report.precision(tr.markdown, columns="drug")
     labels = {"Arm": {"drug": "Drug\n(N=53)", "placebo": "Placebo"}}
-    report = report.column_labels(labels).title("Table 1", tr.markdown("m^-2^"))
+    report = report.column_headers(labels).title("Table 1", tr.markdown("m^-2^"))
     return (
         report.add_footnote("In a label.", columns="drug")
         .add_footnote("In two.", columns=["drug", "placebo"])
@@ -174,10 +178,8 @@ def test_an_article_with_the_table_compiles(make, tmp_path):
 
 def test_lines_of_labels_and_titles_stay_lines(tmp_path):
     labels = {"Study\ntreatment": {"drug": "Drug\n(N=53)", "placebo": "Placebo"}}
-    report = (
-        table().title("Table 1", "Two", "Three").column_labels(row_labels="Row\nlabel")
-    )
-    text = written(report.column_labels(labels), tmp_path)
+    report = table().title("Table 1", "Two", "Three").row_labels(header="Row\nlabel")
+    text = written(report.column_headers(labels), tmp_path)
     assert r"{Two \\ Three}" in text
     one = r"\begin{tabular}[b]{@{}c@{}}%s\end{tabular}"
     assert one % r"Drug \\ (N=53)" in text
@@ -239,7 +241,7 @@ def pages_of_one(*title, n=None):
         }
     )
     report = tr.Report(data, row_labels="row", pages="SEX").title("Table 3", *title)
-    return report.column_labels({"drug": "Drug"}, n=n)
+    return report.column_headers({"drug": "Drug"}, n=n)
 
 
 def test_pages_with_their_own_title_are_tables_of_their_own(tmp_path):

@@ -92,7 +92,7 @@ def test_a_long_title_uses_the_free_width_of_the_page(made):
 
 def test_the_label_of_a_page_stands_in_one_line(made):
     data = pd.DataFrame({"TRT": ["Placebo", "Drug"], "t": ["x", "y"]})
-    report = tr.Report(data, pages="TRT").column_labels(n={"Placebo": 86, "Drug": 9})
+    report = tr.Report(data, pages="TRT").column_headers(n={"Placebo": 86, "Drug": 9})
     raw = made(report, "pdf")
     assert [p[0] for p in pdf_lines(raw)] == ["TRT: Placebo (N=86)", "TRT: Drug (N=9)"]
     at = places(raw)

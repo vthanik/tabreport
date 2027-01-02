@@ -55,7 +55,8 @@ is left out, and the order you write is the order on the page.
 ```python
 report = (
     tr.Report(sales, row_labels="product")
-    .column_labels({"units": "Units", "revenue": "Revenue"}, row_labels="Product")
+    .column_headers({"units": "Units", "revenue": "Revenue"})
+    .row_labels(header="Product")
 )
 report
 ```

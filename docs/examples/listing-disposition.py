@@ -30,7 +30,7 @@ data = pd.DataFrame(
 report = (
     tr.Report(data)
     .title("Listing 16.2.1.1", "Disposition of Subjects", "Randomised Population")
-    .column_labels(
+    .column_headers(
         {
             "subject": "Subject",
             "arm": "Treatment",

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -28,7 +28,7 @@ LOOK = {
 }
 """The words of a look, and their names in a `Look`."""
 FIXED = ("(continued)",)
-"""Texts of the package itself, which ``texts()`` can change in every table."""
+"""Texts of the package itself, which ``replace_text()`` can change in every table."""
 
 
 @dataclass(slots=True)
@@ -111,10 +111,7 @@ def stat_labels(steps: Sequence[Step]) -> dict[str, Any]:
         new = words.get("names", {})
         out["names"] |= new
         out["must"] += new if i >= len(theme) else []
-        # Hidden names have no column, and names in a column are not hidden.
-        out |= {"own_column": False} if words.get("visible") is False else {}
-        out |= {"visible": True} if words.get("own_column") else {}
-        out |= {k: words[k] for k in ("visible", "own_column") if k in words}
+        out["visible"] = words.get("visible", out["visible"])
     return out
 
 
@@ -123,9 +120,7 @@ def theme_decimals(steps: Sequence[Step]) -> list[dict[str, Any]]:
     return [one.words for one in in_order(steps)[1] if one.name == "precision"]
 
 
-SAID_STATS: Mapping[str, Any] = {
-    "names": {}, "visible": True, "own_column": False, "must": [],
-}  # fmt: skip
+SAID_STATS: Mapping[str, Any] = {"names": {}, "visible": True, "must": []}
 """What an object does without ``stat_labels()``."""
 
 
@@ -137,19 +132,25 @@ def decimal_mark(steps: Sequence[Step]) -> str | None:
 
 
 def _with_new_notes(steps: Sequence[Step]) -> list[Step]:
-    """``texts()`` changes the notes of the steps before it. "" takes one away."""
+    """``replace_text()`` changes the notes too. "" takes one away."""
+    new = new_texts(steps)
     out: list[Step] = []
     for step in steps:
-        if step.name == "texts":
-            new = step.words.get("changes", {})
-            for i, one in enumerate(out):
-                if one.name == "add_footnote":
-                    args = [
-                        new.get(x, x) if isinstance(x, str) else x for x in one.args
-                    ]
-                    out[i] = one._replace(args=tuple(x for x in args if x != ""))
+        if step.name == "add_footnote" and new:
+            args = [new.get(x, x) if isinstance(x, str) else x for x in step.args]
+            step = step._replace(args=tuple(x for x in args if x != ""))
         out.append(step)
     return out
+
+
+def new_texts(steps: Iterable[Step]) -> dict[str, str]:
+    """What every ``replace_text()`` changes. The last one wins for each text."""
+    return {
+        old: new
+        for one in steps
+        if one.name == "replace_text"
+        for old, new in one.words["changes"].items()
+    }
 
 
 # ---- steps for every kind of report -----------------------------------------
@@ -224,9 +225,12 @@ def _borders(draft: Around, args: tuple[Any, ...], words: Mapping[str, Any]) -> 
 
 def _own_texts(draft: Around, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
     """The texts of the package. Those of a table are changed where it is built."""
-    changes = words.get("changes", {})
-    if "(continued)" in changes:
-        draft.change(continued=changes["(continued)"])
+    if "(continued)" in words["changes"]:
+        draft.change(continued=words["changes"]["(continued)"])
+
+
+def _formats(draft: Around, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
+    """Who makes the texts reads these words. Here is nothing left to do."""
 
 
 def _keep(draft: Around, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
@@ -246,7 +250,8 @@ EVERY: Mapping[str, Apply] = {
     "page_footer": _band("page_footer"),
     "page": _page,
     "font": _font,
-    "texts": _own_texts,
+    "replace_text": _own_texts,
+    "formats": _formats,
 }
 """The steps of every kind of report."""
 LINES: Mapping[str, Apply] = {**EVERY, "borders": _borders}
@@ -322,12 +327,12 @@ def around(
         known[name](draft, args, words)
     if any("decimal_mark" in one.words for one in rest):
         raise InputError(
-            "texts(): decimal_mark= is for the numbers of a table, and this is "
+            "formats(): decimal_mark= is for the numbers of a table, and this is "
             f"{what}. Write its numbers with a comma where you make it."
         )
     if any("dates" in one.words for one in rest):
         raise InputError(
-            f"texts(): dates= is for the cells of a table, and this is {what}. Write "
+            f"formats(): dates= is for the cells of a table, and this is {what}. Write "
             "its dates as they must print where you make it."
         )
     return finish(draft)

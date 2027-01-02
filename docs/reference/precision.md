@@ -21,7 +21,7 @@ lab = pd.DataFrame(
         "drug": [4.2035, 0.3921, 41.02, 3.1174],
     }
 )
-report = tr.Report(lab, row_labels="label").column_labels(
+report = tr.Report(lab, row_labels="label").column_headers(
     {"placebo": "Placebo", "drug": "Drug"}
 )
 

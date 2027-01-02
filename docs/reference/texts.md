@@ -3,7 +3,7 @@
 ## See also
 
 - [`Report.cells`](cells.md) changes the text of cells that you choose by a condition.
-- [`Report.column_labels`](column_labels.md) names the columns.
+- [`Report.column_headers`](column_headers.md) names the columns.
 - [`Report.precision`](precision.md) sets the decimals.
 - [`Report.no_data`](no_data.md) sets the words of a table without rows.
 
@@ -16,12 +16,12 @@ import tabreport as tr
 
 demo = tr.data.demographics()
 report = (
-    tr.Report(demo, row_labels="stat_label", sections="variable")
+    tr.Report(demo, row_labels="stat_label", row_groups="variable")
     .title("Demographics")
-    .column_labels({"placebo": "Placebo", "drug_50": "Drug 50"})
+    .column_headers({"placebo": "Placebo", "drug_50": "Drug 50"})
 )
 
-report.texts({"Age (years)": "Age at first dose (years)", "Mean (SD)": "Mean ± SD"})
+report.replace_text({"Age (years)": "Age at first dose (years)", "Mean (SD)": "Mean ± SD"})
 ```
 
 ### Where a table goes on
@@ -51,7 +51,7 @@ doses = pd.DataFrame(
     }
 )
 
-tr.Report(doses).precision(",.2f", columns="mean").texts(decimal_mark=",")
+tr.Report(doses).precision(",.2f", columns="mean").formats(decimal_mark=",")
 ```
 
 Only numbers change, so `Cream 10.5%` stays. In Excel a number stays a number, and Excel prints it with the mark of the
@@ -74,7 +74,7 @@ listing = pd.DataFrame(
     }
 )
 
-tr.Report(listing).texts(dates="%d%b%Y").texts(dates="%d%b%Y %H:%M")
+tr.Report(listing).formats(dates="%d%b%Y").formats(dates="%d%b%Y %H:%M")
 ```
 
 | You write | It prints |

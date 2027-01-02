@@ -15,7 +15,7 @@ import tabreport as tr
 
 vitals = tr.data.vital_signs().query("visit in ['Baseline', 'Week 8']").head(8)
 
-tr.Report(vitals, row_labels="stat_label", sections=["param", "visit"]).column_labels(
+tr.Report(vitals, row_labels="stat_label", row_groups=["param", "visit"]).column_headers(
     {"placebo": "Placebo", "drug_50": "Drug 50"}
 )
 ```
@@ -25,7 +25,7 @@ tr.Report(vitals, row_labels="stat_label", sections=["param", "visit"]).column_l
 ```python
 events = tr.data.adverse_events().head(7)
 
-tr.Report(events, row_labels="term", indent="indent_level").column_labels(
+tr.Report(events, row_labels="term", indent="indent_level").column_headers(
     {"placebo": "Placebo", "drug_50": "Drug 50"}
 )
 ```
@@ -36,8 +36,8 @@ tr.Report(events, row_labels="term", indent="indent_level").column_labels(
 pressure = tr.data.blood_pressure_by_sex().query("paramcd == 'SYSBP'")
 
 tr.Report(
-    pressure, row_labels="stat_label", sections="visit", pages="sex"
-).column_labels({"sex": "Sex", "placebo": "Placebo", "drug_50": "Drug 50"})
+    pressure, row_labels="stat_label", row_groups="visit", pages="sex"
+).column_headers({"sex": "Sex", "placebo": "Placebo", "drug_50": "Drug 50"})
 ```
 
 ### Print a data frame as it is
@@ -112,7 +112,7 @@ class SexTable:
         return {
             "data": pd.DataFrame({"sex": ["Female", "Male"], "placebo": ["53", "33"]}),
             "row_labels": "sex",
-            "column_labels": {"placebo": "Placebo"},
+            "column_headers": {"placebo": "Placebo"},
             "title": ["Table 14.1.2", "Sex"],
             "add_footnote": ["Safety population."],
             "numbers": [
@@ -159,10 +159,10 @@ tr.Report(SexTable()).cells(when={"percent": ">=50"}, bold=True)
 - `"row_n"` is not needed. It holds the numbers of subjects that stand in rows of the data, by column:
   `{"placebo": [None, 53, None]}`. Each list has one whole number or `None` for each row. The number prints behind the
   text of its cell, in the same way as in `"section_cells"`. For "Hour 0 (N=5)", name the column of the row labels.
-- `"labels"` is not needed. It holds labels by column, also for `pages=` and `sections=`: `{"sex": "Sex"}` prints "Sex: F"
+- `"labels"` is not needed. It holds labels by column, also for `pages=` and `row_groups=`: `{"sex": "Sex"}` prints "Sex: F"
   above a page, and with an empty text only "F".
 - `"own_steps"` is not needed. It holds the steps that your object needs by itself, before every other step, each as
-  `("column_labels", (), {"n_text": "(N={n})\nn (%)"})`. A line below N in this text, here "n (%)", stays if the user
+  `("column_headers", (), {"n_text": "(N={n})\nn (%)"})`. A line below N in this text, here "n (%)", stays if the user
   writes another `n_text=` or `n=False`. In a list of reports the steps of the list win over your steps.
 - `"find_rows"` is not needed. It holds a function that gives the numbers of the rows with a name, for names that no row
   prints: `.cells(rows="Any event")`. The first row has the number 0.

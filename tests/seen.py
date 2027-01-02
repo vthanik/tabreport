@@ -38,7 +38,7 @@ def looks(report, name):
     return [[getattr(c.look, name) for c in row.cells] for row in table_of(report).body]
 
 
-def column_labels(report):
+def column_headers(report):
     """The texts above the columns, from the top."""
     return [
         [cell.plain for cell in row.cells]

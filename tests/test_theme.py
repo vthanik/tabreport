@@ -49,7 +49,7 @@ def test_a_theme_skips_decimals_without_a_column_of_numbers():
 
 
 def test_a_theme_skips_a_text_that_a_table_does_not_have():
-    ours = tr.Theme().texts({"Women": "Female", "Men": "Male"})
+    ours = tr.Theme().replace_text({"Women": "Female", "Men": "Male"})
     assert texts(counts().theme(ours))[0][0] == "Female"
     assert texts(means().theme(ours))[0][0] == "Mean (SD)"
 
@@ -132,8 +132,8 @@ def test_a_step_of_the_table_itself_still_stops():
         first(counts().precision(mean=".2f"))
     with pytest.raises(tr.ReportError, match="no column of numbers"):
         first(counts().precision(".1f"))
-    with pytest.raises(tr.ReportError, match="no cell, label or note is 'Men'"):
-        first(counts().texts({"Men": "Male"}))
+    with pytest.raises(tr.ReportError, match="no cell, name or note is 'Men'"):
+        first(counts().replace_text({"Men": "Male"}))
 
 
 # ---- footnotes of all tables ---------------------------------------------------
@@ -168,8 +168,8 @@ def test_a_theme_has_a_footnote_for_all_tables(one_time):
     assert notes(counts().theme(ours)) == [PRINTED]
     assert notes(tr.Report([counts()]).theme(ours)) == [PRINTED]
     # A table can leave it out, or write another one.
-    assert notes(counts().theme(ours).texts({SOURCE: ""})) == []
-    assert notes(counts().theme(ours).texts({SOURCE: "ADSL"})) == ["ADSL"]
+    assert notes(counts().theme(ours).replace_text({SOURCE: ""})) == []
+    assert notes(counts().theme(ours).replace_text({SOURCE: "ADSL"})) == ["ADSL"]
     assert notes(counts().theme(ours).add_footnote(visible=False)) == []
 
 
@@ -250,7 +250,7 @@ def test_a_table_prints_only_the_abbreviations_that_stand_in_it():
     assert notes(counts().theme(listed())) == []
     titled = counts().title("Women with AEs").theme(listed())
     assert notes(titled) == [f"Abbreviation: {AE}."]
-    labelled = means().column_labels({"drug": "AE"}).theme(listed())
+    labelled = means().column_headers({"drug": "AE"}).theme(listed())
     assert notes(labelled) == [f"Abbreviations: {AE}; {SD}."]
     # Part of another word is not the short form, and neither are small letters.
     other = pd.DataFrame({"stat": ["FACE", "sd"], "drug": ["SDTM", "AE_1"]})
@@ -261,7 +261,11 @@ def test_what_is_not_printed_needs_no_abbreviation():
     data = pd.DataFrame({"stat": ["SD", "Mean"], "a": ["1", "2"], "CI": ["3", "4"]})
     report = tr.Report(data, row_labels="stat").theme(listed())
     assert notes(report) == ["Abbreviations: CI, confidence interval; " + SD + "."]
-    less = report.column_labels({"a": "A"}).cells(rows="SD", visible=False)
+    less = (
+        tr.Report(data, row_labels="stat", columns="a")
+        .theme(listed())
+        .cells(rows="SD", visible=False)
+    )
     assert notes(less) == []
     assert notes(report.add_footnote(visible=False)) == []
 

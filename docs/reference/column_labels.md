@@ -13,7 +13,7 @@
 import tabreport as tr
 
 demo = tr.data.demographics().head(5)
-report = tr.Report(demo, row_labels="stat_label").column_labels(
+report = tr.Report(demo, row_labels="stat_label").column_headers(
     {"drug_50": "Drug 50", "placebo": "Placebo"}
 )
 report
@@ -22,13 +22,13 @@ report
 A later call changes only the labels that it names:
 
 ```python
-report.column_labels({"placebo": "Placebo\n(all sites)"})
+report.column_headers({"placebo": "Placebo\n(all sites)"})
 ```
 
 ### Put a label over several columns
 
 ```python
-report = tr.Report(demo, row_labels="stat_label").column_labels(
+report = tr.Report(demo, row_labels="stat_label").column_headers(
     {"placebo": "Placebo", "Active drug": {"drug_50": "50 mg", "drug_100": "100 mg"}}
 )
 report
@@ -39,7 +39,7 @@ report
 It stands above a column too, so it is a column label. Alone, it changes nothing else:
 
 ```python
-report.column_labels(row_labels="Characteristic")
+report.row_labels(header="Characteristic")
 ```
 
 ### `n=`: print the numbers of subjects
@@ -47,13 +47,13 @@ report.column_labels(row_labels="Characteristic")
 `n=` takes the numbers by the printed label. Without `n_text=` they look like "(N=86)":
 
 ```python
-report.column_labels(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})
+report.column_headers(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})
 ```
 
 A label over several columns can have the number:
 
 ```python
-report.column_labels(n={"Placebo": 86, "Active drug": 168})
+report.column_headers(n={"Placebo": 86, "Active drug": 168})
 ```
 
 ### `n_text=`: write N in another way
@@ -74,56 +74,56 @@ report.column_labels(n={"Placebo": 86, "Active drug": 168})
 The examples below start from this table:
 
 ```python
-counted = report.column_labels(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})
+counted = report.column_headers(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})
 counted
 ```
 
 N = 86, without brackets:
 
 ```python
-counted.column_labels(n_text="N = {n}")
+counted.column_headers(n_text="N = {n}")
 ```
 
 n=86, with a small letter:
 
 ```python
-counted.column_labels(n_text="n={n}")
+counted.column_headers(n_text="n={n}")
 ```
 
 86 subjects, in words:
 
 ```python
-counted.column_labels(n_text="{n} subjects")
+counted.column_headers(n_text="{n} subjects")
 ```
 
 N in italics, as many journals want it:
 
 ```python
-counted.column_labels(n_text=tr.markdown("*N* = {n}"))
+counted.column_headers(n_text=tr.markdown("*N* = {n}"))
 ```
 
 With `columns=`, the text is only for the columns that you name:
 
 ```python
-counted.column_labels(columns="Placebo", n_text="all {n}")
+counted.column_headers(columns="Placebo", n_text="all {n}")
 ```
 
 To print the name and the number on one line, write `{n}` in the label itself. This column then has no other line with N:
 
 ```python
-counted.column_labels({"placebo": "Placebo (N={n})"})
+counted.column_headers({"placebo": "Placebo (N={n})"})
 ```
 
 `n=False` prints no number. With `columns=` it is only for the columns that you name:
 
 ```python
-counted.column_labels(n=False)
+counted.column_headers(n=False)
 ```
 
 For the same text in all your tables, write it once in a [theme](own_theme.md):
 
 ```python
-ours = tr.Theme().column_labels(n_text="N = {n}")
+ours = tr.Theme().column_headers(n_text="N = {n}")
 counted.theme(ours)
 ```
 
@@ -144,7 +144,7 @@ adsl = pd.DataFrame(
 )
 table = ts.subject_data(adsl, id="id", by="arm").table().add_count("sex")
 
-no_numbers = tr.Theme().column_labels(n=False)
+no_numbers = tr.Theme().column_headers(n=False)
 print(table.theme(no_numbers))
 ```
 
@@ -159,7 +159,7 @@ M    1 (33.3)  1 (50.0)
 ```
 
 The numbers inside the table, such as "Women (N=53)", take the same text. `n=False` does not remove them, because they are
-the 100% of the rows below them. [`.section_labels()`](section_labels.md) changes or removes only these numbers.
+the 100% of the rows below them. [`.row_groups()`](row_groups.md) changes or removes only these numbers.
 
 ### Print other numbers on each page
 
@@ -168,7 +168,7 @@ With `pages=`, write the value of the page first, here for women and for men:
 ```python
 pressure = tr.data.blood_pressure_by_sex().query("paramcd == 'SYSBP'").groupby("sex").head(4)
 
-tr.Report(pressure, row_labels="stat_label", pages="sex").column_labels(
+tr.Report(pressure, row_labels="stat_label", pages="sex").column_headers(
     {"sex": "Sex", "placebo": "Placebo", "drug_50": "Drug 50"},
     n={
         ("F", "Placebo"): 53,
@@ -187,13 +187,13 @@ subject data, are in [Column labels and numbers of subjects](../guide/labels.md#
 Without `columns=` the look is for all column labels. They are bold by default, so `bold=False` makes them plain:
 
 ```python
-report.column_labels(bold=False, underline=True, fontsize=9)
+report.column_headers(bold=False, underline=True, fontsize=9)
 ```
 
 `columns=` chooses a label, by its text or by the name of the column:
 
 ```python
-report.column_labels(columns="Active drug", color="navy", italic=True).column_labels(
+report.column_headers(columns="Active drug", color="navy", italic=True).column_headers(
     columns="placebo", background="#e8eef6"
 )
 ```
@@ -204,7 +204,7 @@ report.column_labels(columns="Active drug", color="navy", italic=True).column_la
 lines than the others: at the `"top"`, in the `"middle"` or at the `"bottom"`, where it stands without this word:
 
 ```python
-tr.Report(demo, row_labels="stat_label").column_labels(
+tr.Report(demo, row_labels="stat_label").column_headers(
     {"placebo": "Placebo", "drug_50": "Drug 50\nonce a day\nfor 24 weeks"},
     align="left",
     valign="top",
@@ -216,17 +216,17 @@ tr.Report(demo, row_labels="stat_label").column_labels(
 The table starts with its first row:
 
 ```python
-report.column_labels(visible=False)
+report.column_headers(visible=False)
 ```
 
 ### When a label has no number
 
 ```{.python .error}
-report.column_labels(n={"Placebo": 86})._repr_html_()
+report.column_headers(n={"Placebo": 86})._repr_html_()
 ```
 
 A label with `{n}` needs a number too:
 
 ```{.python .error}
-report.column_labels({"placebo": "Placebo (N={n})"})._repr_html_()
+report.column_headers({"placebo": "Placebo (N={n})"})._repr_html_()
 ```

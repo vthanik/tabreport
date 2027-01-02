@@ -34,8 +34,9 @@ def long_report(rows=200, group=7):
         }
     )
     return (
-        tr.Report(data, row_labels="x", sections="g")
-        .column_labels({"n": "Value"}, row_labels="Label")
+        tr.Report(data, row_labels="x", row_groups="g")
+        .column_headers({"n": "Value"})
+        .row_labels(header="Label")
         .title("Long table", "Second line")
         .add_footnote("The note.")
     )

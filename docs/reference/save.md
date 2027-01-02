@@ -16,9 +16,9 @@ from pathlib import Path
 import tabreport as tr
 
 report = (
-    tr.Report(tr.data.demographics(), row_labels="stat_label", sections="variable")
+    tr.Report(tr.data.demographics(), row_labels="stat_label", row_groups="variable")
     .title("Demographics")
-    .column_labels({"placebo": "Placebo", "Total": "All"})
+    .column_headers({"placebo": "Placebo", "Total": "All"})
 )
 report.save("demo.docx", "demo.rtf", Path("demo.pdf"), "demo.xlsx")
 ```
@@ -31,7 +31,7 @@ This writes `bp_F.docx` and `bp_M.docx`:
 pressure = tr.data.blood_pressure_by_sex()
 
 tr.Report(
-    pressure, row_labels="stat_label", sections=["param", "visit"], pages="sex"
+    pressure, row_labels="stat_label", row_groups=["param", "visit"], pages="sex"
 ).save("bp_{sex}.docx")
 ```
 

@@ -91,8 +91,8 @@ def test_the_pages_of_a_long_listing_are_one_entry(made):
             for k, rows in enumerate(range(60 + start, 300, 45))
         ]
         data = pd.concat(parts).assign(term="a")
-        report = tr.Report(data, pages="arm", sections="id").title("Listing 1")
-        report = report.section_labels(own_column=True).blank_lines(visible=False)
+        report = tr.Report(data, pages="arm", row_groups="id", layout="tabular")
+        report = report.title("Listing 1").blank_lines(visible=False)
         assert in_word(made(report, "docx")) == [("T", "Listing 1")]
         assert in_rtf(made(report, "rtf")) == [("T", "Listing 1")]
 

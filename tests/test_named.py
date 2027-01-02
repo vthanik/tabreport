@@ -417,7 +417,7 @@ def test_the_error_of_another_package_keeps_its_cause(tmp_path):
                 raise KeyError("AGE")
             return {"data": AGE, "numbers": [{}, {}], "decimal_mark": "."}
 
-    report = tr.Report({"a": Late(), "b": age()}).texts(decimal_mark=",")
+    report = tr.Report({"a": Late(), "b": age()}).formats(decimal_mark=",")
     with pytest.raises(tr.TablesError) as error:
         report.save(tmp_path / "{name}.pdf")
     assert isinstance(error.value.__cause__, KeyError)

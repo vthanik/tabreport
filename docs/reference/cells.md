@@ -22,7 +22,7 @@ scores = pd.DataFrame(
         "y2023": [4.0, None, 6.125, 10.125],
     }
 )
-report = tr.Report(scores, row_labels="country").column_labels(
+report = tr.Report(scores, row_labels="country").column_headers(
     {"y2022": "2022", "y2023": "2023"}
 )
 
@@ -75,7 +75,7 @@ For all tables of a study, write this step in [your own theme](own_theme.md#a-te
 ```python
 races = tr.data.demographics().tail(4)
 
-tr.Report(races, row_labels="stat_label").column_labels(
+tr.Report(races, row_labels="stat_label").column_headers(
     {"placebo": "Placebo", "drug_50": "Drug 50"}
 ).cells(columns=["Placebo", "Drug 50"], when="zero", text="0")
 ```
@@ -110,7 +110,7 @@ font Arial, texts such as `75.2 (8.59)` are centred until you ask for it:
 ```{.python .pages}
 age = tr.Report(
     tr.data.demographics().head(5), row_labels="stat_label"
-).column_labels({"placebo": "Placebo", "drug_50": "Drug 50"})
+).column_headers({"placebo": "Placebo", "drug_50": "Drug 50"})
 arial = tr.Theme().font("Arial")
 
 age.theme(arial).cells(columns="Placebo", align="decimal")

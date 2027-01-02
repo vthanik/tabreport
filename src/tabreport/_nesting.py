@@ -13,7 +13,7 @@ from ._text import pieces
 
 def words(says: Settings) -> Text:
     """What stands after a label that is printed again."""
-    return pieces(says.continued, "texts()") if says.continued else ()
+    return pieces(says.continued, "replace_text()") if says.continued else ()
 
 
 def parents(

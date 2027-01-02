@@ -2,7 +2,7 @@
 
 ## See also
 
-- [`Report.title`](title.md), [`Report.add_footnote`](add_footnote.md) and [`Report.column_labels`](column_labels.md) take such text.
+- [`Report.title`](title.md), [`Report.add_footnote`](add_footnote.md) and [`Report.column_headers`](column_headers.md) take such text.
 
 ## Examples
 
@@ -13,7 +13,7 @@ import pandas as pd
 import tabreport as tr
 
 pk = pd.DataFrame({"name": ["C~max~", "AUC~0-24~"], "value": ["12.4", "101.7"]})
-report = tr.Report(pk, row_labels="name").column_labels(
+report = tr.Report(pk, row_labels="name").column_headers(
     {"value": tr.markdown("**Value** (mg/m^2^)")}
 )
 

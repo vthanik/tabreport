@@ -107,7 +107,7 @@ def test_everything_else_stays_text(text: str) -> None:
 def test_a_label_over_several_columns_is_one_cell_with_a_line_below() -> None:
     data = pd.DataFrame({"x": ["a"], "p": ["1"], "q": ["2"], "r": ["3"], "s": ["4"]})
     one = sheet(
-        tr.Report(data).column_labels({"x": "x", "p": "p", "Active": ["q", "r", "s"]})
+        tr.Report(data).column_headers({"x": "x", "p": "p", "Active": ["q", "r", "s"]})
     )
     head = find(one, "Active")
     assert f"C{head.row}:E{head.row}" in map(str, one.merged_cells.ranges)
@@ -118,8 +118,13 @@ def test_a_label_over_several_columns_is_one_cell_with_a_line_below() -> None:
 def test_groups_are_indented_and_columns_keep_their_width() -> None:
     demo = tr.data.demographics()
     names = {"placebo": "Placebo", "drug_50": "Drug 50"}
-    report = tr.Report(demo, row_labels="stat_label", sections="variable")
-    report = report.column_labels(names)
+    report = tr.Report(
+        demo,
+        row_labels="stat_label",
+        row_groups="variable",
+        columns=["placebo", "drug_50"],
+    )
+    report = report.column_headers(names)
     one = sheet(report)
     group, inner = one["A2"], one["A3"]
     assert (inner.alignment.indent, group.alignment.indent) == (1, 0)
@@ -131,7 +136,7 @@ def test_groups_are_indented_and_columns_keep_their_width() -> None:
 
 def test_marks_and_other_looks_stay_inside_a_cell() -> None:
     label = tr.markdown("m^2^ and **bold**")
-    rich = sheet(tr.Report(DATA).column_labels({"Name": "x", "Drug": label}))[
+    rich = sheet(tr.Report(DATA).column_headers({"Name": "x", "Drug": label}))[
         "B1"
     ].value
     assert str(rich) == "m2 and bold"

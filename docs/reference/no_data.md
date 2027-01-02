@@ -19,7 +19,7 @@ deaths = pd.DataFrame({"term": [], "placebo": [], "drug": []})
 report = (
     tr.Report(deaths, row_labels="term")
     .title("Table 14.3.1.9", "Adverse Events Leading to Death")
-    .column_labels({"placebo": "Placebo", "drug": "Drug"})
+    .column_headers({"placebo": "Placebo", "drug": "Drug"})
     .add_footnote("Safety population.")
 )
 
@@ -41,7 +41,7 @@ Excel, HTML, Markdown and PNG files have no page to fill. There the words stand 
 The column labels go, and with them the lines of the table. Titles and footnotes stay where they are:
 
 ```{.python .pages}
-report.no_data("No subject had an event.", valign="middle", column_labels=False)
+report.no_data("No subject had an event.", valign="middle", column_headers=False)
 ```
 
 ### For several tables

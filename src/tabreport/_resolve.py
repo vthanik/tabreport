@@ -14,7 +14,7 @@ from ._conditions import Mask
 from ._frame import Frame
 from ._header import (
     Label,
-    column_labels,
+    column_headers,
     label_look,
     levels,
     rows,
@@ -213,7 +213,7 @@ def resolve(
     panels = _panels(says, shown, firm, limit if divides else None)
     every = range(len(sections))
     heads = [
-        [column_labels(says, [shown[i] for i in some], marks, at) for at in every]
+        [column_headers(says, [shown[i] for i in some], marks, at) for at in every]
         for some in panels
     ]
     widths = (
@@ -612,8 +612,9 @@ def _rows(
             for i, row in enumerate(order if below else ()):
                 column.texts[i] = behind(column.texts[i], below[row])
             names[column.name] = column.texts
-            pairs = zip(column.texts, starts[column.name], strict=True)
-            column.texts = [text if start else "" for text, start in pairs]
+            if column.name not in says.repeated:
+                pairs = zip(column.texts, starts[column.name], strict=True)
+                column.texts = [text if start else "" for text, start in pairs]
     host = next(column for column in columns if column.name == says.host)
     above = [_named(says, name, texts[name], order) for name in says.in_rows]
     flat = [row in says.one_line for row in order]

@@ -18,7 +18,7 @@ scores = pd.DataFrame(
 
 report = (
     tr.Report(scores, row_labels="country")
-    .column_labels({"2022": "2022", "2023": "2023", "2024": "2024"})
+    .column_headers({"2022": "2022", "2023": "2023", "2024": "2024"})
     .precision(".1f")
 )
 report
@@ -73,7 +73,7 @@ events = pd.DataFrame(
 
 (
     tr.Report(events, row_labels="term")
-    .column_labels({"drug": "Drug"})
+    .column_headers({"drug": "Drug"})
     .cells(rows={"percent": ">=20"}, columns="drug", bold=True, color="firebrick")
 )
 ```
@@ -97,13 +97,13 @@ Each part has its own step, and all of them take the same words: `bold=`, `itali
 ```python
 (
     report.title("Points by country", align="left", fontsize=12)
-    .column_labels(background="darkslategray", color="white")
-    .column_labels(row_labels="Country")
+    .column_headers(background="darkslategray", color="white")
+    .row_labels(header="Country")
     .row_labels(bold=True)
 )
 ```
 
-To change one label, name it: `.column_labels(columns="2023", color="navy")`.
+To change one label, name it: `.column_headers(columns="2023", color="navy")`.
 
 ## Lines
 
@@ -111,15 +111,15 @@ A table has three lines: above the column labels, below them, and below the tabl
 [`.borders()`](../reference/borders.md) names a line by its place.
 
 ```python
-report.borders("below column labels", linestyle="double").borders(
+report.borders("below column headers", linestyle="double").borders(
     "below table", linewidth=1.5, color="seagreen"
 )
 ```
 
 | Place | Which line |
 |---|---|
-| `"above column labels"`, `"below column labels"`, `"below table"` | the three lines of every table |
-| `"between column labels"` | below a label that stands over several columns |
+| `"above column headers"`, `"below column headers"`, `"below table"` | the three lines of every table |
+| `"between column headers"` | below a label that stands over several columns |
 | `"between rows"`, `"between columns"` | between all rows, or all columns |
 | `"above footnotes"` | above the footnotes |
 | `"left"`, `"right"` | at the sides of the table |

@@ -193,8 +193,8 @@ def test_every_line_of_a_report_reaches_each_page_of_an_object():
 
 
 def test_a_step_for_tables_is_an_error_for_an_object_of_figures():
-    with pytest.raises(tr.ReportError, match="column_labels"):
-        tr.Report(Titled()).column_labels({"a": "A"}).save(io.BytesIO(), format="pdf")
+    with pytest.raises(tr.ReportError, match="column_headers"):
+        tr.Report(Titled()).column_headers({"a": "A"}).save(io.BytesIO(), format="pdf")
 
 
 def test_an_object_in_a_list_keeps_its_title_with_and_without_pages():

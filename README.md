@@ -48,9 +48,9 @@ import tabreport as tr
 demo = tr.data.demographics()  # a small data frame that comes with the package
 
 report = (
-    tr.Report(demo, row_labels="stat_label", sections="variable")
+    tr.Report(demo, row_labels="stat_label", row_groups="variable")
     .title("Table 14.1.1", "Demographics", "Safety Population")
-    .column_labels(
+    .column_headers(
         {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"},
         n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72},
     )
@@ -71,11 +71,8 @@ events = tr.data.adverse_events()
 report = (
     tr.Report(events, row_labels="term", indent="indent_level")
     .title("Table 14.3.2", "Adverse Events", "Safety Population")
-    .column_labels(
-        {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"},
-        n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72},
-        row_labels="System Organ Class\n  Preferred Term",
-    )
+    .column_headers({"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"}, n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72})
+    .row_labels(header="System Organ Class\n  Preferred Term")
     .cells(rows={"row_type": "soc"}, bold=True)
     .add_footnote("A subject is counted once in each row.")
     .page_header(right="Page {page} of {pages}")

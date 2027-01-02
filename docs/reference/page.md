@@ -15,9 +15,9 @@ import tabreport as tr
 
 demo = tr.data.demographics()
 report = (
-    tr.Report(demo, row_labels="stat_label", sections="variable")
+    tr.Report(demo, row_labels="stat_label", row_groups="variable")
     .title("Demographics")
-    .column_labels({"placebo": "Placebo", "drug_50": "Drug 50"})
+    .column_headers({"placebo": "Placebo", "drug_50": "Drug 50"})
 )
 
 report.page(size="a4", orientation="portrait", margins=0.75, fontsize=8)

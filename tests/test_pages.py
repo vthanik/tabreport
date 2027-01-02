@@ -41,7 +41,7 @@ def groups(*sizes):
 
 def rows_of(data):
     """Only the column with the names of the rows."""
-    return tr.Report(data).column_labels({"x": "x"})
+    return tr.Report(data, columns=["x"]).column_headers({"x": "x"})
 
 
 # ---- rows on a page ---------------------------------------------------------
@@ -63,12 +63,12 @@ def test_every_page_of_a_long_table_ends_with_the_bottom_line():
     assert closing(made(report)) == [True] * 3
     assert closing(made(report.add_footnote("N"))) == [True] * 3
     assert closing(made(report.borders(visible=False))) == [False] * 3
-    kept = tr.Report(groups(60, 30), sections="g").page_breaks(keep_together=True)
+    kept = tr.Report(groups(60, 30), row_groups="g").page_breaks(keep_together=True)
     assert closing(made(kept)) == [True] * 3
 
 
 def test_a_page_that_ends_at_an_empty_line_has_the_bottom_line_too():
-    report = tr.Report(groups(*[7] * 8), sections="g")
+    report = tr.Report(groups(*[7] * 8), row_groups="g")
     assert all(closing(made(report)))
 
 
@@ -99,7 +99,7 @@ def rows_together(report):
 def test_no_row_of_a_longer_block_stands_alone_on_a_page():
     for before in range(40, 52):
         data = groups(before, 12, 5)
-        found = rows_by_page(made(tr.Report(data, sections="g")))
+        found = rows_by_page(made(tr.Report(data, row_groups="g")))
         assert [row for page in found for row in page] == list(data["x"])
         name = dict(zip(data["x"], data["g"], strict=True))
         for end, start in pairwise(found):
@@ -111,7 +111,7 @@ def test_no_row_of_a_longer_block_stands_alone_on_a_page():
 
 def test_the_ends_of_a_block_of_four_rows_or_more_stay_together():
     data = groups(3, 4, 5)
-    sections = tr.Report(data, sections="g")
+    sections = tr.Report(data, row_groups="g")
     of_five = [True, False, False, True, False]
     assert rows_together(sections) == [False] * 3 + [True, False, True, False] + of_five
     # Four rows below a row label. It never stands alone itself.
@@ -291,7 +291,7 @@ def test_labels_can_come_from_the_data():
     data.attrs["labels"] = {"x": "Row name", "n": None, "zzz": "Not here"}
     assert pdf_lines(made(tr.Report(data)))[0][0] == "g Row name n"
     # A label of your own wins.
-    own = tr.Report(data).column_labels({"x": "Mine"})
+    own = tr.Report(data, columns=["x"]).column_headers({"x": "Mine"})
     assert pdf_lines(made(own))[0][0] == "Mine"
 
 
@@ -352,7 +352,7 @@ NUMBERS = pd.DataFrame(
 
 def counted():
     report = tr.Report(NUMBERS, row_labels="row")
-    return report.column_labels({"a": "a"}, n={"a": 86})
+    return report.column_headers({"a": "a"}, n={"a": 86})
 
 
 def in_font(report, name):
@@ -396,7 +396,7 @@ def test_all_numbers_of_a_column_start_at_one_place_on_a_screen():
 
     values = ["86", "75.2 (8.59)", "53 (61.6%)", ""]
     report = tr.Report(pd.DataFrame({"x": list("abcd"), "a": values}), row_labels="x")
-    report = report.column_labels({"a": "a"}, n={"a": 86})
+    report = report.column_headers({"a": "a"}, n={"a": 86})
     rooms = re.findall(
         r"display:inline-block;min-width:([0-9.]+)ch", report._repr_html_()
     )
@@ -487,7 +487,7 @@ def test_a_line_between_rows_takes_its_width_from_the_page():
 
 def test_a_thick_line_below_the_header_moves_the_rows_down():
     report = rows_of(groups(3))
-    thick = report.borders("below column labels", linewidth=3)
+    thick = report.borders("below column headers", linewidth=3)
     first = [
         next(w["top"] for w in pdf_words(made(one))[0] if w["text"].startswith("row"))
         for one in (report, thick)
@@ -519,7 +519,9 @@ def test_the_centre_of_a_page_header_is_the_middle_of_the_page(sides) -> None:
 
 def test_an_unknown_label_of_n_lists_only_labels_with_a_text() -> None:
     data = tr.data.demographics().head(5)
-    report = tr.Report(data, row_labels="stat_label").column_labels(
+    report = tr.Report(
+        data, row_labels="stat_label", columns=["placebo", "drug_50"]
+    ).column_headers(
         {"placebo": "Placebo", "drug_50": "Drug 50"},
         n={"Placebo": 86, "Drug 50": 96, "X": 1},
     )

@@ -16,7 +16,7 @@ footnotes:
     >>> demo = tr.data.demographics().head(5)
     >>> report = tr.Report(demo, row_labels="stat_label")
     >>> names = {"placebo": "Placebo", "drug_50": "Drug 50"}
-    >>> report = report.column_labels(names, row_labels="Age")
+    >>> report = report.column_headers(names, row_labels="Age")
     >>> report
     ───────────────────────────────────
     Age          Placebo      Drug 50
@@ -39,7 +39,7 @@ footnotes:
 
     In [3]: names = {"placebo": "Placebo", "drug_50": "Drug 50"}
 
-    In [4]: report = tr.Report(demo, row_labels="stat_label").column_labels(names, row_labels="Age")
+    In [4]: report = tr.Report(demo, row_labels="stat_label").column_headers(names, row_labels="Age")
 
     In [5]: report
     Out[5]:
@@ -63,9 +63,9 @@ import tabreport as tr
 demo = tr.data.demographics()
 
 report = (
-    tr.Report(demo, row_labels="stat_label", sections="variable")
+    tr.Report(demo, row_labels="stat_label", row_groups="variable")
     .title("Table 1", "Demographics")
-    .column_labels(
+    .column_headers(
         {"placebo": "Placebo", "drug_50": "Drug 50"}, n={"Placebo": 86, "Drug 50": 96}
     )
     .add_footnote({"SD": "standard deviation"})
@@ -89,9 +89,9 @@ import tabreport as tr
 demo = tr.data.demographics()
 
 (
-    tr.Report(demo, row_labels="stat_label", sections="variable")
+    tr.Report(demo, row_labels="stat_label", row_groups="variable")
     .title("Demographics")
-    .column_labels(
+    .column_headers(
         {"placebo": "Placebo", "drug_50": "Drug 50"}, n={"Placebo": 86, "Drug 50": 96}
     )
 )
@@ -123,7 +123,7 @@ subjects = pd.DataFrame(
 (
     tr.Report(subjects)
     .title("Subjects")
-    .column_labels({"subject": "Subject", "arm": "Treatment", "age": "Age"})
+    .column_headers({"subject": "Subject", "arm": "Treatment", "age": "Age"})
 )
 ```
 

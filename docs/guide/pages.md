@@ -16,7 +16,7 @@ arms = {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"}
 (
     tr.Report(ae.head(9), row_labels="term", indent="indent_level")
     .title("Table 14.3.2", "Adverse events")
-    .column_labels(arms, row_labels="Class\n  Term")
+    .column_headers(arms, row_labels="Class\n  Term")
     .page(size="a4", orientation="portrait", margins=0.75, fontsize=8)
 )
 ```
@@ -30,7 +30,7 @@ arms = {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"}
 report = (
     tr.Report(ae, row_labels="term", indent="indent_level")
     .title("Table 14.3.2", "Adverse events")
-    .column_labels(arms, row_labels="Class\n  Term")
+    .column_headers(arms, row_labels="Class\n  Term")
     .page_header(left="Study ABC-123", right="Page {page} of {pages}")
     .page_footer(left="Draft", right="{datetime}")
 )
@@ -94,9 +94,9 @@ To choose the columns of each page, write them in lists:
 demo = tr.data.demographics()
 
 wide = (
-    tr.Report(demo.head(9), row_labels="stat_label", sections="variable")
+    tr.Report(demo.head(9), row_labels="stat_label", row_groups="variable")
     .title("Table 14.1.1", "Demographics")
-    .column_labels({**arms, "Total": "Total"})
+    .column_headers({**arms, "Total": "Total"})
 )
 wide.page_breaks(column_groups=[["placebo", "drug_50"], ["drug_100", "Total"]])
 ```
@@ -127,15 +127,15 @@ wide.page(width="100%")
 A data frame without rows prints the column labels and the words `No data`. Your own words:
 
 ```python
-nobody = tr.Report(ae.head(0), row_labels="term").column_labels(arms)
+nobody = tr.Report(ae.head(0), row_labels="term").column_headers(arms)
 nobody.no_data("No subject had an adverse event.")
 ```
 
-`valign="middle"` puts them in the middle of the page, and `column_labels=False` leaves out the column labels:
+`valign="middle"` puts them in the middle of the page, and `column_headers=False` leaves out the column labels:
 
 ```{.python .pages}
 nobody.no_data(
-    "No subject had an adverse event.", valign="middle", column_labels=False
+    "No subject had an adverse event.", valign="middle", column_headers=False
 )
 ```
 

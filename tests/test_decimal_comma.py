@@ -25,7 +25,7 @@ DATA = pd.DataFrame(
 
 
 def comma(given: Any, **words: Any) -> Any:
-    return tr.Report(given, **words).texts(decimal_mark=",")
+    return tr.Report(given, **words).formats(decimal_mark=",")
 
 
 def cells(report: Any, name: str) -> list[str]:
@@ -74,7 +74,7 @@ class Ages:
                 {"drug": {"p": 0.0123}},
             ],
             "own_steps": [("add_footnote", [own("At 2.5 years")], {})],
-            "steps": [("texts", [], {"changes": {rows[1]: "Range"}})],
+            "steps": [("replace_text", [], {"changes": {rows[1]: "Range"}})],
             "decimal_mark": mark,
         }
 
@@ -122,7 +122,7 @@ def test_zero_has_no_minus(value: float, printed: str) -> None:
 def test_a_text_of_the_user_stays() -> None:
     report = comma(DATA).cells(columns="dose", rows={"count": 3}, text="<2.5")
     assert cells(report, "dose") == ["<2.5", "1234,25", "10"]
-    report = report.texts({"10": "9.5"})
+    report = report.replace_text({"10": "9.5"})
     assert cells(report, "dose") == ["<2.5", "1234,25", "9.5"]
 
 
@@ -134,20 +134,22 @@ def test_conditions_read_the_numbers_and_not_the_texts() -> None:
 def test_pages_and_sections_are_numbers_too() -> None:
     data = pd.DataFrame({"dose": [0.5, 1.5], "term": ["a", "b"], "n": [1, 2]})
     assert "dose: 0,5" in str(comma(data, pages="dose"))
-    assert "1,5" in str(comma(data, sections="dose"))
+    assert "1,5" in str(comma(data, row_groups="dose"))
 
 
 def test_the_last_word_wins() -> None:
     report = comma(DATA)
-    assert cells(report.texts(decimal_mark="."), "dose")[0] == "1.5"
-    ours = tr.Theme().texts(decimal_mark=",")
+    assert cells(report.formats(decimal_mark="."), "dose")[0] == "1.5"
+    ours = tr.Theme().formats(decimal_mark=",")
     assert cells(tr.Report(DATA).theme(ours), "dose")[0] == "1,5"
-    point = tr.Report(DATA).theme(ours).texts(decimal_mark=".")
+    point = tr.Report(DATA).theme(ours).formats(decimal_mark=".")
     assert cells(point, "dose")[0] == "1.5"
 
 
 def test_both_words_in_one_step() -> None:
-    report = tr.Report(DATA).texts({"None": "Nothing 0.5"}, decimal_mark=",")
+    report = (
+        tr.Report(DATA).replace_text({"None": "Nothing 0.5"}).formats(decimal_mark=",")
+    )
     assert cells(report, "name")[2] == "Nothing 0.5"
     assert cells(report, "dose")[0] == "1,5"
 
@@ -158,7 +160,7 @@ def test_both_words_in_one_step() -> None:
 def test_the_commas_stand_below_each_other() -> None:
     data = pd.DataFrame({"a": [*"xyz"], "b": [5.0, 12.125, 1000.5]})
     point, new = (
-        str(tr.Report(data).texts(decimal_mark=mark).cells(align="decimal"))
+        str(tr.Report(data).formats(decimal_mark=mark).cells(align="decimal"))
         for mark in ".,"
     )
     assert re.sub(r"(?<=\d)\.(?=\d)", ",", point) == new
@@ -169,14 +171,14 @@ def test_three_decimals_are_no_thousands() -> None:
     """All of them alone could be 1,234: the texts do not say which one it is."""
     data = pd.DataFrame({"a": [*"xyz"], "b": [1.125, 12.25, 130.0]})
     made = [
-        str(tr.Report(data).precision(f).texts(decimal_mark=mark).cells(align=side))
+        str(tr.Report(data).precision(f).formats(decimal_mark=mark).cells(align=side))
         for mark, side in ((".", "decimal"), (",", "decimal"))
         for f in (".3g",)
     ]
     assert re.sub(r"(?<=\d)\.(?=\d)", ",", made[0]) == made[1]
     whole = pd.DataFrame({"a": [*"xy"], "b": [1.125, 120]})
     made = [
-        str(tr.Report(whole).texts(decimal_mark=mark).cells(align="decimal"))
+        str(tr.Report(whole).formats(decimal_mark=mark).cells(align="decimal"))
         for mark in ".,"
     ]
     assert made[0].replace("1.125", "1,125") == made[1]
@@ -214,12 +216,12 @@ def test_a_table_with_a_comma_is_not_asked_again() -> None:
     assert cells(tr.Report(ages), "drug")[0] == "63,3 (9,1)"
     assert cells(comma(ages), "drug")[0] == "63,3 (9,1)"
     assert ages.asked == [None, None]
-    back = tr.Report(ages).texts(decimal_mark=".")
+    back = tr.Report(ages).formats(decimal_mark=".")
     assert cells(back, "drug")[0] == "63.3 (9.1)"
 
 
 def test_the_words_of_the_report_stay_with_the_new_table() -> None:
-    report = comma(tr.Report(Ages()), sections="other").precision(mean=".2f")
+    report = comma(tr.Report(Ages()), row_groups="other").precision(mean=".2f")
     assert "63,34 (9,1)" in str(report)
     assert report._ready()[0].says.groups == ("other",)
 
@@ -238,12 +240,12 @@ def test_conditions_read_a_cell_with_a_comma() -> None:
 
 
 def test_a_theme_and_a_list_reach_the_table() -> None:
-    ours = tr.Theme("journal").texts(decimal_mark=",")
+    ours = tr.Theme("journal").formats(decimal_mark=",")
     assert "63,3 (9,1)" in str(tr.Report(Ages()).theme(ours))
     assert "0,012" in str(tr.Report(Ages()).theme(ours))  # as journals print it
-    both = tr.Report([Ages(), DATA]).texts(decimal_mark=",")
+    both = tr.Report([Ages(), DATA]).formats(decimal_mark=",")
     assert "63,3 (9,1)" in str(both) and "1234,25" in str(both)
-    page = tr.one_page([Ages(), DATA]).texts(decimal_mark=",")
+    page = tr.one_page([Ages(), DATA]).formats(decimal_mark=",")
     assert "63,3 (9,1)" in str(page) and "1234,25" in str(page)
 
 
@@ -260,9 +262,9 @@ def test_a_list_leaves_out_what_has_no_numbers() -> None:
     figure, axes = plt.subplots()
     axes.plot([0.5, 1.5])
     parts = [tr.Report(texts), DATA, figure]
-    made = str(tr.Report(parts).texts(decimal_mark=","))
+    made = str(tr.Report(parts).formats(decimal_mark=","))
     assert "1.5" in made and "1234,25" in made
-    page = str(tr.one_page([tr.Report(texts), DATA]).texts(decimal_mark=","))
+    page = str(tr.one_page([tr.Report(texts), DATA]).formats(decimal_mark=","))
     assert "1.5" in page and "1234,25" in page
     plt.close(figure)
 
@@ -271,21 +273,21 @@ def test_a_list_leaves_out_what_has_no_numbers() -> None:
 def test_finished_texts_cannot_change(step: str) -> None:
     texts = tr.Report(pd.DataFrame({"a": ["x"], "b": ["1.5 (0.2)"]}))
     if step == "theme":  # A theme is for many tables.
-        assert "1.5 (0.2)" in str(texts.theme(tr.Theme().texts(decimal_mark=",")))
+        assert "1.5 (0.2)" in str(texts.theme(tr.Theme().formats(decimal_mark=",")))
         return
     with pytest.raises(ReportError, match="no column of numbers"):
-        str(texts.texts(decimal_mark=","))
+        str(texts.formats(decimal_mark=","))
 
 
 def test_a_figure_has_a_step_of_its_own() -> None:
     figure, _ = plt.subplots()
     with pytest.raises(ReportError, match="for the numbers of a table"):
-        str(tr.Report(figure).texts(decimal_mark=","))
+        str(tr.Report(figure).formats(decimal_mark=","))
     plt.close(figure)
 
 
 def test_only_two_marks_are_allowed() -> None:
     with pytest.raises(ReportError, match="decimal_mark= must be one of"):
-        tr.Report(DATA).texts(decimal_mark=";")  # type: ignore[arg-type]
+        tr.Report(DATA).formats(decimal_mark=";")  # type: ignore[arg-type]
     with pytest.raises(ReportError, match="takes a dictionary"):
-        tr.Report(DATA).texts({}, decimal_mark=",")
+        tr.Report(DATA).replace_text({}).formats(decimal_mark=",")

@@ -20,7 +20,7 @@ from ._settings import Settings
 from ._table import NO_N, Source, has_n, settings
 from ._text import line
 from ._theme import Step
-from ._words import SIDES, in_small, only_known, wrong_step
+from ._words import SIDES, Layout, in_small, only_known, wrong_step
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -69,11 +69,16 @@ class Report(LookSteps):
               file for each name, ``"{name}.pdf"``, or one for all.
         row_labels: The column that names the rows. It is the first column.
         indent: The column that says how far each row label is indented: 0, 1, 2.
-        sections: The column whose values stand as labels above their rows, or a list
-            of columns, from the outer to the inner one. The rows of a section are
-            printed together, in the order of the data.
+        row_groups: The column whose values stand above their rows, or a list of
+            columns, from the outer to the inner one. The rows of a group are printed
+            together, in the order of the data.
         pages: The column whose values each start on a new page, or a list of columns.
             The first one changes slowest. In Excel each value has a sheet.
+        columns: The other columns to print, in this order. Default: all of them.
+        layout: Where the names of the row groups stand. ``"compact"``: above their
+            rows, which are indented. ``"tabular"``: in a column of their own, on the
+            line of the first row. For one of several groups:
+            ``{"VISIT": "tabular"}``. Default: ``"compact"``.
         width: For a picture: its width in inches, or text such as ``"89mm"``. Default:
             as large as the page allows.
         height: For a picture: its height in inches, or text such as ``"60mm"``.
@@ -95,7 +100,7 @@ class Report(LookSteps):
         ...     }
         ... )
         >>> report = tr.Report(events, row_labels="term", indent="level")
-        >>> report.column_labels({"placebo": "Placebo"}).title("Table 1")
+        >>> report.column_headers({"placebo": "Placebo"}).title("Table 1")
                 Table 1
         ───────────────────────
                         Placebo
@@ -115,8 +120,10 @@ class Report(LookSteps):
         *,
         row_labels: str | None = None,
         indent: str | None = None,
-        sections: str | Sequence[str] | None = None,
+        row_groups: str | Sequence[str] | None = None,
         pages: str | Sequence[str] | None = None,
+        columns: str | Sequence[str] | None = None,
+        layout: Layout | Mapping[str, Layout] | None = None,
         width: float | str | None = None,
         height: float | str | None = None,
         align: Literal["left", "center", "right"] | None = None,
@@ -125,8 +132,10 @@ class Report(LookSteps):
         said = {
             "row_labels": row_labels,
             "indent": indent,
-            "sections": sections,
+            "row_groups": row_groups,
             "pages": pages,
+            "columns": columns,
+            "layout": layout,
             "width": width,
             "height": height,
             "align": in_small(align, SIDES),
@@ -166,7 +175,7 @@ class Report(LookSteps):
         if isinstance(given, Source):
             given, own = given.asked(steps)
             says = settings(given, own)
-            used = {*says.shown, *given.sections, *given.pages, given.indent}
+            used = {*says.shown, *given.row_groups, *given.pages, given.indent}
             names = () if given.told else given.frame.names
             unused = tuple(name for name in names if name not in used)
             numbers, told = given.numbers, given.told
@@ -184,9 +193,9 @@ class Report(LookSteps):
         if isinstance(given, Several):
             inside = self._has_row_n()
             anywhere = inside or self._has_n()
-            if not anywhere and any(says_text(one, "column_labels") for one in steps):
+            if not anywhere and any(says_text(one, "column_headers") for one in steps):
                 warn(NO_N)
-            if not inside and any(says_text(one, "section_labels") for one in steps):
+            if not inside and any(says_text(one, "row_groups") for one in steps):
                 warn(_row_counts.NO_N)
             if pages := self._pages():
                 every = [ready for page in pages for ready in page._ready()]
@@ -423,19 +432,18 @@ def _with_dates(one: Step, given: Given) -> list[Step]:
 
 def _for_own_labels(one: Step) -> Step | None:
     """A step of a list, for a table that names its columns itself."""
-    if "labels" not in one.words or "row_labels" not in one.words:
-        return None if "labels" in one.words else one
-    return one._replace(words={"row_labels": one.words["row_labels"]})
+    return None if "headers" in one.words else one
 
 
 def _for_rows(one: Step, given: Source) -> Step | None:
     """A step of a list, without the words that this table has no rows for."""
-    if one.name != "section_labels":
+    if one.name != "row_groups":
         return one
     words = {
         word: value
         for word, value in one.words.items()
-        if (given.holds_n if word in _row_counts.WORDS else given.sections)
+        if (given.holds_n if word in _row_counts.WORDS else given.grouped)
+        and (word != "repeat" or given.in_column)
     }
     return one._replace(words=words) if words else None
 

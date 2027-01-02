@@ -11,7 +11,8 @@ arms = {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"}
 report = (
     tr.Report(events, row_labels="term", indent="indent_level")
     .title("Table 14.3.2", "Adverse events")
-    .column_labels(arms, row_labels="System organ class\n  Preferred term")
+    .column_headers(arms)
+    .row_labels(header="System organ class\n  Preferred term")
 )
 ```
 
@@ -76,7 +77,7 @@ it:
 pressure = tr.data.blood_pressure_by_sex().query("visit == 'Baseline' and paramcd == 'DIABP'")
 (
     tr.Report(pressure, row_labels="stat_label", pages="sex")
-    .column_labels(
+    .column_headers(
         {"sex": "Sex", "placebo": "Placebo", "drug_50": "Drug 50"},
         n={
             ("F", "Placebo"): 53,
@@ -85,7 +86,7 @@ pressure = tr.data.blood_pressure_by_sex().query("visit == 'Baseline' and paramc
             ("M", "Drug 50"): 41,
         },
     )
-    .texts({"F": "Female", "M": "Male"})
+    .replace_text({"F": "Female", "M": "Male"})
 )
 ```
 

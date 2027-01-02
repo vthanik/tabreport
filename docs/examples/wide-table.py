@@ -9,17 +9,15 @@ import tabreport as tr
 data = tr.data.demographics()
 
 report = (
-    tr.Report(data, row_labels="stat_label", sections="variable")
+    tr.Report(data, row_labels="stat_label", row_groups="variable")
     .title("Table 14.1.13", "Demographics", "Safety Population")
-    .column_labels(
-        {
+    .column_headers({
             "placebo": "Placebo",
             "drug_50": "Drug 50",
             "drug_100": "Drug 100",
             "Total": "Total",
-        },
-        row_labels="Parameter\n  Statistic",
-    )
+        })
+    .row_labels(header="Parameter\n  Statistic")
     .page_breaks(column_groups=[["placebo", "drug_50"], ["drug_100", "Total"]])
 )
 

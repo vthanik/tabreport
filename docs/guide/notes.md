@@ -12,7 +12,7 @@ demo = tr.data.demographics().head(5)
 report = (
     tr.Report(demo, row_labels="stat_label")
     .title("Table 14.1.1", "Demographics", "Safety Population")
-    .column_labels({"placebo": "Placebo", "Total": "Total"})
+    .column_headers({"placebo": "Placebo", "Total": "Total"})
 )
 report
 ```

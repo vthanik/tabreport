@@ -35,9 +35,12 @@ def rows(frame):
 
 def lab(frame=pd.DataFrame):
     return (
-        tr.Report(frame(LAB), row_labels="stat", sections="test")
+        tr.Report(
+            frame(LAB), row_labels="stat", row_groups="test", columns=["code", "n"]
+        )
         .title("Table 1")
-        .column_labels({"code": "Code", "n": "Placebo\nMean"}, row_labels="Statistic")
+        .column_headers({"code": "Code", "n": "Placebo\nMean"})
+        .row_labels(header="Statistic")
         .precision(".1f", columns="n")
         .cells(columns="n", when="missing", text="NE")
         .add_footnote("A note.", rows={"stat": "SD"}, columns="n")
@@ -75,7 +78,7 @@ def test_the_upper_labels_stand_before_the_lower_ones():
 
 def test_labels_that_are_the_same_get_a_number():
     data = pd.DataFrame({"a": ["1"], "b": ["2"], "c": ["3"], "d": ["4"]})
-    report = tr.Report(data).column_labels({"a": "", "b": "", "c": " (2)", "d": ""})
+    report = tr.Report(data).column_headers({"a": "", "b": "", "c": " (2)", "d": ""})
     assert len({*report.frame.columns}) == 4
 
 

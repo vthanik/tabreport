@@ -317,11 +317,10 @@ class Steps:
         return self
 
     @step
-    def column_labels(
+    def column_headers(
         self,
-        labels: Mapping[str, Any] | None = None,
+        headers: Mapping[str, Any] | None = None,
         *,
-        row_labels: str | None = None,
         columns: str | Sequence[str] | None = None,
         n: Any = None,
         n_text: str | None = None,
@@ -335,26 +334,25 @@ class Steps:
         valign: Literal["top", "middle", "bottom"] | None = None,
         visible: bool | None = None,
     ) -> Self:
-        """Name the columns, and print the number of subjects below the names.
+        """Print other texts above the columns, and the number of subjects.
 
-        The first dictionary also says which columns are printed, and in which order.
-        A later call changes only the labels that it names.
+        The order of the columns stays. ``tr.Report(data, columns=[...])`` changes it.
 
         Args:
-            labels: The label of each column: ``{"placebo": "Placebo"}``. A
-                dictionary inside is a label over several columns:
+            headers: The name of a column in your data, then the new text:
+                ``{"placebo": "Placebo"}``. A dictionary inside gives several columns
+                one text above them:
                 ``{"Placebo": {"p_mild": "Mild", "p_severe": "Severe"}}``.
                 ``"Placebo (N={n})"`` prints the number on the same line.
-            row_labels: The text above the row labels, such as ``"Characteristic"``.
-            columns: The labels that the look, ``n=`` and ``n_text=`` are for, by the
-                name of the column or by the printed label. Default: all.
-            n: The number of subjects below each label.
+            columns: The headers that the look, ``n=`` and ``n_text=`` are for, by the
+                name of the column or by the printed text. Default: all.
+            n: The number of subjects below each header.
 
                 - The subject data of tabsummary count them, for each page.
                 - ``{"Placebo": 86, "Drug": 96}``: your own numbers. With pages, write
                   the page first: ``{("F", "Placebo"): 53}``, or ``("all", "Placebo")``
                   for the same number on every page.
-                - With the treatment on the pages, N stands behind the label of the
+                - With the treatment on the pages, N stands behind the name of the
                   page: ``{"Placebo": 86, "Drug": 96}`` names the pages then.
                 - A table of counts, such as ``adsl.groupby("TRT01A").size()``.
                 - ``False``: no numbers.
@@ -367,14 +365,15 @@ class Steps:
             background: Colour behind the text.
             fontsize: Size of the text in points.
             align: Where the text stands: ``"left"``, ``"center"`` or ``"right"``.
-            valign: ``"top"``, ``"middle"`` or ``"bottom"`` of the label row.
-            visible: ``False`` prints no column labels.
+            valign: ``"top"``, ``"middle"`` or ``"bottom"`` of the header row.
+            visible: ``False`` prints no column headers.
 
         Returns:
-            A new report with these labels.
+            A new report with these headers.
 
         Raises:
-            ReportError: If a column does not exist, or if a label has no number.
+            ReportError: If a column does not exist, if a new text is the name of
+                another column, or if a header has no number.
 
         Examples:
             >>> import pandas as pd
@@ -387,7 +386,7 @@ class Steps:
             ...     }
             ... )
             >>> report = tr.Report(age, row_labels="stat")
-            >>> report.column_labels(
+            >>> report.column_headers(
             ...     {"drug": "Drug A", "placebo": "Placebo"},
             ...     n={"Drug A": 90, "Placebo": 88},
             ... )
@@ -399,13 +398,11 @@ class Steps:
             Median     64.0        61.0
             ─────────────────────────────────
         """
-        if labels is not None:
-            _check_labels(labels)
-        if row_labels is not None:
-            text(row_labels, "column_labels(): row_labels=")
+        if headers is not None:
+            _check_headers(headers)
         if n is True or (n is not None and isinstance(n, int | str) and n is not False):
             raise InputError(
-                'column_labels(): n= needs a number for each label: {"Placebo": '
+                'column_headers(): n= needs a number for each header: {"Placebo": '
                 '86, "Drug": 96}. Subject data of tabsummary count them for you.'
             )
         return self
@@ -413,7 +410,9 @@ class Steps:
     @step
     def row_labels(
         self,
+        names: str | Sequence[str] | None = None,
         *,
+        header: str | None = None,
         bold: bool | None = None,
         italic: bool | None = None,
         underline: bool | None = None,
@@ -424,11 +423,15 @@ class Steps:
         width: float | str | None = None,
         wrap: bool | None = None,
     ) -> Self:
-        """Set the look and the width of the first column, which names the rows.
+        """Set the text above the row labels, their look and their width.
 
-        ``column_labels(row_labels=)`` sets the text above it.
+        A row label is the name of one row, such as "Women" or "Mean (SD)". A name with
+        rows below it is a row group: ``row_groups()``.
 
         Args:
+            names: The row labels that the look is for, such as ``"Women"``. In a table
+                of tabsummary a variable means all its rows: ``"SEX"``. Default: all.
+            header: The text above the row labels, such as ``"Characteristic"``.
             bold: Whether the text is bold.
             italic: Whether the text is italic.
             underline: Whether the text is underlined.
@@ -443,7 +446,7 @@ class Steps:
             A new report with this look.
 
         Raises:
-            ReportError: If a setting is not valid.
+            ReportError: If no row label has this name, or if it is that of a row group.
 
         Examples:
             >>> import pandas as pd
@@ -456,14 +459,23 @@ class Steps:
             ...     }
             ... )
             >>> report = tr.Report(age, row_labels="stat")
-            >>> report.row_labels(align="right")
-            ─────────────────────────────────
-                          drug      placebo
-            ─────────────────────────────────
-            Mean (SD)  63.3 (9.1)  61.1 (8.9)
-               Median  64.0        61.0
-            ─────────────────────────────────
+            >>> report = report.row_labels(header="Age (years)")
+            >>> report.row_labels("Median", italic=True)
+            ───────────────────────────────────
+            Age (years)     drug      placebo
+            ───────────────────────────────────
+            Mean (SD)    63.3 (9.1)  61.1 (8.9)
+            Median       64.0        61.0
+            ───────────────────────────────────
         """
+        whole = {"header": header, "width": width, "wrap": wrap}
+        if names is not None and (
+            said := next((k for k, v in whole.items() if v is not None), None)
+        ):
+            raise InputError(
+                f"row_labels(): {said}= is for the whole column. Write it in a step of "
+                "its own, without the name of a row."
+            )
         return self
 
     @step
@@ -472,7 +484,6 @@ class Steps:
         names: Mapping[str, str] | None = None,
         *,
         visible: bool | None = None,
-        own_column: bool | None = None,
     ) -> Self:
         """Say how the names of the statistics print, such as "n (%)" and "Mean (SD)".
 
@@ -485,9 +496,6 @@ class Steps:
             visible: ``False`` leaves the name out behind another one and below a
                 treatment: "Severity" in place of "Severity, n (%)". Of different
                 statistics only the most frequent one goes, and a footnote names it.
-            own_column: ``True`` prints the names in a column of their own, beside the
-                row labels. In ``.column_labels()`` and ``.cells()`` this column is
-                called ``"statistic"``.
 
         Returns:
             A new report with these names.
@@ -504,30 +512,26 @@ class Steps:
             >>> people = pd.DataFrame({"arm": [*"AAB"], "sex": [*"FMF"]})
             >>> study = ts.subject_data(people, id=ts.ROW, by="arm")  # doctest: +SKIP
             >>> table = study.table().add_count("sex")  # doctest: +SKIP
-            >>> tr.Report(table).stat_labels(own_column=True)  # doctest: +SKIP
-            ─────────────────────────────
-                           A         B
-            sex          (N=2)     (N=1)
-            ─────────────────────────────
-            F    n (%)  1 (50.0)  1 (100)
-            M           1 (50.0)  0
-            ─────────────────────────────
+            >>> tr.Report(table).stat_labels({"n (%)": "No. (%)"})  # doctest: +SKIP
+            ─────────────────────────
+                       A         B
+                     (N=2)     (N=1)
+            sex     No. (%)   No. (%)
+            ─────────────────────────
+            F       1 (50.0)  1 (100)
+            M       1 (50.0)  0
+            ─────────────────────────
         """
         if names is not None:
             _check_names(names)
-        if own_column and visible is False:
-            raise InputError(
-                "stat_labels(): a name cannot be hidden and stand in a column of its "
-                "own, both. Leave out visible=False or own_column=True."
-            )
         return self
 
     @step
-    def section_labels(
+    def row_groups(
         self,
+        names: str | Sequence[str] | None = None,
         *,
-        own_column: bool | str | Sequence[str] | None = None,
-        sections: str | Sequence[str] | None = None,
+        repeat: bool | None = None,
         n: bool | None = None,
         n_text: str | None = None,
         bold: bool | None = None,
@@ -539,19 +543,23 @@ class Steps:
         align: Literal["left", "center", "right"] | None = None,
         visible: bool | None = None,
     ) -> Self:
-        """Say where the names of the sections stand, and how they look.
+        """Say how the names of the row groups look.
+
+        A row group is a name with rows below it: a visit of ``row_groups="visit"``, or
+        "Sex" above "Women" and "Men". Where the names stand says ``layout=`` of
+        ``tr.Report()``.
 
         Args:
-            own_column: ``True`` prints the names in a column of their own, and
-                ``False`` prints each name in a row above its rows. With several
-                sections, name those with a column: ``["VISIT"]``. The others stand in
-                rows. Default: ``False``.
-            sections: The labels that the look is for: a column of the sections, or
-                the printed text of one section. Default: all.
+            names: The row groups that the look is for: a variable, such as
+                ``"visit"``, or the name of one group, such as ``"Week 8"``. Default:
+                all.
+            repeat: ``True`` prints each name on every line, for filters in Excel. The
+                names need a column of their own: ``layout="tabular"``. Default: each
+                name once, and again at the top of a new page.
             n: ``False`` prints no number of subjects beside the names, as in
                 "Women (N=53)". Only a table that counted them has these numbers.
             n_text: The text with this number, such as ``"N = {n}"`` or ``"{n}"``.
-                Default: the same as in the column labels.
+                Default: the same as in the column headers.
             bold: Whether the text is bold.
             italic: Whether the text is italic.
             underline: Whether the text is underlined.
@@ -559,14 +567,15 @@ class Steps:
             background: Colour behind the text.
             fontsize: Size of the text in points.
             align: Where the text stands: ``"left"``, ``"center"`` or ``"right"``.
-            visible: ``False`` prints no names. The empty lines between the sections
-                stay.
+            visible: ``False`` prints no names. The empty lines between the groups
+                stay. This is for the variables of ``row_groups=``.
 
         Returns:
             A new report with this look.
 
         Raises:
-            ReportError: If the report has no sections, or none with this name.
+            ReportError: If no row group has this name, or if it is that of a single
+                row.
 
         Examples:
             >>> import pandas as pd
@@ -578,23 +587,25 @@ class Steps:
             ...         "drug": ["90", "141.2", "81", "138.0"],
             ...     }
             ... )
-            >>> report = tr.Report(pressure, row_labels="stat", sections="visit")
-            >>> report.section_labels(own_column=True)
+            >>> report = tr.Report(
+            ...     pressure, row_labels="stat", row_groups="visit", layout="tabular"
+            ... )
+            >>> report.row_groups(repeat=True)
             ─────────────────────
             visit           drug
             ─────────────────────
             Baseline  n      90
-                      Mean  141.2
+            Baseline  Mean  141.2
             <BLANKLINE>
             Week 8    n      81
-                      Mean  138.0
+            Week 8    Mean  138.0
             ─────────────────────
         """
         for word, value in (("n_text", n_text), ("n", n)):
-            if sections is not None and value is not None:
+            if names is not None and value is not None:
                 raise InputError(
-                    f"section_labels(): {word}= is for all sections. Write it in a "
-                    "step of its own, without sections=."
+                    f"row_groups(): {word}= is for all row groups. Write it in a step "
+                    "of its own, without a name."
                 )
         return self
 
@@ -713,8 +724,8 @@ class Steps:
         """Draw, change or remove lines.
 
         Args:
-            where: The lines of the table: ``"above column labels"``,
-                ``"between column labels"``, ``"below column labels"``,
+            where: The lines of the table: ``"above column headers"``,
+                ``"between column headers"``, ``"below column headers"``,
                 ``"between rows"``, ``"between columns"``, ``"below table"``,
                 ``"above footnotes"``, ``"left"``, ``"right"``,
                 ``"around"`` or ``"all"``. With ``rows=`` or ``columns=``: ``"above"``,
@@ -745,7 +756,7 @@ class Steps:
             ...     }
             ... )
             >>> report = tr.Report(age, row_labels="stat")
-            >>> report = report.borders("below column labels", linestyle="double")
+            >>> report = report.borders("below column headers", linestyle="double")
             >>> report.borders("below", rows="Mean (SD)", linestyle="dotted")
             ─────────────────────────────────
                           drug      placebo
@@ -794,7 +805,7 @@ class Steps:
             ...         "drug": ["90", "141.2", "81", "138.0"],
             ...     }
             ... )
-            >>> report = tr.Report(pressure, row_labels="stat", sections="visit")
+            >>> report = tr.Report(pressure, row_labels="stat", row_groups="visit")
             >>> report.blank_lines(visible=False)
             ─────────────
                     drug
@@ -810,23 +821,66 @@ class Steps:
         return self
 
     @step
-    def texts(
+    def replace_text(self, changes: Mapping[str, str] | None = None) -> Self:
+        """Print another text in place of one in the table.
+
+        The text above a column has a step of its own: ``column_headers()``.
+
+        Args:
+            changes: The text as it is now, then the new one:
+                ``{"(continued)": "(cont.)"}``. It is a whole cell, a row label, a row
+                group, a footnote, or ``"(continued)"`` for a table that goes on on the
+                next page. An empty text takes a footnote away. All changes are made at
+                the same time. A table of tabsummary explains its short forms, such as
+                ``"NE"``. They also change inside a cell, ``61.0 (NE)``, and in their
+                explanation.
+
+        Returns:
+            A new report with the new texts.
+
+        Raises:
+            ReportError: If nothing in the table has this text, or if the new text is
+                the name of another row.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import tabreport as tr
+            >>> age = pd.DataFrame(
+            ...     {
+            ...         "stat": ["Mean (SD)", "Median"],
+            ...         "drug": ["63.3 (9.1)", "64.0"],
+            ...         "placebo": ["61.1 (8.9)", "61.0"],
+            ...     }
+            ... )
+            >>> report = tr.Report(age, row_labels="stat")
+            >>> report.replace_text({"Mean (SD)": "Mean and standard deviation"})
+            ───────────────────────────────────────────────────
+                                            drug      placebo
+            ───────────────────────────────────────────────────
+            Mean and standard deviation  63.3 (9.1)  61.1 (8.9)
+            Median                       64.0        61.0
+            ───────────────────────────────────────────────────
+        """
+        if not isinstance(changes, Mapping) or not changes:
+            raise InputError(
+                "replace_text() takes a dictionary, the old text first: "
+                '.replace_text({"(continued)": "(cont.)"}).'
+            )
+        for old, new in changes.items():
+            text(old, "replace_text():")
+            text(new, f"replace_text(): {old!r}")
+        return self
+
+    @step
+    def formats(
         self,
-        changes: Mapping[str, str] | None = None,
         *,
         decimal_mark: Literal[".", ","] | None = None,
         dates: str | Callable[[Any], str] | None = None,
     ) -> Self:
-        """Print another text, a decimal comma, or dates in another format.
+        """Print numbers with a decimal comma, or dates in another format.
 
         Args:
-            changes: The printed text and the new one. The text can be a whole cell, a
-                row label, a column label or one line of it, a footnote, or
-                ``"(continued)"`` for a table that goes on on the next page. An empty
-                text takes a footnote away. All changes of one call are made at the same
-                time, so two texts can change places. A table of tabsummary explains its
-                short forms, such as ``"NE"``. They also change inside a cell,
-                ``61.0 (NE)``, and in their explanation.
             decimal_mark: ``","`` prints 1,5 and not 1.5. This is for numbers: columns
                 of numbers in your data, the formats of ``precision()``, and the cells
                 of a table of tabsummary. Two numbers then have a semicolon between
@@ -841,33 +895,17 @@ class Steps:
                 that are text in your data stay as they are.
 
         Returns:
-            A new report with the new texts.
+            A new report with these formats.
 
         Raises:
-            ReportError: If nothing in the table has this text, or if the table has
-                only finished text and no numbers for ``decimal_mark=``, or no dates
-                for ``dates=``.
+            ReportError: If the table has only finished text and no numbers for
+                ``decimal_mark=``, or no dates for ``dates=``.
 
         Examples:
             >>> import pandas as pd
             >>> import tabreport as tr
-            >>> age = pd.DataFrame(
-            ...     {
-            ...         "stat": ["Mean (SD)", "Median"],
-            ...         "drug": ["63.3 (9.1)", "64.0"],
-            ...         "placebo": ["61.1 (8.9)", "61.0"],
-            ...     }
-            ... )
-            >>> report = tr.Report(age, row_labels="stat")
-            >>> report.texts({"Mean (SD)": "Mean and standard deviation"})
-            ───────────────────────────────────────────────────
-                                            drug      placebo
-            ───────────────────────────────────────────────────
-            Mean and standard deviation  63.3 (9.1)  61.1 (8.9)
-            Median                       64.0        61.0
-            ───────────────────────────────────────────────────
             >>> dose = pd.DataFrame({"visit": ["Day 1", "Day 8"], "mg": [2.5, 10.0]})
-            >>> tr.Report(dose).precision(".1f").texts(decimal_mark=",")
+            >>> tr.Report(dose).precision(".1f").formats(decimal_mark=",")
             ───────────
             visit   mg
             ───────────
@@ -875,22 +913,13 @@ class Steps:
             Day 8  10,0
             ───────────
             >>> starts = pd.DataFrame({"start": pd.to_datetime(["2027-01-02"])})
-            >>> tr.Report(starts).texts(dates="%d%b%Y")
+            >>> tr.Report(starts).formats(dates="%d%b%Y")
             ─────────
             start
             ─────────
             02Jan2027
             ─────────
         """
-        if changes is None:
-            return self
-        if not isinstance(changes, Mapping) or not changes:
-            raise InputError(
-                'texts() takes a dictionary: .texts({"(continued)": "(cont.)"}).'
-            )
-        for old, new in changes.items():
-            text(old, "texts():")
-            text(new, f"texts(): {old!r}")
         return self
 
     @step
@@ -899,7 +928,7 @@ class Steps:
         text: str | None = None,
         *,
         valign: Literal["top", "middle"] | None = None,
-        column_labels: bool | None = None,
+        column_headers: bool | None = None,
     ) -> Self:
         """Say what a page without data prints, and where.
 
@@ -911,13 +940,13 @@ class Steps:
             text: The words on the page. They go on in the next line where the page
                 ends. Default: ``"No data"``. A table of tabsummary prints them also
                 below the label of a part or section that has no records.
-            valign: ``"top"`` puts the text directly below the column labels.
+            valign: ``"top"`` puts the text directly below the column headers.
                 ``"middle"`` puts it in the middle of the free room, between the column
                 labels and the footnotes. It is for PDF, Word and RTF files: in Excel,
                 HTML, Markdown, LaTeX and PNG files, in notebooks and in a part of
                 ``one_page()`` there is no page to fill, so there the text always stands
                 directly below. Default: ``"top"``.
-            column_labels: ``False`` leaves out the column labels and the lines of
+            column_headers: ``False`` leaves out the column headers and the lines of
                 the table on such a page. Titles, the page label, footnotes, page header
                 and page footer stay. Default: ``True``.
 
@@ -1116,8 +1145,7 @@ def _check_names(names: Any) -> None:
     if not isinstance(names, Mapping):
         raise InputError(
             "stat_labels(): write the new names in a dictionary, such as "
-            f'{{"n (%)": "No. (%)"}}, not {names!r}. For a column of their own, write '
-            "own_column=True."
+            f'{{"n (%)": "No. (%)"}}, not {names!r}.'
         )
     if not names:
         raise InputError(
@@ -1357,28 +1385,28 @@ def _check_band(where: str, *sides: Any) -> None:
     as_band(said, where)
 
 
-def _check_labels(labels: Any) -> None:
+def _check_headers(headers: Any) -> None:
     """A dictionary of texts, with dictionaries or lists of columns inside."""
-    if not isinstance(labels, Mapping) or not labels:
+    if not isinstance(headers, Mapping) or not headers:
         raise InputError(
-            'column_labels() takes a dictionary: {"placebo": "Placebo", "drug": '
-            '"Drug"}. A dictionary inside is a label over several columns.'
+            'column_headers() takes a dictionary: {"placebo": "Placebo", "drug": '
+            '"Drug"}. A dictionary inside is a header over several columns.'
         )
-    for name, under in labels.items():
-        text(name, "column_labels():")
+    for name, under in headers.items():
+        text(name, "column_headers():")
         if isinstance(under, Mapping | list | tuple) and not name.strip():
             raise InputError(
-                "column_labels(): a label over several columns needs a text."
+                "column_headers(): a header over several columns needs a text."
             )
         if isinstance(under, Mapping):
-            _check_labels(under)
+            _check_headers(under)
         elif isinstance(under, list | tuple):
             for one in under:
-                text(one, f"column_labels(): {name!r}")
+                text(one, f"column_headers(): {name!r}")
             if not under:
-                raise InputError(f"column_labels(): {name!r} has no columns.")
+                raise InputError(f"column_headers(): {name!r} has no columns.")
         elif under is not None:
-            text(under, f"column_labels(): {name!r}")
+            text(under, f"column_headers(): {name!r}")
 
 
 def check_format(value: Any) -> None:

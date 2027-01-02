@@ -41,10 +41,9 @@ table = pd.DataFrame(
 )
 
 report = (
-    tr.Report(table, sections="subject", pages="arm")
+    tr.Report(table, row_groups="subject", pages="arm", layout="tabular")
     .title("Listing 16.2.7.3", "Serious and Severe Adverse Events", "Safety Population")
-    .section_labels(own_column=True)
-    .column_labels(
+    .column_headers(
         {
             "arm": "Treatment",
             "subject": "Subject\nAge/Sex/Race",

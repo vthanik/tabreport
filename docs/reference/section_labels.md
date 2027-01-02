@@ -2,7 +2,7 @@
 
 ## See also
 
-- [`Report`](report.md) names the sections with `sections=`.
+- [`Report`](report.md) names the sections with `row_groups=`.
 - [`Report.blank_lines`](blank_lines.md) sets the empty lines between them.
 - [Groups of rows](../guide/groups.md) in the guide.
 
@@ -15,10 +15,10 @@ import tabreport as tr
 
 vitals = tr.data.vital_signs().query("visit in ['Baseline', 'Week 8']").head(8)
 report = tr.Report(
-    vitals, row_labels="stat_label", sections=["param", "visit"]
-).column_labels({"placebo": "Placebo", "drug_50": "Drug 50"})
+    vitals, row_labels="stat_label", row_groups=["param", "visit"]
+).column_headers({"placebo": "Placebo", "drug_50": "Drug 50"})
 
-report.section_labels(own_column=True)
+report.row_groups(own_column=True)
 ```
 
 ### One in a row, one in a column
@@ -26,27 +26,27 @@ report.section_labels(own_column=True)
 Name the sections with a column of their own. The others stand in rows:
 
 ```python
-report.section_labels(own_column=["visit"])
+report.row_groups(own_column=["visit"])
 ```
 
 ### Change the look
 
-`sections=` names a column of the sections, or one name by its text. Without it the look is for all names:
+`row_groups=` names a column of the sections, or one name by its text. Without it the look is for all names:
 
 ```python
-report.section_labels(sections="param", color="navy").section_labels(
-    sections="Week 8", italic=True
+report.row_groups(row_groups="param", color="navy").row_groups(
+    row_groups="Week 8", italic=True
 )
 ```
 
 The names are bold by default, so `bold=False` makes them plain:
 
 ```python
-report.section_labels(bold=False, underline=True, fontsize=9)
+report.row_groups(bold=False, underline=True, fontsize=9)
 ```
 
 ```python
-report.section_labels(sections="param", align="center", background="#e8eef6")
+report.row_groups(row_groups="param", align="center", background="#e8eef6")
 ```
 
 ### `n_text=`: write N beside a name in another way
@@ -68,9 +68,9 @@ people = pd.DataFrame(
     }
 )
 study = ts.subject_data(people, id="id", by="arm", labels={"sex": "Sex", "rash": "Rash"})
-table = study.table(sections="sex").add_count("rash")
+table = study.table(row_groups="sex").add_count("rash")
 
-print(table.column_labels(n_text="N = {n}"))
+print(table.column_headers(n_text="N = {n}"))
 ```
 
 ```text
@@ -99,7 +99,7 @@ Women     N = 2      N = 1
 | No number | `n=False` |
 
 ```{.python .skip}
-print(table.section_labels(n_text="{n}"))
+print(table.row_groups(n_text="{n}"))
 ```
 
 ```text
@@ -118,7 +118,7 @@ Women       2          1
 ────────────────────────────
 ```
 
-The text is for all sections, so it cannot stand in one step with `sections=`. For the same text in all your tables,
+The text is for all sections, so it cannot stand in one step with `row_groups=`. For the same text in all your tables,
 write the step in a [theme](own_theme.md).
 
 ### `n=`: print no number beside a name
@@ -126,7 +126,7 @@ write the step in a [theme](own_theme.md).
 `n=False` leaves out the numbers inside the table:
 
 ```{.python .skip}
-print(table.section_labels(n=False))
+print(table.row_groups(n=False))
 ```
 
 ```text
@@ -145,7 +145,7 @@ Women
 ────────────────────────────
 ```
 
-`.column_labels(n=False)` leaves out only the numbers in the column labels. The number beside "Women" stays, because it is
+`.column_headers(n=False)` leaves out only the numbers in the column labels. The number beside "Women" stays, because it is
 the 100% of the rows below it. A reader needs it to understand "1 (50.0)".
 
 ### Print no names
@@ -153,11 +153,11 @@ the 100% of the rows below it. A reader needs it to understand "1 (50.0)".
 The rows stay in their groups, with the empty lines between them:
 
 ```python
-report.section_labels(visible=False)
+report.row_groups(visible=False)
 ```
 
 ### When there is no such section
 
 ```{.python .error}
-report.section_labels(sections="Week 9", italic=True)._repr_html_()
+report.row_groups(row_groups="Week 9", italic=True)._repr_html_()
 ```

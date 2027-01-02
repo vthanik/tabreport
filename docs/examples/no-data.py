@@ -16,15 +16,13 @@ report = (
     tr.Report(data, row_labels="stat_label")
     .title("Table 14.3.1.9", "Adverse Events Leading to Death", "Safety Population")
     .row_labels(width=1.4)
-    .column_labels(
-        {
+    .column_headers({
             "placebo": "Placebo",
             "drug_50": "Drug 50",
             "drug_100": "Drug 100",
             "Total": "Total",
-        },
-        row_labels="Subjects with",
-    )
+        })
+    .row_labels(header="Subjects with")
     .cells(columns=["placebo", "drug_50", "drug_100"], width=0.9)
     .no_data("No subject had an event.")
 )

@@ -16,9 +16,9 @@ from ._theme import Step
 Numbers = Mapping[str, Sequence[int | None]]
 """For a column, the N of each row, or None."""
 WORDS = frozenset(("n", "n_text"))
-"""The words of ``section_labels()`` for N. They need no sections."""
+"""The words of ``row_groups()`` for N. They need no sections."""
 NO_N = (
-    "section_labels(): n_text= says how N is printed inside the table, and no row "
+    "row_groups(): n_text= says how N is printed inside the table, and no row "
     "has an N there, so it changes nothing."
 )
 
@@ -36,10 +36,10 @@ def text_of(steps: Iterable[Step]) -> tuple[str, ...]:
     """
     labels, own, shown = LINES, None, True
     for step in steps:
-        if says_text(step, "column_labels") and "columns" not in step.words:
+        if says_text(step, "column_headers") and "columns" not in step.words:
             lines = lines_of(step.words["n_text"])
             labels = (next(one for one in lines if "{n}" in one),)
-        elif step.name == "section_labels":
+        elif step.name == "row_groups":
             if "n_text" in step.words:
                 own, shown = tuple(lines_of(step.words["n_text"])), True
             shown = step.words.get("n", shown)
