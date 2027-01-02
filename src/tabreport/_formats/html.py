@@ -11,7 +11,7 @@ import re
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from html import escape
-from uuid import uuid4
+from zlib import crc32
 
 from .._measure import FAMILIES, SYSTEM, family, generic, widest_word
 from .._model import (
@@ -43,6 +43,8 @@ _SIDES_FREE = {
     "right": "minmax(0,1fr) auto 0",
 }
 """The table with the free room of the page beside it, as the columns of a grid."""
+_NAME = "\0"
+"""Stands for the start of each id until the whole HTML is known. No text has it."""
 _TITLES = "caption-side:top;padding:0;color:inherit;text-align:inherit"
 
 
@@ -53,22 +55,26 @@ def render(tables: Sequence[Table]) -> bytes:
         '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f"<title>{escape(name)}</title>\n</head>\n"
-        f'<body style="margin:24px;background:#FFFFFF">\n{fragment(tables, name="t")}\n'
+        f'<body style="margin:24px;background:#FFFFFF">\n{_named(tables, "t")}\n'
         "</body>\n</html>\n"
     ).encode()
 
 
-def fragment(
-    tables: Sequence[Table], converted: bool = False, name: str | None = None
-) -> str:
+def fragment(tables: Sequence[Table], converted: bool = False) -> str:
     """The tables alone, to stand in another page.
 
     ``converted``: Quarto makes another format out of it. That loses space inside
     cells and gives a caption its own look, so indents become spaces and titles
-    rows. ``name``: the start of each id. The other page may hold the same table
-    twice, so each call takes another one, and only a file of its own the same one.
+    rows.
     """
-    name = name or _another()
+    html = _named(tables, _NAME, converted)
+    # The other page may hold more tables. Another text or look gives other ids, and
+    # the same program the same ones, so that a notebook does not change each time.
+    return html.replace(_NAME, f"t{crc32(html.encode()):08x}-")
+
+
+def _named(tables: Sequence[Table], name: str, converted: bool = False) -> str:
+    """``name``: the start of each id."""
     return "\n".join(
         _table(table, converted, i > 0, f"{name}{i}") for i, table in enumerate(tables)
     )
@@ -76,19 +82,15 @@ def fragment(
 
 def by_page(tables: Sequence[Table], pages: Pages) -> str:
     """The tables with buttons to turn the pages. Only for a screen."""
-    many, name = len(tables) > 1, _another()
+    many = len(tables) > 1
     inner = "\n".join(
-        _table(table, False, i > 0, f"{name}{i}", parts, many)
+        _table(table, False, i > 0, f"{pages.name}t{i}", parts, many)
         for i, (table, parts) in enumerate(zip(tables, pages.tables, strict=True))
     )
     lasts = (table.body[len(table.body) - table.foot - 1] for table in tables)
     lines = (row.cells[0].look.border_bottom for row in lasts)
     line = next(filter(None, lines), None)
     return around(pages, inner, _border(line) if line else "")
-
-
-def _another() -> str:
-    return f"t{uuid4().hex[:8]}-"
 
 
 def _table(

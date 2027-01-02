@@ -151,18 +151,32 @@ def test_two_tables_on_a_web_page_share_no_id():
 
 
 def test_the_same_table_twice_shares_no_id(tmp_path):
-    """In a list, in two cells of a notebook, and in a file."""
+    """In a list and in a file."""
     one = tr.Report(DATA, **GROUPS)
     both, long_one = tr.Report([one, one]), tr.Report(long(2, 6), **GROUPS)
     pages = tr.Report([long_one, long_one])._repr_html_()
     assert len(ids := re.findall(r' id="([^"]+)"', pages)) == len({*ids}) > 100
     both.save(tmp_path / "two.html")
     file = (tmp_path / "two.html").read_text()
-    for html in (both._repr_html_(), one._repr_html_() + one._repr_html_(), file):
+    for html in (both._repr_html_(), file):
         ids = re.findall(r' id="([^"]+)"', html)
         assert ids and len(ids) == len({*ids})
         for table in re.findall("<table.*?</table>", html, re.S):
             assert heard(table) == WANT
+
+
+def test_another_look_or_note_gives_other_ids():
+    one = tr.Report(DATA, **GROUPS)
+    made = (one, one.add_footnote("A note."), one.cells(columns="a", bold=True))
+    ids = [{*re.findall(r' id="([^"]+)"', x._repr_html_())} for x in made]
+    assert len(set.union(*ids)) == sum(map(len, ids))
+    assert "\0" not in one._repr_html_()
+
+
+def test_the_same_program_makes_the_same_page():
+    """Else each run of a notebook would change it."""
+    html = {tr.Report(DATA, **GROUPS)._repr_html_() for _ in range(2)}
+    assert len(html) == 1
 
 
 def test_a_file_is_the_same_each_time(tmp_path):
