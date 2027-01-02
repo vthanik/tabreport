@@ -150,6 +150,28 @@ def test_two_tables_on_a_web_page_share_no_id():
     assert ids[0] and ids[1] and not ids[0] & ids[1]
 
 
+def test_the_same_table_twice_shares_no_id(tmp_path):
+    """In a list, in two cells of a notebook, and in a file."""
+    one = tr.Report(DATA, **GROUPS)
+    both, long_one = tr.Report([one, one]), tr.Report(long(2, 6), **GROUPS)
+    pages = tr.Report([long_one, long_one])._repr_html_()
+    assert len(ids := re.findall(r' id="([^"]+)"', pages)) == len({*ids}) > 100
+    both.save(tmp_path / "two.html")
+    file = (tmp_path / "two.html").read_text()
+    for html in (both._repr_html_(), one._repr_html_() + one._repr_html_(), file):
+        ids = re.findall(r' id="([^"]+)"', html)
+        assert ids and len(ids) == len({*ids})
+        for table in re.findall("<table.*?</table>", html, re.S):
+            assert heard(table) == WANT
+
+
+def test_a_file_is_the_same_each_time(tmp_path):
+    """So that two versions of a file can be compared."""
+    for name in ("a.html", "b.html"):
+        tr.Report(DATA, **GROUPS).save(tmp_path / name)
+    assert (tmp_path / "a.html").read_bytes() == (tmp_path / "b.html").read_bytes()
+
+
 def test_each_outer_group_is_a_part_of_the_table():
     html = tr.Report(DATA, **GROUPS)._repr_html_()
     assert html.count("<tbody") == 2
@@ -206,6 +228,79 @@ def test_a_page_that_starts_with_an_indented_row():
         want = [f"Term {t}", *[f"Grade {g}"] * (g > 1), "a"]
         assert [x.removesuffix(" (continued)") for x in labels] == want
     assert any("(continued)" in " ".join(labels) for labels, _ in seen)
+
+
+def test_a_page_that_starts_inside_a_group_with_indented_rows():
+    """The group has a column of its own, and the row printed again names it too."""
+    rows = [
+        (f"Visit {v}", *row)
+        for v in (1, 2)
+        for t in range(1, 8)
+        for row in [
+            (f"Term {v}.{t}", 0, f"Visit {v}|Term {v}.{t}"),
+            *(
+                (f"Grade {v}.{t}.{g}", 1, f"Visit {v}|Term {v}.{t}|Grade {v}.{t}.{g}")
+                for g in range(1, 9)
+            ),
+        ]
+    ]
+    data = pd.DataFrame(rows, columns=["visit", "stat", "level", "a"])
+    for layout in ("tabular", "compact"):
+        report = tr.Report(data, row_labels="stat", indent="level",
+                           row_groups="visit", layout=layout)  # fmt: skip
+        html = report._repr_html_()
+        pages = html.count("<tbody")
+        seen = [x for page in range(1, pages + 1) for x in heard(html, page).items()]
+        assert pages > 2 and len(seen) == len(data)
+        for labels, number in seen:
+            said = [x.removesuffix(" (continued)") for x in labels]
+            assert said == [*number.split("|"), "a"]
+
+
+def test_a_page_that_starts_inside_three_levels_of_rows():
+    rows = [
+        ("Visit 1", *row)
+        for c in range(1, 4)
+        for row in [
+            (f"Class {c}", 0, f"Class {c}"),
+            *(
+                one
+                for t in range(1, 3)
+                for one in [
+                    (f"Term {c}.{t}", 1, f"Class {c}|Term {c}.{t}"),
+                    *(
+                        (f"Grade {n}", 2, f"Class {c}|Term {c}.{t}|Grade {n}")
+                        for n in range(c * 1000 + t * 100, c * 1000 + t * 100 + 40)
+                    ),
+                ]
+            ),
+        ]
+    ]
+    data = pd.DataFrame(rows, columns=["visit", "stat", "level", "a"])
+    html = tr.Report(data, row_labels="stat", indent="level", row_groups="visit",
+                     layout="tabular")._repr_html_()  # fmt: skip
+    pages = html.count("<tbody")
+    seen = [x for page in range(1, pages + 1) for x in heard(html, page).items()]
+    assert pages > 2 and len(seen) == len(data)
+    for labels, number in seen:
+        said = [x.removesuffix(" (continued)") for x in labels]
+        assert said == ["Visit 1", *number.split("|"), "a"]
+
+
+def test_groups_of_great_tables_in_a_column():
+    gt = GT(DATA.iloc[:4].drop(columns="visit"), rowname_col="stat",
+            groupname_col="variable").tab_options(row_group_as_column=True)  # fmt: skip
+    assert heard(tr.Report(gt)._repr_html_()) == {
+        ("Age", "Mean", "a"): "10", ("Age", "Mean", "b"): "20",
+        ("Age", "SD", "a"): "11", ("Age", "SD", "b"): "21",
+        ("Sex", "F", "a"): "12", ("Sex", "F", "b"): "22",
+        ("Sex", "M", "a"): "13", ("Sex", "M", "b"): "23",
+    }  # fmt: skip
+
+
+def test_a_footnote_has_no_header():
+    report = tr.Report(DATA.iloc[:2, 2:], row_labels="stat").add_footnote("A note.")
+    assert heard(report._repr_html_())[()] == "A note."
 
 
 def test_the_stub_and_the_groups_of_great_tables():

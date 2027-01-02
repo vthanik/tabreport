@@ -465,7 +465,10 @@ class _Sheet:
         for i, one in enumerate(body):
             open_ = [k for k in (group[i], *above[i]) if k is not None and k != i]
             under = tuple(continued(body[k], more) for k in open_)
-            places = ((k, 0 if k == group[i] else main) for k in open_)
+            places = (
+                (k, 0 if k == group[i] or _reaches(source[k], i - k) else main)
+                for k in open_
+            )
             out.append(replace(one, under=under, heads=tuple(places)))
         return out
 
@@ -505,6 +508,11 @@ def _begins(row: HtmlRow) -> bool:
     """Is it the first row of a group, or of the summary of all rows?"""
     named = {"gt_group_heading_row", "gt_row_group_first"} & set(row.classes)
     return bool(named) or row.grand
+
+
+def _reaches(row: HtmlRow, down: int) -> bool:
+    """Is its first cell, the name of a group, as high as ``down`` more rows?"""
+    return any(c.column == 0 and c.rows > down for c in row.cells)
 
 
 def _depth(row: HtmlRow) -> float | None:

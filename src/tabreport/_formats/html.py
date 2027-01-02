@@ -11,6 +11,7 @@ import re
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from html import escape
+from uuid import uuid4
 
 from .._measure import FAMILIES, SYSTEM, family, generic, widest_word
 from .._model import (
@@ -52,26 +53,32 @@ def render(tables: Sequence[Table]) -> bytes:
         '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f"<title>{escape(name)}</title>\n</head>\n"
-        f'<body style="margin:24px;background:#FFFFFF">\n{fragment(tables)}\n'
+        f'<body style="margin:24px;background:#FFFFFF">\n{fragment(tables, name="t")}\n'
         "</body>\n</html>\n"
     ).encode()
 
 
-def fragment(tables: Sequence[Table], converted: bool = False) -> str:
+def fragment(
+    tables: Sequence[Table], converted: bool = False, name: str | None = None
+) -> str:
     """The tables alone, to stand in another page.
 
     ``converted``: Quarto makes another format out of it. That loses space inside
     cells and gives a caption its own look, so indents become spaces and titles
-    rows.
+    rows. ``name``: the start of each id. The other page may hold the same table
+    twice, so each call takes another one, and only a file of its own the same one.
     """
-    return "\n".join(_table(table, converted, i > 0) for i, table in enumerate(tables))
+    name = name or _another()
+    return "\n".join(
+        _table(table, converted, i > 0, f"{name}{i}") for i, table in enumerate(tables)
+    )
 
 
 def by_page(tables: Sequence[Table], pages: Pages) -> str:
     """The tables with buttons to turn the pages. Only for a screen."""
-    many = len(tables) > 1
+    many, name = len(tables) > 1, _another()
     inner = "\n".join(
-        _table(table, False, i > 0, parts, many)
+        _table(table, False, i > 0, f"{name}{i}", parts, many)
         for i, (table, parts) in enumerate(zip(tables, pages.tables, strict=True))
     )
     lasts = (table.body[len(table.body) - table.foot - 1] for table in tables)
@@ -80,15 +87,20 @@ def by_page(tables: Sequence[Table], pages: Pages) -> str:
     return around(pages, inner, _border(line) if line else "")
 
 
+def _another() -> str:
+    return f"t{uuid4().hex[:8]}-"
+
+
 def _table(
     table: Table,
     converted: bool,
     below: bool,
+    name: str,
     pages: Sequence[Part] = (),
     many: bool = False,
 ) -> str:
     if table.strips:
-        return _several(table, converted, below)
+        return _several(table, converted, below, name)
     page = table.page
     figure = any(row.kind == "figure" for row in table.body)
     font = _of_page(page)
@@ -129,7 +141,7 @@ def _table(
         caption = "".join(_line(line) for line in lines)
         caption = f'<caption style="{_TITLES}">{caption}</caption>'
     short = not converted
-    heard = Headers(table, header)
+    heard = Headers(table, header, name)
     if converted:
         # Another tool would print the row labels bold.
         top = [plain(row, "td" if row.kind == "blank" else "th") for row in header]
@@ -167,7 +179,7 @@ def _table(
     return re.sub(r"(?<=[;\"])border:0;", "", out) if converted else out
 
 
-def _several(table: Table, converted: bool, below: bool) -> str:
+def _several(table: Table, converted: bool, below: bool, name: str) -> str:
     """The parts of a page. Those beside each other go below each other on a phone."""
     page = table.page
     font = _of_page(page)
@@ -179,9 +191,12 @@ def _several(table: Table, converted: bool, below: bool) -> str:
     if table.titles:
         del lines[: table.gaps.title_above]
     out = [_line(line) for line in lines]
-    for strip in table.strips:
+    for i, strip in enumerate(table.strips):
         out += [_line(Line(()))] * strip.gap
-        inside = [_table(one, converted, False) for one in strip.tables]
+        inside = [
+            _table(one, converted, False, f"{name}-{i}-{k}")
+            for k, one in enumerate(strip.tables)
+        ]
         if len(inside) > 1:
             boxes = "".join(map(_beside, strip.tables, inside))
             side = _FLEX[strip.tables[0].place]
@@ -312,7 +327,7 @@ def _notes(table: Table) -> str:
         if border:
             look[f"border-{side}"] = _border(border)
     return (
-        f'<tr style="background:none"><td colspan="{len(table.widths)}" '
+        f'<tr style="background:none"><td headers="" colspan="{len(table.widths)}" '
         f'style="{_css(look)}">{text}</td></tr>'
     )
 

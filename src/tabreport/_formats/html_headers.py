@@ -9,7 +9,6 @@ headers itself, with ``headers``.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from zlib import crc32
 
 from .._model import Cell, Row, Table
 
@@ -28,12 +27,12 @@ def plain(row: Row, tag: str = "td") -> Marks:
 
 
 class Headers:
-    """The headers of one table."""
+    """The headers of one table. ``key`` is the start of its ids, and of no others."""
 
-    def __init__(self, table: Table, header: Sequence[Row]) -> None:
+    def __init__(self, table: Table, header: Sequence[Row], key: str) -> None:
         self.table, self.header = table, header
         self.linked = any(row.heads for row in table.body)
-        self.key = self._key() if self.linked else ""
+        self.key = key
         self.columns: list[list[str]] = [[] for _ in table.widths]
         self.named = {place for row in table.body for place in row.heads}
         """Where the labels stand that hold for other rows too."""
@@ -42,16 +41,6 @@ class Headers:
                 if _is_header(row, cell):
                     for column in self.columns[x : x + cell.columns]:
                         column.append(f"{self.key}h{y}-{x}")
-
-    def _key(self) -> str:
-        """Another one for each table on a web page.
-
-        Only the same table twice gets it twice, and there the headers are the same.
-        """
-        table = self.table
-        texts = [table.about, *(c.plain for r in table.header for c in r.cells)]
-        texts += [c.plain for r in table.body for c in r.cells]
-        return f"t{crc32(chr(0).join(texts).encode()):08x}"
 
     def top(self, y: int) -> Marks:
         """A row of the header."""
@@ -97,16 +86,21 @@ class Headers:
         """The labels that a page starting with row ``y`` prints once more."""
         row = self.table.body[y]
         above = [place for place in row.heads if self._is_above(place)]
-        ids = {place: self._id(place, f"a{y}") for place in above}
-        rows = [
-            [
-                self._label("rowgroup" if one.kind == "group" else "row", ids[place])
-                if x == place[1]
-                else ("td", "")
-                for x, _ in _places(one)
-            ]
-            for one, place in zip(row.under, above, strict=bool(row.under))
-        ]
+        beside = {place[1]: place for place in row.heads if place not in above}
+        ids: dict[Place, str] = {}
+        rows = []
+        for one, place in zip(row.under, above, strict=bool(row.under)):
+            marks = []
+            for x, cell in _places(one):
+                # A group with a column of its own has its name there.
+                label = place if x == place[1] else beside.get(x)
+                if label is None or label in ids or not cell.plain.strip():
+                    marks.append(("td", ""))
+                    continue
+                ids[label] = self._id(label, f"a{y}")
+                scope = "rowgroup" if one.kind == "group" else "row"
+                marks.append(self._label(scope, ids[label]))
+            rows.append(marks)
         if row.first:
             # The row itself is hidden then, so its own labels count from there too.
             names = [p for p in row.heads if p not in ids]
