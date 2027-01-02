@@ -511,8 +511,8 @@ class Steps:
             >>> import pandas as pd
             >>> import tabreport as tr
             >>> import tabsummary as ts  # doctest: +SKIP
-            >>> people = pd.DataFrame({"arm": [*"AAB"], "sex": [*"FMF"]})
-            >>> study = ts.subject_data(people, id=ts.ROW, by="arm")  # doctest: +SKIP
+            >>> people = pd.DataFrame({"id": [*"123"], "arm": [*"AAB"], "sex": [*"FMF"]})
+            >>> study = ts.subject_data(people, id="id", by="arm")  # doctest: +SKIP
             >>> table = study.table().add_count("sex")  # doctest: +SKIP
             >>> tr.Report(table).stat_labels({"n (%)": "No. (%)"})  # doctest: +SKIP
             ─────────────────────────

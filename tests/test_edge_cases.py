@@ -192,6 +192,17 @@ def test_rows_by_value_take_missing_in_a_list_and_a_number_as_text():
     assert rows_of("a", [0.5, 1.0], ["1"], "s") == [False, True]
 
 
+def test_the_header_of_the_rows_is_no_row():
+    data = pd.DataFrame({"sex": ["Women", "Men"], "n": ["1", "2"]})
+    report = tr.Report(data, row_labels="sex").row_labels(header="Sex")
+    with pytest.raises(tr.ReportError) as found:
+        repr(report.add_footnote("x", rows="sex"))
+    assert "write columns='sex'" in str(found.value)
+    assert "rows=['Women', 'Men']" in str(found.value)
+    assert "Sex\u1d43" in repr(report.add_footnote("x", columns="sex"))
+    assert "Men\u1d43" in repr(report.add_footnote("x", rows=["Women", "Men"]))
+
+
 def test_capitals_that_fit_two_rows_stop():
     report = tr.Report(pd.DataFrame({"t": ["RASH", "Rash"], "a": ["1", "2"]}))
     with pytest.raises(tr.ReportError, match="there is no row 'rash'"):

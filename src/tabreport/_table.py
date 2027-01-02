@@ -576,6 +576,13 @@ class Draft(Around):
             return error
         every = [self.names[n] for n in (self.host, *self.source.row_groups)]
         known = dict.fromkeys(t.strip() for own in every for t in own if t.strip())
+        header = self.label(self.host, said=False).strip()
+        if name.strip() in (self.host, header or self.host):
+            return InputError(
+                f"{step}: {name!r} is the header of these rows, and no row. For the "
+                f"header write columns={name!r}. For the rows write their names, such "
+                f"as rows={[*known][:2]}."
+            )
         kinds = {"row_groups()": "row group", "row_labels()": "row label"}
         what = kinds.get(step, "row")
         return InputError(
