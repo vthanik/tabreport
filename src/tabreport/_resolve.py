@@ -65,7 +65,7 @@ from ._model import (
 from ._nesting import blanks, continued, parents, words
 from ._row_counts import behind
 from ._settings import Settings, Spanner
-from ._text import Markdown, line, merge, pieces, swapped
+from ._text import Markdown, like, line, merge, pieces, swapped
 
 SECTION = Look(bold=True, align="left")
 """The label of a section."""
@@ -187,7 +187,13 @@ def resolve(
         says,
         shown,
         levels(says, shown),
-        Body(order, [(p.start, p.stop) for p in sections], found.starts, found.flat),
+        Body(
+            order,
+            [(p.start, p.stop) for p in sections],
+            found.starts,
+            found.flat,
+            {one.name: one.texts for one in columns if one.name in says.in_column},
+        ),
         note,
         known,
     )
@@ -278,6 +284,7 @@ def resolve(
                     commas=frozenset(
                         at for at, one in enumerate(some) if one.name in says.commas
                     ),
+                    repeated=bool(says.repeated),
                     panel=number,
                 )
             )
@@ -611,6 +618,8 @@ def _rows(
             below = says.section_cells.get(column.name, {}).get(column.name, ())
             for i, row in enumerate(order if below else ()):
                 column.texts[i] = behind(column.texts[i], below[row])
+            # Spaces at the end only part two blocks with one name.
+            column.texts = [like(t, t.rstrip(" ")) for t in column.texts]
             names[column.name] = column.texts
             if column.name not in says.repeated:
                 pairs = zip(column.texts, starts[column.name], strict=True)

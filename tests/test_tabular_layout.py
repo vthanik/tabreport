@@ -142,3 +142,111 @@ def test_a_theme_cannot_swap_two_columns():
     table = tr.Report(DATA, row_labels="stat", row_groups=["sex", "what"])
     with pytest.raises(tr.ReportError, match="is the name of another column"):
         repr(table.theme(swap))
+
+
+ROWS = pd.DataFrame(
+    {
+        "what": ["Sex", "Sex", "Sex", "Age", "Age"],
+        "stat": ["", "F", "M", "", "Mean"],
+        "drug": ["", "3", "4", "", "62.5"],
+        "p": ["0.40", "", "", "0.07", ""],
+    }
+)
+
+
+def joined(**words):
+    return tr.Report(
+        Told(
+            ROWS,
+            row_groups=["what"],
+            columns=["drug", "p"],
+            header_over="what",
+            joined_rows=[0, 3],
+            **words,
+        )
+    )
+
+
+def body(made):
+    rows = made._ready()[0].pages()[0].body
+    return [[c.plain.strip() for c in row.cells] for row in rows if row.kind == "body"]
+
+
+def test_a_name_and_its_cells_stand_on_the_line_of_the_first_row_that_is_left():
+    last = ["Age", "Mean", "62.5", "0.07"]
+    second = ["", "M", "4", ""]
+    assert body(joined()) == [["Sex", "F", "3", "0.40"], second, last]
+    made = joined().cells(rows="F", visible=False)
+    assert body(made) == [["Sex", "M", "4", "0.40"], last]
+    made = joined().cells(rows=["F", "M"], visible=False)
+    assert body(made) == [["Sex", "", "", "0.40"], last]
+    made = joined().cells(rows={"stat": ""}, visible=False)
+    assert body(made) == [["", "F", "3", ""], second, ["", "Mean", "62.5", ""]]
+
+
+def test_the_numbers_of_a_name_line_up_with_those_of_the_other_rows():
+    frame = ROWS.assign(p=["4.2 (0.5)", "", "9.5 (10.5)", "", ""])
+    one = {"p": {"mean": 4.2, "sd": 0.5}}
+    p = [one, {}, one, {}, {}]
+    made = tr.Report(
+        Told(
+            frame,
+            row_groups=["what"],
+            columns=["drug", "p"],
+            header_over="what",
+            joined_rows=[0, 3],
+            numbers=p,
+        )
+    )
+    rows = [r for r in made._ready()[0].pages()[0].body if r.kind == "body"]
+    ends = [len(r.cells[3].plain.rstrip()) for r in rows if r.cells[3].plain.strip()]
+    assert len(ends) == 2 and ends[0] == ends[1]
+
+
+def test_two_numbers_in_one_cell_keep_two_lines():
+    made = joined().cells(rows="F", columns="p", text="NE")
+    assert body(made)[:2] == [["Sex", "", "", "0.40"], ["", "F", "3", "NE"]]
+
+
+def test_the_rows_that_join_another_must_be_rows():
+    with pytest.raises(tr.ReportError, match="joined_rows holds numbers of rows"):
+        repr(tr.Report(Told(joined_rows=[7])))
+
+
+@pytest.mark.parametrize("old", ["what", "drug", "N", "Group", "stat"])
+def test_the_call_that_a_message_proposes_does_it(old):
+    """The step that a message writes changes every place with the old text."""
+    frame = ROWS.rename(columns={"what": "what", "p": "placebo"})
+    heads = {"Group": {"drug": "drug\nN", "placebo": "placebo\n  N"}}
+    for layout in ("compact", "tabular"):
+        made = tr.Report(frame, row_labels="stat", row_groups="what", layout=layout)
+        made = made.column_headers(heads).row_labels(header="stat")
+        if old == "what" and layout == "compact":  # It has no header there.
+            with pytest.raises(tr.ReportError, match="no cell, name or note"):
+                repr(made.replace_text({old: "New"}))
+            continue
+        with pytest.raises(tr.ReportError, match="prints in a header") as found:
+            repr(made.replace_text({old: "New"}))
+        call = str(found.value).partition("Write ")[2].rstrip(".")
+        texts = repr(eval(f"made{call}", {"made": made}))
+        assert "New" in texts, layout
+        assert old not in [word for line in texts.splitlines() for word in line.split()]
+
+
+def test_a_list_with_a_text_for_a_row_group_says_both_calls():
+    made = tr.Report(Told(header_over="what"))
+    with pytest.raises(tr.ReportError) as found:
+        repr(made.row_labels(header=["Sex", "Variable", "Statistic"]))
+    call = str(found.value).partition("Write ")[2].rstrip(".")
+    assert header(eval(f"made{call}", {"made": made}))[:3] == [
+        "Sex",
+        "Variable",
+        "Statistic",
+    ]
+
+
+def test_a_header_over_several_columns_cannot_take_the_name_of_one_with_n():
+    made = tr.Report(DATA.drop(columns=["sex", "what"]), row_labels="stat")
+    made = made.column_headers(n={"drug": 5, "placebo": 6})
+    with pytest.raises(tr.ReportError, match="cannot be a header over several"):
+        repr(made.column_headers({"drug": {"drug": "Low", "placebo": "High"}}))

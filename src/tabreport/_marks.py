@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Hashable, Iterator, Sequence
+from collections.abc import Hashable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from ._bands import program
@@ -41,6 +41,8 @@ class Body:
     """For each level of groups: whether a label stands above the row."""
     flat: Sequence[bool]
     """Rows that print their group instead of a label."""
+    names: Mapping[str, Sequence[str]]
+    """The texts of the columns with names. One is empty below a row with this name."""
 
 
 def find_marks(
@@ -140,7 +142,7 @@ def _in_row(
                     yield (2, number, i, count), ("body", shown[0], i)
         return
     for name in shown[:1] if note.columns is None else note.columns:
-        if name in shown:
+        if name in shown and body.names.get(name, (True,) * (i + 1))[i]:
             yield (2, number, i, count + shown.index(name)), ("body", name, i)
 
 

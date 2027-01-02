@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from functools import partial
 from itertools import accumulate, pairwise, product
@@ -117,6 +117,9 @@ class Source:
     wide_rows: Collection[int] = ()
     """The rows whose label may go over the columns beside it, if nothing stands there.
     So it does not make the first column wider."""
+    joined_rows: Collection[int] = ()
+    """The rows that only name what follows. Each prints on the line of the next row,
+    but for every step it is a row of its own: ``rows="Sex"`` never means "F"."""
     empty_lines: Mapping[int, bool] = field(default_factory=dict)
     """Does an empty line stand above this row? For all other rows we find out."""
     joined: Mapping[str, Sequence[str]] = field(default_factory=dict)
@@ -233,7 +236,7 @@ class Source:
                 f"Report(): header_over names {self.header_over!r}, which is not in "
                 "row_groups=."
             )
-        for word in ("empty_rows", "wide_rows"):
+        for word in ("empty_rows", "wide_rows", "joined_rows"):
             held = getattr(self, word)
             if isinstance(held, str) or not {*held} <= {*range(self.frame.height)}:
                 raise InputError(
@@ -257,7 +260,7 @@ class Source:
         if inner := [name for name in below if name not in aside]:
             more = {name: "tabular" for name in (*aside, *inner)}
             raise InputError(
-                f"Report(): {aside[0]!r} has a column of its own, so {inner[0]!r} "
+                f"layout=: {aside[0]!r} has a column of its own, so {inner[0]!r} "
                 f"inside it cannot stand above its rows. Write layout={more}, or "
                 'layout="tabular" for all.'
             )
@@ -402,6 +405,21 @@ class Draft(Around):
             if said in (part, self.label(part)):
                 return [part]
         return self.spread(self.named(said, step, hidden)[0])
+
+    @property
+    def moved(self) -> list[str]:
+        """The columns whose names are rows of the table, and no row groups."""
+        return [] if self.source.header_over is None else self.heads[:-1]
+
+    def own_name(self) -> list[str]:
+        """For each row the column with its own name. ``host``, if it has a label."""
+        columns = [n for n in self.source.row_groups if n in self.in_column]
+        host, names = self.names[self.host], self.names
+        return [
+            self.host if text.strip() or not columns
+            else next((n for n in columns[::-1] if names[n][i].strip()), self.host)
+            for i, text in enumerate(host)
+        ]  # fmt: skip
 
     @property
     def host(self) -> str:
@@ -678,10 +696,19 @@ def _row_header(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -
         said, heads = words["header"], draft.heads
         texts = [said] if isinstance(said, str) else [*said]
         if not 0 < len(texts) <= len(heads):
+            groups = [n for n in draft.source.row_groups if n in draft.in_column]
+            left = [name for name in groups if name not in heads]
+            way = "For a row group or a column of numbers write .column_headers()."
+            if left and len(texts) == len(left) + len(heads):
+                theirs, mine = texts[: len(left)], texts[len(left) :]
+                way = (
+                    f"{' and '.join(map(repr, left))} is a row group. Write "
+                    f".column_headers({dict(zip(left, theirs, strict=True))!r})"
+                    f".row_labels(header={mine if len(mine) > 1 else mine[0]!r})."
+                )
             raise InputError(
                 f"row_labels(): header= has {len(texts)} texts, and the row labels "
-                f"have {len(heads)} column(s). For a row group or a column of "
-                "numbers write .column_headers()."
+                f"have {len(heads)} column(s). {way}"
             )
         # One text heads all of these columns, so the others have none of their own.
         draft.labels |= dict.fromkeys(heads, "")
@@ -847,7 +874,15 @@ def _hit(
     if when is None:
         every = rows or (True,) * draft.frame.height
         names = draft.spread(draft.printed) if named is None else named
-        return dict.fromkeys(names, every)
+        out = dict.fromkeys(names, every)
+        if rows is not None and named is None and draft.moved:
+            # The name beside "F" is not hers. It belongs to the row "Sex" above.
+            pairs = [*zip(rows, draft.own_name(), strict=True)]
+            out |= {
+                name: tuple(hit and one == name for hit, one in pairs)
+                for name in draft.moved
+            }
+        return out
     names = draft.spread(draft.values) if named is None else named
     if when == "missing" and rows is None:
         rows = tuple(not one for one in _only_names(draft))
@@ -881,8 +916,9 @@ def _hit(
 def _only_names(draft: Draft) -> list[bool]:
     """The rows that only name the indented rows below them. They miss no value."""
     depths, values = _depths(draft), [draft.frame.columns[n] for n in draft.values]
+    joined = {*draft.source.joined_rows}
     return [
-        after > depth and all(is_missing(own[i]) for own in values)
+        i in joined or (after > depth and all(is_missing(own[i]) for own in values))
         for i, (depth, after) in enumerate(pairwise((*depths, 0)))
     ]
 
@@ -1020,15 +1056,27 @@ def _marked(draft: Draft, words: Mapping[str, Any]) -> list[tuple[Any, ...]]:
         inner = [n for n in draft.source.row_groups if n in wanted]
         if len(inner) == len(wanted) and inner[-1] not in draft.in_column:
             return [("group", (inner[-1],), rows)]
-        return [("body", (draft.host,), rows)]
+        return _behind_names(draft, rows)
     out = []
     for name in (wanted,) if isinstance(wanted, str) else wanted:
         mask, section = draft.by_text(name, step)
-        if section is None or section in draft.in_column:
-            out.append(("body", (section or draft.host,), tuple(mask)))
+        if section is None:
+            out += _behind_names(draft, tuple(mask))
+        elif section in draft.in_column:
+            out.append(("body", (section,), tuple(mask)))
         else:
             out.append(("group", (section,), tuple(mask)))
     return out
+
+
+def _behind_names(draft: Draft, rows: Mask) -> list[tuple[Any, ...]]:
+    """The name of each of these rows, in the column where it stands."""
+    pairs = [*zip(rows, draft.own_name(), strict=True)]
+    names = dict.fromkeys(name for hit, name in pairs if hit)
+    return [
+        ("body", (one,), tuple(hit and name == one for hit, name in pairs))
+        for one in names or (draft.host,)
+    ]
 
 
 def _label_look(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
@@ -1118,9 +1166,11 @@ def _meant(
 
     ``groups``: names with rows below them, or else those of single rows.
     """
-    below = _has_rows_below(draft)
-    here = tuple(one == groups for one in below)
-    others = tuple(not one for one in here)
+    below, own = _has_rows_below(draft), draft.own_name()
+    # A name in a column of its own is no row label, and the label beside it is empty.
+    labels = [name == draft.host or not draft.moved for name in own]
+    here = tuple(a == groups and b for a, b in zip(below, labels, strict=True))
+    others = tuple(a != groups and b for a, b in zip(below, labels, strict=True))
     if said is None:
         every = (True,) * draft.frame.height
         columns = draft.source.row_groups if groups else ()
@@ -1173,6 +1223,8 @@ def _called(draft: Draft, name: str, here: Mask, groups: bool) -> Places:
     texts = {one: [text.strip() for text in draft.names[one]] for one in columns}
     found = picked(name.strip(), list({x for own in texts.values() for x in own if x}))
     rows = {*draft.find(name)} if found is None else set()
+    own_name = draft.own_name() if rows and draft.moved else [draft.host] * len(here)
+    stands = {own_name[i] for i in rows}
     out: Places = {}
     for column, own in texts.items():
         if found is not None:
@@ -1182,7 +1234,8 @@ def _called(draft: Draft, name: str, here: Mask, groups: bool) -> Places:
             if column != draft.host:  # the whole group, and not one row of it
                 names = {own[i] for i in rows}
                 hits = tuple(one in names for one in own) if len(names) == 1 else ()
-                hits = hits if {i for i, x in enumerate(hits) if x} == rows else ()
+                whole = {i for i, x in enumerate(hits) if x} == rows
+                hits = hits if whole or stands == {column} else ()
         if column == draft.host:
             hits = tuple(a and b for a, b in zip(hits, here, strict=True))
         if any(hits):
@@ -1232,6 +1285,11 @@ def _group_look(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -
         aside = whole & draft.in_column
         above = [] if words.get("names") is None else sorted(whole - aside)
         if (above or not aside) and not draft.of_theme:
+            if draft.moved:
+                raise InputError(
+                    f"{step}: repeat= is for a whole column with names. Write "
+                    ".row_groups(repeat=True)."
+                )
             which = f"the names of {above[0]!r} stand" if above else "these names stand"
             raise InputError(
                 f"{step}: repeat= needs a column for the names, and {which} above "
@@ -1241,13 +1299,16 @@ def _group_look(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -
             draft.repeated | aside if words["repeat"] else draft.repeated - aside
         )
     if "visible" in words:
+        whole -= {*draft.moved}
         if not whole and not draft.of_theme:
             raise InputError(
                 f"{step}: visible= is for a whole variable of row_groups=. To hide "
                 "single rows write .cells(rows=..., visible=False)."
             )
-        draft.unseen = (
-            draft.unseen - whole if words["visible"] else draft.unseen | whole
+        shown, aside = words["visible"], whole & draft.in_column
+        draft.unseen = draft.unseen - whole if shown else draft.unseen | (whole - aside)
+        draft.gone_columns = (
+            draft.gone_columns - aside if shown else draft.gone_columns | aside
         )
 
 
@@ -1266,14 +1327,18 @@ def _blank_lines(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) 
 def _headers(draft: Draft) -> dict[str, Callable[[str], str]]:
     """Each header that prints, and each line of one, with the call that changes it."""
 
-    def of_column(name: str, line: str | None = None) -> Callable[[str], str]:
+    def of_columns(names: list[str], line: str | None = None) -> Callable[[str], str]:
         def write(new: str) -> str:
-            text = new if line is None else _swapped(draft.label(name), line, new)
-            if name in (heads := draft.heads):
-                texts = [text if one == name else draft.label(one) for one in heads]
-                only = text if name == heads[0] and not any(texts[1:]) else texts
-                return f".row_labels(header={only!r})"
-            return f".column_headers({{{name!r}: {text!r}}})"
+            texts = {name: draft.label(name) for name in (*names, *draft.heads)}
+            for name in names:
+                texts[name] = new if line is None else _swapped(texts[name], line, new)
+            call, heads = "", draft.heads
+            if {*names} & {*heads}:
+                each = [texts[name] for name in heads]
+                call = f".row_labels(header={each if any(each[1:]) else each[0]!r})"
+            if beside := {name: texts[name] for name in names if name not in heads}:
+                call += f".column_headers({beside!r})"
+            return call
 
         return write
 
@@ -1288,23 +1353,29 @@ def _headers(draft: Draft) -> dict[str, Callable[[str], str]]:
             f".column_headers({{{new!r}: {_headers_below(draft, name)!r}}})"
         )
 
-    names = [*draft.printed, *draft.source.row_groups, *draft.source.pages]
-    labels = {name: draft.label(name) for name in names}
+    # The name of a row group that stands above its rows has no header.
+    groups = [name for name in draft.source.row_groups if name in draft.in_column]
+    whole: dict[str, list[str]] = {}
+    lines: dict[str, list[str]] = {}
+    for name in dict.fromkeys((*draft.printed, *groups, *draft.source.pages)):
+        text = draft.label(name)
+        whole.setdefault(text, []).append(name)
+        for line in {one.strip(): None for one in text.split("\n")}:
+            lines.setdefault(line, []).append(name)
     return {
         **{one: below_n(one) for one in draft.said_n.split("\n") if one},
-        **{
-            line: of_column(name, line)
-            for name, text in labels.items()
-            for line in text.split("\n")
-        },
+        **{line: of_columns(names, line) for line, names in lines.items()},
         **{one: of_several(one) for path in draft.paths.values() for one in path},
-        **{text: of_column(name) for name, text in labels.items()},
+        **{text: of_columns(names) for text, names in whole.items()},
     }
 
 
 def _swapped(text: str, line: str, new: str) -> str:
-    """The text with another line. An empty one goes."""
-    lines = (new if one == line else one for one in text.split("\n"))
+    """The text with another line, as far to the right as the old. An empty one goes."""
+    lines = []
+    for one in text.split("\n"):
+        before = one[: len(one) - len(one.lstrip())]
+        lines.append(one if one.strip() != line else before + new if new else "")
     return "\n".join(one for one in lines if one)
 
 
@@ -1598,7 +1669,90 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
                 'keep_together="subject".'
             )
         draft.together = False
+    if source.joined_rows:
+        _join_rows(draft)
     return _finished(draft)
+
+
+def _join_rows(draft: Draft) -> None:
+    """Put each name and its own cells on the line of its first row.
+
+    This comes after every step, so hiding "F" takes no p-value of "Sex" away. A name
+    keeps a line of its own if no row is left below it, or if both have a number in one
+    column.
+    """
+    source, own = draft.source, draft.own_name()
+    values = draft.spread(draft.values)
+    numbers = None if source.numbers is None else [*source.numbers]
+    moves: list[tuple[int, int, Collection[str]]] = []
+    for i in sorted(source.joined_rows, reverse=True):
+        below = [*_below_name(draft, i, own[i])]
+        if draft.gone_rows[i]:  # the name was hidden, and not the rows below it
+            for j in below if own[i] != draft.host else ():
+                draft.texts[own[i]][j] = ""
+            continue
+        to = next((j for j in below if not draft.gone_rows[j]), None)
+        filled = [name for name in values if draft.texts[name][i].strip()]
+        if to is None or any(draft.texts[name][to].strip() for name in filled):
+            continue
+        for name in filled:
+            draft.texts[name][to] = draft.texts[name][i]
+        if numbers is not None:
+            mine = {name: numbers[i][name] for name in filled if name in numbers[i]}
+            numbers[to] = {**numbers[to], **mine}
+        draft.gone_rows[i] = True
+        moves.append((i, to, {own[i], *filled}))
+    if numbers is not None:
+        draft.source = replace(source, numbers=tuple(numbers))
+    _move_looks(draft, moves)
+
+
+def _below_name(draft: Draft, row: int, column: str) -> Iterator[int]:
+    """The rows after this one with the same name in ``column``, and the same above."""
+    outer = [*draft.source.pages, *draft.source.row_groups]
+    if column in outer:
+        outer = outer[: outer.index(column) + 1]
+    texts = [draft.names[name] for name in outer]
+    for i in range(row + 1, draft.frame.height):
+        if any(own[i] != own[row] for own in texts):
+            return
+        yield i
+
+
+def _move_looks(
+    draft: Draft, moves: Sequence[tuple[int, int, Collection[str]]]
+) -> None:
+    """What was said about the cells of a row goes with them. A line goes whole."""
+
+    def moved(name: str, hit: Mask, line: bool = False) -> Mask:
+        out = [*hit]
+        for row, to, columns in moves:
+            if line:
+                out[to] = out[row] or out[to]
+            elif name in columns:
+                out[to] = out[row]
+        return tuple(out)
+
+    styles = []
+    for one in draft.says.styles:
+        hits = {name: one.hits(name) for name in draft.printed}
+        if one.part == "body" and not all(isinstance(x, bool) for x in hits.values()):
+            line = any(word.startswith("border") for word in one.settings)
+            cells = {
+                name: moved(name, hit, line)
+                for name, hit in hits.items() if not isinstance(hit, bool)
+            }  # fmt: skip
+            one = Style(one.settings, cells=cells)
+        styles.append(one)
+    notes = []
+    for note in draft.says.marked:
+        if note.part != "body" or note.rows is None:
+            notes.append(note)
+            continue
+        for name in note.columns or (draft.host,):
+            rows = moved(name, note.rows)
+            notes.append(replace(note, columns=(name,), rows=rows))
+    draft.change(styles=tuple(styles), marked=tuple(notes))
 
 
 def _column_paths(draft: Draft) -> dict[str, tuple[str, ...]]:
@@ -1757,7 +1911,7 @@ def _finished(draft: Draft) -> Settings:
         groups=source.row_groups,
         in_column=draft.in_column,
         repeated=frozenset(draft.repeated),
-        unseen=frozenset(draft.unseen - draft.in_column),
+        unseen=frozenset(draft.unseen),
         one_line=alone,
         apart=_apart(draft, leaves, {k: v for k, v in named.items() if k not in alone}),
         blocks=_blocks(draft, leaves),
@@ -2097,7 +2251,8 @@ def _apart(
 
 def _line_between(draft: Draft, before: int, row: int) -> bool | None:
     """What the object says about these two rows, also above a hidden row between."""
-    said = [draft.source.empty_lines.get(i) for i in range(before + 1, row + 1)]
+    lines = draft.source.empty_lines
+    said = [lines[i] for i in range(before + 1, row + 1) if i in lines]
     return True if True in said else said[-1] if said else None
 
 

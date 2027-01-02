@@ -119,7 +119,8 @@ class _Sheet:
                 if _THOUSANDS.search(self.point(cell.plain, at)):
                     self.thousands.add(at)
                 at += cell.columns
-        self.rows(table.body)
+        gapless = [row for row in table.body if row.kind != "blank"]
+        self.rows(gapless if table.repeated else table.body)
         blank = [Line(())] * table.gaps.notes_above if table.notes else []
         self.rows([_as_row(x, table) for x in [*blank, *table.notes]])
         self.paper(table)

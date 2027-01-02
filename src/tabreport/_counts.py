@@ -587,6 +587,13 @@ def _check_used(
         known = [one for one in names if one]
         name = key if len(key) > 1 else key[0]
         where = f"on the {len(leaves)} pages of this table " if pages else ""
+        over = {text for path in draft.paths.values() for text in path}
+        if taken := [one for one in numbers if one[-1] in over and one in used]:
+            raise InputError(
+                f"column_headers(): {taken[0][-1]!r} is the name of a column with its "
+                "own number of subjects, so it cannot be a header over several "
+                "columns. Write another text."
+            )
         raise InputError(
             f"{WHERE} has a number for {name!r}, and no label {where}is "
             f"called so. {nearest(key[-1], known)}"

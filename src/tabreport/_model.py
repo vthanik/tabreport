@@ -266,6 +266,9 @@ class Table:
     """The columns in which 1,234 is surely 1234. In a text it can be 1.234."""
     commas: frozenset[int] = frozenset()
     """The columns in which 1,5 is one and a half."""
+    repeated: bool = False
+    """Do the names stand on every line? Then Excel gets no empty rows, which would end
+    a filter."""
     foot: int = 0
     """How many of the last rows of the body are notes, as ``great_tables`` has them."""
     strips: tuple[Strip, ...] = ()

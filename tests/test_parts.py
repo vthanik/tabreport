@@ -121,6 +121,22 @@ def test_repeat_in_every_file(made):
     assert docx_parts(made(aside, "docx"))["word/document.xml"].count("Week") >= 4
 
 
+def test_repeat_leaves_no_empty_row_in_excel(made):
+    """An empty row ends a filter."""
+    aside = report(layout="tabular").blank_lines(after="visit")
+    for made_with, empty in ((aside, True), (aside.row_groups(repeat=True), False)):
+        sheet = load_workbook(io.BytesIO(made(made_with, "xlsx"))).worksheets[0]
+        rows = [[c.value for c in row] for row in sheet.iter_rows()]
+        assert any(not any(row) for row in rows[1:5]) == empty
+
+
+def test_a_hidden_row_group_goes_in_both_layouts():
+    for layout in ("compact", "tabular"):
+        made = report(layout=layout).row_groups("visit", visible=False)
+        assert "Week" not in repr(made) and "EU" in repr(made)
+        assert "Week 4" in repr(made.row_groups("visit", visible=True))
+
+
 def test_repeat_over_two_pages():
     long = pd.DataFrame({"visit": "Week 4", "row": [f"r{i}" for i in range(90)]})
     words = {"row_groups": "visit", "row_labels": "row", "layout": "tabular"}
