@@ -18,7 +18,7 @@
 }
 .md-typeset :is(ol, ul) li { margin-bottom: 0; }
 .md-typeset :is(ol, ul) li > p { margin-block: .3em; }
-.md-typeset__table code { text-wrap: nowrap; }
+.md-typeset__table code { text-wrap: wrap; }
 @media (max-width: 45em) { .md-typeset__table :is(td, td code) { text-wrap: wrap; overflow-wrap: break-word; } }
 /* In a program each sign must look as you type it: no ">=" that is drawn as one sign. */
 .md-typeset :is(code, pre, kbd, .says) { font-variant-ligatures: none; }
@@ -58,8 +58,6 @@
 .md-typeset .made table { display: table; max-width: none; border: 0; background: none; }
 .md-typeset .made table tr:hover { background: none !important; box-shadow: none; }
 .md-typeset .made :is(th, td) { min-width: 0; }
-/* The typewriter font is thin, and thin black looks grey */
-.md-typeset .made td { -webkit-text-stroke: .2px currentColor; }
 .md-typeset .made a { color: inherit; text-decoration: underline; }
 .sheet { mix-blend-mode: multiply; }
 [data-md-color-scheme="slate"] .sheet { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; }

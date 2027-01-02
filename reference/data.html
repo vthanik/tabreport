@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?c476d99b">
+      <link rel="stylesheet" href="../style.css?67dbd032">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -5711,22 +5711,24 @@ category such as female.</p>
 and <code>Total</code> hold the values. It is a pandas data frame if pandas is installed,
 otherwise a Polars one.</p>
 <h2 id="adverse_events"><code>adverse_events</code><a class="headerlink" href="#adverse_events" title="Permanent link">&para;</a></h2>
-<div class="call"><code>tr.data.<strong>adverse_events</strong>() → <i>pd.DataFrame | pl.DataFrame</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/data.py#L50-L60">[source]</a></code></div>
+<div class="call"><code>tr.data.<strong>adverse_events</strong>() → <i>pd.DataFrame | pl.DataFrame</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/data.py#L50-L62">[source]</a></code></div>
 
 <p>Return adverse events by system organ class and preferred term.</p>
 <p>Each row is a system organ class or one of its preferred terms, with the number and
-percentage of subjects in each treatment group.</p>
+percentage of subjects in each treatment group. Only the ten most frequent classes
+and their five most frequent terms are there, and the counts of a class and of all
+events cover only these terms.</p>
 <p><strong>Returns:</strong> A data frame. <code>term</code> holds the text, <code>soc</code> the class it belongs to, and
 <code>indent_level</code> is 0 for a class and 1 for a term.</p>
 <h2 id="vital_signs"><code>vital_signs</code><a class="headerlink" href="#vital_signs" title="Permanent link">&para;</a></h2>
-<div class="call"><code>tr.data.<strong>vital_signs</strong>() → <i>pd.DataFrame | pl.DataFrame</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/data.py#L63-L72">[source]</a></code></div>
+<div class="call"><code>tr.data.<strong>vital_signs</strong>() → <i>pd.DataFrame | pl.DataFrame</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/data.py#L65-L74">[source]</a></code></div>
 
 <p>Return blood pressure and pulse by visit and treatment group.</p>
 <p>Each row is one statistic of one vital sign at one visit.</p>
 <p><strong>Returns:</strong> A data frame. <code>param</code> holds the vital sign and <code>visit</code> the visit. Both can
 be used as grouping columns.</p>
 <h2 id="blood_pressure_by_sex"><code>blood_pressure_by_sex</code><a class="headerlink" href="#blood_pressure_by_sex" title="Permanent link">&para;</a></h2>
-<div class="call"><code>tr.data.<strong>blood_pressure_by_sex</strong>() → <i>pd.DataFrame | pl.DataFrame</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/data.py#L75-L83">[source]</a></code></div>
+<div class="call"><code>tr.data.<strong>blood_pressure_by_sex</strong>() → <i>pd.DataFrame | pl.DataFrame</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/data.py#L77-L85">[source]</a></code></div>
 
 <p>Return blood pressure by sex, visit and treatment group.</p>
 <p>Each row is one statistic of one parameter at one visit, for one sex.</p>

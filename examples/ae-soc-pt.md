@@ -78,3 +78,5 @@
 | &nbsp;&nbsp;BIOPSY |  0 ( 0.0) |  0 ( 0.0) |  1 ( 1.4) |   1 ( 0.4) |
 
 A subject is counted once in each row.
+
+Only the ten most frequent classes and their five most frequent terms count.

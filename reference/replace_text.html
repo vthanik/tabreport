@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?c476d99b">
+      <link rel="stylesheet" href="../style.css?67dbd032">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -5759,7 +5759,7 @@
 
 
 <h1 id="tabreportreportreplace_text"><code>tabreport.Report.replace_text</code><a class="headerlink" href="#tabreportreportreplace_text" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>replace_text</strong>(<span><b>changes</b>: <i>Mapping[str, str] | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L829-L878">[source]</a></code></div>
+<div class="call"><code>Report.<strong>replace_text</strong>(<span><b>changes</b>: <i>Mapping[str, str] | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L830-L879">[source]</a></code></div>
 
 <p>Print another text in place of one in the table.</p>
 <p>The text above a column has a step of its own: <a href="column_headers.html"><code>column_headers()</code></a>.</p>
@@ -5819,7 +5819,8 @@ the name of another row.</dd>
 <a href="../guide/pages.html#a-table-that-is-too-long">Page layout</a>. This prints <code>(cont.)</code> instead:</p>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">replace_text</span><span class="p">({</span><span class="s2">"(continued)"</span><span class="p">:</span> <span class="s2">"(cont.)"</span><span class="p">})</span>
 </code></pre></div>
-<p>An empty text prints nothing in this place: <code>.replace_text({"(continued)": ""})</code> leaves only the name.</p>
+<p>An empty text prints nothing in this place: <code>.replace_text({"(continued)": ""})</code> leaves only the name. With <code>layout="tabular"</code>
+the name of a row group stands in a column of its own. It is printed again on each page, always without this word.</p>
 <p>A text in a column header has its own step, <a href="column_headers.html"><code>.column_headers()</code></a>. For the name of a statistic in a
 table of <code>tabsummary</code>, write <a href="stat_labels.html"><code>.stat_labels({"n (%)": ""})</code></a>.</p>
 <h3 id="when-nothing-has-this-text">When nothing has this text<a class="headerlink" href="#when-nothing-has-this-text" title="Permanent link">&para;</a></h3>

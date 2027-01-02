@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?c476d99b">
+      <link rel="stylesheet" href="../style.css?67dbd032">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -5869,7 +5869,7 @@
 
 
 <h1 id="tabreportreportcells"><code>tabreport.Report.cells</code><a class="headerlink" href="#tabreportreportcells" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>cells</strong>(<span>*,</span><span><b>rows</b>: <i>str | Sequence[str] | Mapping[str, Any] | None</i> = None,</span><span><b>columns</b>: <i>str | Sequence[str] | None</i> = None,</span><span><b>when</b>: <i>str | Mapping[str, Any] | float | None</i> = None,</span><span><b>text</b>: <i>str | None</i> = None,</span><span><b>bold</b>: <i>bool | None</i> = None,</span><span><b>italic</b>: <i>bool | None</i> = None,</span><span><b>underline</b>: <i>bool | None</i> = None,</span><span><b>color</b>: <i>str | None</i> = None,</span><span><b>background</b>: <i>str | None</i> = None,</span><span><b>fontsize</b>: <i>float | None</i> = None,</span><span><b>align</b>: <i>Literal["left", "center", "right", "decimal"] | None</i> = None,</span><span><b>width</b>: <i>float | str | Mapping[str, float | str] | None</i> = None,</span><span><b>wrap</b>: <i>bool | None</i> = None,</span><span><b>visible</b>: <i>bool | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L617-L715">[source]</a></code></div>
+<div class="call"><code>Report.<strong>cells</strong>(<span>*,</span><span><b>rows</b>: <i>str | Sequence[str] | Mapping[str, Any] | None</i> = None,</span><span><b>columns</b>: <i>str | Sequence[str] | None</i> = None,</span><span><b>when</b>: <i>str | Mapping[str, Any] | float | None</i> = None,</span><span><b>text</b>: <i>str | None</i> = None,</span><span><b>bold</b>: <i>bool | None</i> = None,</span><span><b>italic</b>: <i>bool | None</i> = None,</span><span><b>underline</b>: <i>bool | None</i> = None,</span><span><b>color</b>: <i>str | None</i> = None,</span><span><b>background</b>: <i>str | None</i> = None,</span><span><b>fontsize</b>: <i>float | None</i> = None,</span><span><b>align</b>: <i>Literal["left", "center", "right", "decimal"] | None</i> = None,</span><span><b>width</b>: <i>float | str | Mapping[str, float | str] | None</i> = None,</span><span><b>wrap</b>: <i>bool | None</i> = None,</span><span><b>visible</b>: <i>bool | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L617-L716">[source]</a></code></div>
 
 <p>Change the look or the text of some cells, or hide them.</p>
 <p>Without <code>rows=</code>, <code>columns=</code> and <code>when=</code> the step is for all cells.</p>
@@ -5907,7 +5907,8 @@ the data, not at the rounded or changed text.</dd>
 <dd>Size of the text in points.</dd>
 <dt><code>align</code> <span class="kind"><code>"left"</code>, <code>"center"</code>, <code>"right"</code> or <code>"decimal"</code></span></dt>
 <dd><code>"left"</code>, <code>"center"</code>, <code>"right"</code>, or <code>"decimal"</code> to put the
-decimal points of the numbers below each other.</dd>
+decimal points of the numbers below each other. Row labels keep their
+side: it is set by <code>row_labels(align=)</code>.</dd>
 <dt><code>width</code> <span class="kind"><code>float</code>, <code>str</code> or <code>dict</code></span></dt>
 <dd>Width of the columns: inches, or text such as <code>"15%"</code>, <code>"20mm"</code>.
 A dictionary gives each column its own width:
