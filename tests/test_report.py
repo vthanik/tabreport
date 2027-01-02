@@ -312,7 +312,8 @@ def test_numbers_stay_whole_where_the_labels_cannot():
     data = pd.DataFrame({f"t{i}": ["some words " * 9] for i in range(5)})
     data["n"] = ["199 (78.3)"]
     report = tr.Report(data)
-    report = report.column_labels({name: label for name in data} | {"n": "N"})
+    same = {name: f"{label} {name}" for name in data}
+    report = report.column_labels(same | {"n": "N"})
     report = report.cells(columns="n", align="center")
     report = report.column_labels(columns="n", n={"N": 254})
     table = table_of(report)

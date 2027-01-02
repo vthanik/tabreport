@@ -9,7 +9,7 @@ from functools import partial
 from itertools import accumulate, pairwise, product
 from typing import Any
 
-from . import _counts, _dates, _row_counts
+from . import _counts, _dates, _names_stay, _row_counts
 from ._build import (
     EVERY,
     FIXED,
@@ -1318,9 +1318,10 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
     ordered = [*own, *rest]
     of_theme = range(len(own) - len(theme), len(own))
 
-    def run(known: Mapping[str, Apply]) -> None:
+    def run(known: Mapping[str, Apply], rest: bool = True) -> None:
+        """``rest``: also the steps of the user, not only what the object does."""
         for i, (name, args, words) in enumerate(ordered):
-            if name in known:
+            if name in known and (rest or i < first):
                 draft.of_theme = i in of_theme
                 known[name](draft, args, words)
 
@@ -1331,6 +1332,8 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
     in_rows = any(_row_counts.says_text(one, "section_labels") for one in rest)
     if in_rows and not source.holds_n:
         warn(_row_counts.NO_N)
+    run({"column_labels": _labels}, rest=False)
+    named = _column_paths(draft)
     run({"column_labels": _labels, "section_labels": _places})
     if not draft.printed:
         raise InputError(
@@ -1363,7 +1366,17 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
     run({"precision": _precision})
     # A new text wins over the decimals, wherever the two steps stand.
     run({"cells": _cells})
+    above = _row_places(draft) if draft.renamed else []
+    rows = _row_paths(draft, above)
     run({"texts": _texts})
+    _names_stay.check(rows, _row_paths(draft, above), "row")
+    printed = draft.printed
+    now = _column_paths(draft)
+    _names_stay.check(
+        {name: named[name] for name in printed},
+        {name: now[name] for name in printed},
+        "column",
+    )
     for name, parts in source.joined.items():
         each = zip(*(draft.texts[part] for part in parts), strict=True)
         draft.texts[name] = [*map(_below_each_other, each)]
@@ -1386,6 +1399,46 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
             )
         draft.together = False
     return _finished(draft)
+
+
+def _column_paths(draft: Draft) -> dict[str, tuple[str, ...]]:
+    """What stands above the numbers of each column, the highest text first."""
+    return {
+        name: (*draft.paths.get(name, ()), draft.label(name))
+        for name in {**dict.fromkeys(draft.wanted), **dict.fromkeys(draft.frame.names)}
+    }
+
+
+def _row_places(draft: Draft) -> list[tuple[int, ...]]:
+    """For each row, the rows that it stands below, and the row itself."""
+    out: list[tuple[int, ...]] = []
+    depths = _depths(draft)
+    open_: list[int] = []
+    for i, depth in enumerate(depths):
+        while open_ and depths[open_[-1]] >= depth:
+            open_.pop()
+        open_.append(i)
+        out.append(tuple(open_))
+    return out
+
+
+def _row_paths(
+    draft: Draft, above: Sequence[tuple[int, ...]]
+) -> dict[int, tuple[str, ...]]:
+    """What stands before the numbers of each row, the page and the sections first.
+
+    In a list without row labels the first column holds values, and no names.
+    """
+    source = draft.source
+    if source.row_labels is None:
+        above = [()] * len(above)
+    outer = [draft.texts[name] for name in (*source.pages, *source.sections)]
+    label = draft.texts[draft.host]
+    return {
+        i: (*(own[i].strip() for own in outer), *(label[j].strip() for j in places))
+        for i, places in enumerate(above)
+        if i not in source.empty_rows and (outer or places)
+    }
 
 
 def _below_each_other(texts: Sequence[str]) -> str:

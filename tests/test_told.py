@@ -234,12 +234,12 @@ def test_every_number_in_the_file_has_a_name_of_its_own(tmp_path):
     told = Told(
         data, row_labels="row", sections="part", indent="level", numbers=numbers
     )
-    heads = {"x": "Drug\n(N=5)", "p1": "p-value", "p2": "p-value"}
+    heads = {"x": "Drug\n(N=5)", "p1": "p-value", "p2": "p-value, adjusted"}
     tr.Report(told).column_labels(heads).save(tmp_path / "a.html", data=True)
     found = pd.read_csv(tmp_path / "a-numbers.csv")
     assert found.drop(columns="statistic").to_numpy().tolist() == [
         ["A", "Age", "p-value", 0.1],
-        ["A", "Age", "p-value (2)", 0.2],
+        ["A", "Age", "p-value, adjusted", 0.2],
         ["A", "Age > Mean", "Drug (N=5)", 1],
         ["A", "Weight > Mean", "Drug (N=5)", 2],
         ["A", "Weight > Mean (2)", "Drug (N=5)", 3],

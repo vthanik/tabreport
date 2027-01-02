@@ -525,8 +525,8 @@ def test_a_number_for_all_pages_is_printed_on_an_empty_table_too():
 
 def test_a_number_for_a_label_that_two_columns_have_stops():
     data = pd.DataFrame({"stat": ["n"], "p": ["1"], "d": ["2"]})
+    data.attrs["labels"] = {"p": "Mild", "d": "Mild"}  # the data itself says so
     report = tr.Report(data, row_labels="stat")
-    report = report.column_labels({"p": "Mild", "d": "Mild"})
     with pytest.raises(tr.ReportError, match=r"2 columns are .* n=\{\"p\": "):
         column_labels(report.column_labels(n={"Mild": 5}))
     named = report.column_labels(n={"p": 5, "d": 6})

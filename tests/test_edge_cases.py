@@ -40,13 +40,10 @@ def sheet(report):
 # ---- texts() ----------------------------------------------------------------
 
 
-def test_a_swap_of_two_texts_is_a_swap():
+def test_all_texts_change_at_the_same_time():
     report = tr.Report(by_sex(), row_labels="stat", pages="SEX")
-    assert pages(report.texts({"F": "M", "M": "F"})) == [{"SEX": "M"}, {"SEX": "F"}]
-    swapped = report.column_labels({"placebo": "Placebo", "drug": "Drug"}).texts(
-        {"Placebo": "Drug", "Drug": "Placebo"}
-    )
-    assert column_labels(swapped)[-1] == ["", "Drug", "Placebo"]
+    with pytest.raises(tr.ReportError, match="'F' would print as 'M'"):
+        repr(report.texts({"F": "M", "M": "F"}))
     grades = tr.Report(pd.DataFrame({"grade": ["1", "2", "3"]}))
     assert texts(grades.texts({"1": "2", "2": "3", "3": "4"})) == [["2"], ["3"], ["4"]]
 
@@ -71,7 +68,7 @@ def test_a_text_is_changed_only_as_a_whole():
 
 def test_two_pages_never_become_one():
     report = tr.Report(by_sex(), row_labels="stat", pages="SEX")
-    with pytest.raises(tr.ReportError, match="'F' and 'M' would both be called 'All'"):
+    with pytest.raises(tr.ReportError, match="'F' and 'M' would both print as 'All'"):
         repr(report.texts({"F": "All", "M": "All"}))
     dose = pd.DataFrame({"a": ["x", "y"], "DOSE": [0.25, 0.3]})
     with pytest.raises(tr.ReportError, match=r"'0.25' and '0.3' would both"):
