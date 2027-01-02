@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?a3460242">
+      <link rel="stylesheet" href="../style.css?827674aa">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -707,14 +707,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../guide/headings.html" class="md-nav__link">
+      <a href="../guide/labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Headings and numbers of subjects
+  Column labels and numbers of subjects
 
     
   </span>
@@ -1714,7 +1714,7 @@
   <span class="md-ellipsis">
     
   
-  Prior and concomitant medication
+  Prior medication
 
     
   </span>
@@ -3237,7 +3237,7 @@
   <span class="md-ellipsis">
     
   
-  Headings over columns
+  Labels over columns
 
     
   </span>
@@ -4138,6 +4138,8 @@
       
         
       
+        
+      
     
     
     
@@ -4153,14 +4155,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="./headings/index.html" class="md-nav__link ">
+            <a href="./labels/index.html" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Headings
+  Labels
 
     
   </span>
@@ -4182,7 +4184,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Headings
+  Labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4196,14 +4198,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./column_headings.html" class="md-nav__link">
+      <a href="./column_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_headings
+  Report.column_labels
 
     
   </span>
@@ -4250,14 +4252,41 @@
   
   
     <li class="md-nav__item">
-      <a href="./section_headings.html" class="md-nav__link">
+      <a href="./section_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.section_headings
+  Report.section_labels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./stat_labels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.stat_labels
 
     
   </span>
@@ -4512,10 +4541,32 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#change-the-letters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Change the letters
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#set-width-and-alignment" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Set width and alignment
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#keep-each-cell-on-one-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Keep each cell on one line
       </span>
     </span>
   </a>
@@ -5095,14 +5146,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./to_great_tables.html" class="md-nav__link">
+      <a href="./to_gt.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.to_great_tables
+  Report.to_gt
 
     
   </span>
@@ -5549,10 +5600,32 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#change-the-letters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Change the letters
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#set-width-and-alignment" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Set width and alignment
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#keep-each-cell-on-one-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Keep each cell on one line
       </span>
     </span>
   </a>
@@ -5765,7 +5838,7 @@
 
 
 <h1 id="tabreportreportcells"><code>tabreport.Report.cells</code><a class="headerlink" href="#tabreportreportcells" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>cells</strong>(<span>*,</span><span><b>rows</b>: <i>str | Sequence[str] | Mapping[str, Any] | None</i> = None,</span><span><b>columns</b>: <i>str | Sequence[str] | None</i> = None,</span><span><b>when</b>: <i>str | Mapping[str, Any] | float | None</i> = None,</span><span><b>text</b>: <i>str | None</i> = None,</span><span><b>bold</b>: <i>bool | None</i> = None,</span><span><b>italic</b>: <i>bool | None</i> = None,</span><span><b>underline</b>: <i>bool | None</i> = None,</span><span><b>color</b>: <i>str | None</i> = None,</span><span><b>background</b>: <i>str | None</i> = None,</span><span><b>fontsize</b>: <i>float | None</i> = None,</span><span><b>align</b>: <i>Literal["left", "center", "right", "decimal"] | None</i> = None,</span><span><b>width</b>: <i>float | str | None</i> = None,</span><span><b>wrap</b>: <i>bool | None</i> = None,</span><span><b>visible</b>: <i>bool | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L525-L615">[source]</a></code></div>
+<div class="call"><code>Report.<strong>cells</strong>(<span>*,</span><span><b>rows</b>: <i>str | Sequence[str] | Mapping[str, Any] | None</i> = None,</span><span><b>columns</b>: <i>str | Sequence[str] | None</i> = None,</span><span><b>when</b>: <i>str | Mapping[str, Any] | float | None</i> = None,</span><span><b>text</b>: <i>str | None</i> = None,</span><span><b>bold</b>: <i>bool | None</i> = None,</span><span><b>italic</b>: <i>bool | None</i> = None,</span><span><b>underline</b>: <i>bool | None</i> = None,</span><span><b>color</b>: <i>str | None</i> = None,</span><span><b>background</b>: <i>str | None</i> = None,</span><span><b>fontsize</b>: <i>float | None</i> = None,</span><span><b>align</b>: <i>Literal["left", "center", "right", "decimal"] | None</i> = None,</span><span><b>width</b>: <i>float | str | Mapping[str, float | str] | None</i> = None,</span><span><b>wrap</b>: <i>bool | None</i> = None,</span><span><b>visible</b>: <i>bool | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L601-L699">[source]</a></code></div>
 
 <p>Change the look or the text of some cells, or hide them.</p>
 <p>Without <code>rows=</code>, <code>columns=</code> and <code>when=</code> the step is for all cells.</p>
@@ -5777,15 +5850,16 @@
 on any column of the data: <code>{"level": 0}</code>, <code>{"day": "&gt;=2"}</code>. Several
 conditions must all hold. <code>None</code> means missing.</dd>
 <dt><code>columns</code> <span class="kind"><code>str</code> or <code>list[str]</code></span></dt>
-<dd>The columns, by their name or their heading. Of a heading with
+<dd>The columns, by their name or their label. Of a label with
 several lines the first one is enough. <code>"Placebo &gt; Mild"</code> is the
-heading Mild below Placebo.</dd>
+label Mild below Placebo.</dd>
 <dt><code>when</code> <span class="kind"><code>str</code>, <code>dict</code> or <code>float</code></span></dt>
 <dd>The cells by their own number: <code>"&gt;=160"</code>, or <code>{"percent": "&gt;=20"}</code>
 for a cell with several numbers. <code>"zero"</code> is a count of nobody; for
 a data frame, name its columns or rows too. <code>"missing"</code> is an empty
-cell and <code>"not missing"</code> the others. It looks at the value in the
-data, not at the rounded or changed text.</dd>
+cell and <code>"not missing"</code> the others; a row that only names the
+indented rows below it has no empty cell. It looks at the value in
+the data, not at the rounded or changed text.</dd>
 <dt><code>text</code> <span class="kind"><code>str</code></span></dt>
 <dd>Print this text instead.</dd>
 <dt><code>bold</code> <span class="kind"><code>bool</code></span></dt>
@@ -5803,8 +5877,10 @@ data, not at the rounded or changed text.</dd>
 <dt><code>align</code> <span class="kind"><code>"left"</code>, <code>"center"</code>, <code>"right"</code> or <code>"decimal"</code></span></dt>
 <dd><code>"left"</code>, <code>"center"</code>, <code>"right"</code>, or <code>"decimal"</code> to put the
 decimal points of the numbers below each other.</dd>
-<dt><code>width</code> <span class="kind"><code>float</code> or <code>str</code></span></dt>
-<dd>Width of the columns: inches, or text such as <code>"15%"</code>, <code>"20mm"</code>.</dd>
+<dt><code>width</code> <span class="kind"><code>float</code>, <code>str</code> or <code>dict</code></span></dt>
+<dd>Width of the columns: inches, or text such as <code>"15%"</code>, <code>"20mm"</code>.
+A dictionary gives each column its own width:
+<code>{"drug": "20%", "placebo": 1.5}</code>.</dd>
 <dt><code>wrap</code> <span class="kind"><code>bool</code></span></dt>
 <dd><code>False</code> keeps each cell of the columns on one line.</dd>
 <dt><code>visible</code> <span class="kind"><code>bool</code></span></dt>
@@ -5841,7 +5917,7 @@ holds several numbers and <code>when=</code> does not name one.</dd>
         <span class="s2">"y2023"</span><span class="p">:</span> <span class="p">[</span><span class="mf">4.0</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="mf">6.125</span><span class="p">,</span> <span class="mf">10.125</span><span class="p">],</span>
     <span class="p">}</span>
 <span class="p">)</span>
-<span class="n">report</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"country"</span><span class="p">)</span><span class="o">.</span><span class="n">column_headings</span><span class="p">(</span>
+<span class="n">report</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"country"</span><span class="p">)</span><span class="o">.</span><span class="n">column_labels</span><span class="p">(</span>
     <span class="p">{</span><span class="s2">"y2022"</span><span class="p">:</span> <span class="s2">"2022"</span><span class="p">,</span> <span class="s2">"y2023"</span><span class="p">:</span> <span class="s2">"2023"</span><span class="p">}</span>
 <span class="p">)</span>
 
@@ -5850,24 +5926,81 @@ holds several numbers and <code>when=</code> does not name one.</dd>
 <span class="p">)</span>
 </code></pre></div>
 <div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.741in"><col style="width:0.528in"><col style="width:0.652in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2022</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2023</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Austria</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre"> 1.5 </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre"> 4    </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Belgium</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre">-2.25</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">      </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Chile</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre"> 3   </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;background-color:light-dark(#FFD700,#857521)"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre"> 6.125</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">All</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre"> 2.25</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre">10.125</span></td></tr></tbody></table></div></div>
-<p>A condition can use a column that is not printed:</p>
-<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">cells</span><span class="p">(</span><span class="n">rows</span><span class="o">=</span><span class="p">{</span><span class="s2">"level"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span> <span class="n">bold</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<p>A condition names a column of the data and its value. The column does not have to be printed. With several columns, all
+conditions must hold:</p>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">cells</span><span class="p">(</span><span class="n">rows</span><span class="o">=</span><span class="p">{</span><span class="s2">"level"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span> <span class="n">bold</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">cells</span><span class="p">(</span>
+    <span class="n">rows</span><span class="o">=</span><span class="p">{</span><span class="s2">"level"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"y2022"</span><span class="p">:</span> <span class="s2">"&gt;0"</span><span class="p">},</span> <span class="n">italic</span><span class="o">=</span><span class="kc">True</span>
+<span class="p">)</span>
 </code></pre></div>
-<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.741in"><col style="width:0.528in"><col style="width:0.652in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2022</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2023</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Austria</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre"> 1.5 </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre"> 4    </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Belgium</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre">-2.25</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">      </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Chile</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre"> 3   </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre"> 6.125</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">All</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre"> 2.25</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre">10.125</span></td></tr></tbody></table></div></div>
+<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.741in"><col style="width:0.528in"><col style="width:0.652in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2022</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2023</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;font-style:italic">Austria</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;font-style:italic"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre"> 1.5 </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;font-style:italic"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre"> 4    </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Belgium</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre">-2.25</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">      </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;font-style:italic">Chile</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;font-style:italic"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre"> 3   </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;font-style:italic"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre"> 6.125</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">All</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre"> 2.25</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre">10.125</span></td></tr></tbody></table></div></div>
+<p>The first call finds "All". The second one finds Austria and Chile, because Belgium has -2.25 in 2022. All the signs are
+in <a href="../guide/styling.html#rows-and-columns">Rows and columns</a>.</p>
 <h3 id="choose-cells-by-their-own-number">Choose cells by their own number<a class="headerlink" href="#choose-cells-by-their-own-number" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">cells</span><span class="p">(</span><span class="n">when</span><span class="o">=</span><span class="s2">"&lt;0"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"firebrick"</span><span class="p">)</span><span class="o">.</span><span class="n">cells</span><span class="p">(</span>
     <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"2022"</span><span class="p">,</span> <span class="s2">"2023"</span><span class="p">],</span> <span class="n">when</span><span class="o">=</span><span class="s2">"&gt;=4"</span><span class="p">,</span> <span class="n">background</span><span class="o">=</span><span class="s2">"honeydew"</span>
 <span class="p">)</span>
 </code></pre></div>
 <div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.741in"><col style="width:0.528in"><col style="width:0.652in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2022</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2023</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Austria</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre"> 1.5 </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;background-color:light-dark(#F0FFF0,#155515)"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre"> 4    </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Belgium</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;color:light-dark(#B22222,#EB9696)"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre">-2.25</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">      </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Chile</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre"> 3   </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;background-color:light-dark(#F0FFF0,#155515)"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre"> 6.125</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">All</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre"> 2.25</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;background-color:light-dark(#F0FFF0,#155515);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre">10.125</span></td></tr></tbody></table></div></div>
+<p>In a cell such as <code>53 (61.6)</code> stand several numbers. For a table that knows them, such as one of <code>tabsummary</code>, name the one
+you mean:</p>
+<div class="highlight"><pre><span></span><code><span class="n">table</span><span class="o">.</span><span class="n">cells</span><span class="p">(</span><span class="n">when</span><span class="o">=</span><span class="p">{</span><span class="s2">"percent"</span><span class="p">:</span> <span class="s2">"&gt;=20"</span><span class="p">},</span> <span class="n">bold</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
 <h3 id="print-another-text">Print another text<a class="headerlink" href="#print-another-text" title="Permanent link">&para;</a></h3>
+<p><code>when="missing"</code> finds the empty cells:</p>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">cells</span><span class="p">(</span><span class="n">when</span><span class="o">=</span><span class="s2">"missing"</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="s2">"NE"</span><span class="p">)</span>
 </code></pre></div>
 <div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.741in"><col style="width:0.528in"><col style="width:0.652in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2022</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2023</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Austria</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre"> 1.5 </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre"> 4    </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Belgium</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre">-2.25</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre">NE   </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Chile</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre"> 3   </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre"> 6.125</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">All</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre"> 2.25</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre">10.125</span></td></tr></tbody></table></div></div>
+<p>A row that only names the indented rows below it, such as <code>Age</code> above <code>Mean</code> and <code>Median</code>, stays empty.</p>
+<p>For all tables of a study, write this step in <a href="own_theme.html#a-text-for-every-empty-cell">your own theme</a>.</p>
+<p><code>when="zero"</code> finds the cells that count nobody, also <code>0 (0.0)</code>. For a data frame, name the columns too:</p>
+<div class="highlight"><pre><span></span><code><span class="n">races</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">demographics</span><span class="p">()</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+
+<span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">races</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">)</span><span class="o">.</span><span class="n">column_labels</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"Drug 50"</span><span class="p">}</span>
+<span class="p">)</span><span class="o">.</span><span class="n">cells</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"Drug 50"</span><span class="p">],</span> <span class="n">when</span><span class="o">=</span><span class="s2">"zero"</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="s2">"0"</span><span class="p">)</span>
+</code></pre></div>
+<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:3.164in"><col style="width:0.803in"><col style="width:0.803in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Drug 50</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">WHITE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:7ch;text-align:left;white-space:pre">78 (90.7)</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:7ch;text-align:left;white-space:pre">90 (93.8)</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">BLACK OR AFRICAN AMERICAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:7ch;text-align:left;white-space:pre"> 8 ( 9.3)</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:7ch;text-align:left;white-space:pre"> 6 ( 6.3)</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">ASIAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:7ch;text-align:left;white-space:pre"> 0     </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:7ch;text-align:left;white-space:pre"> 0     </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">AMERICAN INDIAN OR ALASKA NATIVE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:7ch;text-align:left;white-space:pre"> 0     </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:7ch;text-align:left;white-space:pre"> 0     </span></td></tr></tbody></table></div></div>
+<h3 id="change-the-letters">Change the letters<a class="headerlink" href="#change-the-letters" title="Permanent link">&para;</a></h3>
+<p>Here the year 2023 is small and italic, and one cell is underlined:</p>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">cells</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"2023"</span><span class="p">,</span> <span class="n">italic</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span><span class="o">.</span><span class="n">cells</span><span class="p">(</span>
+    <span class="n">rows</span><span class="o">=</span><span class="s2">"Austria"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"2022"</span><span class="p">,</span> <span class="n">underline</span><span class="o">=</span><span class="kc">True</span>
+<span class="p">)</span>
+</code></pre></div>
+<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.741in"><col style="width:0.528in"><col style="width:0.555in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2022</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2023</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Austria</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre"> <span style="text-decoration:underline">1.5</span> </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;font-size:8pt;font-style:italic"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre"> 4    </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Belgium</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre">-2.25</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;font-size:8pt;font-style:italic">      </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Chile</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre"> 3   </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;font-size:8pt;font-style:italic"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre"> 6.125</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">All</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre"> 2.25</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;font-size:8pt;font-style:italic;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre">10.125</span></td></tr></tbody></table></div></div>
 <h3 id="set-width-and-alignment">Set width and alignment<a class="headerlink" href="#set-width-and-alignment" title="Permanent link">&para;</a></h3>
+<p><code>width=</code> is in inches, or text such as <code>"20mm"</code> or <code>"15%"</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">cells</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"2022"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">align</span><span class="o">=</span><span class="s2">"center"</span><span class="p">)</span>
 </code></pre></div>
 <div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.741in"><col style="width:1.500in"><col style="width:0.652in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2022</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2023</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Austria</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">1.5</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre"> 4    </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Belgium</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">-2.25</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">      </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Chile</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre"> 6.125</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">All</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2.25</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre">10.125</span></td></tr></tbody></table></div></div>
+<p>A dictionary gives each column its own width, in one step. The other columns are as wide as they need:</p>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">cells</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="p">{</span><span class="s2">"country"</span><span class="p">:</span> <span class="s2">"40%"</span><span class="p">,</span> <span class="s2">"2022"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"2023"</span><span class="p">:</span> <span class="mi">1</span><span class="p">})</span>
+</code></pre></div>
+<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:3.600in"><col style="width:1.000in"><col style="width:1.000in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2022</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">2023</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Austria</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre"> 1.5 </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre"> 4    </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Belgium</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre">-2.25</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">      </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Chile</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre"> 3   </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre"> 6.125</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">All</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre"> 2.25</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:5.5ch;text-align:left;white-space:pre">10.125</span></td></tr></tbody></table></div></div>
+<p><code>align="decimal"</code> puts the decimal points below each other. Columns of numbers have them so by default. In a file with the
+font Arial, texts such as <code>75.2 (8.59)</code> are centred until you ask for it:</p>
+<div class="highlight"><pre><span></span><code><span class="n">age</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span>
+    <span class="n">tr</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">demographics</span><span class="p">()</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span>
+<span class="p">)</span><span class="o">.</span><span class="n">column_labels</span><span class="p">({</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"Drug 50"</span><span class="p">})</span>
+<span class="n">arial</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Theme</span><span class="p">()</span><span class="o">.</span><span class="n">font</span><span class="p">(</span><span class="s2">"Arial"</span><span class="p">)</span>
+
+<span class="n">age</span><span class="o">.</span><span class="n">theme</span><span class="p">(</span><span class="n">arial</span><span class="p">)</span><span class="o">.</span><span class="n">cells</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"Placebo"</span><span class="p">,</span> <span class="n">align</span><span class="o">=</span><span class="s2">"decimal"</span><span class="p">)</span>
+</code></pre></div>
+<img class="sheet" src="cells-8-1.png" alt="Page 1 of 1" width="233">
+<p>In the result, the decimal points of Placebo stand below each other, and each value of Drug 50 is centred.</p>
+<h3 id="keep-each-cell-on-one-line">Keep each cell on one line<a class="headerlink" href="#keep-each-cell-on-one-line" title="Permanent link">&para;</a></h3>
+<p>A long text breaks into two lines if its column is too narrow. <code>wrap=False</code> makes the column wide enough. Here the second
+table has it:</p>
+<div class="highlight"><pre><span></span><code><span class="n">reasons</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">"subject"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"101"</span><span class="p">,</span> <span class="s2">"102"</span><span class="p">],</span> <span class="s2">"reason"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Moved to another city"</span><span class="p">,</span> <span class="s2">"Lack of efficacy"</span><span class="p">]}</span>
+<span class="p">)</span>
+<span class="n">listing</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">reasons</span><span class="p">)</span><span class="o">.</span><span class="n">cells</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"subject"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="s2">"2.3in"</span><span class="p">)</span>
+
+<span class="n">listing</span>
+</code></pre></div>
+<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:1.000in"><col style="width:1.300in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">subject</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">reason</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">101</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Moved to another city</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">102</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Lack of efficacy</td></tr></tbody></table></div></div>
+<div class="highlight"><pre><span></span><code><span class="n">listing</span><span class="o">.</span><span class="n">cells</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"reason"</span><span class="p">,</span> <span class="n">wrap</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre></div>
+<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:1.000in"><col style="width:1.680in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">subject</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">reason</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">101</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Moved to another city</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">102</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Lack of efficacy</td></tr></tbody></table></div></div>
 <h3 id="hide-rows-columns-or-a-cell">Hide rows, columns or a cell<a class="headerlink" href="#hide-rows-columns-or-a-cell" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">cells</span><span class="p">(</span><span class="n">rows</span><span class="o">=</span><span class="s2">"Belgium"</span><span class="p">,</span> <span class="n">visible</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">cells</span><span class="p">(</span>
     <span class="n">rows</span><span class="o">=</span><span class="s2">"Austria"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"2023"</span><span class="p">,</span> <span class="n">visible</span><span class="o">=</span><span class="kc">False</span>

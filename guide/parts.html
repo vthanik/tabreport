@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?a3460242">
+      <link rel="stylesheet" href="../style.css?827674aa">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -768,14 +768,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./headings.html" class="md-nav__link">
+      <a href="./labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Headings and numbers of subjects
+  Column labels and numbers of subjects
 
     
   </span>
@@ -1775,7 +1775,7 @@
   <span class="md-ellipsis">
     
   
-  Prior and concomitant medication
+  Prior medication
 
     
   </span>
@@ -3298,7 +3298,7 @@
   <span class="md-ellipsis">
     
   
-  Headings over columns
+  Labels over columns
 
     
   </span>
@@ -4192,6 +4192,8 @@
       
         
       
+        
+      
     
     
     
@@ -4207,14 +4209,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../reference/headings/index.html" class="md-nav__link ">
+            <a href="../reference/labels/index.html" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Headings
+  Labels
 
     
   </span>
@@ -4236,7 +4238,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Headings
+  Labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4250,14 +4252,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/column_headings.html" class="md-nav__link">
+      <a href="../reference/column_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_headings
+  Report.column_labels
 
     
   </span>
@@ -4304,14 +4306,41 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/section_headings.html" class="md-nav__link">
+      <a href="../reference/section_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.section_headings
+  Report.section_labels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/stat_labels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.stat_labels
 
     
   </span>
@@ -4973,14 +5002,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/to_great_tables.html" class="md-nav__link">
+      <a href="../reference/to_gt.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.to_great_tables
+  Report.to_gt
 
     
   </span>
@@ -5428,18 +5457,18 @@ of them.</p>
   <rect class="wash" x="6" y="164" width="488" height="30" rx="4"/>
   <path class="to" d="M494 179H534"/><circle class="dot" cx="494" cy="179" r="4"/>
   <rect class="pill" x="534" y="166" width="164" height="26" rx="6"/>
-  <text x="616" y="184" class="name" text-anchor="middle">Heading over columns</text>
+  <text x="616" y="184" class="name" text-anchor="middle">Label over columns</text>
   </g>
-  <text x="704" y="184" class="step">.column_headings()</text>
+  <text x="704" y="184" class="step">.column_labels()</text>
   <text x="381.0" y="184" class="b" text-anchor="middle">Active drug</text>
 
   <g class="heads">
   <rect class="wash" x="6" y="198" width="488" height="28" rx="4"/>
   <path class="to" d="M494 212H534"/><circle class="dot" cx="494" cy="212" r="4"/>
   <rect class="pill" x="534" y="199" width="127" height="26" rx="6"/>
-  <text x="597.5" y="217" class="name" text-anchor="middle">Column heading</text>
+  <text x="597.5" y="217" class="name" text-anchor="middle">Column label</text>
   </g>
-  <text x="704" y="217" class="step">.column_headings()</text>
+  <text x="704" y="217" class="step">.column_labels()</text>
   <text x="12" y="217" class="b">Statistic</text>
   <text x="216" y="217" class="b" text-anchor="middle">Placebo</text>
   <text x="326" y="217" class="b" text-anchor="middle">50 mg</text>
@@ -5451,7 +5480,7 @@ of them.</p>
   <rect class="pill" x="534" y="231" width="159" height="26" rx="6"/>
   <text x="613.5" y="249" class="name" text-anchor="middle">Number of subjects</text>
   </g>
-  <text x="704" y="249" class="step">.column_headings(n=)</text>
+  <text x="704" y="249" class="step">.column_labels(n=)</text>
   <text x="216" y="249" class="b" text-anchor="middle">(N=53)</text>
   <text x="326" y="249" class="b" text-anchor="middle">(N=55)</text>
   <text x="436" y="249" class="b" text-anchor="middle">(N=35)</text>
@@ -5460,7 +5489,7 @@ of them.</p>
   <rect class="wash" x="6" y="272" width="488" height="28" rx="4"/>
   <path class="to" d="M494 286H534"/><circle class="dot" cx="494" cy="286" r="4"/>
   <rect class="pill" x="534" y="273" width="135" height="26" rx="6"/>
-  <text x="601.5" y="291" class="name" text-anchor="middle">Section heading</text>
+  <text x="601.5" y="291" class="name" text-anchor="middle">Section label</text>
   </g>
   <text x="704" y="291" class="step">sections=&quot;visit&quot;</text>
   <text x="12" y="291" class="b">Baseline</text>
@@ -5547,22 +5576,22 @@ of them.</p>
 <td><a href="groups.html#one-page-for-each-value"><code>pages=</code></a></td>
 </tr>
 <tr>
-<td>Heading over columns</td>
-<td>A heading over several columns</td>
-<td><a href="headings.html"><code>.column_headings()</code></a></td>
+<td>Label over columns</td>
+<td>A label over several columns</td>
+<td><a href="labels.html"><code>.column_labels()</code></a></td>
 </tr>
 <tr>
-<td>Column heading</td>
+<td>Column label</td>
 <td>The name of a column, as the reader sees it</td>
-<td><a href="columns.html"><code>.column_headings()</code></a></td>
+<td><a href="columns.html"><code>.column_labels()</code></a></td>
 </tr>
 <tr>
 <td>Number of subjects</td>
 <td>How many people are in this column</td>
-<td><a href="headings.html#the-number-of-subjects"><code>.column_headings(n=)</code></a></td>
+<td><a href="labels.html#the-number-of-subjects"><code>.column_labels(n=)</code></a></td>
 </tr>
 <tr>
-<td>Section heading</td>
+<td>Section label</td>
 <td>A line above the rows that belong together</td>
 <td><a href="groups.html"><code>sections=</code></a></td>
 </tr>
@@ -5593,6 +5622,44 @@ of them.</p>
 </tr>
 </tbody>
 </table>
+<p>Every text that names something is a <strong>label</strong>: a column label, a row label, the label of a section. People who know
+another package look for other words:</p>
+<table>
+<thead>
+<tr>
+<th>Here</th>
+<th><code>great_tables</code></th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.row_labels()</code></td>
+<td>stub</td>
+<td>The texts at the left</td>
+</tr>
+<tr>
+<td><code>.column_labels(row_labels=)</code></td>
+<td>stubhead</td>
+<td>The text above them</td>
+</tr>
+<tr>
+<td><code>.column_labels()</code></td>
+<td>column labels, spanner</td>
+<td>The texts above the numbers</td>
+</tr>
+<tr>
+<td><code>.section_labels()</code></td>
+<td>row group labels</td>
+<td>The line above a group of rows</td>
+</tr>
+<tr>
+<td><code>.cells()</code></td>
+<td>body</td>
+<td>The numbers</td>
+</tr>
+</tbody>
+</table>
 <h2 id="the-code-for-this-table">The code for this table<a class="headerlink" href="#the-code-for-this-table" title="Permanent link">&para;</a></h2>
 <p>The page header and footer are only on paper: save the table to see them. This table has a page for each sex, so each
 number of subjects says first which page it is for.</p>
@@ -5614,14 +5681,14 @@ number of subjects says first which page it is for.</p>
 <span class="p">(</span>
     <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">pressure</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">,</span> <span class="n">sections</span><span class="o">=</span><span class="s2">"visit"</span><span class="p">,</span> <span class="n">pages</span><span class="o">=</span><span class="s2">"sex"</span><span class="p">)</span>
     <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Table 14.3.7"</span><span class="p">,</span> <span class="s2">"Systolic Blood Pressure (mmHg)"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">row_labels</span><span class="p">(</span><span class="s2">"Statistic"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">column_headings</span><span class="p">(</span>
+    <span class="o">.</span><span class="n">column_labels</span><span class="p">(</span>
         <span class="p">{</span>
             <span class="s2">"sex"</span><span class="p">:</span> <span class="s2">"Sex"</span><span class="p">,</span>
             <span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span>
             <span class="s2">"Active drug"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"50 mg"</span><span class="p">,</span> <span class="s2">"drug_100"</span><span class="p">:</span> <span class="s2">"100 mg"</span><span class="p">},</span>
         <span class="p">},</span>
         <span class="n">n</span><span class="o">=</span><span class="n">subjects</span><span class="p">,</span>
+        <span class="n">row_labels</span><span class="o">=</span><span class="s2">"Statistic"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="o">.</span><span class="n">cells</span><span class="p">(</span><span class="n">rows</span><span class="o">=</span><span class="s2">"Mean (SD)"</span><span class="p">,</span> <span class="n">bold</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="o">.</span><span class="n">add_footnote</span><span class="p">(</span><span class="s2">"SD = standard deviation."</span><span class="p">)</span>

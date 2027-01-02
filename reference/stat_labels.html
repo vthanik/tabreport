@@ -8,19 +8,19 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Name the columns, and print the number of subjects below the names.">
+        <meta name="description" content="Say how the names of the statistics print, such as &quot;n (%)&quot; and &quot;Mean (SD)&quot;.">
       
       
       
-        <link rel="canonical" href="https://vthanik.github.io/tabreport/reference/column_headings.html">
+        <link rel="canonical" href="https://vthanik.github.io/tabreport/reference/stat_labels.html">
       
       
       
       
-        <link rel="prev" href="./headings/index.html">
+        <link rel="prev" href="./section_labels.html">
       
       
-        <link rel="next" href="./row_labels.html">
+        <link rel="next" href="./look/index.html">
       
       
         
@@ -31,7 +31,7 @@
     
     
       
-        <title>Report.column_headings - tabreport</title>
+        <title>Report.stat_labels - tabreport</title>
       
     
     
@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?a3460242">
+      <link rel="stylesheet" href="../style.css?827674aa">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -123,7 +123,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Report.column_headings
+              Report.stat_labels
             
           </span>
         </div>
@@ -707,14 +707,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../guide/headings.html" class="md-nav__link">
+      <a href="../guide/labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Headings and numbers of subjects
+  Column labels and numbers of subjects
 
     
   </span>
@@ -1714,7 +1714,7 @@
   <span class="md-ellipsis">
     
   
-  Prior and concomitant medication
+  Prior medication
 
     
   </span>
@@ -3237,7 +3237,7 @@
   <span class="md-ellipsis">
     
   
-  Headings over columns
+  Labels over columns
 
     
   </span>
@@ -4140,6 +4140,8 @@
       
         
       
+        
+      
     
     
     
@@ -4155,14 +4157,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="./headings/index.html" class="md-nav__link ">
+            <a href="./labels/index.html" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Headings
+  Labels
 
     
   </span>
@@ -4184,11 +4186,92 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Headings
+  Labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
               
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./column_labels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.column_labels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./row_labels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.row_labels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./section_labels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.section_labels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
                 
               
                 
@@ -4214,7 +4297,7 @@
   <span class="md-ellipsis">
     
   
-  Report.column_headings
+  Report.stat_labels
 
     
   </span>
@@ -4224,14 +4307,14 @@
           <span class="md-nav__icon md-icon"></span>
         </label>
       
-      <a href="column_headings.html" class="md-nav__link md-nav__link--active">
+      <a href="stat_labels.html" class="md-nav__link md-nav__link--active">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_headings
+  Report.stat_labels
 
     
   </span>
@@ -4313,10 +4396,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#choose-order-and-name-the-columns" class="md-nav__link">
+  <a href="#names-another-text" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Choose, order and name the columns
+        <code>names</code>: another text
       </span>
     </span>
   </a>
@@ -4324,10 +4407,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#put-a-heading-over-several-columns" class="md-nav__link">
+  <a href="#visiblefalse-leave-the-names-out" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Put a heading over several columns
+        <code>visible=False</code>: leave the names out
       </span>
     </span>
   </a>
@@ -4335,10 +4418,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#print-the-numbers-of-subjects" class="md-nav__link">
+  <a href="#own_columntrue-a-column-for-the-names" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Print the numbers of subjects
+        <code>own_column=True</code>: a column for the names
       </span>
     </span>
   </a>
@@ -4346,21 +4429,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#change-the-look-of-one-heading" class="md-nav__link">
+  <a href="#the-same-names-in-all-tables" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change the look of one heading
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#when-a-heading-has-no-number" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        When a heading has no number
+        The same names in all tables
       </span>
     </span>
   </a>
@@ -4372,64 +4444,21 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Errors
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
       
-    </li>
-  
-
-                
-              
-                
-                  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="./row_labels.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Report.row_labels
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-                
-              
-                
-                  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="./section_headings.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Report.section_headings
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -5084,14 +5113,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./to_great_tables.html" class="md-nav__link">
+      <a href="./to_gt.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.to_great_tables
+  Report.to_gt
 
     
   </span>
@@ -5505,10 +5534,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#choose-order-and-name-the-columns" class="md-nav__link">
+  <a href="#names-another-text" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Choose, order and name the columns
+        <code>names</code>: another text
       </span>
     </span>
   </a>
@@ -5516,10 +5545,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#put-a-heading-over-several-columns" class="md-nav__link">
+  <a href="#visiblefalse-leave-the-names-out" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Put a heading over several columns
+        <code>visible=False</code>: leave the names out
       </span>
     </span>
   </a>
@@ -5527,10 +5556,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#print-the-numbers-of-subjects" class="md-nav__link">
+  <a href="#own_columntrue-a-column-for-the-names" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Print the numbers of subjects
+        <code>own_column=True</code>: a column for the names
       </span>
     </span>
   </a>
@@ -5538,21 +5567,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#change-the-look-of-one-heading" class="md-nav__link">
+  <a href="#the-same-names-in-all-tables" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change the look of one heading
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#when-a-heading-has-no-number" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        When a heading has no number
+        The same names in all tables
       </span>
     </span>
   </a>
@@ -5561,6 +5579,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Errors
+      </span>
+    </span>
+  </a>
   
 </li>
       
@@ -5705,16 +5734,18 @@
       
         
       
+        
+      
     
     
     
     
       <li class="md-path__item">
-        <a href="./headings/index.html" class="md-path__link">
+        <a href="./labels/index.html" class="md-path__link">
           
   
   <span class="md-ellipsis">
-    Headings
+    Labels
   </span>
 
         </a>
@@ -5736,109 +5767,144 @@
   
 
 
-<h1 id="tabreportreportcolumn_headings"><code>tabreport.Report.column_headings</code><a class="headerlink" href="#tabreportreportcolumn_headings" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>column_headings</strong>(<span><b>headings</b>: <i>Mapping[str, Any] | None</i> = None,</span><span>*,</span><span><b>columns</b>: <i>str | Sequence[str] | None</i> = None,</span><span><b>n</b>: <i>Any</i> = None,</span><span><b>n_text</b>: <i>str | None</i> = None,</span><span><b>bold</b>: <i>bool | None</i> = None,</span><span><b>italic</b>: <i>bool | None</i> = None,</span><span><b>underline</b>: <i>bool | None</i> = None,</span><span><b>color</b>: <i>str | None</i> = None,</span><span><b>background</b>: <i>str | None</i> = None,</span><span><b>fontsize</b>: <i>float | None</i> = None,</span><span><b>align</b>: <i>Literal["left", "center", "right"] | None</i> = None,</span><span><b>valign</b>: <i>Literal["top", "middle", "bottom"] | None</i> = None,</span><span><b>visible</b>: <i>bool | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L311-L397">[source]</a></code></div>
+<h1 id="tabreportreportstat_labels"><code>tabreport.Report.stat_labels</code><a class="headerlink" href="#tabreportreportstat_labels" title="Permanent link">&para;</a></h1>
+<div class="call"><code>Report.<strong>stat_labels</strong>(<span><b>names</b>: <i>Mapping[str, str] | None</i> = None,</span><span>*,</span><span><b>visible</b>: <i>bool | None</i> = None,</span><span><b>own_column</b>: <i>bool | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L469-L523">[source]</a></code></div>
 
-<p>Name the columns, and print the number of subjects below the names.</p>
-<p>The first dictionary also says which columns are printed, and in which order.
-A later call changes only the headings that it names.</p>
+<p>Say how the names of the statistics print, such as "n (%)" and "Mean (SD)".</p>
+<p>It is for the tables of tabsummary, which know these names. A number always
+keeps a name: a row that is called only "Mean (SD)" is never without it.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <div class="parameters">
 <dl>
-<dt><code>headings</code> <span class="kind"><code>dict</code></span></dt>
-<dd>The heading of each column: <code>{"placebo": "Placebo"}</code>. A
-dictionary inside is a heading over several columns:
-<code>{"Placebo": {"p_mild": "Mild", "p_severe": "Severe"}}</code>.</dd>
-<dt><code>columns</code> <span class="kind"><code>str</code> or <code>list[str]</code></span> <span class="default">Default: all</span></dt>
-<dd>The headings that the look is for, by the name of the column or by
-the printed heading.</dd>
-<dt><code>n</code> <span class="kind">any value</span></dt>
-<dd>
-<p>The number of subjects below each heading.</p>
-<ul>
-<li>The subject data of tabsummary count them, for each page.</li>
-<li><code>{"Placebo": 86, "Drug": 96}</code>: your own numbers. With pages, write
-  the page first: <code>{("F", "Placebo"): 53}</code>, or <code>("all", "Placebo")</code>
-  for the same number on every page.</li>
-<li>With the treatment on the pages, N stands behind the label of the
-  page: <code>{"Placebo": 86, "Drug": 96}</code> names the pages then.</li>
-<li>A table of counts, such as <code>adsl.groupby("TRT01A").size()</code>.</li>
-<li><code>False</code>: no numbers.</li>
-</ul>
-</dd>
-<dt><code>n_text</code> <span class="kind"><code>str</code></span> <span class="default">Default: <code>"(N={n})"</code></span></dt>
-<dd>The text with the number.</dd>
-<dt><code>bold</code> <span class="kind"><code>bool</code></span></dt>
-<dd>Whether the text is bold.</dd>
-<dt><code>italic</code> <span class="kind"><code>bool</code></span></dt>
-<dd>Whether the text is italic.</dd>
-<dt><code>underline</code> <span class="kind"><code>bool</code></span></dt>
-<dd>Whether the text is underlined.</dd>
-<dt><code>color</code> <span class="kind"><code>str</code></span></dt>
-<dd>Colour of the text: a name such as <code>"navy"</code>, or <code>"#1F4E79"</code>.</dd>
-<dt><code>background</code> <span class="kind"><code>str</code></span></dt>
-<dd>Colour behind the text.</dd>
-<dt><code>fontsize</code> <span class="kind"><code>float</code></span></dt>
-<dd>Size of the text in points.</dd>
-<dt><code>align</code> <span class="kind"><code>"left"</code>, <code>"center"</code> or <code>"right"</code></span></dt>
-<dd>Where the text stands: <code>"left"</code>, <code>"center"</code> or <code>"right"</code>.</dd>
-<dt><code>valign</code> <span class="kind"><code>"top"</code>, <code>"middle"</code> or <code>"bottom"</code></span></dt>
-<dd><code>"top"</code>, <code>"middle"</code> or <code>"bottom"</code> of the heading row.</dd>
+<dt><code>names</code> <span class="kind"><code>dict</code></span></dt>
+<dd>Other texts, by the statistic or by what prints now:
+<code>{"n (%)": "No. (%)"}</code>. They stand wherever this name stands.</dd>
 <dt><code>visible</code> <span class="kind"><code>bool</code></span></dt>
-<dd><code>False</code> prints no headings.</dd>
+<dd><code>False</code> leaves the name out behind another one and below a
+treatment: "Severity" in place of "Severity, n (%)". Of different
+statistics only the most frequent one goes, and a footnote names it.</dd>
+<dt><code>own_column</code> <span class="kind"><code>bool</code></span></dt>
+<dd><code>True</code> prints the names in a column of their own, beside the
+row labels. In <code>.column_labels()</code> and <code>.cells()</code> this column is
+called <code>"statistic"</code>.</dd>
 </dl>
 </div>
 <h2 id="returns">Returns<a class="headerlink" href="#returns" title="Permanent link">&para;</a></h2>
-<p>A new report with these headings.</p>
+<p>A new report with these names.</p>
 <h2 id="raises">Raises<a class="headerlink" href="#raises" title="Permanent link">&para;</a></h2>
 <div class="parameters">
 <dl>
 <dt><a href="errors.html"><code>ReportError</code></a></dt>
-<dd>If a column does not exist, or if a heading has no number.</dd>
+<dd>If the table does not say which texts are names of
+statistics, such as a data frame, or if it has no such statistic. In a
+theme, such a name is skipped.</dd>
 </dl>
 </div>
+<p>It is for a table that knows which of its texts are names of statistics, such as one of
+<a href="https://github.com/vthanik/tabsummary"><code>tabsummary</code></a>. In a data frame these names are your own text: change them with
+<a href="texts.html"><code>.texts()</code></a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="row_labels.html"><code>Report.row_labels</code></a> sets the heading above the row labels.</li>
-<li><a href="../guide/headings.html">Headings and numbers of subjects</a> in the guide.</li>
+<li><a href="texts.html"><code>Report.texts</code></a> prints another text in place of any other one.</li>
+<li><a href="column_labels.html"><code>Report.column_labels</code></a> changes the labels of the columns, also those of a comparison.</li>
+<li><a href="section_labels.html"><code>Report.section_labels</code></a> says where the names of the sections stand.</li>
 </ul>
 <h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
-<h3 id="choose-order-and-name-the-columns">Choose, order and name the columns<a class="headerlink" href="#choose-order-and-name-the-columns" title="Permanent link">&para;</a></h3>
+<p>All examples continue with this table:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tabreport</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tr</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tabsummary</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ts</span>
+
+<span class="n">people</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">"arm"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Drug"</span><span class="p">,</span> <span class="s2">"Drug"</span><span class="p">,</span> <span class="s2">"Drug"</span><span class="p">,</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"Placebo"</span><span class="p">],</span>
+        <span class="s2">"sex"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Women"</span><span class="p">,</span> <span class="s2">"Women"</span><span class="p">,</span> <span class="s2">"Men"</span><span class="p">,</span> <span class="s2">"Women"</span><span class="p">,</span> <span class="s2">"Men"</span><span class="p">,</span> <span class="s2">"Men"</span><span class="p">],</span>
+        <span class="s2">"age"</span><span class="p">:</span> <span class="p">[</span><span class="mi">54</span><span class="p">,</span> <span class="mi">61</span><span class="p">,</span> <span class="mi">47</span><span class="p">,</span> <span class="mi">66</span><span class="p">,</span> <span class="mi">58</span><span class="p">,</span> <span class="mi">71</span><span class="p">],</span>
+    <span class="p">}</span>
+<span class="p">)</span>
+<span class="n">study</span> <span class="o">=</span> <span class="n">ts</span><span class="o">.</span><span class="n">subject_data</span><span class="p">(</span><span class="n">people</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="n">ts</span><span class="o">.</span><span class="n">ROW</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"arm"</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="p">{</span><span class="s2">"sex"</span><span class="p">:</span> <span class="s2">"Sex"</span><span class="p">,</span> <span class="s2">"age"</span><span class="p">:</span> <span class="s2">"Age"</span><span class="p">})</span>
+<span class="n">table</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">table</span><span class="p">()</span><span class="o">.</span><span class="n">add_summary</span><span class="p">(</span><span class="s2">"age"</span><span class="p">,</span> <span class="n">stats</span><span class="o">=</span><span class="p">[</span><span class="s2">"mean (sd)"</span><span class="p">,</span> <span class="s2">"median"</span><span class="p">])</span><span class="o">.</span><span class="n">add_count</span><span class="p">(</span><span class="s2">"sex"</span><span class="p">)</span>
+<span class="n">report</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>─────────────────────────────────────
+                Drug        Placebo
+                (N=3)        (N=3)
+─────────────────────────────────────
+Age
+  Mean (SD)  54.0 (7.00)  65.0 (6.56)
+  Median     54.0         66.0
+
+Sex, n (%)
+  Men         1 (33.3)     2 (66.7)
+  Women       2 (66.7)     1 (33.3)
+─────────────────────────────────────
+</code></pre></div>
+<h3 id="names-another-text"><code>names</code>: another text<a class="headerlink" href="#names-another-text" title="Permanent link">&para;</a></h3>
+<p>Write the statistic as it prints, then your text. It stands wherever this name stood:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">stat_labels</span><span class="p">({</span><span class="s2">"n (%)"</span><span class="p">:</span> <span class="s2">"No. (%)"</span><span class="p">,</span> <span class="s2">"Mean (SD)"</span><span class="p">:</span> <span class="s2">"Mean ± SD"</span><span class="p">}))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>─────────────────────────────────────
+                Drug        Placebo
+                (N=3)        (N=3)
+─────────────────────────────────────
+Age
+  Mean ± SD  54.0 (7.00)  65.0 (6.56)
+  Median     54.0         66.0
+
+Sex, No. (%)
+  Men         1 (33.3)     2 (66.7)
+  Women       2 (66.7)     1 (33.3)
+─────────────────────────────────────
+</code></pre></div>
+<h3 id="visiblefalse-leave-the-names-out"><code>visible=False</code>: leave the names out<a class="headerlink" href="#visiblefalse-leave-the-names-out" title="Permanent link">&para;</a></h3>
+<p>The name goes if another one stands beside it, here "Sex". "Mean (SD)" and "Median" stay, because they are all that these
+rows are called:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">stat_labels</span><span class="p">(</span><span class="n">visible</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>─────────────────────────────────────
+                Drug        Placebo
+                (N=3)        (N=3)
+─────────────────────────────────────
+Age
+  Mean (SD)  54.0 (7.00)  65.0 (6.56)
+  Median     54.0         66.0
+
+Sex
+  Men         1 (33.3)     2 (66.7)
+  Women       2 (66.7)     1 (33.3)
+─────────────────────────────────────
+</code></pre></div>
+<p>If rows with different statistics would lose their names, only the most frequent one goes. The others stay, and a footnote
+of the table names the statistic that is gone: "n (%) where no other statistic is named."</p>
+<h3 id="own_columntrue-a-column-for-the-names"><code>own_column=True</code>: a column for the names<a class="headerlink" href="#own_columntrue-a-column-for-the-names" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">stat_labels</span><span class="p">(</span><span class="n">own_column</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>────────────────────────────────────────────
+                       Drug        Placebo
+                       (N=3)        (N=3)
+────────────────────────────────────────────
+Age      Mean (SD)  54.0 (7.00)  65.0 (6.56)
+         Median     54.0         66.0
+
+Sex      n (%)
+  Men                1 (33.3)     2 (66.7)
+  Women              2 (66.7)     1 (33.3)
+────────────────────────────────────────────
+</code></pre></div>
+<p>The column is called <code>"statistic"</code>. Give it a label with <code>.column_labels({"statistic": "Statistic"})</code>.</p>
+<h3 id="the-same-names-in-all-tables">The same names in all tables<a class="headerlink" href="#the-same-names-in-all-tables" title="Permanent link">&para;</a></h3>
+<p>Put the step into your theme. A table without this statistic stays as it is:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">tabreport</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tr</span>
 
-<span class="n">demo</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">demographics</span><span class="p">()</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
-<span class="n">report</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">)</span><span class="o">.</span><span class="n">column_headings</span><span class="p">(</span>
-    <span class="p">{</span><span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"Drug 50"</span><span class="p">,</span> <span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">}</span>
-<span class="p">)</span>
-<span class="n">report</span>
+<span class="n">ours</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Theme</span><span class="p">()</span><span class="o">.</span><span class="n">stat_labels</span><span class="p">({</span><span class="s2">"n (%)"</span><span class="p">:</span> <span class="s2">"No. (%)"</span><span class="p">})</span>
 </code></pre></div>
-<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.936in"><col style="width:0.936in"><col style="width:0.936in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Drug 50</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">n</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">96       </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">86       </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">76.0 (8.11)</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">75.2 (8.59)</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Median</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">78.0     </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">76.0     </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Q1, Q3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">71.0, 82.0 </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">69.3, 81.8 </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Min, Max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">51,   88  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">52,   89  </span></td></tr></tbody></table></div></div>
-<p>A later call changes only the headings that it names:</p>
-<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">column_headings</span><span class="p">({</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo</span><span class="se">\n</span><span class="s2">(all sites)"</span><span class="p">})</span>
+<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>A data frame does not say which of its texts are names of statistics:</p>
+<div class="highlight"><pre><span></span><code><span class="n">frame</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">demographics</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">)</span><span class="o">.</span><span class="n">stat_labels</span><span class="p">(</span><span class="n">visible</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
 </code></pre></div>
-<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.936in"><col style="width:0.936in"><col style="width:0.936in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Drug 50</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo<br>(all sites)</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">n</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">96       </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">86       </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">76.0 (8.11)</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">75.2 (8.59)</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Median</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">78.0     </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">76.0     </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Q1, Q3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">71.0, 82.0 </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">69.3, 81.8 </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Min, Max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">51,   88  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">52,   89  </span></td></tr></tbody></table></div></div>
-<h3 id="put-a-heading-over-several-columns">Put a heading over several columns<a class="headerlink" href="#put-a-heading-over-several-columns" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">report</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">)</span><span class="o">.</span><span class="n">column_headings</span><span class="p">(</span>
-    <span class="p">{</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"Active drug"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"50 mg"</span><span class="p">,</span> <span class="s2">"drug_100"</span><span class="p">:</span> <span class="s2">"100 mg"</span><span class="p">}}</span>
-<span class="p">)</span>
-<span class="n">report</span>
-</code></pre></div>
-<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.936in"><col style="width:0.936in"><col style="width:0.936in"><col style="width:0.936in"></colgroup><thead style="border:0;"><tr style="background:none"><th colspan="2" scope="colgroup" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th colspan="2" scope="colgroup" style="padding:3pt 5.4pt 0pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4)"><div style="border-bottom:0.75pt solid light-dark(#ADB5BD,#5A6570);padding-bottom:3pt">Active drug</div></th></tr><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">50 mg</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">100 mg</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">n</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">86       </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">96       </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">72       </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">75.2 (8.59)</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">76.0 (8.11)</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">73.8 (7.94)</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Median</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">76.0     </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">78.0     </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">75.5     </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Q1, Q3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">69.3, 81.8 </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">71.0, 82.0 </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">70.5, 79.0 </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Min, Max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">52,   89  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">51,   88  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">56,   88  </span></td></tr></tbody></table></div></div>
-<h3 id="print-the-numbers-of-subjects">Print the numbers of subjects<a class="headerlink" href="#print-the-numbers-of-subjects" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">column_headings</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="p">{</span><span class="s2">"Placebo"</span><span class="p">:</span> <span class="mi">86</span><span class="p">,</span> <span class="s2">"50 mg"</span><span class="p">:</span> <span class="mi">96</span><span class="p">,</span> <span class="s2">"100 mg"</span><span class="p">:</span> <span class="mi">72</span><span class="p">})</span>
-</code></pre></div>
-<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.936in"><col style="width:0.936in"><col style="width:0.936in"><col style="width:0.936in"></colgroup><thead style="border:0;"><tr style="background:none"><th colspan="2" scope="colgroup" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th colspan="2" scope="colgroup" style="padding:3pt 5.4pt 0pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4)"><div style="border-bottom:0.75pt solid light-dark(#ADB5BD,#5A6570);padding-bottom:3pt">Active drug</div></th></tr><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo<br>(N=86)</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">50 mg<br>(N=96)</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">100 mg<br>(N=72)</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">n</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">86       </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">96       </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">72       </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">75.2 (8.59)</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">76.0 (8.11)</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">73.8 (7.94)</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Median</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">76.0     </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">78.0     </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">75.5     </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Q1, Q3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">69.3, 81.8 </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">71.0, 82.0 </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">70.5, 79.0 </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Min, Max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">52,   89  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">51,   88  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">56,   88  </span></td></tr></tbody></table></div></div>
-<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">column_headings</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="p">{</span><span class="s2">"Placebo"</span><span class="p">:</span> <span class="mi">86</span><span class="p">,</span> <span class="s2">"Active drug"</span><span class="p">:</span> <span class="mi">168</span><span class="p">},</span> <span class="n">n_text</span><span class="o">=</span><span class="s2">"N=</span><span class="si">{n}</span><span class="s2">"</span><span class="p">)</span>
-</code></pre></div>
-<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.936in"><col style="width:0.936in"><col style="width:0.936in"><col style="width:0.936in"></colgroup><thead style="border:0;"><tr style="background:none"><th colspan="2" scope="colgroup" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th colspan="2" scope="colgroup" style="padding:3pt 5.4pt 0pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4)"><div style="border-bottom:0.75pt solid light-dark(#ADB5BD,#5A6570);padding-bottom:3pt">Active drug<br>N=168</div></th></tr><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo<br>N=86</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">50 mg</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">100 mg</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">n</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">86       </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">96       </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">72       </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">75.2 (8.59)</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">76.0 (8.11)</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">73.8 (7.94)</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Median</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">76.0     </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">78.0     </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">75.5     </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Q1, Q3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">69.3, 81.8 </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">71.0, 82.0 </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">70.5, 79.0 </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Min, Max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">52,   89  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">51,   88  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">56,   88  </span></td></tr></tbody></table></div></div>
-<h3 id="change-the-look-of-one-heading">Change the look of one heading<a class="headerlink" href="#change-the-look-of-one-heading" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">column_headings</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"Active drug"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"navy"</span><span class="p">,</span> <span class="n">italic</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</code></pre></div>
-<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.936in"><col style="width:0.936in"><col style="width:0.936in"><col style="width:0.936in"></colgroup><thead style="border:0;"><tr style="background:none"><th colspan="2" scope="colgroup" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th colspan="2" scope="colgroup" style="color:light-dark(#000080,#A3A3FF);padding:3pt 5.4pt 0pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;font-style:italic;border-top:0.75pt solid light-dark(#212529,#CACFD4)"><div style="border-bottom:0.75pt solid light-dark(#ADB5BD,#5A6570);padding-bottom:3pt">Active drug</div></th></tr><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">50 mg</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">100 mg</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">n</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">86       </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">96       </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">72       </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">75.2 (8.59)</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">76.0 (8.11)</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">73.8 (7.94)</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Median</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">76.0     </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">78.0     </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">75.5     </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Q1, Q3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">69.3, 81.8 </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">71.0, 82.0 </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">70.5, 79.0 </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Min, Max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">52,   89  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">51,   88  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">56,   88  </span></td></tr></tbody></table></div></div>
-<h3 id="when-a-heading-has-no-number">When a heading has no number<a class="headerlink" href="#when-a-heading-has-no-number" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">column_headings</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="p">{</span><span class="s2">"Placebo"</span><span class="p">:</span> <span class="mi">86</span><span class="p">})</span><span class="o">.</span><span class="n">_repr_html_</span><span class="p">()</span>
-</code></pre></div>
-<p class="says">InputError: column_headings(): n= has no number for &#x27;Active drug&#x27;. If it is not a group of subjects, name its column in a second .column_headings() without n=.<br></p>
+<p class="says">InputError: stat_labels(): this table does not say which of its texts are names of statistics. Write the text itself: .texts({&quot;Mean (SD)&quot;: &quot;Mean&quot;}).<br></p>
 
 
 
@@ -5875,7 +5941,7 @@ the printed heading.</dd>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="./headings/index.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Headings">
+          <a href="./section_labels.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Report.section_labels">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
@@ -5885,20 +5951,20 @@ the printed heading.</dd>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Headings
+                Report.section_labels
               </div>
             </div>
           </a>
         
         
           
-          <a href="./row_labels.html" class="md-footer__link md-footer__link--next" aria-label="Next: Report.row_labels">
+          <a href="./look/index.html" class="md-footer__link md-footer__link--next" aria-label="Next: Cells and lines">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Report.row_labels
+                Cells and lines
               </div>
             </div>
             <div class="md-footer__button md-icon">

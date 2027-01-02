@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?a3460242">
+      <link rel="stylesheet" href="../style.css?827674aa">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -710,14 +710,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./headings.html" class="md-nav__link">
+      <a href="./labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Headings and numbers of subjects
+  Column labels and numbers of subjects
 
     
   </span>
@@ -1729,7 +1729,7 @@
   <span class="md-ellipsis">
     
   
-  Prior and concomitant medication
+  Prior medication
 
     
   </span>
@@ -3252,7 +3252,7 @@
   <span class="md-ellipsis">
     
   
-  Headings over columns
+  Labels over columns
 
     
   </span>
@@ -4146,6 +4146,8 @@
       
         
       
+        
+      
     
     
     
@@ -4161,14 +4163,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../reference/headings/index.html" class="md-nav__link ">
+            <a href="../reference/labels/index.html" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Headings
+  Labels
 
     
   </span>
@@ -4190,7 +4192,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Headings
+  Labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4204,14 +4206,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/column_headings.html" class="md-nav__link">
+      <a href="../reference/column_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_headings
+  Report.column_labels
 
     
   </span>
@@ -4258,14 +4260,41 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/section_headings.html" class="md-nav__link">
+      <a href="../reference/section_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.section_headings
+  Report.section_labels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/stat_labels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.stat_labels
 
     
   </span>
@@ -4927,14 +4956,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/to_great_tables.html" class="md-nav__link">
+      <a href="../reference/to_gt.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.to_great_tables
+  Report.to_gt
 
     
   </span>
@@ -5390,7 +5419,7 @@
   text: as text, <code>9 (10.5)</code> comes after <code>10 (11.6)</code>.</li>
 <li>It does not write into a Word file that exists already. Save the table as a Word file, and copy it from there into your
   document.</li>
-<li>It has no LaTeX files of its own. For an article in LaTeX, <code>great_tables</code> writes the table:
+<li>A <code>.tex</code> file has no bold cells, no colours, no page headers and no page breaks: the article sets the page.
   <a href="great-tables.html#latex-for-an-article">LaTeX</a>.</li>
 <li>Word and RTF files only name their font. A reader without it sees another one. Courier New, Arial
   and Times New Roman are on every Mac and Windows computer. <a href="files.html#fonts">Fonts</a>.</li>
@@ -5399,9 +5428,9 @@
 <li>Chinese, Japanese and Korean work in a PDF that is made on a Mac. On Windows and Linux, name a
   font that has these characters, with <code>.theme(tr.Theme().font("..."))</code>. Otherwise the PDF shows <code>?</code>, and a warning
   names the characters.</li>
-<li>In Word and RTF files, Word decides where a page ends. The heading of a section is not printed again there with
-  <code>(continued)</code>, as it is in a PDF. <code>.page_breaks(keep_together=True)</code> keeps short sections on one page.</li>
-<li>In an Excel file, two headings side by side over several columns have one line below them, without a gap.
+<li>A long table with sections or indented rows is one Word table for each page, because Word cannot print a label again by
+  itself. Lines that you add in Word can then start an extra page. <a href="pages.html#a-table-that-is-too-long">Page layout</a>.</li>
+<li>In an Excel file, two labels side by side over several columns have one line below them, without a gap.
   Excel draws a line only as wide as the cell.</li>
 <li>PDF files have no marks for screen readers. Give readers who need them the Word file.</li>
 <li>In Word and RTF files, a plot is a picture with 300 dots per inch. In a PDF it is made of lines and

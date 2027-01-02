@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?a3460242">
+      <link rel="stylesheet" href="../style.css?827674aa">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -712,14 +712,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./headings.html" class="md-nav__link">
+      <a href="./labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Headings and numbers of subjects
+  Column labels and numbers of subjects
 
     
   </span>
@@ -1821,7 +1821,7 @@
   <span class="md-ellipsis">
     
   
-  Prior and concomitant medication
+  Prior medication
 
     
   </span>
@@ -3344,7 +3344,7 @@
   <span class="md-ellipsis">
     
   
-  Headings over columns
+  Labels over columns
 
     
   </span>
@@ -4238,6 +4238,8 @@
       
         
       
+        
+      
     
     
     
@@ -4253,14 +4255,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../reference/headings/index.html" class="md-nav__link ">
+            <a href="../reference/labels/index.html" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Headings
+  Labels
 
     
   </span>
@@ -4282,7 +4284,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Headings
+  Labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4296,14 +4298,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/column_headings.html" class="md-nav__link">
+      <a href="../reference/column_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_headings
+  Report.column_labels
 
     
   </span>
@@ -4350,14 +4352,41 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/section_headings.html" class="md-nav__link">
+      <a href="../reference/section_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.section_headings
+  Report.section_labels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/stat_labels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.stat_labels
 
     
   </span>
@@ -5019,14 +5048,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/to_great_tables.html" class="md-nav__link">
+      <a href="../reference/to_gt.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.to_great_tables
+  Report.to_gt
 
     
   </span>
@@ -5580,34 +5609,52 @@ word, and the package prints the value. Each word works only in its own place.</
 <td><code>.page_header()</code>, <code>.page_footer()</code></td>
 </tr>
 <tr>
+<td><code>{table_page}</code></td>
+<td>The number of this page in its table</td>
+<td><code>1</code></td>
+<td><code>.page_header()</code>, <code>.page_footer()</code></td>
+</tr>
+<tr>
+<td><code>{table_pages}</code></td>
+<td>The number of pages of this table</td>
+<td><code>3</code></td>
+<td><code>.page_header()</code>, <code>.page_footer()</code></td>
+</tr>
+<tr>
 <td><code>{program}</code></td>
 <td>The name of the Python file that makes the table</td>
 <td><code>t_14_1_1.py</code></td>
-<td><code>.page_header()</code>, <code>.page_footer()</code></td>
+<td><code>.page_header()</code>, <code>.page_footer()</code>, <code>.add_footnote()</code></td>
 </tr>
 <tr>
 <td><code>{program_path}</code></td>
 <td>The same, with its folders</td>
 <td><code>/study/t_14_1_1.py</code></td>
-<td><code>.page_header()</code>, <code>.page_footer()</code></td>
+<td><code>.page_header()</code>, <code>.page_footer()</code>, <code>.add_footnote()</code></td>
 </tr>
 <tr>
 <td><code>{datetime}</code></td>
 <td>The date and time when the table is made, in UTC (world time)</td>
 <td><code>28DEC2026 17:55:14</code></td>
-<td><code>.page_header()</code>, <code>.page_footer()</code></td>
+<td><code>.page_header()</code>, <code>.page_footer()</code>, <code>.add_footnote()</code></td>
 </tr>
 <tr>
 <td><code>{n}</code></td>
 <td>The number of subjects in the column</td>
 <td><code>86</code></td>
-<td><code>n_text=</code></td>
+<td><code>n_text=</code>, and the labels of <code>.column_labels()</code></td>
+</tr>
+<tr>
+<td><code>{name}</code></td>
+<td>The name of the table in <code>tr.Report({"t_14_1_1": table})</code></td>
+<td><code>t_14_1_1</code></td>
+<td>file names in <code>.save()</code></td>
 </tr>
 <tr>
 <td>The name of a page column, for example <code>{sex}</code></td>
 <td>The value of this page</td>
 <td><code>F</code></td>
-<td><code>.title()</code>, file names in <code>.save()</code></td>
+<td><code>.title()</code>, <code>.add_footnote()</code>, file names in <code>.save()</code></td>
 </tr>
 </tbody>
 </table>
@@ -5620,7 +5667,7 @@ word, and the package prints the value. Each word works only in its own place.</
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">tabreport</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tr</span>
 
 <span class="n">demo</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">demographics</span><span class="p">()</span>
-<span class="n">report</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">,</span> <span class="n">sections</span><span class="o">=</span><span class="s2">"variable"</span><span class="p">)</span><span class="o">.</span><span class="n">column_headings</span><span class="p">(</span>
+<span class="n">report</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">,</span> <span class="n">sections</span><span class="o">=</span><span class="s2">"variable"</span><span class="p">)</span><span class="o">.</span><span class="n">column_labels</span><span class="p">(</span>
     <span class="p">{</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"Drug 50"</span><span class="p">}</span>
 <span class="p">)</span>
 
@@ -5629,17 +5676,37 @@ word, and the package prints the value. Each word works only in its own place.</
 <span class="p">)</span>
 </code></pre></div>
 <img class="sheet" src="placeholders-0-1.png" alt="Page 1 of 1" width="876">
+<p>In a file with many tables, <code>{table_page}</code> and <code>{table_pages}</code> count the pages of each table by itself:</p>
+<div class="highlight"><pre><span></span><code><span class="n">both</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">([</span><span class="n">report</span><span class="p">,</span> <span class="n">report</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"The same table again"</span><span class="p">)])</span>
+
+<span class="n">both</span><span class="o">.</span><span class="n">page_header</span><span class="p">(</span>
+    <span class="n">left</span><span class="o">=</span><span class="s2">"Page </span><span class="si">{page}</span><span class="s2"> of </span><span class="si">{pages}</span><span class="s2">"</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="s2">"Page </span><span class="si">{table_page}</span><span class="s2"> of </span><span class="si">{table_pages}</span><span class="s2"> of this table"</span>
+<span class="p">)</span>
+</code></pre></div>
+<img class="sheet" src="placeholders-1-1.png" alt="Page 1 of 2" width="875"><img class="sheet" src="placeholders-1-2.png" alt="Page 2 of 2" width="875">
 <p>In a Word or RTF file, Word counts the pages itself. If you add text to the file, the numbers
 are still right. A Markdown file has no pages, so it prints <code>Page 1 of 1</code>. The web view
 shows no page header and no page footer.</p>
+<p>Word calculates <code>{table_page}</code> and <code>{table_pages}</code> too, but not always when it opens the file. If every page says 1, or
+the numbers look wrong after a change, open the print preview, and Word counts again.</p>
+<p>In an Excel file, each sheet is one table. With <code>{table_page}</code>, the pages of each sheet begin at 1. If you also write
+<code>{page}</code>, both print the same number. <code>{pages}</code> and <code>{table_pages}</code> are both the number of pages that Excel prints at one
+time, so print one sheet at a time if you need the total of one table.</p>
 <h2 id="the-number-of-subjects">The number of subjects<a class="headerlink" href="#the-number-of-subjects" title="Permanent link">&para;</a></h2>
 <p><code>{n}</code> stands for the number in <code>n_text=</code>. If you say nothing, the text is <code>(N={n})</code>.</p>
-<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">column_headings</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="p">{</span><span class="s2">"Placebo"</span><span class="p">:</span> <span class="mi">86</span><span class="p">,</span> <span class="s2">"Drug 50"</span><span class="p">:</span> <span class="mi">96</span><span class="p">},</span> <span class="n">n_text</span><span class="o">=</span><span class="s2">"N=</span><span class="si">{n}</span><span class="s2">"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">column_labels</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="p">{</span><span class="s2">"Placebo"</span><span class="p">:</span> <span class="mi">86</span><span class="p">,</span> <span class="s2">"Drug 50"</span><span class="p">:</span> <span class="mi">96</span><span class="p">},</span> <span class="n">n_text</span><span class="o">=</span><span class="s2">"N=</span><span class="si">{n}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 <div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:3.253in"><col style="width:0.936in"><col style="width:0.936in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo<br>N=86</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Drug 50<br>N=96</th></tr></thead><tbody><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:bold;white-space:pre-wrap">Age (years)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">n</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">86       </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">96       </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">75.2 (8.59)</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">76.0 (8.11)</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Median</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">76.0     </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">78.0     </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Q1, Q3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">69.3, 81.8 </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">71.0, 82.0 </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Min, Max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">52,   89  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">51,   88  </span></td></tr><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;height:1.2em"></td></tr><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:bold;white-space:pre-wrap">Sex, n (%)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">F</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">53 (61.6)  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">55 (57.3)  </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">M</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">33 (38.4)  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">41 (42.7)  </span></td></tr><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;height:1.2em"></td></tr><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:bold;white-space:pre-wrap">Race, n (%)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">WHITE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">78 (90.7)  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">90 (93.8)  </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">BLACK OR AFRICAN AMERICAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre"> 8 ( 9.3)  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre"> 6 ( 6.3)  </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">ASIAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre"> 0 ( 0.0)  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre"> 0 ( 0.0)  </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">AMERICAN INDIAN OR ALASKA NATIVE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre"> 0 ( 0.0)  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre"> 0 ( 0.0)  </span></td></tr></tbody></table></div></div>
+<p>In the label itself, <code>{n}</code> prints the number behind the name, on the same line:</p>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">column_labels</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo (N=</span><span class="si">{n}</span><span class="s2">)"</span><span class="p">,</span> <span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"Drug 50 (N=</span><span class="si">{n}</span><span class="s2">)"</span><span class="p">},</span>
+    <span class="n">n</span><span class="o">=</span><span class="p">{</span><span class="s2">"Placebo"</span><span class="p">:</span> <span class="mi">86</span><span class="p">,</span> <span class="s2">"Drug 50"</span><span class="p">:</span> <span class="mi">96</span><span class="p">},</span>
+<span class="p">)</span>
+</code></pre></div>
+<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:3.253in"><col style="width:1.313in"><col style="width:1.296in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo (N=86)</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Drug 50 (N=96)</th></tr></thead><tbody><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:bold;white-space:pre-wrap">Age (years)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">n</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">86       </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">96       </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">75.2 (8.59)</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">76.0 (8.11)</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Median</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">76.0     </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">78.0     </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Q1, Q3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">69.3, 81.8 </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">71.0, 82.0 </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Min, Max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">52,   89  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">51,   88  </span></td></tr><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;height:1.2em"></td></tr><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:bold;white-space:pre-wrap">Sex, n (%)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">F</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">53 (61.6)  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">55 (57.3)  </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">M</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">33 (38.4)  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">41 (42.7)  </span></td></tr><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;height:1.2em"></td></tr><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:bold;white-space:pre-wrap">Race, n (%)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">WHITE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">78 (90.7)  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">90 (93.8)  </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">BLACK OR AFRICAN AMERICAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre"> 8 ( 9.3)  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre"> 6 ( 6.3)  </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">ASIAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre"> 0 ( 0.0)  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre"> 0 ( 0.0)  </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">AMERICAN INDIAN OR ALASKA NATIVE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre"> 0 ( 0.0)  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre"> 0 ( 0.0)  </span></td></tr></tbody></table></div></div>
 <div class="admonition tip">
 <p class="admonition-title">N or n</p>
-<p><code>N</code> and <code>n</code> are not the same in a clinical table. <code>N</code>, in the column heading, is the number of
+<p><code>N</code> and <code>n</code> are not the same in a clinical table. <code>N</code>, in the column label, is the number of
 subjects in the group. <code>n</code>, in a row, is how many of them that row counts. In the table
 above, the row name <code>n</code> comes from the data.</p>
 </div>
@@ -5650,7 +5717,7 @@ above, the row name <code>n</code> comes from the data.</p>
 <span class="p">(</span>
     <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">bp</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">,</span> <span class="n">pages</span><span class="o">=</span><span class="s2">"sex"</span><span class="p">)</span>
     <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Diastolic blood pressure, </span><span class="si">{sex}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">column_headings</span><span class="p">({</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"Drug 50"</span><span class="p">})</span>
+    <span class="o">.</span><span class="n">column_labels</span><span class="p">({</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"Drug 50"</span><span class="p">})</span>
     <span class="o">.</span><span class="n">texts</span><span class="p">({</span><span class="s2">"F"</span><span class="p">:</span> <span class="s2">"women"</span><span class="p">,</span> <span class="s2">"M"</span><span class="p">:</span> <span class="s2">"men"</span><span class="p">})</span>
 <span class="p">)</span>
 </code></pre></div>
@@ -5663,7 +5730,7 @@ the page header and footer. Values in your data are printed as they are.</p>
 table:</p>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">page_header</span><span class="p">(</span><span class="n">right</span><span class="o">=</span><span class="s2">"Page </span><span class="si">{page}</span><span class="s2"> of </span><span class="si">{npages}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
-<p class="says">InputError: page_header(): right= has &#x27;{npages}&#x27;, which is not known here. Known are {program}, {program_path}, {datetime}, {page}, {pages}. To print a curly bracket, write it twice.<br></p>
+<p class="says">InputError: page_header(): right= has &#x27;{npages}&#x27;, which is not known here. Known are {program}, {program_path}, {datetime}, {page}, {pages}, {table_page}, {table_pages}. To print a curly bracket, write it twice.<br></p>
 
 
 

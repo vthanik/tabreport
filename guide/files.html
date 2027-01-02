@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?a3460242">
+      <link rel="stylesheet" href="../style.css?827674aa">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -710,14 +710,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./headings.html" class="md-nav__link">
+      <a href="./labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Headings and numbers of subjects
+  Column labels and numbers of subjects
 
     
   </span>
@@ -1174,6 +1174,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         One file for each value
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-list-of-tables-in-word" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A list of tables in Word
       </span>
     </span>
   </a>
@@ -1882,7 +1893,7 @@
   <span class="md-ellipsis">
     
   
-  Prior and concomitant medication
+  Prior medication
 
     
   </span>
@@ -3405,7 +3416,7 @@
   <span class="md-ellipsis">
     
   
-  Headings over columns
+  Labels over columns
 
     
   </span>
@@ -4299,6 +4310,8 @@
       
         
       
+        
+      
     
     
     
@@ -4314,14 +4327,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../reference/headings/index.html" class="md-nav__link ">
+            <a href="../reference/labels/index.html" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Headings
+  Labels
 
     
   </span>
@@ -4343,7 +4356,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Headings
+  Labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4357,14 +4370,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/column_headings.html" class="md-nav__link">
+      <a href="../reference/column_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_headings
+  Report.column_labels
 
     
   </span>
@@ -4411,14 +4424,41 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/section_headings.html" class="md-nav__link">
+      <a href="../reference/section_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.section_headings
+  Report.section_labels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/stat_labels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.stat_labels
 
     
   </span>
@@ -5080,14 +5120,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/to_great_tables.html" class="md-nav__link">
+      <a href="../reference/to_gt.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.to_great_tables
+  Report.to_gt
 
     
   </span>
@@ -5511,6 +5551,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-list-of-tables-in-word" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A list of tables in Word
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-table-in-your-own-word-document" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5707,6 +5758,11 @@
 <td>Web pages, e-mail</td>
 </tr>
 <tr>
+<td><code>.tex</code></td>
+<td>The table for an article in LaTeX, see <a href="great-tables.html#latex-for-an-article">LaTeX for an article</a></td>
+<td>Journals that take LaTeX</td>
+</tr>
+<tr>
 <td><code>.png</code></td>
 <td>One picture of the whole table, without the paper around it</td>
 <td>Slides, posters, chats</td>
@@ -5722,7 +5778,7 @@ made, your old files stay as they are.</p>
 <p>A name that ends in <code>.xlsx</code> gives an Excel file:</p>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"table-1.xlsx"</span><span class="p">)</span>
 </code></pre></div>
-<p>The sheet looks like the table on paper: titles, headings over several columns, lines, colours, indented rows
+<p>The sheet looks like the table on paper: titles, labels over several columns, lines, colours, indented rows
 and footnotes.</p>
 <table>
 <thead>
@@ -5754,13 +5810,13 @@ and footnotes.</p>
 </tr>
 <tr>
 <td>A page for each value, from <code>pages=</code></td>
-<td>One sheet for each value</td>
+<td>One sheet for each value, called <code>Table 14.1.2 F</code> if the title begins with a number such as "Table 14.1.2", "Table 14.1.2 A" or "Tabelle 14.1.2"</td>
 </tr>
 </tbody>
 </table>
 <ul>
 <li>A long or wide table is one table. The pages of the PDF do not count here.</li>
-<li>If the table has more than 30 rows, the headings stay in view while you scroll.</li>
+<li>If the table has more than 30 rows, the column labels stay in view while you scroll.</li>
 <li>The sheet has the paper size and margins of the report. When you print it, it is as wide as one page.</li>
 <li>A column of numbers that you print with <code>.precision(",.0f")</code> stays a column of numbers, so <code>1,234</code> is the number 1234.</li>
 <li>In a column of text, <code>1,234</code> can be a bit more than 1, as some countries write it. It is a number only if the column also
@@ -5797,9 +5853,9 @@ that, they need the printed values as data, and not as a page. <code>.frame</cod
 
 <span class="n">report</span> <span class="o">=</span> <span class="p">(</span>
     <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">,</span> <span class="n">sections</span><span class="o">=</span><span class="s2">"variable"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">row_labels</span><span class="p">(</span><span class="s2">"Statistic"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">column_headings</span><span class="p">(</span>
-        <span class="p">{</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"Drug 50"</span><span class="p">},</span> <span class="n">n</span><span class="o">=</span><span class="p">{</span><span class="s2">"Placebo"</span><span class="p">:</span> <span class="mi">86</span><span class="p">,</span> <span class="s2">"Drug 50"</span><span class="p">:</span> <span class="mi">96</span><span class="p">}</span>
+    <span class="o">.</span><span class="n">column_labels</span><span class="p">(</span>
+        <span class="p">{</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"Drug 50"</span><span class="p">},</span> <span class="n">n</span><span class="o">=</span><span class="p">{</span><span class="s2">"Placebo"</span><span class="p">:</span> <span class="mi">86</span><span class="p">,</span> <span class="s2">"Drug 50"</span><span class="p">:</span> <span class="mi">96</span><span class="p">},</span>
+        <span class="n">row_labels</span><span class="o">=</span><span class="s2">"Statistic"</span><span class="p">,</span>
     <span class="p">)</span>
 <span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">frame</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
@@ -5808,9 +5864,9 @@ that, they need the printed values as data, and not as a page. <code>.frame</cod
 <p>It has one row for each row of the table, and every value is text, as it stands on the page:
 after <code>.precision()</code>, <code>.cells(text=)</code> and the choice of columns. Good to know:</p>
 <ul>
-<li>The names of the columns are the printed headings. A heading over several columns stands before them:
-  <code>Active drug | 50 mg</code>. If two headings are the same, the second one ends with <code>(2)</code>.</li>
-<li>The heading of a section is a row of its own, with its text in the first column. The value of a page from <code>pages=</code> is
+<li>The names of the columns are the printed labels. A label over several columns stands before them:
+  <code>Active drug | 50 mg</code>. If two labels are the same, the second one ends with <code>(2)</code>.</li>
+<li>The label of a section is a row of its own, with its text in the first column. The value of a page from <code>pages=</code> is
   one too.</li>
 <li>Empty lines, titles, footnotes and their marks are left out. So are the spaces that put
   the decimal points below each other.</li>
@@ -5889,10 +5945,36 @@ The columns <code>row</code>, <code>column</code> and <code>statistic</code> nam
 </div>
 </div>
 <h2 id="many-tables">Many tables<a class="headerlink" href="#many-tables" title="Permanent link">&para;</a></h2>
-<p>Use a loop to give each table a file of its own:</p>
-<div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">report</span> <span class="ow">in</span> <span class="n">reports</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-    <span class="n">report</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="sa">f</span><span class="s2">"out/</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.rtf"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"out/</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.pdf"</span><span class="p">)</span>
+<p>Give the tables of a study their names in a dictionary. <code>{name}</code> in the name of a file writes one file for each table, and
+a name without it puts all tables into one file:</p>
+<div class="highlight"><pre><span></span><code><span class="p">(</span>
+    <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">({</span><span class="s2">"t_14_1_1"</span><span class="p">:</span> <span class="n">demographics</span><span class="p">,</span> <span class="s2">"t_14_3_1"</span><span class="p">:</span> <span class="n">adverse_events</span><span class="p">})</span>
+    <span class="o">.</span><span class="n">theme</span><span class="p">(</span><span class="n">ours</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"out/</span><span class="si">{name}</span><span class="s2">.pdf"</span><span class="p">,</span> <span class="s2">"out/</span><span class="si">{name}</span><span class="s2">.docx"</span><span class="p">,</span> <span class="s2">"out/all.pdf"</span><span class="p">)</span>
+<span class="p">)</span>
 </code></pre></div>
+<p>This writes five files: <code>t_14_1_1.pdf</code>, <code>t_14_1_1.docx</code>, <code>t_14_3_1.pdf</code>, <code>t_14_3_1.docx</code> and <code>all.pdf</code>. Each name is typed
+once. A step, such as <code>.theme()</code>, is for every table that does not say it itself.</p>
+<p>All tables are made before the first file is written. If one of them fails, no file is written, so old and new files never
+stand side by side. The message lists every table that failed, and why:</p>
+<div class="highlight"><pre><span></span><code><span class="n">study</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"t_14_1_1"</span><span class="p">:</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">),</span>
+    <span class="s2">"t_14_1_2"</span><span class="p">:</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">)</span><span class="o">.</span><span class="n">cells</span><span class="p">(</span><span class="n">rows</span><span class="o">=</span><span class="s2">"Mode"</span><span class="p">,</span> <span class="n">bold</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">study</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"</span><span class="si">{name}</span><span class="s2">.pdf"</span><span class="p">,</span> <span class="s2">"all.pdf"</span><span class="p">)</span>
+</code></pre></div>
+<p class="says">TablesError: 1 of 2 tables fail, so no file is written:<br>- t_14_1_2: cells(): there is no row &#x27;Mode&#x27;. Known are: &#x27;n&#x27;, &#x27;Mean (SD)&#x27;, &#x27;Median&#x27;, &#x27;Q1, Q3&#x27;, &#x27;Min, Max&#x27;, &#x27;F&#x27;, &#x27;M&#x27;, &#x27;WHITE&#x27;, &#x27;BLACK OR AFRICAN AMERICAN&#x27;, &#x27;ASIAN&#x27;, &#x27;AMERICAN INDIAN OR ALASKA NATIVE&#x27;.<br></p>
+<p>If one file cannot be replaced, for example because it is open in Word, all others keep their old content too. The message
+names the file: close it and run the program again.</p>
+<p>Some names stop before any file is written. The message shows a name that works:</p>
+<ul>
+<li>A name that Windows refuses, such as <code>CON</code> or <code>t:1</code>, also on a Mac. So the program runs on every computer.</li>
+<li>Two names that differ only in capital letters, such as <code>all.pdf</code> and <code>ALL.pdf</code>. On Windows and on a Mac they are one
+  file, and one table would be lost.</li>
+</ul>
+<p><code>{name}</code> is always the name in the dictionary, also if a table has a page column called <code>name</code>.</p>
+<p>With <code>data="qc/{name}.csv"</code>, the <a href="#the-printed-values-to-check-the-table">printed values</a> get the same names.</p>
 <p>A list puts tables and <a href="figures.html">figures</a> into <strong>one</strong> file:</p>
 <div class="highlight"><pre><span></span><code><span class="p">(</span>
     <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">([</span><span class="n">demographics</span><span class="p">,</span> <span class="n">adverse_events</span><span class="p">,</span> <span class="n">vital_signs</span><span class="p">])</span>
@@ -5913,6 +5995,21 @@ from its titles, so a reader can click from table to table.</p>
 </code></pre></div>
 <p>This writes <code>ae_F.docx</code> and <code>ae_M.docx</code>. The page numbers start again in each file. Two values that would give the same
 name are an error.</p>
+<h2 id="a-list-of-tables-in-word">A list of tables in Word<a class="headerlink" href="#a-list-of-tables-in-word" title="Permanent link">&para;</a></h2>
+<p>Every title in a Word or RTF file has a hidden mark, and Word can make a list of tables with page numbers from these marks:</p>
+<ol>
+<li>Open the file in Word and click where the list should stand, for example on an empty page at the start.</li>
+<li>Choose <strong>References &gt; Insert Table of Figures &gt; Options</strong>.</li>
+<li>Tick <strong>Table entry fields</strong>. As <strong>Table identifier</strong> choose <code>T</code> for the tables or <code>F</code> for the figures.</li>
+</ol>
+<p>You can also type it: press Ctrl+F9, write <code>TOC \h \z \f T</code> between the curly brackets, and press F9.</p>
+<ul>
+<li>All lines of a title are one entry: <code>Table 14.1.1, Demographics, Safety Population</code>.</li>
+<li>A table with several pages is one entry. Two tables with the same title are two entries.</li>
+<li>With <code>pages=</code>, a title with the value, such as <code>Sex: {sex}</code>, gives one entry for each value.</li>
+<li>A report without a title is not in the list. Nor is a figure in the theme <code>"journal"</code>, where the title stands below the
+  figure.</li>
+</ul>
 <h2 id="a-table-in-your-own-word-document">A table in your own Word document<a class="headerlink" href="#a-table-in-your-own-word-document" title="Permanent link">&para;</a></h2>
 <p>Save the table as a Word file and open it. Select the table, copy it, and paste it into your document with
 <strong>Keep Source Formatting</strong>. It stays a real Word table that you can edit.</p>
@@ -5987,7 +6084,7 @@ PDF holds its fonts. Every PDF from this package does.</p>
 <li>Your computer needs the font, as a <code>.ttf</code> or <code>.ttc</code> file. If it is not there, the program stops with
   a message.</li>
 <li><strong>PDF:</strong> the reader needs nothing.</li>
-<li><strong>Word:</strong> a reader without the font sees another one, and lines can break at other places. You get
+<li><strong>Word:</strong> a reader without the font sees another one, and lines and pages can break at other places. You get
   a warning, because the file only holds the name of the font. For a file that goes to other people, one
   of the three fonts above is safer.</li>
 <li><strong>RTF:</strong> the file has only the three fonts above. Another font becomes the one of the same kind: Calibri

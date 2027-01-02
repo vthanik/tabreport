@@ -1,9 +1,9 @@
 
 # Listing 16.2.1.1
 # Disposition of Subjects
-# Randomized Population
+# Randomised Population
 
-| Subject | Treatment | Randomized | Dosing<br/>First<br/>dose | Dosing<br/>Last<br/>dose | Dosing<br/>Days | End of study<br/>Date | End of study<br/>Status | End of study<br/>Reason |
+| Subject | Treatment | Randomised | Dosing<br/>First<br/>dose | Dosing<br/>Last<br/>dose | Dosing<br/>Days | End of study<br/>Date | End of study<br/>Status | End of study<br/>Reason |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- | :--- |
 | 01-701-1015 | Placebo | 02JAN2014 | 02JAN2014 | 02JUL2014 | 182 | 02JUL2014 | Completed |  |
 | 01-701-1023 | Placebo | 05AUG2012 | 05AUG2012 | 01SEP2012 |  28 | 02SEP2012 | Discontinued | Adverse event |

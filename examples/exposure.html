@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?a3460242">
+      <link rel="stylesheet" href="../style.css?827674aa">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -709,14 +709,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../guide/headings.html" class="md-nav__link">
+      <a href="../guide/labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Headings and numbers of subjects
+  Column labels and numbers of subjects
 
     
   </span>
@@ -1723,7 +1723,7 @@
   <span class="md-ellipsis">
     
   
-  Prior and concomitant medication
+  Prior medication
 
     
   </span>
@@ -3258,7 +3258,7 @@
   <span class="md-ellipsis">
     
   
-  Headings over columns
+  Labels over columns
 
     
   </span>
@@ -4152,6 +4152,8 @@
       
         
       
+        
+      
     
     
     
@@ -4167,14 +4169,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../reference/headings/index.html" class="md-nav__link ">
+            <a href="../reference/labels/index.html" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Headings
+  Labels
 
     
   </span>
@@ -4196,7 +4198,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Headings
+  Labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4210,14 +4212,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/column_headings.html" class="md-nav__link">
+      <a href="../reference/column_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_headings
+  Report.column_labels
 
     
   </span>
@@ -4264,14 +4266,41 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/section_headings.html" class="md-nav__link">
+      <a href="../reference/section_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.section_headings
+  Report.section_labels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/stat_labels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.stat_labels
 
     
   </span>
@@ -4933,14 +4962,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/to_great_tables.html" class="md-nav__link">
+      <a href="../reference/to_gt.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.to_great_tables
+  Report.to_gt
 
     
   </span>
@@ -5483,10 +5512,10 @@ The numbers come from the public CDISC pilot study.</p>
 <div class="highlight"><pre><span></span><code><span class="n">report</span> <span class="o">=</span> <span class="p">(</span>
     <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat"</span><span class="p">,</span> <span class="n">sections</span><span class="o">=</span><span class="s2">"variable"</span><span class="p">)</span>
     <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Table 14.1.8"</span><span class="p">,</span> <span class="s2">"Exposure to Study Drug"</span><span class="p">,</span> <span class="s2">"Safety Population"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">row_labels</span><span class="p">(</span><span class="s2">"Parameter</span><span class="se">\n</span><span class="s2">  Statistic"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">column_headings</span><span class="p">(</span>
+    <span class="o">.</span><span class="n">column_labels</span><span class="p">(</span>
         <span class="p">{</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"Drug 50"</span><span class="p">,</span> <span class="s2">"drug_100"</span><span class="p">:</span> <span class="s2">"Drug 100"</span><span class="p">},</span>
         <span class="n">n</span><span class="o">=</span><span class="p">{</span><span class="s2">"Placebo"</span><span class="p">:</span> <span class="mi">86</span><span class="p">,</span> <span class="s2">"Drug 50"</span><span class="p">:</span> <span class="mi">96</span><span class="p">,</span> <span class="s2">"Drug 100"</span><span class="p">:</span> <span class="mi">72</span><span class="p">},</span>
+        <span class="n">row_labels</span><span class="o">=</span><span class="s2">"Parameter</span><span class="se">\n</span><span class="s2">  Statistic"</span><span class="p">,</span>
     <span class="p">)</span>
 <span class="p">)</span>
 
@@ -5544,7 +5573,7 @@ The numbers come from the public CDISC pilot study.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="./medications.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Prior and concomitant medication">
+          <a href="./medications.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Prior medication">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
@@ -5554,7 +5583,7 @@ The numbers come from the public CDISC pilot study.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Prior and concomitant medication
+                Prior medication
               </div>
             </div>
           </a>

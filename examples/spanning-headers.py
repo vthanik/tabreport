@@ -1,6 +1,6 @@
-"""Headings over several columns
+"""Labels over several columns
 
-A dictionary inside `.column_headings()` is a heading over several columns. One more inside
+A dictionary inside `.column_labels()` is a label over several columns. One more inside
 it adds a second level.
 """
 
@@ -11,15 +11,15 @@ data = tr.data.demographics()
 report = (
     tr.Report(data, row_labels="stat_label", sections="variable")
     .title("Table 14.1.9", "Demographics", "Safety Population")
-    .row_labels("Parameter\n  Statistic")
-    .column_headings(
+    .column_labels(
         {
             "Treatment": {
                 "placebo": "Placebo",
                 "Active drug": {"drug_50": "50 mg", "drug_100": "100 mg"},
             },
             "Total": "Total",
-        }
+        },
+        row_labels="Parameter\n  Statistic",
     )
 )
 

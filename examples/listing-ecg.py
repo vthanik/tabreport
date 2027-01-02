@@ -1,6 +1,6 @@
 """Listing of ECG results
 
-The intervals stand under one heading, and an abnormal finding is indented below the
+The intervals stand under one label, and an abnormal finding is indented below the
 interpretation. An empty line separates the subjects, and each treatment has pages of its own.
 The subjects and all values are made up.
 """
@@ -40,8 +40,8 @@ table = data.assign(
 report = (
     tr.Report(table, sections="subject", pages="arm")
     .title("Listing 16.2.9.1", "ECG Results", "Safety Population")
-    .section_headings("column")
-    .column_headings(
+    .section_labels(own_column=True)
+    .column_labels(
         {
             "arm": "Treatment",
             "subject": "Subject\n  (Age/Sex/Race)",

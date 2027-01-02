@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?a3460242">
+      <link rel="stylesheet" href="../style.css?827674aa">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -707,14 +707,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../guide/headings.html" class="md-nav__link">
+      <a href="../guide/labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Headings and numbers of subjects
+  Column labels and numbers of subjects
 
     
   </span>
@@ -1714,7 +1714,7 @@
   <span class="md-ellipsis">
     
   
-  Prior and concomitant medication
+  Prior medication
 
     
   </span>
@@ -3237,7 +3237,7 @@
   <span class="md-ellipsis">
     
   
-  Headings over columns
+  Labels over columns
 
     
   </span>
@@ -4138,6 +4138,8 @@
       
         
       
+        
+      
     
     
     
@@ -4153,14 +4155,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="./headings/index.html" class="md-nav__link ">
+            <a href="./labels/index.html" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Headings
+  Labels
 
     
   </span>
@@ -4182,7 +4184,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Headings
+  Labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4196,14 +4198,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./column_headings.html" class="md-nav__link">
+      <a href="./column_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_headings
+  Report.column_labels
 
     
   </span>
@@ -4250,14 +4252,41 @@
   
   
     <li class="md-nav__item">
-      <a href="./section_headings.html" class="md-nav__link">
+      <a href="./section_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.section_headings
+  Report.section_labels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./stat_labels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.stat_labels
 
     
   </span>
@@ -4740,6 +4769,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#your-own-theme" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Your own theme
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#when-there-is-no-such-theme" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5062,14 +5102,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./to_great_tables.html" class="md-nav__link">
+      <a href="./to_gt.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.to_great_tables
+  Report.to_gt
 
     
   </span>
@@ -5505,6 +5545,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#your-own-theme" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Your own theme
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#when-there-is-no-such-theme" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5691,7 +5742,7 @@
 
 
 <h1 id="tabreportreporttheme"><code>tabreport.Report.theme</code><a class="headerlink" href="#tabreportreporttheme" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>theme</strong>(<span><b>theme</b>: <i>Theme | Literal["clinical", "journal"] | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L1022-L1068">[source]</a></code></div>
+<div class="call"><code>Report.<strong>theme</strong>(<span><b>theme</b>: <i>Theme | Literal["clinical", "journal"] | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L1145-L1192">[source]</a></code></div>
 
 <p>Set the look of the whole table.</p>
 <p>A theme lies below all other steps, wherever it is written: a step that says
@@ -5702,7 +5753,9 @@ something else wins.</p>
 <dt><code>theme</code> <span class="kind"><code>Theme</code>, <code>"clinical"</code> or <code>"journal"</code></span></dt>
 <dd><code>"clinical"</code>: Courier New 9 pt, landscape paper, three lines and an
 empty line between blocks. <code>"journal"</code>: Times New Roman 10 pt, upright
-paper, three black lines and no empty lines. Or your own <a href="own_theme.html"><code>tr.Theme()</code></a>.
+paper, three black lines and no empty lines. The title is one line, such
+as <code>Table 1. Age by arm</code>, and stands below a figure. Or your own
+<a href="own_theme.html"><code>tr.Theme()</code></a>.
 Default without this step: <code>"clinical"</code>.</dd>
 </dl>
 </div>
@@ -5722,23 +5775,30 @@ Default without this step: <code>"clinical"</code>.</dd>
 </ul>
 <h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
 <h3 id="the-look-of-a-journal-article">The look of a journal article<a class="headerlink" href="#the-look-of-a-journal-article" title="Permanent link">&para;</a></h3>
+<p>Without this step a report has the theme <code>"clinical"</code>. <code>"journal"</code> has another font, upright paper and no empty lines:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">tabreport</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tr</span>
 
 <span class="n">demo</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">demographics</span><span class="p">()</span>
 <span class="n">report</span> <span class="o">=</span> <span class="p">(</span>
     <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">,</span> <span class="n">sections</span><span class="o">=</span><span class="s2">"variable"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Demographics"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">column_headings</span><span class="p">({</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"Drug 50"</span><span class="p">})</span>
+    <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Table 1"</span><span class="p">,</span> <span class="s2">"Demographics"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">column_labels</span><span class="p">({</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"Drug 50"</span><span class="p">})</span>
 <span class="p">)</span>
 
 <span class="n">report</span><span class="o">.</span><span class="n">theme</span><span class="p">(</span><span class="s2">"journal"</span><span class="p">)</span>
 </code></pre></div>
-<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:'Times New Roman',Times,'Nimbus Roman','Liberation Serif',serif;font-size:10pt"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);line-height:1.2"><div style="min-height:1.2em;white-space:pre-wrap;grid-column:2/4;justify-self:start;width:100%;max-width:5.46667in;overflow-wrap:anywhere;font-weight:bold;text-align:left">Demographics</div><div style="min-height:1.2em;white-space:pre-wrap;grid-column:2/4;justify-self:start;width:100%;max-width:5.46667in;overflow-wrap:anywhere;text-align:left"></div><table class="is-made" data-quarto-disable-processing="true" aria-label="Demographics" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:'Times New Roman',Times,'Nimbus Roman','Liberation Serif',serif;font-size:10pt;grid-column:2"><colgroup><col style="width:2.879in"><col style="width:0.777in"><col style="width:0.777in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#000000,#EBEBEB);border-bottom:0.75pt solid light-dark(#000000,#EBEBEB);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#000000,#EBEBEB);border-bottom:0.75pt solid light-dark(#000000,#EBEBEB)">Placebo</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#000000,#EBEBEB);border-bottom:0.75pt solid light-dark(#000000,#EBEBEB)">Drug 50</th></tr></thead><tbody><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:bold;white-space:pre-wrap">Age (years)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">n</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">86</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">96</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">75.2 (8.59)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">76.0 (8.11)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Median</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">76.0</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">78.0</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Q1, Q3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">69.3, 81.8</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">71.0, 82.0</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Min, Max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">52, 89</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">51, 88</td></tr><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:bold;white-space:pre-wrap">Sex, n (%)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">F</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">53 (61.6)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">55 (57.3)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">M</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">33 (38.4)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">41 (42.7)</td></tr><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:bold;white-space:pre-wrap">Race, n (%)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">WHITE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">78 (90.7)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">90 (93.8)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">BLACK OR AFRICAN AMERICAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">8 (9.3)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">6 (6.3)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">ASIAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">0 (0.0)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">0 (0.0)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#000000,#EBEBEB)">AMERICAN INDIAN OR ALASKA NATIVE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#000000,#EBEBEB)">0 (0.0)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#000000,#EBEBEB)">0 (0.0)</td></tr></tbody></table></div></div></div>
+<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:'Times New Roman',Times,'Nimbus Roman','Liberation Serif',serif;font-size:10pt"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);line-height:1.2"><div style="min-height:1.2em;white-space:pre-wrap;grid-column:2/4;justify-self:start;width:100%;max-width:5.47847in;overflow-wrap:anywhere;font-weight:normal;text-align:left"><span style="font-weight:bold">Table 1. </span>Demographics</div><div style="min-height:1.2em;white-space:pre-wrap;grid-column:2/4;justify-self:start;width:100%;max-width:5.47847in;overflow-wrap:anywhere;text-align:left"></div><table class="is-made" data-quarto-disable-processing="true" aria-label="Table 1. Demographics" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:'Times New Roman',Times,'Nimbus Roman','Liberation Serif',serif;font-size:10pt;grid-column:2"><colgroup><col style="width:2.879in"><col style="width:0.789in"><col style="width:0.789in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#000000,#EBEBEB);border-bottom:0.75pt solid light-dark(#000000,#EBEBEB);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#000000,#EBEBEB);border-bottom:0.75pt solid light-dark(#000000,#EBEBEB)">Placebo</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#000000,#EBEBEB);border-bottom:0.75pt solid light-dark(#000000,#EBEBEB)">Drug 50</th></tr></thead><tbody><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:bold;white-space:pre-wrap">Age (years)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">n</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  86      </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  96      </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">75.2 (8.59)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">76.0 (8.11)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Median</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">76.0      </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">78.0      </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Q1, Q3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">69.3, 81.8 </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">71.0, 82.0 </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Min, Max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  52, 89   </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  51, 88   </td></tr><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:bold;white-space:pre-wrap">Sex, n (%)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">F</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  53 (61.6)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  55 (57.3)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">M</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  33 (38.4)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  41 (42.7)</td></tr><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:bold;white-space:pre-wrap">Race, n (%)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">WHITE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  78 (90.7)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  90 (93.8)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">BLACK OR AFRICAN AMERICAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">   8 (9.3) </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">   6 (6.3) </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">ASIAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">   0 (0.0) </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">   0 (0.0) </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#000000,#EBEBEB)">AMERICAN INDIAN OR ALASKA NATIVE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#000000,#EBEBEB)">   0 (0.0) </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#000000,#EBEBEB)">   0 (0.0) </td></tr></tbody></table></div></div></div>
 <h3 id="a-step-wins-over-the-theme">A step wins over the theme<a class="headerlink" href="#a-step-wins-over-the-theme" title="Permanent link">&para;</a></h3>
 <p>It does not matter which of the two you write first:</p>
-<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">section_headings</span><span class="p">(</span><span class="n">bold</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">theme</span><span class="p">(</span><span class="s2">"journal"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">section_labels</span><span class="p">(</span><span class="n">bold</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">theme</span><span class="p">(</span><span class="s2">"journal"</span><span class="p">)</span>
 </code></pre></div>
-<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:'Times New Roman',Times,'Nimbus Roman','Liberation Serif',serif;font-size:10pt"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);line-height:1.2"><div style="min-height:1.2em;white-space:pre-wrap;grid-column:2/4;justify-self:start;width:100%;max-width:5.46667in;overflow-wrap:anywhere;font-weight:bold;text-align:left">Demographics</div><div style="min-height:1.2em;white-space:pre-wrap;grid-column:2/4;justify-self:start;width:100%;max-width:5.46667in;overflow-wrap:anywhere;text-align:left"></div><table class="is-made" data-quarto-disable-processing="true" aria-label="Demographics" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:'Times New Roman',Times,'Nimbus Roman','Liberation Serif',serif;font-size:10pt;grid-column:2"><colgroup><col style="width:2.879in"><col style="width:0.777in"><col style="width:0.777in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#000000,#EBEBEB);border-bottom:0.75pt solid light-dark(#000000,#EBEBEB);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#000000,#EBEBEB);border-bottom:0.75pt solid light-dark(#000000,#EBEBEB)">Placebo</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#000000,#EBEBEB);border-bottom:0.75pt solid light-dark(#000000,#EBEBEB)">Drug 50</th></tr></thead><tbody><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Age (years)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">n</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">86</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">96</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">75.2 (8.59)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">76.0 (8.11)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Median</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">76.0</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">78.0</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Q1, Q3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">69.3, 81.8</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">71.0, 82.0</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Min, Max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">52, 89</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">51, 88</td></tr><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Sex, n (%)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">F</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">53 (61.6)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">55 (57.3)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">M</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">33 (38.4)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">41 (42.7)</td></tr><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Race, n (%)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">WHITE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">78 (90.7)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">90 (93.8)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">BLACK OR AFRICAN AMERICAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">8 (9.3)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">6 (6.3)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">ASIAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">0 (0.0)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">0 (0.0)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#000000,#EBEBEB)">AMERICAN INDIAN OR ALASKA NATIVE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#000000,#EBEBEB)">0 (0.0)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#000000,#EBEBEB)">0 (0.0)</td></tr></tbody></table></div></div></div>
+<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:'Times New Roman',Times,'Nimbus Roman','Liberation Serif',serif;font-size:10pt"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);line-height:1.2"><div style="min-height:1.2em;white-space:pre-wrap;grid-column:2/4;justify-self:start;width:100%;max-width:5.47847in;overflow-wrap:anywhere;font-weight:normal;text-align:left"><span style="font-weight:bold">Table 1. </span>Demographics</div><div style="min-height:1.2em;white-space:pre-wrap;grid-column:2/4;justify-self:start;width:100%;max-width:5.47847in;overflow-wrap:anywhere;text-align:left"></div><table class="is-made" data-quarto-disable-processing="true" aria-label="Table 1. Demographics" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:'Times New Roman',Times,'Nimbus Roman','Liberation Serif',serif;font-size:10pt;grid-column:2"><colgroup><col style="width:2.879in"><col style="width:0.789in"><col style="width:0.789in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#000000,#EBEBEB);border-bottom:0.75pt solid light-dark(#000000,#EBEBEB);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#000000,#EBEBEB);border-bottom:0.75pt solid light-dark(#000000,#EBEBEB)">Placebo</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#000000,#EBEBEB);border-bottom:0.75pt solid light-dark(#000000,#EBEBEB)">Drug 50</th></tr></thead><tbody><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Age (years)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">n</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  86      </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  96      </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">75.2 (8.59)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">76.0 (8.11)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Median</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">76.0      </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">78.0      </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Q1, Q3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">69.3, 81.8 </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">71.0, 82.0 </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Min, Max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  52, 89   </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  51, 88   </td></tr><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Sex, n (%)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">F</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  53 (61.6)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  55 (57.3)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">M</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  33 (38.4)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  41 (42.7)</td></tr><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Race, n (%)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">WHITE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  78 (90.7)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  90 (93.8)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">BLACK OR AFRICAN AMERICAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">   8 (9.3) </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">   6 (6.3) </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">ASIAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">   0 (0.0) </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">   0 (0.0) </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#000000,#EBEBEB)">AMERICAN INDIAN OR ALASKA NATIVE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#000000,#EBEBEB)">   0 (0.0) </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#000000,#EBEBEB)">   0 (0.0) </td></tr></tbody></table></div></div></div>
+<h3 id="your-own-theme">Your own theme<a class="headerlink" href="#your-own-theme" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="n">ours</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Theme</span><span class="p">(</span><span class="s2">"journal"</span><span class="p">)</span><span class="o">.</span><span class="n">column_labels</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="s2">"navy"</span><span class="p">)</span>
+
+<span class="n">report</span><span class="o">.</span><span class="n">theme</span><span class="p">(</span><span class="n">ours</span><span class="p">)</span>
+</code></pre></div>
+<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:'Times New Roman',Times,'Nimbus Roman','Liberation Serif',serif;font-size:10pt"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);line-height:1.2"><div style="min-height:1.2em;white-space:pre-wrap;grid-column:2/4;justify-self:start;width:100%;max-width:5.47847in;overflow-wrap:anywhere;font-weight:normal;text-align:left"><span style="font-weight:bold">Table 1. </span>Demographics</div><div style="min-height:1.2em;white-space:pre-wrap;grid-column:2/4;justify-self:start;width:100%;max-width:5.47847in;overflow-wrap:anywhere;text-align:left"></div><table class="is-made" data-quarto-disable-processing="true" aria-label="Table 1. Demographics" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:'Times New Roman',Times,'Nimbus Roman','Liberation Serif',serif;font-size:10pt;grid-column:2"><colgroup><col style="width:2.879in"><col style="width:0.789in"><col style="width:0.789in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="color:light-dark(#000080,#A3A3FF);padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#000000,#EBEBEB);border-bottom:0.75pt solid light-dark(#000000,#EBEBEB);height:1.2em"></th><th scope="col" style="color:light-dark(#000080,#A3A3FF);padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#000000,#EBEBEB);border-bottom:0.75pt solid light-dark(#000000,#EBEBEB)">Placebo</th><th scope="col" style="color:light-dark(#000080,#A3A3FF);padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#000000,#EBEBEB);border-bottom:0.75pt solid light-dark(#000000,#EBEBEB)">Drug 50</th></tr></thead><tbody><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:bold;white-space:pre-wrap">Age (years)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">n</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  86      </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  96      </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">75.2 (8.59)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">76.0 (8.11)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Median</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">76.0      </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">78.0      </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Q1, Q3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">69.3, 81.8 </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">71.0, 82.0 </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Min, Max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  52, 89   </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  51, 88   </td></tr><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:bold;white-space:pre-wrap">Sex, n (%)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">F</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  53 (61.6)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  55 (57.3)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">M</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  33 (38.4)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  41 (42.7)</td></tr><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:bold;white-space:pre-wrap">Race, n (%)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">WHITE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  78 (90.7)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">  90 (93.8)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">BLACK OR AFRICAN AMERICAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">   8 (9.3) </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">   6 (6.3) </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">ASIAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">   0 (0.0) </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">   0 (0.0) </td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 10.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#000000,#EBEBEB)">AMERICAN INDIAN OR ALASKA NATIVE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#000000,#EBEBEB)">   0 (0.0) </td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#000000,#EBEBEB)">   0 (0.0) </td></tr></tbody></table></div></div></div>
 <h3 id="when-there-is-no-such-theme">When there is no such theme<a class="headerlink" href="#when-there-is-no-such-theme" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">theme</span><span class="p">(</span><span class="s2">"jurnal"</span><span class="p">)</span>
 </code></pre></div>

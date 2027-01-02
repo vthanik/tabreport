@@ -1,7 +1,7 @@
 """Adverse events by age group
 
-Two header rows: the arm above, the age groups below. The number of subjects is part
-of each column label. The numbers come from the public CDISC pilot study.
+Two rows of labels: the arm above, the age groups below. `n=` prints the number of
+subjects below each age group. The numbers come from the public CDISC pilot study.
 """
 
 import pandas as pd
@@ -31,14 +31,14 @@ subjects = {
 report = (
     tr.Report(data, row_labels="category")
     .title("Table 14.3.1.6", "Adverse Events by Age Group", "Safety Population")
-    .row_labels("Category")
-    .column_headings(
+    .column_labels(
         {
             "Placebo": {"placebo_lt65": "< 65 years", "placebo_ge65": "≥ 65 years"},
             "Drug 50": {"drug_50_lt65": "< 65 years", "drug_50_ge65": "≥ 65 years"},
             "Drug 100": {"drug_100_lt65": "< 65 years", "drug_100_ge65": "≥ 65 years"},
         },
         n=subjects,
+        row_labels="Category",
     )
 )
 

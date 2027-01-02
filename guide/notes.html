@@ -17,7 +17,7 @@
       
       
       
-        <link rel="prev" href="./headings.html">
+        <link rel="prev" href="./labels.html">
       
       
         <link rel="next" href="./placeholders.html">
@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?a3460242">
+      <link rel="stylesheet" href="../style.css?827674aa">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -712,14 +712,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./headings.html" class="md-nav__link">
+      <a href="./labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Headings and numbers of subjects
+  Column labels and numbers of subjects
 
     
   </span>
@@ -1821,7 +1821,7 @@
   <span class="md-ellipsis">
     
   
-  Prior and concomitant medication
+  Prior medication
 
     
   </span>
@@ -3344,7 +3344,7 @@
   <span class="md-ellipsis">
     
   
-  Headings over columns
+  Labels over columns
 
     
   </span>
@@ -4238,6 +4238,8 @@
       
         
       
+        
+      
     
     
     
@@ -4253,14 +4255,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../reference/headings/index.html" class="md-nav__link ">
+            <a href="../reference/labels/index.html" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Headings
+  Labels
 
     
   </span>
@@ -4282,7 +4284,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Headings
+  Labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4296,14 +4298,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/column_headings.html" class="md-nav__link">
+      <a href="../reference/column_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_headings
+  Report.column_labels
 
     
   </span>
@@ -4350,14 +4352,41 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/section_headings.html" class="md-nav__link">
+      <a href="../reference/section_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.section_headings
+  Report.section_labels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/stat_labels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.stat_labels
 
     
   </span>
@@ -5019,14 +5048,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/to_great_tables.html" class="md-nav__link">
+      <a href="../reference/to_gt.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.to_great_tables
+  Report.to_gt
 
     
   </span>
@@ -5563,7 +5592,7 @@
 <span class="n">report</span> <span class="o">=</span> <span class="p">(</span>
     <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">)</span>
     <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Table 14.1.1"</span><span class="p">,</span> <span class="s2">"Demographics"</span><span class="p">,</span> <span class="s2">"Safety Population"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">column_headings</span><span class="p">({</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"Total"</span><span class="p">:</span> <span class="s2">"Total"</span><span class="p">})</span>
+    <span class="o">.</span><span class="n">column_labels</span><span class="p">({</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"Total"</span><span class="p">:</span> <span class="s2">"Total"</span><span class="p">})</span>
 <span class="p">)</span>
 <span class="n">report</span>
 </code></pre></div>
@@ -5592,7 +5621,7 @@ mark. The same small raised mark stands at the place and in front of the footnot
 </thead>
 <tbody>
 <tr>
-<td>a column heading, or a heading over columns</td>
+<td>a column label, or a label over columns</td>
 <td><code>columns="Total"</code></td>
 </tr>
 <tr>
@@ -5600,8 +5629,8 @@ mark. The same small raised mark stands at the place and in front of the footnot
 <td><code>rows="Mean (SD)"</code>, or a condition such as <code>rows={"PARAM": "Creatinine"}</code></td>
 </tr>
 <tr>
-<td>the heading of a section</td>
-<td><code>rows="Week 8"</code>, the text of the heading</td>
+<td>the label of a section</td>
+<td><code>rows="Week 8"</code>, the text of the label</td>
 </tr>
 <tr>
 <td>one cell</td>
@@ -5616,6 +5645,9 @@ them in several steps:</p>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">add_footnote</span><span class="p">({</span><span class="s2">"SD"</span><span class="p">:</span> <span class="s2">"standard deviation"</span><span class="p">})</span><span class="o">.</span><span class="n">add_footnote</span><span class="p">({</span><span class="s2">"Q1"</span><span class="p">:</span> <span class="s2">"first quartile"</span><span class="p">})</span>
 </code></pre></div>
 <div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);line-height:1.2"><div style="min-height:1.2em;white-space:pre-wrap;grid-column:1/4;justify-self:center;width:100%;max-width:9in;overflow-wrap:anywhere;font-weight:bold;text-align:center">Table 14.1.1</div><div style="min-height:1.2em;white-space:pre-wrap;grid-column:1/4;justify-self:center;width:100%;max-width:9in;overflow-wrap:anywhere;font-weight:bold;text-align:center">Demographics</div><div style="min-height:1.2em;white-space:pre-wrap;grid-column:1/4;justify-self:center;width:100%;max-width:9in;overflow-wrap:anywhere;font-weight:bold;text-align:center">Safety Population</div><div style="min-height:1.2em;white-space:pre-wrap;grid-column:2/4;justify-self:start;width:100%;max-width:5.99306in;overflow-wrap:anywhere;text-align:left"></div><table class="is-made" data-quarto-disable-processing="true" aria-label="Table 14.1.1 Demographics Safety Population" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums;grid-column:2"><colgroup><col style="width:1.025in"><col style="width:0.936in"><col style="width:1.025in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Total<sup style="font-size:65%;line-height:0">a</sup></th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">n</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">86       </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:9.4ch;text-align:left;white-space:pre">254       </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Mean (SD)<sup style="font-size:65%;line-height:0">b</sup></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">75.2 (8.59)</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:9.4ch;text-align:left;white-space:pre"> 75.1 (8.25)</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Median</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">76.0     </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:9.4ch;text-align:left;white-space:pre"> 77.0     </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Q1, Q3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">69.3, 81.8 </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:9.4ch;text-align:left;white-space:pre"> 70.0, 81.0 </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Min, Max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">52,   89  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:9.4ch;text-align:left;white-space:pre"> 51,   89  </span></td></tr></tbody><tfoot><tr style="background:none"><td colspan="3" style="padding:3px 0 0;border:0;text-align:left"><div style="min-height:1.2em;white-space:pre-wrap;text-align:left">Source: the public CDISC pilot study.</div><div style="min-height:1.2em;white-space:pre-wrap;text-align:left"><sup style="font-size:65%;line-height:0">a</sup> All arms together.</div><div style="min-height:1.2em;white-space:pre-wrap;text-align:left"><sup style="font-size:65%;line-height:0">b</sup> Standard deviation.</div><div style="min-height:1.2em;white-space:pre-wrap;text-align:left">Abbreviations: Q1, first quartile; SD, standard deviation.</div></td></tr></tfoot></table></div></div></div>
+<p>For a whole study, write <a href="../reference/own_theme.html#one-list-of-abbreviations">one list in a theme</a>. Each table then
+explains only the short forms that stand in it. The words in a plotnine plot or in a picture file cannot be read, so give
+such a figure its own <code>.add_footnote({"SD": "standard deviation"})</code>.</p>
 <h2 id="where-the-footnotes-stand">Where the footnotes stand<a class="headerlink" href="#where-the-footnotes-stand" title="Permanent link">&para;</a></h2>
 <p>In PDF, Word and RTF files the footnotes stand at the bottom of the page, on every page of the table. In Excel, in a
 picture, on a screen and in Markdown they stand directly below the table.</p>
@@ -5661,7 +5693,7 @@ different look:</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="./headings.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Headings and numbers of subjects">
+          <a href="./labels.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Column labels and numbers of subjects">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
@@ -5671,7 +5703,7 @@ different look:</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Headings and numbers of subjects
+                Column labels and numbers of subjects
               </div>
             </div>
           </a>

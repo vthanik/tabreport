@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?a3460242">
+      <link rel="stylesheet" href="../style.css?827674aa">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -707,14 +707,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../guide/headings.html" class="md-nav__link">
+      <a href="../guide/labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Headings and numbers of subjects
+  Column labels and numbers of subjects
 
     
   </span>
@@ -1714,7 +1714,7 @@
   <span class="md-ellipsis">
     
   
-  Prior and concomitant medication
+  Prior medication
 
     
   </span>
@@ -3237,7 +3237,7 @@
   <span class="md-ellipsis">
     
   
-  Headings over columns
+  Labels over columns
 
     
   </span>
@@ -4138,6 +4138,8 @@
       
         
       
+        
+      
     
     
     
@@ -4153,14 +4155,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="./headings/index.html" class="md-nav__link ">
+            <a href="./labels/index.html" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Headings
+  Labels
 
     
   </span>
@@ -4182,7 +4184,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Headings
+  Labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4196,14 +4198,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./column_headings.html" class="md-nav__link">
+      <a href="./column_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_headings
+  Report.column_labels
 
     
   </span>
@@ -4250,14 +4252,41 @@
   
   
     <li class="md-nav__item">
-      <a href="./section_headings.html" class="md-nav__link">
+      <a href="./section_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.section_headings
+  Report.section_labels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./stat_labels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.stat_labels
 
     
   </span>
@@ -4919,14 +4948,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./to_great_tables.html" class="md-nav__link">
+      <a href="./to_gt.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.to_great_tables
+  Report.to_gt
 
     
   </span>
@@ -5180,6 +5209,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#tableserror" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>TablesError</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#reportwarning" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5218,6 +5258,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Catch an error
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#see-which-tables-of-a-study-are-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        See which tables of a study are wrong
       </span>
     </span>
   </a>
@@ -5416,6 +5467,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#tableserror" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>TablesError</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#reportwarning" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5454,6 +5516,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Catch an error
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#see-which-tables-of-a-study-are-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        See which tables of a study are wrong
       </span>
     </span>
   </a>
@@ -5652,13 +5725,19 @@
 
 <h1 id="errors-and-warnings">Errors and warnings<a class="headerlink" href="#errors-and-warnings" title="Permanent link">&para;</a></h1>
 <h2 id="reporterror"><code>ReportError</code><a class="headerlink" href="#reporterror" title="Permanent link">&para;</a></h2>
-<div class="call"><code>tabreport.<strong>ReportError</strong>(<i>Exception</i>)<a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_errors.py#L16-L21">[source]</a></code></div>
+<div class="call"><code>tabreport.<strong>ReportError</strong>(<i>Exception</i>)<a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_errors.py#L19-L24">[source]</a></code></div>
 
 <p>Base class of all errors raised by this package.</p>
 <p>The message names the parameter that is wrong and says what to write instead. An
 error caused by an argument is also a <code>ValueError</code>.</p>
+<h2 id="tableserror"><code>TablesError</code><a class="headerlink" href="#tableserror" title="Permanent link">&para;</a></h2>
+<div class="call"><code>tabreport.<strong>TablesError</strong>(<i>InputError</i>)<a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_errors.py#L31-L62">[source]</a></code></div>
+
+<p>Some tables of a dictionary are wrong. The message names all of them.</p>
+<p><code>failed</code> is a dictionary with the error of each such table, by its name. An error
+of another package stands there as it was raised.</p>
 <h2 id="reportwarning"><code>ReportWarning</code><a class="headerlink" href="#reportwarning" title="Permanent link">&para;</a></h2>
-<div class="call"><code>tabreport.<strong>ReportWarning</strong>(<i>UserWarning</i>)<a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_errors.py#L28-L34">[source]</a></code></div>
+<div class="call"><code>tabreport.<strong>ReportWarning</strong>(<i>UserWarning</i>)<a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_errors.py#L85-L91">[source]</a></code></div>
 
 <p>Category of all warnings issued by this package.</p>
 <p>A warning does not stop the program. It reports a result that may differ from what
@@ -5678,6 +5757,19 @@ than the page.</p>
     <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
 </code></pre></div>
 <p class="says">Report(): row_labels=: there is no column &#x27;age&#x27;. Known are: &#x27;variable&#x27;, &#x27;stat_label&#x27;, &#x27;placebo&#x27;, &#x27;drug_50&#x27;, &#x27;drug_100&#x27;, &#x27;Total&#x27;.<br></p>
+<h3 id="see-which-tables-of-a-study-are-wrong">See which tables of a study are wrong<a class="headerlink" href="#see-which-tables-of-a-study-are-wrong" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">tabreport.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">demographics</span>
+
+<span class="n">study</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"t_1"</span><span class="p">:</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demographics</span><span class="p">(),</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">),</span>
+    <span class="s2">"t_2"</span><span class="p">:</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demographics</span><span class="p">(),</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">)</span><span class="o">.</span><span class="n">cells</span><span class="p">(</span><span class="n">rows</span><span class="o">=</span><span class="s2">"Mode"</span><span class="p">,</span> <span class="n">bold</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+<span class="p">}</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">study</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"</span><span class="si">{name}</span><span class="s2">.pdf"</span><span class="p">)</span>
+<span class="k">except</span> <span class="n">tr</span><span class="o">.</span><span class="n">TablesError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">error</span><span class="o">.</span><span class="n">failed</span><span class="p">))</span>
+</code></pre></div>
+<p class="says">[&#x27;t_2&#x27;]<br></p>
 <h3 id="turn-warnings-into-errors">Turn warnings into errors<a class="headerlink" href="#turn-warnings-into-errors" title="Permanent link">&para;</a></h3>
 <p>A program that runs without supervision should stop at a warning:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>

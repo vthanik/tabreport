@@ -30,10 +30,10 @@ report = (
         "Summary of Pharmacokinetic Parameters",
         "Pharmacokinetic Population",
     )
-    .row_labels("Parameter (unit)\n  Statistic")
-    .column_headings(
+    .column_labels(
         {"drug_50": "Drug 50", "drug_100": "Drug 100"},
         n={"Drug 50": 24, "Drug 100": 23},
+        row_labels="Parameter (unit)\n  Statistic",
     )
     .precision(tr.markdown, columns="parameter")
     .add_footnote("CV% = geometric coefficient of variation.")

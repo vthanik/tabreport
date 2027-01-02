@@ -23,10 +23,10 @@ data = pd.DataFrame(
 report = (
     tr.Report(data, row_labels="row", sections="block")
     .title("Table 14.3.5.2", "QTcF Interval by Category", "Safety Population")
-    .row_labels("Parameter\n  Category")
-    .column_headings(
+    .column_labels(
         {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"},
         n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72},
+        row_labels="Parameter\n  Category",
     )
     .add_footnote("QTcF = QT interval corrected with the Fridericia formula.")
 )

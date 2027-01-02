@@ -46,8 +46,8 @@ data = pd.DataFrame(
 report = (
     tr.Report(data, sections="subject")
     .title("Listing 16.2.5.1", "Drug Concentrations in Plasma", "Low Dose")
-    .section_headings("column")
-    .column_headings(
+    .section_labels(own_column=True)
+    .column_labels(
         {
             "subject": "Subject",
             "taken": "Sample taken",

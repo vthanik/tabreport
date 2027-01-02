@@ -28,8 +28,7 @@ data = pd.DataFrame(
 report = (
     tr.Report(data, row_labels="term", indent="level")
     .title("Table 14.1.6", "Medical History", "Safety Population")
-    .row_labels("System organ class\n  Preferred term")
-    .column_headings(
+    .column_labels(
         {
             "placebo": "Placebo",
             "drug_50": "Drug 50",
@@ -37,6 +36,7 @@ report = (
             "Total": "Total",
         },
         n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72, "Total": 254},
+        row_labels="System organ class\n  Preferred term",
     )
     .cells(rows={"level": 0}, bold=True)
 )

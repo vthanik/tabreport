@@ -1,9 +1,7 @@
 \begin{table}[!t]
-
-
-\fontsize{12.0pt}{14.4pt}\selectfont
-
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l|c}
+\centering
+\sbox8{%
+\begin{tabular}{@{}lc@{}}
 \toprule
  & Placebo \\ 
 \midrule\addlinespace[2.5pt]
@@ -13,6 +11,9 @@ Median & 76.0 \\
 Q1, Q3 & 69.3, 81.8 \\
 Min, Max & 52, 89 \\
 \bottomrule
-\end{tabular*}
-
+\end{tabular}}
+\dimen0=\wd8 \ifdim\dimen0>\linewidth \dimen0=\linewidth\fi
+\begin{minipage}{\dimen0}
+\usebox8
+\end{minipage}
 \end{table}

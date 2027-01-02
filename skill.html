@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="./style.css?a3460242">
+      <link rel="stylesheet" href="./style.css?827674aa">
     
     <script>__md_scope=new URL(".",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -710,14 +710,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./guide/headings.html" class="md-nav__link">
+      <a href="./guide/labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Headings and numbers of subjects
+  Column labels and numbers of subjects
 
     
   </span>
@@ -1882,7 +1882,7 @@
   <span class="md-ellipsis">
     
   
-  Prior and concomitant medication
+  Prior medication
 
     
   </span>
@@ -3405,7 +3405,7 @@
   <span class="md-ellipsis">
     
   
-  Headings over columns
+  Labels over columns
 
     
   </span>
@@ -4299,6 +4299,8 @@
       
         
       
+        
+      
     
     
     
@@ -4314,14 +4316,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="./reference/headings/index.html" class="md-nav__link ">
+            <a href="./reference/labels/index.html" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Headings
+  Labels
 
     
   </span>
@@ -4343,7 +4345,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Headings
+  Labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4357,14 +4359,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./reference/column_headings.html" class="md-nav__link">
+      <a href="./reference/column_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_headings
+  Report.column_labels
 
     
   </span>
@@ -4411,14 +4413,41 @@
   
   
     <li class="md-nav__item">
-      <a href="./reference/section_headings.html" class="md-nav__link">
+      <a href="./reference/section_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.section_headings
+  Report.section_labels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./reference/stat_labels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.stat_labels
 
     
   </span>
@@ -5080,14 +5109,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./reference/to_great_tables.html" class="md-nav__link">
+      <a href="./reference/to_gt.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.to_great_tables
+  Report.to_gt
 
     
   </span>
@@ -5707,13 +5736,13 @@ Keep the rows of one &lt;system organ class&gt; on one page.
 </code></pre></div>
 <h3 id="describe-the-mistake-that-you-see">Describe the mistake that you see<a class="headerlink" href="#describe-the-mistake-that-you-see" title="Permanent link">&para;</a></h3>
 <p>Name the page and the place. "It looks wrong" leaves the assistant guessing:</p>
-<div class="highlight"><pre><span></span><code>On page &lt;2&gt;, the heading &lt;"Nervous system disorders"&gt; is missing above its rows.
+<div class="highlight"><pre><span></span><code>On page &lt;2&gt;, the label &lt;"Nervous system disorders"&gt; is missing above its rows.
 Repeat it with the word &lt;"(cont.)"&gt;.
 </code></pre></div>
 <h3 id="ask-it-to-look-at-the-pages">Ask it to look at the pages<a class="headerlink" href="#ask-it-to-look-at-the-pages" title="Permanent link">&para;</a></h3>
 <p>A program can run without an error and still give an ugly page:</p>
 <div class="highlight"><pre><span></span><code>Make a picture of each page of &lt;table.pdf&gt; and look at it.
-Is a column cut off, or a heading alone at the end of a page?
+Is a column cut off, or a label alone at the end of a page?
 </code></pre></div>
 <h2 id="make-it-the-rule-in-a-project">Make it the rule in a project<a class="headerlink" href="#make-it-the-rule-in-a-project" title="Permanent link">&para;</a></h2>
 <p>Put these lines in the file <code>AGENTS.md</code> of your project, or in <code>CLAUDE.md</code> for Claude Code. Then the assistant uses

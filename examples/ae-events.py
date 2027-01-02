@@ -30,14 +30,14 @@ report = (
         "Subjects with Adverse Events and Number of Events",
         "Safety Population",
     )
-    .row_labels("System organ class\n  Preferred term")
-    .column_headings(
+    .column_labels(
         {
             "Placebo": {"placebo_n": "n (%)", "placebo_e": "E"},
             "Drug 50": {"drug_50_n": "n (%)", "drug_50_e": "E"},
             "Drug 100": {"drug_100_n": "n (%)", "drug_100_e": "E"},
         },
         n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72},
+        row_labels="System organ class\n  Preferred term",
     )
     .add_footnote("n = subjects with at least one event. E = number of events.")
 )

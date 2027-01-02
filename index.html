@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Give it a data frame, a great_tables table or a plot. You get PDF, Word, RTF and Excel files with titles, column headings and footnotes, on every page if the table is long.">
+        <meta name="description" content="Give it a data frame, a great_tables table or a plot. You get PDF, Word, RTF and Excel files with titles, column labels and footnotes, on every page if the table is long.">
       
       
       
@@ -61,7 +61,7 @@
       
     
     
-      <link rel="stylesheet" href="./style.css?a3460242">
+      <link rel="stylesheet" href="./style.css?827674aa">
     
     <script>__md_scope=new URL(".",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -708,14 +708,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./guide/headings.html" class="md-nav__link">
+      <a href="./guide/labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Headings and numbers of subjects
+  Column labels and numbers of subjects
 
     
   </span>
@@ -1715,7 +1715,7 @@
   <span class="md-ellipsis">
     
   
-  Prior and concomitant medication
+  Prior medication
 
     
   </span>
@@ -3238,7 +3238,7 @@
   <span class="md-ellipsis">
     
   
-  Headings over columns
+  Labels over columns
 
     
   </span>
@@ -4132,6 +4132,8 @@
       
         
       
+        
+      
     
     
     
@@ -4147,14 +4149,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="./reference/headings/index.html" class="md-nav__link ">
+            <a href="./reference/labels/index.html" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Headings
+  Labels
 
     
   </span>
@@ -4176,7 +4178,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Headings
+  Labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4190,14 +4192,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./reference/column_headings.html" class="md-nav__link">
+      <a href="./reference/column_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_headings
+  Report.column_labels
 
     
   </span>
@@ -4244,14 +4246,41 @@
   
   
     <li class="md-nav__item">
-      <a href="./reference/section_headings.html" class="md-nav__link">
+      <a href="./reference/section_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.section_headings
+  Report.section_labels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./reference/stat_labels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.stat_labels
 
     
   </span>
@@ -4913,14 +4942,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./reference/to_great_tables.html" class="md-nav__link">
+      <a href="./reference/to_gt.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.to_great_tables
+  Report.to_gt
 
     
   </span>
@@ -5351,7 +5380,7 @@
 <div>
 <h1 id="tables-and-figures-on-paper-from-python">Tables and figures on paper, from Python<a class="headerlink" href="#tables-and-figures-on-paper-from-python" title="Permanent link">&para;</a></h1>
 <p>Give it a data frame, a <code>great_tables</code> table or a plot. You get PDF, Word, RTF and Excel files with
-titles, column headings and footnotes, on every page if the table is long.</p>
+titles, column labels and footnotes, on every page if the table is long.</p>
 <div class="go">
 <p><a class="md-button md-button--primary" href="guide/start.html">Get started</a>
 <a class="md-button" href="examples/index.html">See the examples</a></p>
@@ -5385,7 +5414,7 @@ titles, column headings and footnotes, on every page if the table is long.</p>
 <p><div class="pair" markdown>
 <div markdown></p>
 <div class="highlight"><pre><span></span><code><span class="p">(</span>
-<span class="hll">    <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">)</span><span class="o">.</span><span class="n">column_headings</span><span class="p">(</span>
+<span class="hll">    <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">)</span><span class="o">.</span><span class="n">column_labels</span><span class="p">(</span>
 </span><span class="hll">        <span class="p">{</span>
 </span><span class="hll">            <span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span>
 </span><span class="hll">            <span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"Drug 50"</span><span class="p">,</span>
@@ -5407,13 +5436,13 @@ titles, column headings and footnotes, on every page if the table is long.</p>
 <div class="highlight"><pre><span></span><code><span class="p">(</span>
     <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span>
 <span class="hll">        <span class="n">demo</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">,</span> <span class="n">sections</span><span class="o">=</span><span class="s2">"variable"</span>
-</span>    <span class="p">)</span><span class="o">.</span><span class="n">column_headings</span><span class="p">(</span>
+</span>    <span class="p">)</span><span class="o">.</span><span class="n">column_labels</span><span class="p">(</span>
         <span class="p">{</span><span class="o">...</span><span class="p">},</span>
 <span class="hll">        <span class="n">n</span><span class="o">=</span><span class="p">{</span><span class="s2">"Placebo"</span><span class="p">:</span> <span class="mi">86</span><span class="p">,</span> <span class="s2">"Drug 50"</span><span class="p">:</span> <span class="mi">96</span><span class="p">,</span> <span class="s2">"Drug 100"</span><span class="p">:</span> <span class="mi">72</span><span class="p">},</span>
 </span>    <span class="p">)</span>
 <span class="p">)</span>
 </code></pre></div>
-<p>Each section gets a heading. The number of subjects stands below the name of its column, and
+<p>Each section gets a label. The number of subjects stands below the name of its column, and
 the decimal points are lined up.</p>
 <p></div>
 <div markdown></p>
@@ -5426,7 +5455,7 @@ the decimal points are lined up.</p>
 <div markdown></p>
 <div class="highlight"><pre><span></span><code><span class="p">(</span>
     <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">,</span> <span class="n">sections</span><span class="o">=</span><span class="s2">"variable"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">column_headings</span><span class="p">({</span><span class="o">...</span><span class="p">},</span> <span class="n">n</span><span class="o">=</span><span class="p">{</span><span class="o">...</span><span class="p">})</span>
+    <span class="o">.</span><span class="n">column_labels</span><span class="p">({</span><span class="o">...</span><span class="p">},</span> <span class="n">n</span><span class="o">=</span><span class="p">{</span><span class="o">...</span><span class="p">})</span>
 <span class="hll">    <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Table 14.1.1"</span><span class="p">,</span> <span class="s2">"Demographics"</span><span class="p">)</span>
 </span><span class="hll">    <span class="o">.</span><span class="n">add_footnote</span><span class="p">(</span><span class="s2">"Source: the public CDISC pilot study."</span><span class="p">)</span>
 </span><span class="hll">    <span class="o">.</span><span class="n">add_footnote</span><span class="p">(</span><span class="s2">"Standard deviation."</span><span class="p">,</span> <span class="n">rows</span><span class="o">=</span><span class="s2">"Mean (SD)"</span><span class="p">)</span>
@@ -5444,11 +5473,11 @@ the decimal points are lined up.</p>
 <div markdown></p>
 <div class="highlight"><pre><span></span><code><span class="p">(</span>
     <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">,</span> <span class="n">sections</span><span class="o">=</span><span class="s2">"variable"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">column_headings</span><span class="p">({</span><span class="o">...</span><span class="p">},</span> <span class="n">n</span><span class="o">=</span><span class="p">{</span><span class="o">...</span><span class="p">})</span>
+    <span class="o">.</span><span class="n">column_labels</span><span class="p">({</span><span class="o">...</span><span class="p">},</span> <span class="n">n</span><span class="o">=</span><span class="p">{</span><span class="o">...</span><span class="p">})</span>
     <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Table 14.1.1"</span><span class="p">,</span> <span class="s2">"Demographics"</span><span class="p">)</span>
     <span class="o">.</span><span class="n">add_footnote</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>
 <span class="hll">    <span class="o">.</span><span class="n">theme</span><span class="p">(</span><span class="n">tr</span><span class="o">.</span><span class="n">Theme</span><span class="p">()</span><span class="o">.</span><span class="n">font</span><span class="p">(</span><span class="s2">"Arial"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">9</span><span class="p">))</span>
-</span><span class="hll">    <span class="o">.</span><span class="n">section_headings</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="s2">"seagreen"</span><span class="p">)</span>
+</span><span class="hll">    <span class="o">.</span><span class="n">section_labels</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="s2">"seagreen"</span><span class="p">)</span>
 </span><span class="hll">    <span class="o">.</span><span class="n">cells</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"Drug 100"</span><span class="p">,</span> <span class="n">background</span><span class="o">=</span><span class="s2">"honeydew"</span><span class="p">)</span>
 </span><span class="p">)</span>
 </code></pre></div>
@@ -5525,18 +5554,18 @@ need no Word, no LaTeX and no browser for it.</p>
   <rect class="wash" x="6" y="164" width="488" height="30" rx="4"/>
   <path class="to" d="M494 179H534"/><circle class="dot" cx="494" cy="179" r="4"/>
   <rect class="pill" x="534" y="166" width="164" height="26" rx="6"/>
-  <text x="616" y="184" class="name" text-anchor="middle">Heading over columns</text>
+  <text x="616" y="184" class="name" text-anchor="middle">Label over columns</text>
   </g>
-  <text x="704" y="184" class="step">.column_headings()</text>
+  <text x="704" y="184" class="step">.column_labels()</text>
   <text x="381.0" y="184" class="b" text-anchor="middle">Active drug</text>
 
   <g class="heads">
   <rect class="wash" x="6" y="198" width="488" height="28" rx="4"/>
   <path class="to" d="M494 212H534"/><circle class="dot" cx="494" cy="212" r="4"/>
   <rect class="pill" x="534" y="199" width="127" height="26" rx="6"/>
-  <text x="597.5" y="217" class="name" text-anchor="middle">Column heading</text>
+  <text x="597.5" y="217" class="name" text-anchor="middle">Column label</text>
   </g>
-  <text x="704" y="217" class="step">.column_headings()</text>
+  <text x="704" y="217" class="step">.column_labels()</text>
   <text x="12" y="217" class="b">Statistic</text>
   <text x="216" y="217" class="b" text-anchor="middle">Placebo</text>
   <text x="326" y="217" class="b" text-anchor="middle">50 mg</text>
@@ -5548,7 +5577,7 @@ need no Word, no LaTeX and no browser for it.</p>
   <rect class="pill" x="534" y="231" width="159" height="26" rx="6"/>
   <text x="613.5" y="249" class="name" text-anchor="middle">Number of subjects</text>
   </g>
-  <text x="704" y="249" class="step">.column_headings(n=)</text>
+  <text x="704" y="249" class="step">.column_labels(n=)</text>
   <text x="216" y="249" class="b" text-anchor="middle">(N=53)</text>
   <text x="326" y="249" class="b" text-anchor="middle">(N=55)</text>
   <text x="436" y="249" class="b" text-anchor="middle">(N=35)</text>
@@ -5557,7 +5586,7 @@ need no Word, no LaTeX and no browser for it.</p>
   <rect class="wash" x="6" y="272" width="488" height="28" rx="4"/>
   <path class="to" d="M494 286H534"/><circle class="dot" cx="494" cy="286" r="4"/>
   <rect class="pill" x="534" y="273" width="135" height="26" rx="6"/>
-  <text x="601.5" y="291" class="name" text-anchor="middle">Section heading</text>
+  <text x="601.5" y="291" class="name" text-anchor="middle">Section label</text>
   </g>
   <text x="704" y="291" class="step">sections=&quot;visit&quot;</text>
   <text x="12" y="291" class="b">Baseline</text>

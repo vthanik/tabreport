@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?a3460242">
+      <link rel="stylesheet" href="../style.css?827674aa">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -707,14 +707,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../guide/headings.html" class="md-nav__link">
+      <a href="../guide/labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Headings and numbers of subjects
+  Column labels and numbers of subjects
 
     
   </span>
@@ -1714,7 +1714,7 @@
   <span class="md-ellipsis">
     
   
-  Prior and concomitant medication
+  Prior medication
 
     
   </span>
@@ -3237,7 +3237,7 @@
   <span class="md-ellipsis">
     
   
-  Headings over columns
+  Labels over columns
 
     
   </span>
@@ -4292,6 +4292,8 @@
       
         
       
+        
+      
     
     
     
@@ -4307,14 +4309,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="./headings/index.html" class="md-nav__link ">
+            <a href="./labels/index.html" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Headings
+  Labels
 
     
   </span>
@@ -4336,7 +4338,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Headings
+  Labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4350,14 +4352,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./column_headings.html" class="md-nav__link">
+      <a href="./column_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_headings
+  Report.column_labels
 
     
   </span>
@@ -4404,14 +4406,41 @@
   
   
     <li class="md-nav__item">
-      <a href="./section_headings.html" class="md-nav__link">
+      <a href="./section_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.section_headings
+  Report.section_labels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./stat_labels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.stat_labels
 
     
   </span>
@@ -5073,14 +5102,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./to_great_tables.html" class="md-nav__link">
+      <a href="./to_gt.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.to_great_tables
+  Report.to_gt
 
     
   </span>
@@ -5715,7 +5744,7 @@
 
 
 <h1 id="tabreportone_page"><code>tabreport.one_page</code><a class="headerlink" href="#tabreportone_page" title="Permanent link">&para;</a></h1>
-<div class="call"><code>tabreport.<strong>one_page</strong>(<span><b>parts</b>: <i>Sequence[Any]</i>,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L423-L486">[source]</a></code></div>
+<div class="call"><code>tabreport.<strong>one_page</strong>(<span><b>parts</b>: <i>Sequence[Any]</i>,</span>) → <i>Report</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_report.py#L487-L550">[source]</a></code></div>
 
 <p>Print several tables and figures together on one page.</p>
 <p>Figures get smaller until everything fits. Their letters stay readable.</p>
@@ -5764,7 +5793,7 @@ side by side: <code>[figure, [table_1, table_2]]</code>. Each part is anything t
 <span class="n">figure</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">plot</span><span class="p">)</span><span class="o">.</span><span class="n">add_footnote</span><span class="p">(</span><span class="s2">"Symbols: means."</span><span class="p">)</span>
 <span class="n">table</span> <span class="o">=</span> <span class="p">(</span>
     <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">outliers</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">column_headings</span><span class="p">({</span><span class="s2">"subject"</span><span class="p">:</span> <span class="s2">"Subject"</span><span class="p">,</span> <span class="s2">"visit"</span><span class="p">:</span> <span class="s2">"Visit"</span><span class="p">,</span> <span class="s2">"alt"</span><span class="p">:</span> <span class="s2">"ALT (U/L)"</span><span class="p">})</span>
+    <span class="o">.</span><span class="n">column_labels</span><span class="p">({</span><span class="s2">"subject"</span><span class="p">:</span> <span class="s2">"Subject"</span><span class="p">,</span> <span class="s2">"visit"</span><span class="p">:</span> <span class="s2">"Visit"</span><span class="p">,</span> <span class="s2">"alt"</span><span class="p">:</span> <span class="s2">"ALT (U/L)"</span><span class="p">})</span>
     <span class="o">.</span><span class="n">add_footnote</span><span class="p">(</span><span class="s2">"Subjects with a value above 60 U/L."</span><span class="p">)</span>
 <span class="p">)</span>
 

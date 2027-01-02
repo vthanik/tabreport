@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?a3460242">
+      <link rel="stylesheet" href="../style.css?827674aa">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -707,14 +707,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../guide/headings.html" class="md-nav__link">
+      <a href="../guide/labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Headings and numbers of subjects
+  Column labels and numbers of subjects
 
     
   </span>
@@ -1714,7 +1714,7 @@
   <span class="md-ellipsis">
     
   
-  Prior and concomitant medication
+  Prior medication
 
     
   </span>
@@ -3237,7 +3237,7 @@
   <span class="md-ellipsis">
     
   
-  Headings over columns
+  Labels over columns
 
     
   </span>
@@ -4138,6 +4138,8 @@
       
         
       
+        
+      
     
     
     
@@ -4153,14 +4155,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="./headings/index.html" class="md-nav__link ">
+            <a href="./labels/index.html" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Headings
+  Labels
 
     
   </span>
@@ -4182,7 +4184,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Headings
+  Labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4196,14 +4198,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./column_headings.html" class="md-nav__link">
+      <a href="./column_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_headings
+  Report.column_labels
 
     
   </span>
@@ -4250,14 +4252,41 @@
   
   
     <li class="md-nav__item">
-      <a href="./section_headings.html" class="md-nav__link">
+      <a href="./section_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.section_headings
+  Report.section_labels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./stat_labels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.stat_labels
 
     
   </span>
@@ -5073,14 +5102,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./to_great_tables.html" class="md-nav__link">
+      <a href="./to_gt.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.to_great_tables
+  Report.to_gt
 
     
   </span>
@@ -5713,7 +5742,7 @@
 
 
 <h1 id="tabreportreportpage"><code>tabreport.Report.page</code><a class="headerlink" href="#tabreportreportpage" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>page</strong>(<span>*,</span><span><b>size</b>: <i>Literal["letter", "a4"] | None</i> = None,</span><span><b>orientation</b>: <i>Literal["landscape", "portrait"] | None</i> = None,</span><span><b>margins</b>: <i>float | Sequence[float] | None</i> = None,</span><span><b>fontsize</b>: <i>float | None</i> = None,</span><span><b>width</b>: <i>float | str | None</i> = None,</span><span><b>align</b>: <i>Literal["left", "center", "right"] | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L907-L958">[source]</a></code></div>
+<div class="call"><code>Report.<strong>page</strong>(<span>*,</span><span><b>size</b>: <i>Literal["letter", "a4"] | None</i> = None,</span><span><b>orientation</b>: <i>Literal["landscape", "portrait"] | None</i> = None,</span><span><b>margins</b>: <i>float | Sequence[float] | None</i> = None,</span><span><b>fontsize</b>: <i>float | None</i> = None,</span><span><b>width</b>: <i>float | str | None</i> = None,</span><span><b>align</b>: <i>Literal["left", "center", "right"] | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L1008-L1059">[source]</a></code></div>
 
 <p>Set the paper, the size of the text and the width of the table.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
@@ -5759,21 +5788,30 @@ and left.</dd>
 <span class="n">report</span> <span class="o">=</span> <span class="p">(</span>
     <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">,</span> <span class="n">sections</span><span class="o">=</span><span class="s2">"variable"</span><span class="p">)</span>
     <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Demographics"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">column_headings</span><span class="p">({</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"Drug 50"</span><span class="p">})</span>
+    <span class="o">.</span><span class="n">column_labels</span><span class="p">({</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"Drug 50"</span><span class="p">})</span>
 <span class="p">)</span>
 
 <span class="n">report</span><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="s2">"a4"</span><span class="p">,</span> <span class="n">orientation</span><span class="o">=</span><span class="s2">"portrait"</span><span class="p">,</span> <span class="n">margins</span><span class="o">=</span><span class="mf">0.75</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
 </code></pre></div>
 <img class="sheet" src="page-0-1.png" alt="Page 1 of 1" width="417">
+<p><code>margins=</code> is in inches, one number for all sides. A list has the top, the right, the bottom and the left margin, as here
+1 inch at the top and 0.5 inches elsewhere:</p>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">margins</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>
+</code></pre></div>
+<img class="sheet" src="page-1-1.png" alt="Page 1 of 1" width="462">
 <h3 id="set-the-width-of-the-table">Set the width of the table<a class="headerlink" href="#set-the-width-of-the-table" title="Permanent link">&para;</a></h3>
-<p><code>"100%"</code> is the width between the margins. <code>"89mm"</code> is one column of many journals:</p>
+<p><code>"100%"</code> is the width between the margins:</p>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="s2">"100%"</span><span class="p">)</span>
 </code></pre></div>
-<img class="sheet" src="page-1-1.png" alt="Page 1 of 1" width="876">
+<img class="sheet" src="page-2-1.png" alt="Page 1 of 1" width="876">
+<p><code>"89mm"</code> is one column of many journals. Text breaks into more lines if it needs to:</p>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="s2">"89mm"</span><span class="p">)</span>
+</code></pre></div>
+<img class="sheet" src="page-3-1.png" alt="Page 1 of 1" width="348">
 <h3 id="move-a-narrow-table-to-the-left">Move a narrow table to the left<a class="headerlink" href="#move-a-narrow-table-to-the-left" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">align</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span>
 </code></pre></div>
-<img class="sheet" src="page-2-1.png" alt="Page 1 of 1" width="876">
+<img class="sheet" src="page-4-1.png" alt="Page 1 of 1" width="876">
 <h3 id="when-a-value-is-not-valid">When a value is not valid<a class="headerlink" href="#when-a-value-is-not-valid" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="s2">"legal"</span><span class="p">)</span>
 </code></pre></div>

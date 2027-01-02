@@ -1,4 +1,4 @@
-"""Prior and concomitant medication
+"""Prior medication
 
 A medication table groups the drugs by class. The numbers come from the public CDISC pilot study.
 """
@@ -24,8 +24,7 @@ data = pd.DataFrame(
 report = (
     tr.Report(data, row_labels="drug", indent="level")
     .title("Table 14.1.7", "Prior Medication by Drug Class", "Safety Population")
-    .row_labels("Drug class\n  Drug")
-    .column_headings(
+    .column_labels(
         {
             "placebo": "Placebo",
             "drug_50": "Drug 50",
@@ -33,6 +32,7 @@ report = (
             "Total": "Total",
         },
         n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72, "Total": 254},
+        row_labels="Drug class\n  Drug",
     )
     .add_footnote("The most frequent drugs of two classes are shown.")
 )

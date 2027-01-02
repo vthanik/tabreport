@@ -3,7 +3,7 @@
 With `keep_together=True`, a page ends only after the last record of a subject: a subject
 that does not fit moves to the next page as a whole.
 
-The titles, the column headings and the footnotes are on every page. The records are made up
+The titles, the column labels and the footnotes are on every page. The records are made up
 for this example.
 """
 
@@ -32,8 +32,8 @@ data = pd.DataFrame(
 report = (
     tr.Report(data, sections=["subject", "arm"])
     .title("Listing 16.2.7.2", "Adverse Events by Subject", "Safety Population")
-    .section_headings("column")
-    .column_headings(
+    .section_labels(own_column=True)
+    .column_labels(
         {
             "subject": "Subject",
             "arm": "Arm",

@@ -24,8 +24,7 @@ data = pd.DataFrame(
 report = (
     tr.Report(data, row_labels="row", indent="level")
     .title("Table 14.1.1", "Enrolment by Country and Site", "Safety Population")
-    .row_labels("Country\n  Site")
-    .column_headings(
+    .column_labels(
         {
             "placebo": "Placebo",
             "drug_50": "Drug 50",
@@ -33,6 +32,7 @@ report = (
             "Total": "Total",
         },
         n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72, "Total": 254},
+        row_labels="Country\n  Site",
     )
 )
 

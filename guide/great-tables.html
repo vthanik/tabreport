@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?a3460242">
+      <link rel="stylesheet" href="../style.css?827674aa">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -712,14 +712,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./headings.html" class="md-nav__link">
+      <a href="./labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Headings and numbers of subjects
+  Column labels and numbers of subjects
 
     
   </span>
@@ -1810,7 +1810,7 @@
   <span class="md-ellipsis">
     
   
-  Prior and concomitant medication
+  Prior medication
 
     
   </span>
@@ -3333,7 +3333,7 @@
   <span class="md-ellipsis">
     
   
-  Headings over columns
+  Labels over columns
 
     
   </span>
@@ -4227,6 +4227,8 @@
       
         
       
+        
+      
     
     
     
@@ -4242,14 +4244,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../reference/headings/index.html" class="md-nav__link ">
+            <a href="../reference/labels/index.html" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Headings
+  Labels
 
     
   </span>
@@ -4271,7 +4273,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Headings
+  Labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4285,14 +4287,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/column_headings.html" class="md-nav__link">
+      <a href="../reference/column_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_headings
+  Report.column_labels
 
     
   </span>
@@ -4339,14 +4341,41 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/section_headings.html" class="md-nav__link">
+      <a href="../reference/section_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.section_headings
+  Report.section_labels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/stat_labels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.stat_labels
 
     
   </span>
@@ -5008,14 +5037,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/to_great_tables.html" class="md-nav__link">
+      <a href="../reference/to_gt.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.to_great_tables
+  Report.to_gt
 
     
   </span>
@@ -5553,7 +5582,7 @@ timetable</a>.</p>
 <div class="admonition tip">
 <p class="admonition-title">Keep each group on one page</p>
 <p>In a long table, <code>.page_breaks(keep_together=True)</code> keeps each group on one page. Without it, a page
-can end inside a group. The next page of a PDF then starts with the heading of the group and
+can end inside a group. The next page then starts with the label of the group and
 <code>(continued)</code>.</p>
 </div>
 <h2 id="what-is-kept-and-what-is-not">What is kept, and what is not<a class="headerlink" href="#what-is-kept-and-what-is-not" title="Permanent link">&para;</a></h2>
@@ -5562,7 +5591,7 @@ can end inside a group. The next page of a PDF then starts with the heading of t
   small charts are kept.</li>
 <li>Change labels, formats and cell styles in <code>great_tables</code>. On the report you can still use the steps for the page and
   the words around the table: <code>.title()</code>, <code>.add_footnote("text")</code>, <code>.page_header()</code>, <code>.page_footer()</code>, <code>.page()</code>,
-  <code>.page_breaks()</code> and <code>.save()</code>.</li>
+  <code>.page_breaks()</code>, <code>.theme()</code> and <code>.save()</code>.</li>
 <li>Sorting and searching in a web page cannot be printed. An interactive table is saved
   with all its rows.</li>
 <li>Arabic, Hebrew and Hindi are not right in the PDF yet. You get a message. Use the
@@ -5573,27 +5602,37 @@ can end inside a group. The next page of a PDF then starts with the heading of t
 <p>If a package gives you a table as HTML text, <a href="../reference/html.html"><code>tr.html()</code></a> reads it. The look is kept as far as the
 page can show it.</p>
 <h2 id="the-other-way">The other way<a class="headerlink" href="#the-other-way" title="Permanent link">&para;</a></h2>
-<p><code>.to_great_tables()</code> gives you a report as a table of <code>great_tables</code>, for example for a web page that is made with it.
-A page header, page breaks, the paper and lines have no place there, and a warning says which of them were lost.</p>
+<p><code>.to_gt()</code> gives you a report as a table of <code>great_tables</code>, for example for a web page that is made with it.
+A page header, page breaks, the paper, lines and a title that names the page have no place there, and a warning says which
+of them were lost.</p>
 <div class="highlight"><pre><span></span><code><span class="n">demo</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">demographics</span><span class="p">()</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
-<span class="n">report</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">)</span><span class="o">.</span><span class="n">column_headings</span><span class="p">({</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">})</span>
+<span class="n">report</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">)</span><span class="o">.</span><span class="n">column_labels</span><span class="p">({</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">})</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">to_great_tables</span><span class="p">())</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">to_gt</span><span class="p">())</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
 </code></pre></div>
 <p class="says">GT<br></p>
 <h2 id="latex-for-an-article">LaTeX for an article<a class="headerlink" href="#latex-for-an-article" title="Permanent link">&para;</a></h2>
-<p><code>great_tables</code> can write a table as LaTeX. Save the text as a file:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-
-<span class="n">latex</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">to_great_tables</span><span class="p">()</span><span class="o">.</span><span class="n">as_latex</span><span class="p">()</span>
-<span class="n">Path</span><span class="p">(</span><span class="s2">"table1.tex"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">latex</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+<p>A name that ends in <code>.tex</code> gives the table as LaTeX:</p>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"table1.tex"</span><span class="p">)</span>
 </code></pre></div>
+<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.936in"><col style="width:0.936in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">n</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">86       </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Mean (SD)</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">75.2 (8.59)</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Median</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">76.0     </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Q1, Q3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">69.3, 81.8 </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Min, Max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">52,   89  </span></td></tr></tbody></table></div></div>
 <p>Put the file where the table belongs in your article:</p>
 <div class="highlight"><pre><span></span><code><span class="k">\usepackage</span><span class="nb">{</span>booktabs, caption<span class="nb">}</span>   <span class="c">% once, at the top of the article</span>
 <span class="k">\input</span><span class="nb">{</span>table1.tex<span class="nb">}</span>
 </code></pre></div>
-<p>Or copy the text of the file into the article. The titles, headings, indents and notes are kept. Colours and bold cells are
-lost, and a warning says so. Most medical journals want a Word file: <code>.save("table1.docx")</code>.</p>
+<p>Or copy the text of the file into the article. The titles, labels, indents and notes are kept. Signs such as ≤ and μ are
+written so that every LaTeX program can print them. If <code>pages=</code> gives each page another title, note or number of
+subjects, each page is a table of its own in the file. Bold text stays bold. Colours of cells are lost, and a warning
+says so. Most medical journals want a Word file: <code>.save("table1.docx")</code>.</p>
+<p>If a section has a number of subjects for each treatment, its name is a row with these numbers below the labels of the
+treatments:</p>
+<div class="highlight"><pre><span></span><code><span class="k">\textbf</span><span class="nb">{</span>Women<span class="nb">}</span> <span class="nb">&amp;</span> <span class="k">\textbf</span><span class="nb">{</span>(N=53)<span class="nb">}</span> <span class="nb">&amp;</span> <span class="k">\textbf</span><span class="nb">{</span>(N=35)<span class="nb">}</span> <span class="k">\\</span>
+<span class="k">\hspace*</span><span class="nb">{</span>1em<span class="nb">}</span>Any event <span class="nb">&amp;</span> 40 (75.5) <span class="nb">&amp;</span> 33 (94.3) <span class="k">\\</span>
+</code></pre></div>
+<p>The table uses the font of your article and is as wide as its words. If it runs over the margin, make the labels
+shorter, or write <code>\small</code> behind <code>\centering</code> in the file. LaTeX stops at some signs, such as ✓. A warning names them when you
+save.</p>
+<p>A <code>.tex</code> file holds tables, not figures. Save a figure as <code>.pdf</code> and write <code>\includegraphics{figure1.pdf}</code> in the article.</p>
 
 
 

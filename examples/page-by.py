@@ -1,7 +1,7 @@
 """One page for each group
 
 `pages="sex"` starts a new page for each value of a column and prints that value above
-the column headings. A number in `n=` says first which page it is for.
+the column labels. A number in `n=` says first which page it is for.
 """
 
 import pandas as pd
@@ -44,8 +44,7 @@ subjects = {
 report = (
     tr.Report(data, row_labels="stat_label", sections="visit", pages="sex")
     .title("Table 14.3.5.3", "Systolic Blood Pressure by Sex", "Safety Population")
-    .row_labels("Visit\n  Statistic")
-    .column_headings(
+    .column_labels(
         {
             "sex": "Sex",
             "placebo": "Placebo",
@@ -54,6 +53,7 @@ report = (
             "Total": "Total",
         },
         n=subjects,
+        row_labels="Visit\n  Statistic",
     )
 )
 

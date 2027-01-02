@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?a3460242">
+      <link rel="stylesheet" href="../style.css?827674aa">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -710,14 +710,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./headings.html" class="md-nav__link">
+      <a href="./labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Headings and numbers of subjects
+  Column labels and numbers of subjects
 
     
   </span>
@@ -1832,7 +1832,7 @@
   <span class="md-ellipsis">
     
   
-  Prior and concomitant medication
+  Prior medication
 
     
   </span>
@@ -3355,7 +3355,7 @@
   <span class="md-ellipsis">
     
   
-  Headings over columns
+  Labels over columns
 
     
   </span>
@@ -4249,6 +4249,8 @@
       
         
       
+        
+      
     
     
     
@@ -4264,14 +4266,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../reference/headings/index.html" class="md-nav__link ">
+            <a href="../reference/labels/index.html" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Headings
+  Labels
 
     
   </span>
@@ -4293,7 +4295,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Headings
+  Labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4307,14 +4309,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/column_headings.html" class="md-nav__link">
+      <a href="../reference/column_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_headings
+  Report.column_labels
 
     
   </span>
@@ -4361,14 +4363,41 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/section_headings.html" class="md-nav__link">
+      <a href="../reference/section_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.section_headings
+  Report.section_labels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/stat_labels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.stat_labels
 
     
   </span>
@@ -5030,14 +5059,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/to_great_tables.html" class="md-nav__link">
+      <a href="../reference/to_gt.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.to_great_tables
+  Report.to_gt
 
     
   </span>
@@ -5577,8 +5606,7 @@ you get US Letter paper, landscape, with margins of 1 inch and Courier New with 
 <span class="p">(</span>
     <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">ae</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">9</span><span class="p">),</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"term"</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="s2">"indent_level"</span><span class="p">)</span>
     <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Table 14.3.2"</span><span class="p">,</span> <span class="s2">"Adverse events"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">row_labels</span><span class="p">(</span><span class="s2">"Class</span><span class="se">\n</span><span class="s2">  Term"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">column_headings</span><span class="p">(</span><span class="n">arms</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">column_labels</span><span class="p">(</span><span class="n">arms</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"Class</span><span class="se">\n</span><span class="s2">  Term"</span><span class="p">)</span>
     <span class="o">.</span><span class="n">page</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="s2">"a4"</span><span class="p">,</span> <span class="n">orientation</span><span class="o">=</span><span class="s2">"portrait"</span><span class="p">,</span> <span class="n">margins</span><span class="o">=</span><span class="mf">0.75</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
 <span class="p">)</span>
 </code></pre></div>
@@ -5589,8 +5617,7 @@ you get US Letter paper, landscape, with margins of 1 inch and Courier New with 
 <div class="highlight"><pre><span></span><code><span class="n">report</span> <span class="o">=</span> <span class="p">(</span>
     <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">ae</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"term"</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="s2">"indent_level"</span><span class="p">)</span>
     <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Table 14.3.2"</span><span class="p">,</span> <span class="s2">"Adverse events"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">row_labels</span><span class="p">(</span><span class="s2">"Class</span><span class="se">\n</span><span class="s2">  Term"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">column_headings</span><span class="p">(</span><span class="n">arms</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">column_labels</span><span class="p">(</span><span class="n">arms</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"Class</span><span class="se">\n</span><span class="s2">  Term"</span><span class="p">)</span>
     <span class="o">.</span><span class="n">page_header</span><span class="p">(</span><span class="n">left</span><span class="o">=</span><span class="s2">"Study ABC-123"</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="s2">"Page </span><span class="si">{page}</span><span class="s2"> of </span><span class="si">{pages}</span><span class="s2">"</span><span class="p">)</span>
     <span class="o">.</span><span class="n">page_footer</span><span class="p">(</span><span class="n">left</span><span class="o">=</span><span class="s2">"Draft"</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="s2">"</span><span class="si">{datetime}</span><span class="s2">"</span><span class="p">)</span>
 <span class="p">)</span>
@@ -5603,22 +5630,25 @@ brackets</a> explains all such words.</p>
 <h2 id="a-table-that-is-too-long">A table that is too long<a class="headerlink" href="#a-table-that-is-too-long" title="Permanent link">&para;</a></h2>
 <p>It goes on over several pages by itself, as in the pictures above:</p>
 <ul>
-<li>Titles, column headings and footnotes are printed on every page, and every page ends with the bottom line of the
+<li>Titles, column labels and footnotes are printed on every page, and every page ends with the bottom line of the
   table.</li>
-<li>If a page ends inside a section or a block of indented rows, the next page starts with its heading and
+<li>If a page ends inside a section or a block of indented rows, the next page starts with its label and
   <code>(continued)</code>. If a page starts with a new block, nothing is repeated.</li>
-<li>A heading never stands alone at the bottom of a page. A section, or a block of indented rows, with four rows or more
+<li>A label never stands alone at the bottom of a page. A section, or a block of indented rows, with four rows or more
   never leaves only one of its rows on a page.</li>
 </ul>
 <p>To print another word instead of <code>(continued)</code>, or none:</p>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">texts</span><span class="p">({</span><span class="s2">"(continued)"</span><span class="p">:</span> <span class="s2">"(cont.)"</span><span class="p">})</span>
 </code></pre></div>
 <img class="sheet" src="pages-2-1.png" alt="Page 1 of 2" width="875"><img class="sheet" src="pages-2-2.png" alt="Page 2 of 2" width="875">
-<p><code>.texts({"(continued)": ""})</code> prints only the heading.</p>
+<p><code>.texts({"(continued)": ""})</code> prints only the label.</p>
+<p>Word and RTF files do the same. What prints once for its rows, such as a subject in a listing, prints again in the first
+row of the next page.</p>
 <div class="admonition note">
-<p class="admonition-title">No (continued) in Word and RTF files</p>
-<p>There, Word itself decides where a page ends. It repeats the titles and the column headings, and it follows
-<code>keep_together=</code>, but it cannot print the heading of a block again.</p>
+<p class="admonition-title">Changes that you make in Word</p>
+<p>In these files, each page of such a table is a Word table of its own. If you add lines to one in Word, the lines that
+no longer fit go to an extra page. Change the data in Python and save the file again instead.</p>
+<p>All other tables are one Word table, and Word itself ends their pages.</p>
 </div>
 <h2 id="where-a-page-may-end">Where a page may end<a class="headerlink" href="#where-a-page-may-end" title="Permanent link">&para;</a></h2>
 <p><code>keep_together=True</code> ends a page only between two blocks. A block that does not fit on the rest of the page starts
@@ -5638,7 +5668,7 @@ shrink by themselves. To get everything on one page, try a smaller font, <code>.
 <span class="n">wide</span> <span class="o">=</span> <span class="p">(</span>
     <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">9</span><span class="p">),</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">,</span> <span class="n">sections</span><span class="o">=</span><span class="s2">"variable"</span><span class="p">)</span>
     <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Table 14.1.1"</span><span class="p">,</span> <span class="s2">"Demographics"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">column_headings</span><span class="p">({</span><span class="o">**</span><span class="n">arms</span><span class="p">,</span> <span class="s2">"Total"</span><span class="p">:</span> <span class="s2">"Total"</span><span class="p">})</span>
+    <span class="o">.</span><span class="n">column_labels</span><span class="p">({</span><span class="o">**</span><span class="n">arms</span><span class="p">,</span> <span class="s2">"Total"</span><span class="p">:</span> <span class="s2">"Total"</span><span class="p">})</span>
 <span class="p">)</span>
 <span class="n">wide</span><span class="o">.</span><span class="n">page_breaks</span><span class="p">(</span><span class="n">column_groups</span><span class="o">=</span><span class="p">[[</span><span class="s2">"placebo"</span><span class="p">,</span> <span class="s2">"drug_50"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"drug_100"</span><span class="p">,</span> <span class="s2">"Total"</span><span class="p">]])</span>
 </code></pre></div>
@@ -5659,19 +5689,19 @@ shrink by themselves. To get everything on one page, try a smaller font, <code>.
 </code></pre></div>
 <img class="sheet" src="pages-6-1.png" alt="Page 1 of 1" width="876">
 <h2 id="a-table-without-rows">A table without rows<a class="headerlink" href="#a-table-without-rows" title="Permanent link">&para;</a></h2>
-<p>A data frame without rows prints the headings and the words <code>No data</code>. Your own words:</p>
-<div class="highlight"><pre><span></span><code><span class="n">nobody</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">ae</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"term"</span><span class="p">)</span><span class="o">.</span><span class="n">column_headings</span><span class="p">(</span><span class="n">arms</span><span class="p">)</span>
+<p>A data frame without rows prints the column labels and the words <code>No data</code>. Your own words:</p>
+<div class="highlight"><pre><span></span><code><span class="n">nobody</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">ae</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"term"</span><span class="p">)</span><span class="o">.</span><span class="n">column_labels</span><span class="p">(</span><span class="n">arms</span><span class="p">)</span>
 <span class="n">nobody</span><span class="o">.</span><span class="n">no_data</span><span class="p">(</span><span class="s2">"No subject had an adverse event."</span><span class="p">)</span>
 </code></pre></div>
 <div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.368in"><col style="width:0.911in"><col style="width:0.630in"><col style="width:0.630in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Drug 50</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Drug 100</th></tr></thead><tbody><tr style="background:none"><td colspan="4" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">No subject had an adverse event.</td></tr></tbody></table></div></div>
-<p><code>valign="middle"</code> puts them in the middle of the page, and <code>column_headings=False</code> leaves out the headings:</p>
+<p><code>valign="middle"</code> puts them in the middle of the page, and <code>column_labels=False</code> leaves out the column labels:</p>
 <div class="highlight"><pre><span></span><code><span class="n">nobody</span><span class="o">.</span><span class="n">no_data</span><span class="p">(</span>
-    <span class="s2">"No subject had an adverse event."</span><span class="p">,</span> <span class="n">valign</span><span class="o">=</span><span class="s2">"middle"</span><span class="p">,</span> <span class="n">column_headings</span><span class="o">=</span><span class="kc">False</span>
+    <span class="s2">"No subject had an adverse event."</span><span class="p">,</span> <span class="n">valign</span><span class="o">=</span><span class="s2">"middle"</span><span class="p">,</span> <span class="n">column_labels</span><span class="o">=</span><span class="kc">False</span>
 <span class="p">)</span>
 </code></pre></div>
 <img class="sheet" src="pages-8-1.png" alt="Page 1 of 1" width="243">
 <p>This is for PDF, Word and RTF files. Excel, HTML, Markdown and PNG files have no page to fill, so there the words stand
-directly below the headings or the titles. If only one of several pages has no data, only that page prints the words.</p>
+directly below the column labels or the titles. If only one of several pages has no data, only that page prints the words.</p>
 
 
 

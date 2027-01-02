@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?a3460242">
+      <link rel="stylesheet" href="../style.css?827674aa">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -707,14 +707,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../guide/headings.html" class="md-nav__link">
+      <a href="../guide/labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Headings and numbers of subjects
+  Column labels and numbers of subjects
 
     
   </span>
@@ -1714,7 +1714,7 @@
   <span class="md-ellipsis">
     
   
-  Prior and concomitant medication
+  Prior medication
 
     
   </span>
@@ -3237,7 +3237,7 @@
   <span class="md-ellipsis">
     
   
-  Headings over columns
+  Labels over columns
 
     
   </span>
@@ -4138,6 +4138,8 @@
       
         
       
+        
+      
     
     
     
@@ -4153,14 +4155,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="./headings/index.html" class="md-nav__link ">
+            <a href="./labels/index.html" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Headings
+  Labels
 
     
   </span>
@@ -4182,7 +4184,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Headings
+  Labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4196,14 +4198,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./column_headings.html" class="md-nav__link">
+      <a href="./column_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_headings
+  Report.column_labels
 
     
   </span>
@@ -4250,14 +4252,41 @@
   
   
     <li class="md-nav__item">
-      <a href="./section_headings.html" class="md-nav__link">
+      <a href="./section_labels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.section_headings
+  Report.section_labels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./stat_labels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.stat_labels
 
     
   </span>
@@ -4636,10 +4665,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#without-the-column-headings" class="md-nav__link">
+  <a href="#without-the-column-labels" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Without the column headings
+        Without the column labels
       </span>
     </span>
   </a>
@@ -5084,14 +5113,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./to_great_tables.html" class="md-nav__link">
+      <a href="./to_gt.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.to_great_tables
+  Report.to_gt
 
     
   </span>
@@ -5527,10 +5556,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#without-the-column-headings" class="md-nav__link">
+  <a href="#without-the-column-labels" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Without the column headings
+        Without the column labels
       </span>
     </span>
   </a>
@@ -5743,7 +5772,7 @@
 
 
 <h1 id="tabreportreportno_data"><code>tabreport.Report.no_data</code><a class="headerlink" href="#tabreportreportno_data" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>no_data</strong>(<span><b>text</b>: <i>str | None</i> = None,</span><span>*,</span><span><b>valign</b>: <i>Literal["top", "middle"] | None</i> = None,</span><span><b>column_headings</b>: <i>bool | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L795-L847">[source]</a></code></div>
+<div class="call"><code>Report.<strong>no_data</strong>(<span><b>text</b>: <i>str | None</i> = None,</span><span>*,</span><span><b>valign</b>: <i>Literal["top", "middle"] | None</i> = None,</span><span><b>column_labels</b>: <i>bool | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L896-L948">[source]</a></code></div>
 
 <p>Say what a page without data prints, and where.</p>
 <p>It is for pages that have no row at all. All other pages stay as they are, and
@@ -5752,18 +5781,18 @@ second call changes only what it names.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <div class="parameters">
 <dl>
-<dt><code>text</code> <span class="kind"><code>str</code></span> <span class="default">Default: <code>"No data"</code>. A table of tabsummary prints them also below the heading of a part or section that has no records</span></dt>
+<dt><code>text</code> <span class="kind"><code>str</code></span> <span class="default">Default: <code>"No data"</code>. A table of tabsummary prints them also below the label of a part or section that has no records</span></dt>
 <dd>The words on the page. They go on in the next line where the page
 ends.</dd>
 <dt><code>valign</code> <span class="kind"><code>"top"</code> or <code>"middle"</code></span> <span class="default">Default: <code>"top"</code></span></dt>
-<dd><code>"top"</code> puts the text directly below the column headings.
+<dd><code>"top"</code> puts the text directly below the column labels.
 <code>"middle"</code> puts it in the middle of the free room, between the column
-headings and the footnotes. It is for PDF, Word and RTF files: in Excel,
-HTML, Markdown and PNG files, in notebooks and in a part of
+labels and the footnotes. It is for PDF, Word and RTF files: in Excel,
+HTML, Markdown, LaTeX and PNG files, in notebooks and in a part of
 <a href="one_page.html"><code>one_page()</code></a> there is no page to fill, so there the text always stands
 directly below.</dd>
-<dt><code>column_headings</code> <span class="kind"><code>bool</code></span> <span class="default">Default: <code>True</code></span></dt>
-<dd><code>False</code> leaves out the column headings and the lines of
+<dt><code>column_labels</code> <span class="kind"><code>bool</code></span> <span class="default">Default: <code>True</code></span></dt>
+<dd><code>False</code> leaves out the column labels and the lines of
 the table on such a page. Titles, the page label, footnotes, page header
 and page footer stay.</dd>
 </dl>
@@ -5784,7 +5813,7 @@ and page footer stay.</dd>
 </ul>
 <h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
 <h3 id="your-own-words">Your own words<a class="headerlink" href="#your-own-words" title="Permanent link">&para;</a></h3>
-<p>They stand below the column headings:</p>
+<p>They stand below the column labels:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tabreport</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tr</span>
 
@@ -5792,7 +5821,7 @@ and page footer stay.</dd>
 <span class="n">report</span> <span class="o">=</span> <span class="p">(</span>
     <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">deaths</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"term"</span><span class="p">)</span>
     <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Table 14.3.1.9"</span><span class="p">,</span> <span class="s2">"Adverse Events Leading to Death"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">column_headings</span><span class="p">({</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"drug"</span><span class="p">:</span> <span class="s2">"Drug"</span><span class="p">})</span>
+    <span class="o">.</span><span class="n">column_labels</span><span class="p">({</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"drug"</span><span class="p">:</span> <span class="s2">"Drug"</span><span class="p">})</span>
     <span class="o">.</span><span class="n">add_footnote</span><span class="p">(</span><span class="s2">"Safety population."</span><span class="p">)</span>
 <span class="p">)</span>
 
@@ -5804,10 +5833,10 @@ and page footer stay.</dd>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">no_data</span><span class="p">(</span><span class="s2">"No subject had an event."</span><span class="p">,</span> <span class="n">valign</span><span class="o">=</span><span class="s2">"middle"</span><span class="p">)</span>
 </code></pre></div>
 <img class="sheet" src="no_data-1-1.png" alt="Page 1 of 1" width="236">
-<p>Excel, HTML, Markdown and PNG files have no page to fill. There the words stand directly below the headings.</p>
-<h3 id="without-the-column-headings">Without the column headings<a class="headerlink" href="#without-the-column-headings" title="Permanent link">&para;</a></h3>
-<p>The headings go, and with them the lines of the table. Titles and footnotes stay where they are:</p>
-<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">no_data</span><span class="p">(</span><span class="s2">"No subject had an event."</span><span class="p">,</span> <span class="n">valign</span><span class="o">=</span><span class="s2">"middle"</span><span class="p">,</span> <span class="n">column_headings</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<p>Excel, HTML, Markdown and PNG files have no page to fill. There the words stand directly below the column labels.</p>
+<h3 id="without-the-column-labels">Without the column labels<a class="headerlink" href="#without-the-column-labels" title="Permanent link">&para;</a></h3>
+<p>The column labels go, and with them the lines of the table. Titles and footnotes stay where they are:</p>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">no_data</span><span class="p">(</span><span class="s2">"No subject had an event."</span><span class="p">,</span> <span class="n">valign</span><span class="o">=</span><span class="s2">"middle"</span><span class="p">,</span> <span class="n">column_labels</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div>
 <img class="sheet" src="no_data-2-1.png" alt="Page 1 of 1" width="236">
 <h3 id="for-several-tables">For several tables<a class="headerlink" href="#for-several-tables" title="Permanent link">&para;</a></h3>

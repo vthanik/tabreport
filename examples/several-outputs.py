@@ -16,8 +16,9 @@ axes.spines[["top", "right"]].set_visible(False)
 demographics = (
     tr.Report(tr.data.demographics(), row_labels="stat_label", sections="variable")
     .title("Table 14.1.14", "Demographics")
-    .row_labels("Statistic")
-    .column_headings(arms, n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72})
+    .column_labels(
+        arms, n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72}, row_labels="Statistic"
+    )
     .page(orientation="portrait")
 )
 ages = tr.Report(plot).title("Figure 14.1.1", "Mean Age by Arm")

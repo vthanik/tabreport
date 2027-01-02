@@ -1,7 +1,7 @@
 """Vital signs by visit
 
 Vital signs repeat the same statistics for each parameter and visit. Two section
-columns give two levels of headings.
+columns give two levels of labels.
 """
 
 import tabreport as tr
@@ -11,10 +11,10 @@ data = tr.data.vital_signs()
 report = (
     tr.Report(data, row_labels="stat_label", sections=["param", "visit"])
     .title("Table 14.3.5.1", "Vital Signs by Visit", "Safety Population")
-    .row_labels("Vital Test\n  Visit\n    Statistic")
-    .column_headings(
+    .column_labels(
         {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"},
         n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72},
+        row_labels="Vital Test\n  Visit\n    Statistic",
     )
     .page_breaks(keep_together="visit")
 )
