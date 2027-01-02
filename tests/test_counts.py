@@ -715,3 +715,10 @@ def test_a_page_for_each_test_says_how_to_write_the_same_n_on_all_pages():
         pages(report.column_headers(n=Counted()))
     same = report.column_headers(n={("all", "Placebo"): 3, ("all", "Drug"): 4})
     assert column_headers(same)[0][-2:] == ["Placebo\nN=3", "Drug\nN=4"]
+
+
+def test_a_whole_header_that_was_typed_has_no_line_twice():
+    """As the FDA guide prints it: name, dose, N, ``n (%)``."""
+    typed = {**INSIDE, "p": "Placebo\n0 mg\nN={n}\nn (%)"}
+    report = flat().column_headers(typed, n=SIZED, n_text="N={n}\nn (%)")
+    assert numbers(report) == [["Placebo\n0 mg\nN=86\nn (%)", "Drug\nN=96\nn (%)"]]

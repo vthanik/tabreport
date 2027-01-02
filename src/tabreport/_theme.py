@@ -6,7 +6,7 @@ from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING, Any, Literal, NamedTuple
 
 from ._bands import program
-from ._conditions import WORDS, nearest
+from ._conditions import WORDS
 from ._errors import InputError
 from ._look import Steps
 from ._measure import generic, named
@@ -179,8 +179,7 @@ def check_font(name: str) -> None:
 def check_theme(theme: Any) -> None:
     if isinstance(theme, Theme) or theme in BASES:
         return
-    hint = nearest(theme, BASES) if isinstance(theme, str) else f"Use {_KNOWN}."
-    raise InputError(f"theme(): {theme!r} is not a theme. {hint}")
+    raise InputError(f"theme(): {theme!r} is not a theme. Use {_KNOWN}.")
 
 
 def for_study(theme: Theme | str) -> Theme:

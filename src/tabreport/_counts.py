@@ -13,7 +13,7 @@ from ._errors import InputError
 from ._frame import as_text, plain
 from ._header import filled, holds_n, without_n
 from ._settings import Leaf, Path, Spanner
-from ._text import joined, like
+from ._text import joined, like, lines_of
 
 if TYPE_CHECKING:
     from ._table import Draft
@@ -196,7 +196,8 @@ def _printed(
         return tuple(with_number(lines, n) for n in numbers)
     if not numbers and not found.unknown and "header" not in draft.hidden:
         raise _no_number(label)
-    rest = [one for one in lines if "{n}" not in one]
+    own = lines_of(label)  # a whole header can be typed, with the "n (%)" below N
+    rest = [one for one in lines if "{n}" not in one and one not in own]
     return tuple(
         joined([filled(label, as_text(n, "n=")), *_with(rest, n)]) for n in numbers
     )
