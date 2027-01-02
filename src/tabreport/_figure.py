@@ -17,8 +17,7 @@ from typing import Any
 
 from ._bands import program
 from ._errors import InputError
-from ._formats import row_height
-from ._measure import em
+from ._measure import basic, em
 from ._model import Align, Cell, Image, Line, Look, Page, Piece, Row, Table
 from ._picture import image_size
 from ._resolve import frame
@@ -294,7 +293,7 @@ def room(around: Table) -> tuple[float, float]:
     top, right, bottom, left = (m / 20 for m in page.margin_twips)
     wide, high = (t / 20 for t in page.twips)
     wide, high = wide - left - right, high - top - bottom
-    row, gaps = row_height(page.font_size), around.gaps
+    row, gaps = _line_height(page.font, page.font_size), around.gaps
     empty = 1  # Word wants a line after a table.
     for lines, more in (
         (around.titles, gaps.title_above + gaps.title_below),
@@ -311,6 +310,11 @@ def room(around: Table) -> tuple[float, float]:
         empty += math.ceil(max(0.0, max(18.0, top - head) + head - top) / row)
     text = sum(_height(one, page, wide) for one in (*around.titles, *around.notes))
     return wide, high - empty * row - text
+
+
+def _line_height(font: str, size: float) -> float:
+    """A line of text in Word, in points: whole twentieths, as a file counts them."""
+    return round(size * (1.1328 if basic(font) == "Courier New" else 1.1499) * 20) / 20
 
 
 def _height(one: Line, page: Page, room: float) -> float:
@@ -331,7 +335,7 @@ def _height(one: Line, page: Page, room: float) -> float:
                 used, count = wide(word), count + 1
             else:
                 used += more
-    return count * row_height(size)
+    return count * _line_height(look.font or page.font, size)
 
 
 def _size(figure: Figure, plot: Any, wide: float, high: float) -> tuple[float, float]:

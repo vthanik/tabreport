@@ -137,7 +137,7 @@ def test_a_plot_is_as_large_as_fits_and_keeps_its_shape(
         assert (right - left) / (low - top) == pytest.approx(ratio, abs=0.01)
         # Letter paper on its side, with 1 inch at each side and one empty line.
         assert right - left == pytest.approx(648, abs=1) or (
-            low - top == pytest.approx(455, abs=1)
+            low - top == pytest.approx(456.65, abs=0.5)
         )
 
 
