@@ -40,7 +40,7 @@ Without `row_labels=`, all columns are treated alike, as in a [listing](groups.m
 
 ## Column headers with two lines
 
-`\n` starts a new line. Spaces at the start of a line are kept, so a label can show the
+`\n` starts a new line. Spaces at the start of a line are kept, so a header can show the
 levels of its column.
 
 ```python
@@ -49,7 +49,7 @@ tr.Report(shops, row_labels="shop", columns=["visitors"]).column_headers(
 ).row_labels(header="City\n  Shop")
 ```
 
-A long label breaks into two lines if the page has room, else into three or four. If you break it
+A long header breaks into two lines if the page has room, else into three or four. If you break it
 yourself with `\n`, each of your lines stays whole.
 
 ## Decimals

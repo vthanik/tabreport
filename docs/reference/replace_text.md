@@ -40,8 +40,10 @@ If a row group goes on on the next page, its name is printed again with `(contin
 report.replace_text({"(continued)": "(cont.)"})
 ```
 
-An empty text prints nothing in this place: `.replace_text({"(continued)": ""})` leaves only the name. In a label of several
-lines, the line goes and leaves no gap. So `.replace_text({"n (%)": ""})` takes "n (%)" out of all column headers.
+An empty text prints nothing in this place: `.replace_text({"(continued)": ""})` leaves only the name.
+
+A text in a column header has its own step, [`.column_headers()`](column_headers.md). For the name of a statistic in a
+table of `tabsummary`, write [`.stat_labels({"n (%)": ""})`](stat_labels.md).
 
 ### When nothing has this text
 

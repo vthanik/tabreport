@@ -3,7 +3,7 @@
 ## See also
 
 - [`Report`](report.md) names the column with `row_labels=`, and its indent with `indent=`.
-- [`Report.column_headers`](column_headers.md) sets the text above them, and the other column headers.
+- [`Report.column_headers`](column_headers.md) sets the other column headers.
 
 ## Examples
 
@@ -22,6 +22,14 @@ report = tr.Report(
 report.row_labels(header="Age (years)").row_labels(width=2)
 ```
 
+### `header=`: the text above the row labels
+
+It stands above a column too, so it looks like the other column headers:
+
+```python
+report.row_labels(header="Characteristic")
+```
+
 ### Change the look
 
 The look is for the row labels. The text above them keeps its own, which [`.column_headers()`](column_headers.md) sets:
@@ -32,6 +40,12 @@ report.row_labels(italic=True, color="navy", background="#e8eef6")
 
 ```python
 report.row_labels(bold=True, underline=True, fontsize=9)
+```
+
+Name one row label to change only this row:
+
+```python
+report.row_labels("Median", italic=True)
 ```
 
 `align=` moves the row labels and the text above them:

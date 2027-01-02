@@ -39,7 +39,7 @@ Titles, column headers and footnotes are printed on every page.
 |---|---|
 | Row groups, or a row with its indented rows, that stay on one page | `.page_breaks(keep_together=True)` |
 | Rows with the same value that stay together | `.page_breaks(keep_together="subject")` |
-| The label of the block again on the next page | Automatic in PDF, Word and RTF files, with `(continued)` |
+| The name of the row group again on the next page | Automatic in PDF, Word and RTF files, with `(continued)` |
 | Your own word in place of `(continued)` | `.replace_text({"(continued)": "(cont.)"})` |
 
 A block that is longer than the page is divided. In a listing, the names of the row groups print again in the first row of
@@ -70,7 +70,7 @@ The row labels are on every page. `repeat_columns=` names all columns that are r
 
 ## One table for each value
 
-`pages=` starts a new page for each value of a column and prints the value above the table. The label of that column names
+`pages=` starts a new page for each value of a column and prints the value above the table. The header of that column names
 it:
 
 ```python

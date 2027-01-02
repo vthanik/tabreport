@@ -548,8 +548,8 @@ class Steps:
         """Say how the names of the row groups look.
 
         A row group is a name with rows below it: a visit of ``row_groups="visit"``, or
-        "Sex" above "Women" and "Men". Where the names stand says ``layout=`` of
-        ``tr.Report()``.
+        "Sex" above "Women" and "Men". ``layout=`` of
+        ``tr.Report()`` says where the names stand.
 
         Args:
             names: The row groups that the look is for: a variable, such as

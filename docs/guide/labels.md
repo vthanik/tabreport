@@ -22,13 +22,13 @@ A dictionary inside that one makes a third level.
 
 ## The number of subjects
 
-`n=` prints the number of subjects below each label. Write the labels as they are printed:
+`n=` prints the number of subjects below each column header. Write the headers as they are printed:
 
 ```python
 report.column_headers(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})
 ```
 
-If a label stands over several columns, it gets the number, and the columns below it do not have to:
+If a header stands over several columns, it gets the number, and the columns below it do not have to:
 
 ```python
 import pandas as pd
@@ -77,6 +77,7 @@ The numbers are counted again for each page, here for women and for men.
 | The numbers for each page | `n={("F", "Placebo"): 53, ("M", "Placebo"): 33}`, the value of the page first |
 | The same number on every page | `n={("all", "Placebo"): 86}` |
 | Your own count in pandas or Polars | `n=adsl.groupby("TRT01A").size()` |
+| The treatment is the page, `pages="arm"` | `n={"Placebo": 86, "Drug 50": 96}`. N prints behind the name of the page |
 | No number | `n=False` |
 
 ### Write N in another way
@@ -108,8 +109,8 @@ their own, or removes them.
 
 ### When a number is missing
 
-A column header without a number is an error, and so is a number whose label does not exist. Nothing is left out in
-silence. If you give a column a new label later, it keeps its number, and a column that `.cells(visible=False)` hides needs
+A column header without a number is an error, and so is a number whose header does not exist. Nothing is left out in
+silence. If you give a column a new header later, it keeps its number, and a column that `.cells(visible=False)` hides needs
 none.
 
 !!! warning "What no program can see"
@@ -119,7 +120,7 @@ none.
 
 ## Two studies side by side
 
-The same label can stand under two labels. A look for one label names it in `columns=`:
+The same header can stand below two different headers. To change the look of one header, name it in `columns=`:
 
 ```python
 age = pd.DataFrame(
@@ -145,7 +146,7 @@ age = pd.DataFrame(
 ```
 
 For one column below it, write the whole way: `columns="Study 1 > Active"`. `columns="Active"` means both of them. If a
-label has several lines, its first line is enough: `"Mild"` finds `"Mild\nn (%)"`. This is the same in every step that has
+header has several lines, its first line is enough: `"Mild"` finds `"Mild\nn (%)"`. This is the same in every step that has
 `columns=`.
 
 ## The header above the row labels

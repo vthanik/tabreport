@@ -49,9 +49,9 @@ It goes on over several pages by itself, as in the pictures above:
 
 - Titles, column headers and footnotes are printed on every page, and every page ends with the bottom line of the
   table.
-- If a page ends inside a row group or a block of indented rows, the next page starts with its label and
+- If a page ends inside a row group or a block of indented rows, the next page starts with its name and
   `(continued)`. If a page starts with a new block, nothing is repeated.
-- A label never stands alone at the bottom of a page. A row group, or a block of indented rows, with four rows or more
+- The name of a row group never stands alone at the bottom of a page. A row group, or a block of indented rows, with four rows or more
   never leaves only one of its rows on a page.
 
 To print another word instead of `(continued)`, or none:
@@ -60,7 +60,7 @@ To print another word instead of `(continued)`, or none:
 report.replace_text({"(continued)": "(cont.)"})
 ```
 
-`.replace_text({"(continued)": ""})` prints only the label.
+`.replace_text({"(continued)": ""})` prints only the name.
 
 Word and RTF files do the same. What prints once for its rows, such as a subject in a listing, prints again in the first
 row of the next page.
@@ -98,13 +98,13 @@ demo = tr.data.demographics()
 wide = (
     tr.Report(demo.head(9), row_labels="stat_label", row_groups="variable")
     .title("Table 14.1.1", "Demographics")
-    .column_headers({**arms, "Total": "Total"})
+    .column_headers(arms)
 )
 wide.page_breaks(column_groups=[["placebo", "drug_50"], ["drug_100", "Total"]])
 ```
 
-A column that you forget is an error, so nothing gets lost. Without more, the row labels are printed on every page.
-`repeat_columns=` names all columns that are:
+A column that you forget is an error, so nothing gets lost. By default only the row labels are printed on every page.
+`repeat_columns=` lists every column to print on every page, the row labels too:
 
 ```{.python .pages}
 wide.page_breaks(

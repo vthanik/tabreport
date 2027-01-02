@@ -18,7 +18,6 @@ scores = pd.DataFrame(
 
 report = (
     tr.Report(scores, row_labels="country", columns=["2022", "2023", "2024"])
-    .column_headers({"2022": "2022", "2023": "2023", "2024": "2024"})
     .precision(".1f")
 )
 report
@@ -91,7 +90,7 @@ rows that hold them. In a column with decimals, such as 1.5 and 0.0, no number i
 
 ## Other parts of the table
 
-Each part has its own step, and all of them take the same words: `bold=`, `italic=`, `underline=`, `color=`,
+Each part has its own step, and all of them take the same parameters: `bold=`, `italic=`, `underline=`, `color=`,
 `background=`, `fontsize=` and `align=`.
 
 ```python
@@ -103,7 +102,7 @@ Each part has its own step, and all of them take the same words: `bold=`, `itali
 )
 ```
 
-To change one label, name it: `.column_headers(columns="2023", color="navy")`.
+To change one header, name it: `.column_headers(columns="2023", color="navy")`.
 
 ## Lines
 
@@ -119,7 +118,7 @@ report.borders("below column headers", linestyle="double").borders(
 | Place | Which line |
 |---|---|
 | `"above column headers"`, `"below column headers"`, `"below table"` | the three lines of every table |
-| `"between column headers"` | below a label that stands over several columns |
+| `"between column headers"` | below a header that stands over several columns |
 | `"between rows"`, `"between columns"` | between all rows, or all columns |
 | `"above footnotes"` | above the footnotes |
 | `"left"`, `"right"` | at the sides of the table |

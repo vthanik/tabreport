@@ -1,20 +1,20 @@
 # Groups of rows
 
-Clinical tables come in blocks: a test, then a visit, then the numbers. There are three ways to print the names of
-the blocks:
+Clinical tables come in row groups: a test, then a visit, then the numbers. There are three ways to print the names
+of the row groups:
 
 | You write | What you see |
 |---|---|
-| `row_groups="visit"` | A label above the rows of each visit |
+| `row_groups="visit"` | A name above the rows of each visit |
 | `row_groups="visit", layout="tabular"` | The visit stands in a column of its own, printed once |
 | `indent="level"` | The names are rows of the table, and the rows below them are indented |
 
 The rows must already be in order: tabreport does not sort. Only if the rows of a group stand in several places, they
 are printed together where the group begins, in the order that they have in the data.
 
-## A label above each block
+## A name above each row group
 
-`row_groups=` names the column that holds the blocks.
+`row_groups=` names the column that holds the row groups.
 
 ```python
 import tabreport as tr
@@ -27,8 +27,8 @@ tr.Report(
 ).column_headers(arms)
 ```
 
-The rows below such a label are indented, and there is
-[an empty line](#empty-lines) between two row groups. With two columns, the first one is the outer group:
+The rows below such a name are indented, and there is
+[an empty line](#empty-lines) between two row groups. With two columns in `row_groups=`, the first one is the outer row group:
 
 ```python
 vitals = tr.data.vital_signs().query("visit in ['Baseline', 'Week 8']").head(8)

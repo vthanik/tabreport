@@ -4,7 +4,7 @@
 
 - [`one_page`](one_page.md) prints several tables and figures on the same page.
 - [`Report.save`](save.md) writes the report to files.
-- [Your first report](../guide/start.md) and [Groups of rows](../guide/groups.md) in the guide.
+- [Get started](../guide/start.md) and [Groups of rows](../guide/groups.md) in the guide.
 
 ## Examples
 
@@ -133,8 +133,8 @@ tr.Report(SexTable()).cells(when={"percent": ">=50"}, bold=True)
 ```
 
 - `"data"` can also be a plot, a table of `great_tables` or a finished report.
-- A list or a text is what stands in the brackets of the step, and a dictionary its arguments by name. For the labels it
-  is the dictionary of the labels.
+- A list or a text is what stands in the brackets of the step, and a dictionary its arguments by name. For
+  `"column_headers"` it is the dictionary of the headers.
 - `"numbers"` is not needed. It holds the numbers behind the cells: for each row a dictionary with the columns, and in it
   the statistics. Then `when={"percent": ...}` and `.precision(percent=".0f")` work.
 - `"lines"` is not needed. It goes with `"numbers"` and says which rows line up with each other. The list has one text for
@@ -165,7 +165,7 @@ tr.Report(SexTable()).cells(when={"percent": ">=50"}, bold=True)
 - `"row_n"` is not needed. It holds the numbers of subjects that stand in rows of the data, by column:
   `{"placebo": [None, 53, None]}`. Each list has one whole number or `None` for each row. The number prints behind the
   text of its cell, in the same way as in `"section_cells"`. For "Hour 0 (N=5)", name the column of the row labels.
-- `"labels"` is not needed. It holds labels by column, also for `pages=` and `row_groups=`: `{"sex": "Sex"}` prints "Sex: F"
+- `"labels"` is not needed. It holds the printed text of a column, also for `pages=` and `row_groups=`: `{"sex": "Sex"}` prints "Sex: F"
   above a page, and with an empty text only "F".
 - `"own_steps"` is not needed. It holds the steps that your object needs by itself, before every other step, each as
   `("column_headers", (), {"n_text": "(N={n})\nn (%)"})`. A line below N in this text, here "n (%)", stays if the user

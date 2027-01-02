@@ -90,6 +90,8 @@ report = (
 report
 ```
 
+A step takes the name of a column in the data, `"revenue"`, or its header, `"Revenue"`.
+
 ## 5. Set up the page and save
 
 ```python
@@ -105,7 +107,7 @@ on each page of the files.
 
 ## Where to go next
 
-- [Columns and numbers](columns.md) is about labels, widths, decimals and missing values.
+- [Columns and numbers](columns.md) is about column headers, widths, decimals and missing values.
 - [Examples](../examples/index.md) has finished clinical tables. Start from the one that is
   closest to yours.
 - [Use with an AI assistant](../skill.md) has prompts to copy, if Claude Code, Codex or another assistant

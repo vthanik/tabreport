@@ -7,7 +7,9 @@
 
 ## Examples
 
-### Choose, order and name the columns
+### Name the columns
+
+`columns=` of `tr.Report()` chooses and orders the columns. This step sets the text above them:
 
 ```python
 import tabreport as tr
@@ -19,7 +21,7 @@ report = tr.Report(
 report
 ```
 
-A later call changes only the labels that it names:
+A later call changes only the headers that it names:
 
 ```python
 report.column_headers({"placebo": "Placebo\n(all sites)"})
@@ -36,17 +38,9 @@ report = tr.Report(
 report
 ```
 
-### `row_labels=`: the text above the row labels
-
-It stands above a column too, so it is a column header. Alone, it changes nothing else:
-
-```python
-report.row_labels(header="Characteristic")
-```
-
 ### `n=`: print the numbers of subjects
 
-`n=` takes the numbers by the printed label. Without `n_text=` they look like "(N=86)":
+`n=` takes the numbers by the printed header. Without `n_text=` they look like "(N=86)":
 
 ```python
 report.column_headers(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})
@@ -110,7 +104,7 @@ With `columns=`, the text is only for the columns that you name:
 counted.column_headers(columns="Placebo", n_text="all {n}")
 ```
 
-To print the name and the number on one line, write `{n}` in the label itself. This column then has no other line with N:
+To print the name and the number on one line, write `{n}` in the header itself. This column then has no other line with N:
 
 ```python
 counted.column_headers({"placebo": "Placebo (N={n})"})
@@ -196,7 +190,7 @@ Without `columns=` the look is for all column headers. They are bold by default,
 report.column_headers(bold=False, underline=True, fontsize=9)
 ```
 
-`columns=` chooses a label, by its text or by the name of the column:
+`columns=` chooses a header, by its text or by the name of the column:
 
 ```python
 report.column_headers(columns="Active drug", color="navy", italic=True).column_headers(
@@ -206,7 +200,7 @@ report.column_headers(columns="Active drug", color="navy", italic=True).column_h
 
 ### Move the column headers
 
-`align=` moves a label to the left, the middle or the right of its column. `valign=` is for a label that has fewer
+`align=` moves a header to the left, the middle or the right of its column. `valign=` is for a header that has fewer
 lines than the others: at the `"top"`, in the `"middle"` or at the `"bottom"`, where it stands without this word:
 
 ```python
@@ -225,13 +219,13 @@ The table starts with its first row:
 report.column_headers(visible=False)
 ```
 
-### When a label has no number
+### When a header has no number
 
 ```{.python .error}
 report.column_headers(n={"Placebo": 86})._repr_html_()
 ```
 
-A label with `{n}` needs a number too:
+A header with `{n}` needs a number too:
 
 ```{.python .error}
 report.column_headers({"placebo": "Placebo (N={n})"})._repr_html_()

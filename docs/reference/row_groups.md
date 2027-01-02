@@ -29,7 +29,7 @@ report
 
 ### One in a row, one in a column
 
-Name the variable that gets a column. The others stand in rows:
+Name the column of the data that gets a column of its own. The others stand in rows:
 
 ```python
 report = tr.Report(
@@ -53,7 +53,7 @@ report.row_groups(repeat=True)
 
 ### Change the look
 
-Name the variable, or one row group by its text. Without a name the look is for all row groups:
+Name the column of the data, or one row group by its text. Without a name the look is for all row groups:
 
 ```python
 report.row_groups("param", color="navy").row_groups("Week 8", italic=True)

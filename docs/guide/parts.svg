@@ -51,16 +51,16 @@
   <rect class="pill" x="534" y="166" width="164" height="26" rx="6"/>
   <text x="616" y="184" class="name" text-anchor="middle">Header over columns</text>
   </g>
-  <text x="704" y="184" class="step">.column_labels()</text>
+  <text x="704" y="184" class="step">.column_headers()</text>
   <text x="381.0" y="184" class="b" text-anchor="middle">Active drug</text>
 
   <g class="heads">
   <rect class="wash" x="6" y="198" width="488" height="28" rx="4"/>
   <path class="to" d="M494 212H534"/><circle class="dot" cx="494" cy="212" r="4"/>
   <rect class="pill" x="534" y="199" width="127" height="26" rx="6"/>
-  <text x="597.5" y="217" class="name" text-anchor="middle">Column label</text>
+  <text x="597.5" y="217" class="name" text-anchor="middle">Column header</text>
   </g>
-  <text x="704" y="217" class="step">.column_labels()</text>
+  <text x="704" y="217" class="step">.column_headers()</text>
   <text x="12" y="217" class="b">Statistic</text>
   <text x="216" y="217" class="b" text-anchor="middle">Placebo</text>
   <text x="326" y="217" class="b" text-anchor="middle">50 mg</text>
@@ -72,7 +72,7 @@
   <rect class="pill" x="534" y="231" width="159" height="26" rx="6"/>
   <text x="613.5" y="249" class="name" text-anchor="middle">Number of subjects</text>
   </g>
-  <text x="704" y="249" class="step">.column_labels(n=)</text>
+  <text x="704" y="249" class="step">.column_headers(n=)</text>
   <text x="216" y="249" class="b" text-anchor="middle">(N=53)</text>
   <text x="326" y="249" class="b" text-anchor="middle">(N=55)</text>
   <text x="436" y="249" class="b" text-anchor="middle">(N=35)</text>
@@ -83,7 +83,7 @@
   <rect class="pill" x="534" y="273" width="135" height="26" rx="6"/>
   <text x="601.5" y="291" class="name" text-anchor="middle">Row group</text>
   </g>
-  <text x="704" y="291" class="step">sections=&quot;visit&quot;</text>
+  <text x="704" y="291" class="step">row_groups=&quot;visit&quot;</text>
   <text x="12" y="291" class="b">Baseline</text>
 
   <g class="data">

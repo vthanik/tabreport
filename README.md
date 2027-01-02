@@ -66,7 +66,7 @@ report.save(
 )
 ```
 
-<img src="https://vthanik.github.io/tabreport/readme/demographics.png" width="760" alt="A page with the title Table 14.1.1, Demographics, Safety Population. Below it are the columns Placebo, Drug 50 and Drug 100 with (N=86), (N=96) and (N=72), and the sections age, sex and race with indented rows.">
+<img src="https://vthanik.github.io/tabreport/readme/demographics.png" width="760" alt="A page with the title Table 14.1.1, Demographics, Safety Population. Below it are the columns Placebo, Drug 50 and Drug 100 with (N=86), (N=96) and (N=72), and the row groups age, sex and race with indented rows.">
 
 ### Long tables
 

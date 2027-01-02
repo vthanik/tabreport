@@ -3,7 +3,7 @@ name: tabreport
 description: >
   Lay out finished tables and figures on real pages in Python with tabreport, and save them as PDF, Word
   (docx), RTF, Excel (xlsx), HTML or Markdown. Use it for tables, listings and figures of a clinical study report or a
-  journal article: titles, footnotes with marks, page headers with page numbers, labels that repeat on the next
+  journal article: titles, footnotes with marks, page headers with page numbers, column headers that repeat on the next
   page, wide tables over several pages, several outputs in one file. Input is a pandas, Polars or PyArrow
   data frame, a great_tables table, a tabsummary table or a plot. Also use it when existing code imports
   tabreport. It does not calculate: for counts, means and tests use the tabsummary skill first.
@@ -65,7 +65,7 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demogr
 ```
 
 - **`tr.Report()` says what the columns are for**: `row_labels=` names the rows, `indent=` holds 0, 1, 2 for the indent,
-  `row_groups=` prints a name above the rows that belong together, `pages=` start a new page for each value.
+  `row_groups=` prints a name above the rows that belong together, `pages=` starts a new page for each value.
 - **`columns=` chooses and orders** the other columns. Without it, all of them print.
 - **`.column_headers()` only sets the text** above a column: `{"placebo": "Placebo"}`. A dictionary inside is a
   header over several columns. `\n` starts a new line.
@@ -101,7 +101,7 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demogr
 | A line | `.borders("below column headers", linewidth=1)`, `.borders("above", rows="Total")` |
 | No empty lines, or other ones | `.blank_lines(visible=False)`, `.blank_lines(after="PARAM")` |
 | Dates as 02Jan2027 | `.formats(dates="%d%b%Y")`, with the time `.formats(dates="%d%b%Y %H:%M")`, also in a theme; only for real dates, so use `pd.to_datetime()` for text; if a table has days and points in time, write both calls |
-| Other words than the package prints | `.replace_text({"(continued)": "(cont.)"})` |
+| Another text in place of one that the package prints | `.replace_text({"(continued)": "(cont.)"})` |
 | Words on a page without data, also in the middle of the page | `.no_data("No subject had an event.", valign="middle")`, `column_headers=False` leaves out the column headers |
 | Paper, margins, size of the text, width | `.page(orientation="portrait", fontsize=8, width="100%")` |
 | "Page 1 of 3" of this table, in a file with many tables | `.page_header(right="Page {table_page} of {table_pages}")`; `{page}` and `{pages}` count the whole file |
@@ -124,7 +124,7 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demogr
 or not: `{"SEX": "F"}`, `{"SEX": ["F", "U"]}`, `{"day": ">=2"}`, `{"race": None}` for missing. Not a function and not a
 comparison that was calculated before.
 
-`columns=` takes the name of a column or its printed label, or a list of them. `when=` looks at the number in each
+`columns=` takes the name of a column or its printed header, or a list of them. `when=` looks at the number in each
 cell itself.
 
 ## Common mistakes
