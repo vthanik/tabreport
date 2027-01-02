@@ -1,4 +1,4 @@
-"""The look of a whole table: ``"clinical"``, ``"journal"``, or one of your own."""
+"""The look of a whole table: ``"clinical"``, ``"journal"``, ``"fda"``, or your own."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ class Theme(Steps):
     it.
 
     Args:
-        base: The theme to start from: ``"clinical"`` or ``"journal"``.
+        base: The theme to start from: ``"clinical"``, ``"journal"`` or ``"fda"``.
 
     Raises:
         ReportError: If there is no theme with this name.
@@ -60,7 +60,9 @@ class Theme(Steps):
 
     __slots__ = ("base", "of_study", "steps")
 
-    def __init__(self, base: Literal["clinical", "journal"] = "clinical") -> None:
+    def __init__(
+        self, base: Literal["clinical", "journal", "fda"] = "clinical"
+    ) -> None:
         base = in_small(base, BASES)
         if base not in BASES:
             raise InputError(f"Theme(): there is no theme {base!r}. Use {_KNOWN}.")
@@ -121,7 +123,7 @@ class Theme(Steps):
         return f"Theme({self.base!r}){steps}"
 
 
-_KNOWN = '"clinical", "journal" or your own tr.Theme()'
+_KNOWN = '"clinical", "journal", "fda" or your own tr.Theme()'
 Rule = Callable[[str, tuple[Any, ...], dict[str, Any]], bool]
 _NOT_HERE: tuple[tuple[Rule, str], ...] = (
     (

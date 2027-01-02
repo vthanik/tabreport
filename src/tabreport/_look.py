@@ -728,8 +728,8 @@ class Steps:
         Args:
             where: The lines of the table: ``"above column headers"``,
                 ``"between column headers"``, ``"below column headers"``,
-                ``"between rows"``, ``"between columns"``, ``"below table"``,
-                ``"above footnotes"``, ``"left"``, ``"right"``,
+                ``"between rows"``, ``"between row groups"``, ``"between columns"``,
+                ``"below table"``, ``"above footnotes"``, ``"left"``, ``"right"``,
                 ``"around"`` or ``"all"``. With ``rows=`` or ``columns=``: ``"above"``,
                 ``"below"``, ``"left"``, ``"right"`` or ``"around"``. Without a place,
                 all lines that the table has.
@@ -764,6 +764,7 @@ class Steps:
                           drug      placebo
             ─────────────────────────────────
             Mean (SD)  63.3 (9.1)  61.1 (8.9)
+            ─────────────────────────────────
             Median     64.0        61.0
             ─────────────────────────────────
         """
@@ -1174,7 +1175,7 @@ class LookSteps(Steps):
 
     @step
     def theme(
-        self, theme: Theme | Literal["clinical", "journal"] | None = None
+        self, theme: Theme | Literal["clinical", "journal", "fda"] | None = None
     ) -> Self:
         """Set the look of the whole table.
 
@@ -1185,8 +1186,10 @@ class LookSteps(Steps):
             theme: ``"clinical"``: Courier New 9 pt, landscape paper, three lines and an
                 empty line between blocks. ``"journal"``: Times New Roman 10 pt, upright
                 paper, three black lines and no empty lines. The title is one line, such
-                as ``Table 1. Age by arm``, and stands below a figure. Or your own
-                ``tr.Theme()``.
+                as ``Table 1. Age by arm``, and stands below a figure. ``"fda"``: the
+                look of the tables in the safety guide of the FDA, in Arial 9 pt, with
+                headers and numbers at the right and a line between row groups. Or your
+                own ``tr.Theme()``.
                 Default without this step: ``"clinical"``.
 
         Returns:

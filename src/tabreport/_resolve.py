@@ -474,8 +474,8 @@ def _automatic(says: Settings) -> str:
     In the usual fonts of files and of a screen the numbers stand in line. In another
     font, values with and without a bracket then look as if they had slipped aside.
     """
-    if says.numbers == "bracket":
-        return "bracket"
+    if says.numbers != "decimal":
+        return says.numbers
     lined = says.page.font == SYSTEM or family(says.page.font) == "mono"
     return says.numbers if lined else "center"
 
@@ -1157,7 +1157,7 @@ def _body(
     between = lines.get("columns")
     above = None if says.headed else lines.get("top")
     known: dict[tuple[str, bool], Text] = {}
-    finished: dict[tuple[int, int, bool, bool], Look] = {}
+    finished: dict[tuple[int, int, bool, bool, bool], Look] = {}
 
     def text_of(column: _Column, i: int) -> Text:
         value = column.texts[i]
@@ -1169,14 +1169,14 @@ def _body(
             return _marked(known[key], mark, says.page.font)
         return marks.add(known[key], "body", column.name, i) if mark else known[key]
 
-    def look_of(k: int, look: Look, i: int) -> Look:
+    def look_of(k: int, look: Look, i: int, begins: bool) -> Look:
         first, last = i == part.start, i == part.stop - 1
-        key = (id(look), k, first, last)
+        key = (id(look), k, first, last, begins)
         done = finished.get(key)
         if done is None:
             done = lined(
                 look,
-                top=above if first else lines.get("rows"),
+                top=above if first else lines.get("groups" if begins else "rows"),
                 bottom=bottom if last else None,
                 left=between if k else left,
                 right=right if k == count - 1 else None,
@@ -1204,7 +1204,8 @@ def _body(
             return ()
         return tuple(open_[k] for k in levels_of(i, level))
 
-    def cells_of(i: int) -> tuple[Cell, ...]:
+    def cells_of(i: int, begins: bool = False) -> tuple[Cell, ...]:
+        """``begins``: with the line between row groups above it."""
         looks = [column.looks[i] for column in columns]
         if grouped and found.flat[i]:
             name = says.in_rows[0]
@@ -1218,7 +1219,7 @@ def _body(
         cells = [
             Cell(
                 text_of(c, i),
-                look_of(k, looks[k], i),
+                look_of(k, looks[k], i, begins),
                 indent=c.indent[i],
                 room=c.room if c.padded[i] else 0,
             )
@@ -1257,7 +1258,7 @@ def _body(
         return tuple(again[k] for k in found.above[i])
 
     def label_of(
-        i: int, level: int, text: Text, alone: bool = False
+        i: int, level: int, text: Text, alone: bool = False, top: Border | None = None
     ) -> tuple[Cell, ...]:
         """The name of a section, and beside it the texts that belong to it."""
         name = says.in_rows[level]
@@ -1269,10 +1270,11 @@ def _body(
         if wide == 0:  # No column for the name: both in one cell.
             text, wide = (*text, Piece(" "), *beside[0]) if text else beside[0], 1
         end = right if wide == count else None
-        cells = [Cell(text, lined(look, left=left, right=end), wide, depth)]
+        cells = [Cell(text, lined(look, top=top, left=left, right=end), wide, depth)]
         for k in range(wide, count):
             own = lined(
-                replace(look, align="center"),
+                replace(look, align="right" if says.numbers == "right" else "center"),
+                top=top,
                 left=between,
                 right=right if k == count - 1 else None,
             )
@@ -1301,12 +1303,14 @@ def _body(
         if i > part.start and found.run[i] != found.run[i - 1]:
             sides = [c.looks[i].align for c in columns]
             out.append(replace(_empty(sides, lines), keep=found.keep[i - 1]))
+        begins = i > part.start and order[i] in says.ruled
         for level, starts in enumerate(found.starts):
             if starts[i]:
                 name = says.in_rows[level]
                 text = pieces(found.texts[level][i], f"column {name!r}")
                 text = marks.add(text, "group", level, i)
-                cells = label_of(i, level, text)
+                top = lines.get("groups") if begins else None
+                cells, begins = label_of(i, level, text, top=top), False
                 over = under(i, level)
                 higher = tuple(stands[k] for k in levels_of(i, level))
                 row = Row(cells, "group", True, under=over, heads=higher)
@@ -1320,7 +1324,7 @@ def _body(
             for k in found.above[i] if over else ():
                 printed[k] = len(out), main or 0
                 out.append(again[k])
-        row = Row(cells_of(i), "body", found.keep[i])
+        row = Row(cells_of(i, begins), "body", found.keep[i])
         whole = (*under(i, len(found.texts)), *over)
         first = None if over else as_first(i, row)
         last |= {k: (len(out), k) for k, _ in aside if columns[k].texts[i].strip()}

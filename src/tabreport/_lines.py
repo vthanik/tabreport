@@ -20,6 +20,7 @@ WHERE: Mapping[str, tuple[str, ...]] = {
     "between column headers": ("spanner",),
     "below column headers": ("header",),
     "between rows": ("rows",),
+    "between row groups": ("groups",),
     "between columns": ("columns",),
     "below table": ("bottom",),
     "above footnotes": ("footnote",),

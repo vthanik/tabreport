@@ -72,7 +72,9 @@ def _grid(table: Table, some: bool) -> list[str]:
             out.append(_under(row, width))
     if any(cell.plain for row in heads for cell in row.cells):
         out.append(rule)
-    for row in body:
+    for i, row in enumerate(body):
+        if i and _ruled(body[i - 1], row):
+            out.append(rule)
         out += [""] if row.kind == "blank" else _row(row, width)
     out += lines
     hidden = table.body[len(body) : end]
@@ -81,6 +83,13 @@ def _grid(table: Table, some: bool) -> list[str]:
     for row in table.body[end:]:
         out += [line for cell in row.cells for line in _split(cell)]
     return out
+
+
+def _ruled(before: Row, row: Row) -> bool:
+    """Does a line go through the whole table between these rows?"""
+    return all(cell.look.border_top for cell in row.cells) or all(
+        cell.look.border_bottom for cell in before.cells
+    )
 
 
 def _widths(rows: Sequence[Row], count: int) -> list[int]:

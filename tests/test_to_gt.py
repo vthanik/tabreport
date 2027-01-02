@@ -8,6 +8,7 @@ import pandas as pd
 import polars as pl
 import pytest
 from great_tables import GT
+from seen import Told
 
 import tabreport as tr
 from tabreport._html import read
@@ -153,3 +154,22 @@ def test_the_indent_is_still_there_when_the_table_comes_back(tmp_path):
         if re.search(">(Any|Rash)<", cell)
     ]
     assert left[1] > left[0] == left[2]
+
+
+def test_a_name_that_goes_over_the_numbers_stays_a_row():
+    """``Sex, n (%)`` was lost: its cell reaches over those of the numbers."""
+    data = pd.DataFrame(
+        {
+            "label": ["Sex, n (%)", "Male", "Race, n (%)", "White"],
+            "level": [0, 1, 0, 1],
+            "p": ["", "33 (38.4)", "", "78 (90.7)"],
+            "d": ["", "37 (51.4)", "", "62 (86.1)"],
+        }
+    )
+    told = Told(data, row_labels="label", indent="level", wide_rows=[0, 2])
+    names = [*data["label"]]
+    table = tr.Report(told).to_gt()
+    found = [row[0] for row in rows(table) if row and row[0] in names]
+    assert found == names
+    text = tr.Report(told).to_gt().as_latex()
+    assert all(name.split(",")[0] in text for name in names)

@@ -295,7 +295,7 @@ def check_name(name: str, where: str) -> None:
 
 
 SIDES = ("left", "center", "right")
-BASES = ("clinical", "journal")
+BASES = ("clinical", "journal", "fda")
 FEW: Mapping[str, Sequence[str]] = {
     "align": SIDES,
     "cells.align": (*SIDES, "decimal"),

@@ -173,7 +173,7 @@ def lay_out(figure: Figure, says: Settings) -> Table:
     below = (*says.notes, *says.last_notes, *says.theme_notes)
     notes = [line(text, "add_footnote()", program() | dict(known)) for text in below]
     around = frame(says, titles, notes)
-    if says.title_in_line:
+    if says.title_below:
         around = replace(around, titles=(), notes=(*around.titles, *around.notes))
     wide, high = room(around)
     if high < 36:

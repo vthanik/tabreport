@@ -145,7 +145,10 @@ def label_look(says: Settings, name: str, side: str) -> Look:
     look = laid(BASE, {"align": side})
     for style in says.styles:
         if style.part == "header" and style.hits(name):
-            look = laid(look, style.settings)
+            said = style.settings
+            if style.columns is None and name in says.heads:
+                said = {k: v for k, v in said.items() if k != "align"}
+            look = laid(look, said)
     return look
 
 

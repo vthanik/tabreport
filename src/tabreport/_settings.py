@@ -155,14 +155,19 @@ class Settings:
     """The rows that are alone in their section and print its name themselves."""
     apart: frozenset[int] = frozenset()
     """The rows of the data with an empty line above them."""
+    ruled: frozenset[int] = frozenset()
+    """Those where an outer block starts, for a line between row groups."""
+    heads: frozenset[str] = frozenset()
+    """The columns of the row labels. Their headers stand above text."""
     wide: frozenset[int] = frozenset()
     """The rows whose label may go over the columns beside it."""
     blocks: tuple[int, ...] | None = None
     """For each row, the block that a page break should not divide."""
     titles: tuple[str, ...] = ()
     title_in_line: bool = False
-    """The first two lines of the title on one line: ``Table 1. Age by arm``, and the
-    title of a figure below it, as in articles."""
+    """The first two lines of the title on one line: ``Table 1. Age by arm``."""
+    title_below: bool = False
+    """The title of a figure stands below it, as in articles."""
     notes: tuple[str, ...] = ()
     short: Mapping[str, str] = field(default_factory=dict)
     """Short forms and their meanings, for one line below the notes with a mark."""
@@ -199,7 +204,7 @@ class Settings:
     """Where it stands on such a page of a file."""
     empty_headed: bool = True
     """Does such a page have the column headers?"""
-    numbers: Literal["decimal", "bracket"] = "decimal"
+    numbers: Literal["decimal", "bracket", "right"] = "decimal"
     """What stands below each other in columns of numbers if the user says nothing."""
 
     @property

@@ -41,14 +41,17 @@ SIGNS = (
     ("\ue003", "\ue004"),
     ("\ue005", "\ue001"),
     ("\ue006", "\ue001"),
+    "\ue007",
 )
 """Nobody types them: around bold words, a new line, around a label of several lines,
-around raised words, and around words in italics. Here they become commands."""
+around raised words, around words in italics, and a line above a row. Here they become
+commands."""
 _SIGNS = {ord(sign): f"${name}$" for sign, name in _NAMED.items()} | {
     0x2002: r"\enspace{}", 0x2003: r"\quad{}", 0x2007: r"\phantom{0}",
     0x2009: r"\,", 0x202F: r"\,", 0xA0: "~", ord("|"): r"\textbar{}",
     0xE000: r"\textbf{", 0xE001: "}", 0xE002: r" \\ ", 0xE004: r"\end{tabular}",
     0xE005: r"\textsuperscript{", 0xE006: r"\textit{",
+    0xE007: r"\midrule ",
 }  # fmt: skip
 _KNOWN = re.compile(
     r"[\x00-\x7E¡-ªÀ-ÏÑ-Ýß-ïñ-ýÿ-ăĆ-ďĒ-ėĚ-ĥĨ-ĭİ-ķĹ-ľŁ-ňŌ-ťŨ-űŴ-ž¬-º¼-¿ƒȘ-ț"

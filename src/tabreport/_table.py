@@ -15,10 +15,10 @@ from ._build import (
     FIXED,
     SAID_STATS,
     Around,
+    begin_with,
     decimal_mark,
     finish,
     in_order,
-    journal,
     look_of,
     new_texts,
     stat_labels,
@@ -1577,8 +1577,7 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
     ]
     draft.gone_rows = [False] * source.frame.height
     draft.comma = (decimal_mark(steps) or source.mark) == ","
-    if base == "journal":
-        journal(draft)
+    begin_with(draft, base)
     # The line with N itself is for column_headers(n_text=).
     draft.said_n = "\n".join((*_below_n(source.own_steps), *_below_n([*theme, *rest])))
     if source.stat_labels is None and any(one.name == "stat_labels" for one in rest):
@@ -1922,6 +1921,8 @@ def _finished(draft: Draft) -> Settings:
         unseen=frozenset(draft.unseen),
         one_line=alone,
         apart=_apart(draft, leaves, {k: v for k, v in named.items() if k not in alone}),
+        ruled=_ruled(draft, leaves),
+        heads=frozenset(draft.heads) if source.row_labels is not None else frozenset(),
         blocks=_blocks(draft, leaves),
         section_cells=beside,
         wide=frozenset(source.wide_rows) - alone,
@@ -2254,6 +2255,27 @@ def _apart(
                 out.add(row)
             elif (line := _line_between(draft, before, row)) is not None:
                 (out.add if line else out.discard)(row)
+    return frozenset(out)
+
+
+def _ruled(draft: Draft, leaves: Sequence[Leaf]) -> frozenset[int]:
+    """The rows where an outer block starts: a row group, or a name with rows below it.
+
+    The groups inside of it have no line, as in the tables of the FDA guide.
+    """
+    if "groups" not in draft.says.lines:
+        return frozenset()
+    if outer := draft.source.row_groups[:1]:
+        parts = [(leaf.rows, _changes(draft, outer, leaf.rows)) for leaf in leaves]
+        return frozenset(_starts(parts, every=True))
+    depths = _depths(draft)
+    out = _starts([(leaf.rows, _parts(draft, depths, leaf.rows)) for leaf in leaves])
+    for leaf in leaves:
+        least = min((depths[i] for i in leaf.rows), default=0)
+        for before, row in pairwise(leaf.rows):
+            said = _line_between(draft, before, row)
+            if said is not None and depths[row] == least:
+                (out.add if said else out.discard)(row)
     return frozenset(out)
 
 

@@ -34,7 +34,8 @@ def text_of(steps: Iterable[Step]) -> tuple[str, ...]:
     Without a text of its own it follows that of the headers, in brackets, but not the
     lines below N there, such as "n (%)".
     """
-    labels, own, shown = BESIDE, None, True
+    labels: tuple[str, ...] = BESIDE
+    own, shown = None, True
     for step in steps:
         if says_text(step, "column_headers") and "columns" not in step.words:
             lines = lines_of(step.words["n_text"])

@@ -85,17 +85,25 @@ def theme_of(steps: Sequence[Step]) -> tuple[str, list[Step]]:
     own = next((one for one in reversed(every) if not one.of_study), None)
     if own is None or study is None:
         last = own or study or Theme()
-        return last.base, [*last.steps]
+        return last.base, [*_OWN.get(last.base, ()), *last.steps]
     named = themes[every.index(own)] == own.base
     if own.base == study.base or (own.base == "clinical" and not named):
-        return study.base, [*study.steps, *own.steps]
+        return study.base, [*_OWN.get(study.base, ()), *study.steps, *own.steps]
     # Another base: its paper, letters and lines take the place of those of the study.
     left = [one for one in study.steps if one.name not in _OF_A_BASE]
-    return own.base, [*left, *own.steps]
+    return own.base, [*_OWN.get(own.base, ()), *left, *own.steps]
 
 
 _OF_A_BASE = ("font", "page", "borders", "title", "blank_lines")
 """The steps about what each base theme says itself."""
+_OWN: Mapping[str, tuple[Step, ...]] = {
+    "journal": (Step("column_headers", (), {"n_text": "(N={n})"}),),
+    "fda": (
+        Step("row_groups", (), {"bold": False}),
+        Step("stat_labels", (), {"names": {"median (min, max)": "Median (min, max)"}}),
+    ),
+}
+"""The steps of a base theme. What a user says wins over them."""
 
 
 def stat_labels(steps: Sequence[Step]) -> dict[str, Any]:
@@ -260,7 +268,35 @@ STYLED: Mapping[str, Apply] = {**EVERY, "page_breaks": _keep}
 """The steps of a ``great_tables`` table, which has its own look."""
 
 
-def journal(draft: Around) -> None:
+def begin_with(draft: Around, base: str) -> None:
+    """Begin with the look of a theme of this package."""
+    if base == "journal":
+        _journal(draft)
+    elif base == "fda":
+        _fda(draft)
+
+
+def _fda(draft: Around) -> None:
+    """The tables of "Standard Safety Tables and Figures: Integrated Guide" 2.0."""
+    line = Border(color="#000000")
+    draft.blank = False
+    draft.change(
+        page=replace(
+            Page(), font="Arial", font_size=9.0, screen_font=None, screen_size=None
+        ),
+        lines=dict.fromkeys((*DEFAULT, "groups"), line),
+        width="100%",
+        numbers="right",
+        footnote_place="table",
+        title_in_line=True,
+        styles=(
+            Style({"align": "left", "bold": True}, part="title"),
+            Style({"size": 8.0}, part="footnote"),
+        ),
+    )
+
+
+def _journal(draft: Around) -> None:
     """Start from the look of tables in journal articles."""
     line = Border(color="#000000")
     draft.blank = False
@@ -277,6 +313,7 @@ def journal(draft: Around) -> None:
         numbers="bracket",
         footnote_place="table",
         title_in_line=True,
+        title_below=True,
         styles=(
             Style({"align": "left", "bold": False}, part="title"),
             Style({"bold": True}, part="title", rows=(1,)),
@@ -309,8 +346,7 @@ def around(
     """The settings of a report without rows of its own. ``what`` it is, for errors."""
     base, own, rest = in_order(steps)
     draft = Around(start)
-    if base == "journal":
-        journal(draft)
+    begin_with(draft, base)
     # A theme is for tables and figures. What a figure does not have is left out.
     own = [one for one in own if one.name in known]
     for i, (name, args, words) in enumerate((*own, *rest)):

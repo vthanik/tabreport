@@ -501,7 +501,7 @@ def _around(part: _Part, says: Settings) -> Table:
 
 def _with_title(part: _Part, made: Table) -> Table:
     """In an article the title of a figure stands below it."""
-    if not part.report.says.title_in_line:
+    if not part.report.says.title_below:
         return made
     return notes_below(replace(made, titles=(), notes=made.titles))
 

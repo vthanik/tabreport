@@ -43,6 +43,8 @@ class Signs(NamedTuple):
     """Around raised words. Else they are letters such as "ᵃ", which HTML has."""
     leaning: tuple[str, str] | None = None
     """Around words in italics, on each line. Without it they stand upright."""
+    above: str | None = None
+    """Before the first word of a row with a line above it. HTML has its own lines."""
 
     def words(self, text: Text) -> str:
         return "".join(map(self._word, text)) if self.raised else plain(text)
@@ -94,6 +96,10 @@ def convert(one: Ready, steps: Collection[str], signs: Signs = HTML) -> GT:
         name: [signs.cell(row.cells[i]) for _, row in rows]
         for i, name in enumerate(names)
     }
+    if signs.above and "groups" in says.lines:
+        for i, (_, row) in enumerate(rows):
+            if i and all(cell.look.border_top for cell in row.cells):
+                columns[names[0]][i] = signs.above + columns[names[0]][i]
     group = GROUP
     while group in columns:
         group += "_"
@@ -201,8 +207,8 @@ def _rows(
             elif row.kind == "group":
                 level = row.cells[0].indent
                 within = [*within[:level], signs.cell(row.cells[0])]
-            elif row.kind == "body" and len(row.cells) == len(says.shown):
-                yield ", ".join([*page, *within]), row
+            elif row.kind == "body":  # a name can go over the cells of the numbers
+                yield ", ".join([*page, *within]), _divided(row)
             elif row.kind == "nothing":
                 yield ", ".join(page), _divided(row)
 
