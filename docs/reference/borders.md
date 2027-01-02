@@ -13,9 +13,9 @@
 import tabreport as tr
 
 demo = tr.data.demographics().head(5)
-report = tr.Report(demo, row_labels="stat_label").column_headers(
-    {"placebo": "Placebo", "drug_50": "Drug 50"}
-)
+report = tr.Report(
+    demo, row_labels="stat_label", columns=["placebo", "drug_50"]
+).column_headers({"placebo": "Placebo", "drug_50": "Drug 50"})
 
 report.borders("above column headers", "below table", linewidth=1.5).borders(
     "below column headers", linestyle="double"

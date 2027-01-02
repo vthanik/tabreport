@@ -71,7 +71,7 @@ EXAMPLES = {
     },
 }
 """The order of a study report (ICH E3), without its numbers: each company has its
-own. In each section the tables come first, then the figures."""
+own. In each part the tables come first, then the figures."""
 MENU = {
     "enrolment": "Enrolment by site",
     "disposition": "Overview",
@@ -96,7 +96,7 @@ MENU = {
     "listing-ecg": "ECG results",
     "listing-pages": "Subjects on one page",
     "column-pages": "Columns on each page",
-    "spanning-headers": "Labels over columns",
+    "spanning-headers": "Headers over columns",
     "footnotes-symbols": "Footnotes and symbols",
     "header-line": "One line under the headers",
     "wide-table": "A wide table",
@@ -119,13 +119,13 @@ REFERENCE = {
     ),
     "labels": (
         "Labels",
-        "Name the columns, the rows, the sections and the statistics.",
+        "Name the columns, the rows, the row groups and the statistics.",
         "column_headers row_labels row_groups stat_labels",
     ),
     "look": (
         "Cells and lines",
-        "Set colours, decimals, lines and empty lines, and print other words.",
-        "cells precision borders blank_lines texts no_data",
+        "Set colours, decimals, lines and empty lines, and print other words or dates.",
+        "cells precision borders blank_lines replace_text formats no_data",
     ),
     "themes": (
         "Themes",

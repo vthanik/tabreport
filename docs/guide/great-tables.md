@@ -53,7 +53,9 @@ of them were lost.
 
 ```python
 demo = tr.data.demographics().head(5)
-report = tr.Report(demo, row_labels="stat_label").column_headers({"placebo": "Placebo"})
+report = tr.Report(demo, row_labels="stat_label", columns=["placebo"]).column_headers(
+    {"placebo": "Placebo"}
+)
 
 print(type(report.to_gt()).__name__)
 ```
@@ -78,7 +80,7 @@ written so that every LaTeX program can print them. If `pages=` gives each page 
 subjects, each page is a table of its own in the file. Bold text stays bold. Colours of cells are lost, and a warning
 says so. Most medical journals want a Word file: `.save("table1.docx")`.
 
-If a section has a number of subjects for each treatment, its name is a row with these numbers below the labels of the
+If a row group has a number of subjects for each treatment, its name is a row with these numbers below the labels of the
 treatments:
 
 ```latex

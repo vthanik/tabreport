@@ -38,7 +38,13 @@ table = data.assign(
 )
 
 report = (
-    tr.Report(table, row_groups="subject", pages="arm", layout="tabular")
+    tr.Report(
+        table,
+        row_groups="subject",
+        pages="arm",
+        columns=["phase", "visit", "date", "day", "time", "hr", "pr", "qrs", "qt", "qtcf", "result"],
+        layout="tabular",
+    )
     .title("Listing 16.2.9.1", "ECG Results", "Safety Population")
     .column_headers(
         {

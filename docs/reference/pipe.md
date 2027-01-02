@@ -13,9 +13,9 @@
 import tabreport as tr
 
 demo = tr.data.demographics().head(5)
-report = tr.Report(demo, row_labels="stat_label").column_headers(
-    {"placebo": "Placebo", "drug_50": "Drug 50"}
-)
+report = tr.Report(
+    demo, row_labels="stat_label", columns=["placebo", "drug_50"]
+).column_headers({"placebo": "Placebo", "drug_50": "Drug 50"})
 
 
 def add_source(report, study, draft=False):

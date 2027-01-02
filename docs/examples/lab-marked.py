@@ -3,8 +3,7 @@
 This table lists the limits that matter for liver safety. Each cell gives the subjects
 above the limit and the subjects tested. The numbers come from the public CDISC pilot study.
 
-`.row_groups(own_column=True)` prints each test once, in its own column, and leaves the
-repeats blank.
+`layout="tabular"` prints each test once, in its own column, and leaves the repeats blank.
 """
 
 import pandas as pd

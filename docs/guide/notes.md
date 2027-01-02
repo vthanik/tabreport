@@ -10,7 +10,7 @@ import tabreport as tr
 demo = tr.data.demographics().head(5)
 
 report = (
-    tr.Report(demo, row_labels="stat_label")
+    tr.Report(demo, row_labels="stat_label", columns=["placebo", "Total"])
     .title("Table 14.1.1", "Demographics", "Safety Population")
     .column_headers({"placebo": "Placebo", "Total": "Total"})
 )
@@ -39,9 +39,9 @@ report
 
 | To mark | Write |
 |---|---|
-| a column label, or a label over columns | `columns="Total"` |
+| a column header, or a header over columns | `columns="Total"` |
 | a row label | `rows="Mean (SD)"`, or a condition such as `rows={"PARAM": "Creatinine"}` |
-| the label of a section | `rows="Week 8"`, the text of the label |
+| the name of a row group | `rows="Week 8"`, the text of the name |
 | one cell | both of them |
 
 The marks are letters: a, b, c, in the order in which people read the table. Footnotes without a mark come first.

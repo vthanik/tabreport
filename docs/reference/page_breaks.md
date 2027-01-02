@@ -8,23 +8,25 @@
 
 ## Examples
 
-### Keep sections on one page
+### Keep row groups on one page
 
 ```{.python .pages}
 import tabreport as tr
 
 events = tr.data.adverse_events()
 arms = {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"}
-report = tr.Report(events, row_labels="term", indent="indent_level").column_headers(arms)
+report = tr.Report(
+    events, row_labels="term", indent="indent_level", columns=list(arms)
+).column_headers(arms)
 
 report.page_breaks(keep_together=True)
 ```
 
-A report without sections and indents does not say which rows belong together. Name a column: its rows with the same
+A report without row groups and indents does not say which rows belong together. Name a column: its rows with the same
 value stay on one page. Here it is the system organ class, which the table does not print:
 
 ```{.python .pages}
-flat = tr.Report(events, row_labels="term").column_headers(arms)
+flat = tr.Report(events, row_labels="term", columns=list(arms)).column_headers(arms)
 
 flat.page_breaks(keep_together="soc")
 ```
@@ -34,9 +36,9 @@ flat.page_breaks(keep_together="soc")
 The row labels are printed on both:
 
 ```python
-tr.Report(events.head(9), row_labels="term").column_headers(arms).page_breaks(
-    column_groups=[["placebo"], ["drug_50", "drug_100"]]
-)
+tr.Report(events.head(9), row_labels="term", columns=list(arms)).column_headers(
+    arms
+).page_breaks(column_groups=[["placebo"], ["drug_50", "drug_100"]])
 ```
 
 ### Repeat a column
@@ -44,7 +46,9 @@ tr.Report(events.head(9), row_labels="term").column_headers(arms).page_breaks(
 `repeat_columns=` names the columns that each page starts with. Here each page has the placebo group to compare with:
 
 ```python
-wide = tr.Report(events.head(9), row_labels="term").column_headers(arms)
+wide = tr.Report(events.head(9), row_labels="term", columns=list(arms)).column_headers(
+    arms
+)
 
 wide.page_breaks(
     column_groups=[["drug_50"], ["drug_100"]], repeat_columns=["term", "placebo"]

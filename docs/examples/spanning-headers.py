@@ -1,6 +1,6 @@
-"""Labels over several columns
+"""Headers over several columns
 
-A dictionary inside `.column_headers()` is a label over several columns. One more inside
+A dictionary inside `.column_headers()` is a header over several columns. One more inside
 it adds a second level.
 """
 

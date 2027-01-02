@@ -14,9 +14,9 @@
 import tabreport as tr
 
 demo = tr.data.demographics().head(5)
-report = tr.Report(demo, row_labels="stat_label").column_headers(
-    {"placebo": "Placebo", "drug_50": "Drug 50"}
-)
+report = tr.Report(
+    demo, row_labels="stat_label", columns=["placebo", "drug_50"]
+).column_headers({"placebo": "Placebo", "drug_50": "Drug 50"})
 
 report = report.title("Table 14.1.1", "Demographics", "Safety Population")
 report
@@ -57,10 +57,14 @@ report.title(visible=False)
 ### Print the value of the page
 
 ```python
-pressure = tr.data.blood_pressure_by_sex().query("paramcd == 'SYSBP'").groupby("sex").head(4)
+pressure = (
+    tr.data.blood_pressure_by_sex().query("paramcd == 'SYSBP'").groupby("sex").head(4)
+)
 
 (
-    tr.Report(pressure, row_labels="stat_label", pages="sex")
+    tr.Report(
+        pressure, row_labels="stat_label", pages="sex", columns=["placebo", "drug_50"]
+    )
     .title("Systolic blood pressure, {sex}")
     .column_headers({"placebo": "Placebo", "drug_50": "Drug 50"})
     .replace_text({"F": "women", "M": "men"})

@@ -1,6 +1,6 @@
-"""One line under the column labels
+"""One line under the column headers
 
-Some companies print a table with a single line, under the column labels.
+Some companies print a table with a single line, under the column headers.
 
 A house style is a function that takes a report and gives it back. Write it once, and
 put it into every table with `.pipe()`. `{page}`, `{pages}`, `{program}` and
@@ -13,7 +13,7 @@ data = tr.data.demographics()
 
 
 def one_line(report):
-    """A house style: one line under the column labels and nothing in bold."""
+    """A house style: one line under the column headers and nothing in bold."""
     return (
         report.borders("above column headers", "below table", visible=False)
         .title(bold=False)

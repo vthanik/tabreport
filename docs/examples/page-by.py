@@ -1,7 +1,7 @@
 """One page for each group
 
 `pages="sex"` starts a new page for each value of a column and prints that value above
-the column labels. A number in `n=` says first which page it is for.
+the column headers. A number in `n=` says first which page it is for.
 """
 
 import pandas as pd

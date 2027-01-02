@@ -3,7 +3,7 @@
 ## See also
 
 - [`Report.row_labels`](row_labels.md) sets the look and the width of the row labels.
-- [Column labels and numbers of subjects](../guide/labels.md) in the guide.
+- [Column headers and numbers of subjects](../guide/labels.md) in the guide.
 
 ## Examples
 
@@ -13,9 +13,9 @@
 import tabreport as tr
 
 demo = tr.data.demographics().head(5)
-report = tr.Report(demo, row_labels="stat_label").column_headers(
-    {"drug_50": "Drug 50", "placebo": "Placebo"}
-)
+report = tr.Report(
+    demo, row_labels="stat_label", columns=["drug_50", "placebo"]
+).column_headers({"drug_50": "Drug 50", "placebo": "Placebo"})
 report
 ```
 
@@ -25,10 +25,12 @@ A later call changes only the labels that it names:
 report.column_headers({"placebo": "Placebo\n(all sites)"})
 ```
 
-### Put a label over several columns
+### Put a header over several columns
 
 ```python
-report = tr.Report(demo, row_labels="stat_label").column_headers(
+report = tr.Report(
+    demo, row_labels="stat_label", columns=["placebo", "drug_50", "drug_100"]
+).column_headers(
     {"placebo": "Placebo", "Active drug": {"drug_50": "50 mg", "drug_100": "100 mg"}}
 )
 report
@@ -36,7 +38,7 @@ report
 
 ### `row_labels=`: the text above the row labels
 
-It stands above a column too, so it is a column label. Alone, it changes nothing else:
+It stands above a column too, so it is a column header. Alone, it changes nothing else:
 
 ```python
 report.row_labels(header="Characteristic")
@@ -50,7 +52,7 @@ report.row_labels(header="Characteristic")
 report.column_headers(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})
 ```
 
-A label over several columns can have the number:
+A header over several columns can have the number:
 
 ```python
 report.column_headers(n={"Placebo": 86, "Active drug": 168})
@@ -166,9 +168,13 @@ the 100% of the rows below them. [`.row_groups()`](row_groups.md) changes or rem
 With `pages=`, write the value of the page first, here for women and for men:
 
 ```python
-pressure = tr.data.blood_pressure_by_sex().query("paramcd == 'SYSBP'").groupby("sex").head(4)
+pressure = (
+    tr.data.blood_pressure_by_sex().query("paramcd == 'SYSBP'").groupby("sex").head(4)
+)
 
-tr.Report(pressure, row_labels="stat_label", pages="sex").column_headers(
+tr.Report(
+    pressure, row_labels="stat_label", pages="sex", columns=["placebo", "drug_50"]
+).column_headers(
     {"sex": "Sex", "placebo": "Placebo", "drug_50": "Drug 50"},
     n={
         ("F", "Placebo"): 53,
@@ -180,11 +186,11 @@ tr.Report(pressure, row_labels="stat_label", pages="sex").column_headers(
 ```
 
 `("all", "Placebo"): 86` prints the same number on every page. All ways to give the numbers, also counted from your
-subject data, are in [Column labels and numbers of subjects](../guide/labels.md#all-the-ways).
+subject data, are in [Column headers and numbers of subjects](../guide/labels.md#all-the-ways).
 
 ### Change the look
 
-Without `columns=` the look is for all column labels. They are bold by default, so `bold=False` makes them plain:
+Without `columns=` the look is for all column headers. They are bold by default, so `bold=False` makes them plain:
 
 ```python
 report.column_headers(bold=False, underline=True, fontsize=9)
@@ -198,20 +204,20 @@ report.column_headers(columns="Active drug", color="navy", italic=True).column_h
 )
 ```
 
-### Move the column labels
+### Move the column headers
 
 `align=` moves a label to the left, the middle or the right of its column. `valign=` is for a label that has fewer
 lines than the others: at the `"top"`, in the `"middle"` or at the `"bottom"`, where it stands without this word:
 
 ```python
-tr.Report(demo, row_labels="stat_label").column_headers(
+tr.Report(demo, row_labels="stat_label", columns=["placebo", "drug_50"]).column_headers(
     {"placebo": "Placebo", "drug_50": "Drug 50\nonce a day\nfor 24 weeks"},
     align="left",
     valign="top",
 )
 ```
 
-### Print no column labels
+### Print no column headers
 
 The table starts with its first row:
 

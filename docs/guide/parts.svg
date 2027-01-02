@@ -49,7 +49,7 @@
   <rect class="wash" x="6" y="164" width="488" height="30" rx="4"/>
   <path class="to" d="M494 179H534"/><circle class="dot" cx="494" cy="179" r="4"/>
   <rect class="pill" x="534" y="166" width="164" height="26" rx="6"/>
-  <text x="616" y="184" class="name" text-anchor="middle">Label over columns</text>
+  <text x="616" y="184" class="name" text-anchor="middle">Header over columns</text>
   </g>
   <text x="704" y="184" class="step">.column_labels()</text>
   <text x="381.0" y="184" class="b" text-anchor="middle">Active drug</text>
@@ -81,7 +81,7 @@
   <rect class="wash" x="6" y="272" width="488" height="28" rx="4"/>
   <path class="to" d="M494 286H534"/><circle class="dot" cx="494" cy="286" r="4"/>
   <rect class="pill" x="534" y="273" width="135" height="26" rx="6"/>
-  <text x="601.5" y="291" class="name" text-anchor="middle">Section label</text>
+  <text x="601.5" y="291" class="name" text-anchor="middle">Row group</text>
   </g>
   <text x="704" y="291" class="step">sections=&quot;visit&quot;</text>
   <text x="12" y="291" class="b">Baseline</text>

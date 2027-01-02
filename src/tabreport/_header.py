@@ -1,4 +1,4 @@
-"""The column labels: labels over columns, and the labels under them."""
+"""The column headers: labels over columns, and the labels under them."""
 
 from __future__ import annotations
 

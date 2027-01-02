@@ -96,7 +96,7 @@ class Leaf:
 
     rows: tuple[int, ...]
     label: str = ""
-    """The line above the column labels, such as ``Sex: F``."""
+    """The line above the column headers, such as ``Sex: F``."""
     values: Mapping[str, str] = field(default_factory=dict)
     """The values of the page columns, for ``{SEX}`` in a title or a file name."""
     whole: str = ""
@@ -198,7 +198,7 @@ class Settings:
     empty_place: Literal["top", "middle"] = "top"
     """Where it stands on such a page of a file."""
     empty_headed: bool = True
-    """Does such a page have the column labels?"""
+    """Does such a page have the column headers?"""
     numbers: Literal["decimal", "bracket"] = "decimal"
     """What stands below each other in columns of numbers if the user says nothing."""
 

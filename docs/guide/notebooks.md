@@ -14,9 +14,9 @@ footnotes:
     ```{.text .no-copy}
     >>> import tabreport as tr
     >>> demo = tr.data.demographics().head(5)
-    >>> report = tr.Report(demo, row_labels="stat_label")
     >>> names = {"placebo": "Placebo", "drug_50": "Drug 50"}
-    >>> report = report.column_headers(names, row_labels="Age")
+    >>> report = tr.Report(demo, row_labels="stat_label", columns=list(names))
+    >>> report = report.column_headers(names).row_labels(header="Age")
     >>> report
     ───────────────────────────────────
     Age          Placebo      Drug 50
@@ -39,10 +39,12 @@ footnotes:
 
     In [3]: names = {"placebo": "Placebo", "drug_50": "Drug 50"}
 
-    In [4]: report = tr.Report(demo, row_labels="stat_label").column_headers(names, row_labels="Age")
+    In [4]: report = tr.Report(demo, row_labels="stat_label", columns=list(names))
 
-    In [5]: report
-    Out[5]:
+    In [5]: report = report.column_headers(names).row_labels(header="Age")
+
+    In [6]: report
+    Out[6]:
     ───────────────────────────────────
     Age          Placebo      Drug 50
     ───────────────────────────────────
@@ -63,7 +65,12 @@ import tabreport as tr
 demo = tr.data.demographics()
 
 report = (
-    tr.Report(demo, row_labels="stat_label", row_groups="variable")
+    tr.Report(
+        demo,
+        row_labels="stat_label",
+        row_groups="variable",
+        columns=["placebo", "drug_50"],
+    )
     .title("Table 1", "Demographics")
     .column_headers(
         {"placebo": "Placebo", "drug_50": "Drug 50"}, n={"Placebo": 86, "Drug 50": 96}
@@ -89,7 +96,12 @@ import tabreport as tr
 demo = tr.data.demographics()
 
 (
-    tr.Report(demo, row_labels="stat_label", row_groups="variable")
+    tr.Report(
+        demo,
+        row_labels="stat_label",
+        row_groups="variable",
+        columns=["placebo", "drug_50"],
+    )
     .title("Demographics")
     .column_headers(
         {"placebo": "Placebo", "drug_50": "Drug 50"}, n={"Placebo": 86, "Drug 50": 96}
@@ -108,7 +120,7 @@ A table that is wider than the screen can be moved sideways. It shows no scrollb
 ## A long table
 
 A table of up to 100 rows is shown whole. If it has more, you see 50 rows at a time, with
-buttons below them. The title, the column labels and the footnotes stay where they are:
+buttons below them. The title, the column headers and the footnotes stay where they are:
 
 ```python
 import pandas as pd
@@ -131,7 +143,7 @@ This is only the view on a screen: a file that you save always has all rows.
 
 - **With the keyboard:** press <kbd>Tab</kbd> until a page number has a blue frame. The arrow
   keys then turn the pages.
-- **Sections:** if a page starts inside a section, it starts with its label and `(continued)`.
+- **Row groups:** if a page starts inside a row group, it starts with its name and `(continued)`.
 - **With `pages=`,** each value starts a new page.
 - **On paper:** if you print the notebook, all rows are printed.
 - **A notebook from someone else:** JupyterLab shows no buttons until you trust the notebook. You

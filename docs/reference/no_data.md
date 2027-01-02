@@ -3,13 +3,13 @@
 ## See also
 
 - [A table without rows](../guide/pages.md#a-table-without-rows) in the guide.
-- [`Report.texts`](texts.md) changes the other words of a table.
+- [`Report.replace_text`](replace_text.md) changes the other words of a table.
 
 ## Examples
 
 ### Your own words
 
-They stand below the column labels:
+They stand below the column headers:
 
 ```python
 import pandas as pd
@@ -34,11 +34,11 @@ This is what PDF, Word and RTF files print:
 report.no_data("No subject had an event.", valign="middle")
 ```
 
-Excel, HTML, Markdown and PNG files have no page to fill. There the words stand directly below the column labels.
+Excel, HTML, Markdown and PNG files have no page to fill. There the words stand directly below the column headers.
 
-### Without the column labels
+### Without the column headers
 
-The column labels go, and with them the lines of the table. Titles and footnotes stay where they are:
+The column headers go, and with them the lines of the table. Titles and footnotes stay where they are:
 
 ```{.python .pages}
 report.no_data("No subject had an event.", valign="middle", column_headers=False)

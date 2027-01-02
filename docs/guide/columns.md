@@ -1,7 +1,8 @@
 # Columns and numbers
 
-[`.column_headers()`](../reference/column_headers.md) decides which columns are printed, in which order, and under
-which label. [`row_labels=`](../reference/report.md) names the column that says what each row is.
+[`columns=`](../reference/report.md) says which columns are printed, and in which order.
+[`row_labels=`](../reference/report.md) names the column that says what each row is, and
+[`.column_headers()`](../reference/column_headers.md) sets the text above a column.
 
 ```python
 import pandas as pd
@@ -17,29 +18,35 @@ shops = pd.DataFrame(
     }
 )
 
-report = tr.Report(shops, row_labels="shop")
-report.column_headers({"visitors": "Visitors", "rating": "Rating"}).row_labels(header="Shop")
+(
+    tr.Report(shops, row_labels="shop", columns=["visitors", "rating"])
+    .column_headers({"visitors": "Visitors", "rating": "Rating"})
+    .row_labels(header="Shop")
+)
 ```
 
-- Without `.column_headers()` every column is printed, under its own name.
+- Without `columns=` every column is printed, in the order of the data.
+- A column without a header is printed under its own name.
 - If your pandas data frame has labels in `df.attrs["labels"]`, a dictionary such as
-  `{"visitors": "Visitors in 2026"}`, they are the labels until you write others.
+  `{"visitors": "Visitors in 2026"}`, they are the headers until you write others.
 
 Print the report to see which columns you left out:
 
 ```python
-print(report.column_headers({"visitors": "Visitors"}))
+print(tr.Report(shops, row_labels="shop", columns=["visitors"]))
 ```
 
 Without `row_labels=`, all columns are treated alike, as in a [listing](groups.md#a-listing).
 
-## Column labels with two lines
+## Column headers with two lines
 
 `\n` starts a new line. Spaces at the start of a line are kept, so a label can show the
 levels of its column.
 
 ```python
-tr.Report(shops, row_labels="shop").column_headers({"visitors": "Visitors\nin 2026"}).row_labels(header="City\n  Shop")
+tr.Report(shops, row_labels="shop", columns=["visitors"]).column_headers(
+    {"visitors": "Visitors\nin 2026"}
+).row_labels(header="City\n  Shop")
 ```
 
 A long label breaks into two lines if the page has room, else into three or four. If you break it
@@ -59,7 +66,8 @@ It can also be a function that gets one value and gives back the text.
 
 ```python
 report = (
-    report.column_headers({"visitors": "Visitors", "change": "Change"})
+    tr.Report(shops, row_labels="shop", columns=["visitors", "change"])
+    .column_headers({"visitors": "Visitors", "change": "Change"})
     .precision(",.0f", columns="visitors")
     .precision(lambda x: f"{x:+.1%}", columns="change")
     .cells(columns="change", when="missing", text="new shop")
@@ -86,7 +94,7 @@ lab = pd.DataFrame(
 )
 
 (
-    tr.Report(lab, row_labels="label")
+    tr.Report(lab, row_labels="label", columns=["placebo"])
     .column_headers({"placebo": "Placebo"})
     .precision(".2f", rows={"PARAMCD": "K"})
     .precision(".1f", rows={"PARAMCD": "ALB"})
@@ -145,8 +153,9 @@ report.cells(rows="Linz", visible=False)
 
 ## Print another word
 
-[`.texts()`](../reference/texts.md) changes what is printed, wherever it stands in the table:
+[`.replace_text()`](../reference/replace_text.md) changes a text wherever it stands in the table. The text above a column has its own step,
+`.column_headers()`:
 
 ```python
-report.replace_text({"Graz": "Graz (new)", "Change": "Change since 2025"})
+report.replace_text({"Graz": "Graz (new)"}).column_headers({"change": "Change since 2025"})
 ```

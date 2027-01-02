@@ -3,7 +3,7 @@
 With `keep_together=True`, a page ends only after the last record of a subject: a subject
 that does not fit moves to the next page as a whole.
 
-The titles, the column labels and the footnotes are on every page. The records are made up
+The titles, the column headers and the footnotes are on every page. The records are made up
 for this example.
 """
 

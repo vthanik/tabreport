@@ -14,7 +14,12 @@ axes.set_ylabel("Mean age (years)")
 axes.spines[["top", "right"]].set_visible(False)
 
 demographics = (
-    tr.Report(tr.data.demographics(), row_labels="stat_label", row_groups="variable")
+    tr.Report(
+        tr.data.demographics(),
+        row_labels="stat_label",
+        row_groups="variable",
+        columns=list(arms),
+    )
     .title("Table 14.1.14", "Demographics")
     .column_headers(arms, n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72})
     .row_labels(header="Statistic")

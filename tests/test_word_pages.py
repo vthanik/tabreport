@@ -33,7 +33,7 @@ def sheets(raw):
 
 
 def rtf_sheets(raw):
-    """The same for RTF, where a word says which rows are titles and column labels."""
+    """The same for RTF, where a word says which rows are titles and column headers."""
     raw = re.sub(rb"\\trowd\\trhdr.*?\\row\n", b"", raw, flags=re.DOTALL)
     out = []
     for page in re.split(rb"\\pagebb|\\sect\n", raw):

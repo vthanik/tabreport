@@ -29,9 +29,9 @@ word, and the package prints the value. Each word works only in its own place.
 import tabreport as tr
 
 demo = tr.data.demographics()
-report = tr.Report(demo, row_labels="stat_label", row_groups="variable").column_headers(
-    {"placebo": "Placebo", "drug_50": "Drug 50"}
-)
+report = tr.Report(
+    demo, row_labels="stat_label", row_groups="variable", columns=["placebo", "drug_50"]
+).column_headers({"placebo": "Placebo", "drug_50": "Drug 50"})
 
 report.page_header(left="Study ABC-123", right="Page {page} of {pages}").page_footer(
     left="Made on {datetime} UTC"
@@ -78,7 +78,7 @@ report.column_headers(
 
 !!! tip "N or n"
 
-    `N` and `n` are not the same in a clinical table. `N`, in the column label, is the number of
+    `N` and `n` are not the same in a clinical table. `N`, in the column header, is the number of
     subjects in the group. `n`, in a row, is how many of them that row counts. In the table
     above, the row name `n` comes from the data.
 
@@ -90,7 +90,7 @@ With [`pages=`](groups.md#one-page-for-each-value), the name of the column stand
 bp = tr.data.blood_pressure_by_sex().query("visit == 'Baseline' and paramcd == 'DIABP'")
 
 (
-    tr.Report(bp, row_labels="stat_label", pages="sex")
+    tr.Report(bp, row_labels="stat_label", pages="sex", columns=["placebo", "drug_50"])
     .title("Diastolic blood pressure, {sex}")
     .column_headers({"placebo": "Placebo", "drug_50": "Drug 50"})
     .replace_text({"F": "women", "M": "men"})

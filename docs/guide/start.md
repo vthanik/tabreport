@@ -17,7 +17,7 @@ Step
     the other.
 
 Page header
-:   The line at the top edge of the paper. It is not the same as the column labels of the
+:   The line at the top edge of the paper. It is not the same as the column headers of the
     table.
 
 ## Install the package
@@ -49,8 +49,7 @@ tr.Report(sales, row_labels="product")
 
 ## 2. Name the columns
 
-Write the name in the data first, then the label to print. A column that you do not name
-is left out, and the order you write is the order on the page.
+Write the name in the data first, then the text to print. Every other column keeps its name.
 
 ```python
 report = (

@@ -1,7 +1,7 @@
 """A table without data
 
 When no subject meets the condition, the output still has to exist. A data frame with
-no rows prints the titles, the column labels and the words of `.no_data()`.
+no rows prints the titles, the column headers and the words of `.no_data()`.
 """
 
 import pandas as pd

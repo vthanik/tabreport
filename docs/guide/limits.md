@@ -18,7 +18,7 @@ description: What tabreport does not do, such as calculating, sorting and Arabic
 - Chinese, Japanese and Korean work in a PDF that is made on a Mac. On Windows and Linux, name a
   font that has these characters, with `.theme(tr.Theme().font("..."))`. Otherwise the PDF shows `?`, and a warning
   names the characters.
-- A long table with sections or indented rows is one Word table for each page, because Word cannot print a label again by
+- A long table with row groups or indented rows is one Word table for each page, because Word cannot print a label again by
   itself. Lines that you add in Word can then start an extra page. [Page layout](pages.md#a-table-that-is-too-long).
 - In an Excel file, two labels side by side over several columns have one line below them, without a gap.
   Excel draws a line only as wide as the cell.

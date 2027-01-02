@@ -16,7 +16,12 @@ from pathlib import Path
 import tabreport as tr
 
 report = (
-    tr.Report(tr.data.demographics(), row_labels="stat_label", row_groups="variable")
+    tr.Report(
+        tr.data.demographics(),
+        row_labels="stat_label",
+        row_groups="variable",
+        columns=["placebo", "Total"],
+    )
     .title("Demographics")
     .column_headers({"placebo": "Placebo", "Total": "All"})
 )

@@ -1,13 +1,15 @@
-# Column labels and numbers of subjects
+# Column headers and numbers of subjects
 
-`.column_headers()` names the columns. A label over several columns is a dictionary inside the dictionary.
+`.column_headers()` names the columns. A header over several columns is a dictionary inside the dictionary.
 
 ```python
 import tabreport as tr
 
 demo = tr.data.demographics().head(5)
 
-report = tr.Report(demo, row_labels="stat_label").column_headers(
+report = tr.Report(
+    demo, row_labels="stat_label", columns=["placebo", "drug_50", "drug_100"]
+).column_headers(
     {
         "placebo": "Placebo",
         "Active drug": {"drug_50": "50 mg", "drug_100": "100 mg"},
@@ -106,7 +108,7 @@ their own, or removes them.
 
 ### When a number is missing
 
-A column label without a number is an error, and so is a number whose label does not exist. Nothing is left out in
+A column header without a number is an error, and so is a number whose label does not exist. Nothing is left out in
 silence. If you give a column a new label later, it keeps its number, and a column that `.cells(visible=False)` hides needs
 none.
 
@@ -146,9 +148,9 @@ For one column below it, write the whole way: `columns="Study 1 > Active"`. `col
 label has several lines, its first line is enough: `"Mild"` finds `"Mild\nn (%)"`. This is the same in every step that has
 `columns=`.
 
-## The label above the row labels
+## The header above the row labels
 
-`.column_headers(row_labels="Statistic")` sets it, because it stands above a column too. Without it, the place stays empty.
+`.row_labels(header="Statistic")` sets it. Without it, the place stays empty.
 
 ```python
 report.row_labels(header="Statistic")

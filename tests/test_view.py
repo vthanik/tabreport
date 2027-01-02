@@ -108,7 +108,7 @@ def test_more_than_100_rows_are_shown_50_at_a_time():
     assert len(screen.pages) == 6
     assert subjects(screen.text(1)) == list(range(1, 51))
     assert subjects(screen.text(6)) == list(range(251, 255))
-    # The column labels and the note are on every page, the title too.
+    # The column headers and the note are on every page, the title too.
     for page in (1, 3):
         assert screen.text(page)[0] == "Subject" and screen.text(page)[-1] == "End."
     # Once to see, and once as the name of the table for readers who hear it.

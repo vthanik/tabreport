@@ -14,7 +14,12 @@ import tabreport as tr
 
 demo = tr.data.demographics()
 report = (
-    tr.Report(demo, row_labels="stat_label", row_groups="variable")
+    tr.Report(
+        demo,
+        row_labels="stat_label",
+        row_groups="variable",
+        columns=["placebo", "drug_50"],
+    )
     .title("Demographics")
     .column_headers({"placebo": "Placebo", "drug_50": "Drug 50"})
 )
@@ -57,7 +62,9 @@ report.page_footer(bold=True, underline=True, background="#e8eef6")
 ```{.python .pages}
 ours = tr.Theme().page_footer(left="Made on {datetime} UTC")
 
-age = tr.Report(demo.head(5), row_labels="stat_label").column_headers({"placebo": "Placebo"})
+age = tr.Report(
+    demo.head(5), row_labels="stat_label", columns=["placebo"]
+).column_headers({"placebo": "Placebo"})
 age.theme(ours).page_footer(visible=False)
 ```
 

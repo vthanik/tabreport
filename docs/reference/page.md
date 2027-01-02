@@ -15,7 +15,12 @@ import tabreport as tr
 
 demo = tr.data.demographics()
 report = (
-    tr.Report(demo, row_labels="stat_label", row_groups="variable")
+    tr.Report(
+        demo,
+        row_labels="stat_label",
+        row_groups="variable",
+        columns=["placebo", "drug_50"],
+    )
     .title("Demographics")
     .column_headers({"placebo": "Placebo", "drug_50": "Drug 50"})
 )

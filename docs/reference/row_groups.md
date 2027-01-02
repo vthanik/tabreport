@@ -2,41 +2,61 @@
 
 ## See also
 
-- [`Report`](report.md) names the sections with `row_groups=`.
+- [`Report`](report.md) makes the row groups with `row_groups=`, and `layout=` says where their names stand.
 - [`Report.blank_lines`](blank_lines.md) sets the empty lines between them.
 - [Groups of rows](../guide/groups.md) in the guide.
 
 ## Examples
 
-### `own_column=`: print the names in columns
+### Names in rows or in a column
+
+`layout=` of `tr.Report()` decides this. `layout="tabular"` gives each name a column of its own:
 
 ```python
 import tabreport as tr
 
 vitals = tr.data.vital_signs().query("visit in ['Baseline', 'Week 8']").head(8)
 report = tr.Report(
-    vitals, row_labels="stat_label", row_groups=["param", "visit"]
+    vitals,
+    row_labels="stat_label",
+    row_groups=["param", "visit"],
+    layout="tabular",
+    columns=["placebo", "drug_50"],
 ).column_headers({"placebo": "Placebo", "drug_50": "Drug 50"})
 
-report.row_groups(own_column=True)
+report
 ```
 
 ### One in a row, one in a column
 
-Name the sections with a column of their own. The others stand in rows:
+Name the variable that gets a column. The others stand in rows:
 
 ```python
-report.row_groups(own_column=["visit"])
+report = tr.Report(
+    vitals,
+    row_labels="stat_label",
+    row_groups=["param", "visit"],
+    layout={"visit": "tabular"},
+    columns=["placebo", "drug_50"],
+).column_headers({"placebo": "Placebo", "drug_50": "Drug 50"})
+
+report
+```
+
+### `repeat=`: print the name on every line
+
+A name in a column prints once. For somebody who filters the table in Excel, print it on every line:
+
+```python
+report.row_groups(repeat=True)
 ```
 
 ### Change the look
 
-`row_groups=` names a column of the sections, or one name by its text. Without it the look is for all names:
+Name the variable, or one row group by its text. Without a name the look is for all row groups:
 
 ```python
-report.row_groups(row_groups="param", color="navy").row_groups(
-    row_groups="Week 8", italic=True
-)
+report.row_groups("param", color="navy").row_groups("Week 8", italic=True)
 ```
 
 The names are bold by default, so `bold=False` makes them plain:
@@ -46,13 +66,13 @@ report.row_groups(bold=False, underline=True, fontsize=9)
 ```
 
 ```python
-report.row_groups(row_groups="param", align="center", background="#e8eef6")
+report.row_groups("param", align="center", background="#e8eef6")
 ```
 
 ### `n_text=`: write N beside a name in another way
 
 A table of [`tabsummary`](https://github.com/vthanik/tabsummary) prints the number of subjects beside the name of a
-section, or beside the name of a subgroup. The number has the same text as in the column labels. So one step changes
+row group, or beside the name of a subgroup. The number has the same text as in the column headers. So one step changes
 both:
 
 ```{.python .skip}
@@ -118,7 +138,7 @@ Women       2          1
 ────────────────────────────
 ```
 
-The text is for all sections, so it cannot stand in one step with `row_groups=`. For the same text in all your tables,
+The text is for all row groups, so it cannot stand in one step with the name of one. For the same text in all your tables,
 write the step in a [theme](own_theme.md).
 
 ### `n=`: print no number beside a name
@@ -143,9 +163,10 @@ Women
   No    1 ( 50.0)  1 (100)
   Yes   1 ( 50.0)  0
 ────────────────────────────
+Percentages: 100 % is the subjects of the same Sex.
 ```
 
-`.column_headers(n=False)` leaves out only the numbers in the column labels. The number beside "Women" stays, because it is
+`.column_headers(n=False)` leaves out only the numbers in the column headers. The number beside "Women" stays, because it is
 the 100% of the rows below it. A reader needs it to understand "1 (50.0)".
 
 ### Print no names
@@ -156,8 +177,8 @@ The rows stay in their groups, with the empty lines between them:
 report.row_groups(visible=False)
 ```
 
-### When there is no such section
+### When there is no such row group
 
 ```{.python .error}
-report.row_groups(row_groups="Week 9", italic=True)._repr_html_()
+report.row_groups("Week 9", italic=True)._repr_html_()
 ```

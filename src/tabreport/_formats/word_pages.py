@@ -1,6 +1,6 @@
 """End the pages of a table for Word, where a new page repeats what stands once.
 
-Word ends a page by itself and repeats the titles and the column labels. It does not
+Word ends a page by itself and repeats the titles and the column headers. It does not
 repeat the label of a section, nor a value that stands in the first row of its group
 only. So a table with such rows becomes one table for each page. We end a page a little
 before Word does: if Word did it first, a page with two or three rows would follow.

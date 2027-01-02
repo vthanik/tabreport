@@ -2,7 +2,7 @@
 
 ## See also
 
-- [`Report.row_groups`](row_groups.md) says where the names of the sections stand.
+- [`Report.row_groups`](row_groups.md) says how the names of the row groups look.
 - [Empty lines](../guide/groups.md#empty-lines) in the guide.
 
 ## Examples
@@ -14,10 +14,13 @@ import tabreport as tr
 
 vitals = tr.data.vital_signs().query("visit in ['Baseline', 'Week 8']")
 vitals = vitals[vitals["stat_label"].isin(["n", "Mean (SD)"])].head(8)
-report = (
-    tr.Report(vitals, row_labels="stat_label", row_groups=["param", "visit"], layout="tabular")
-    .column_headers({"placebo": "Placebo", "drug_50": "Drug 50"})
-)
+report = tr.Report(
+    vitals,
+    row_labels="stat_label",
+    row_groups=["param", "visit"],
+    layout="tabular",
+    columns=["placebo", "drug_50"],
+).column_headers({"placebo": "Placebo", "drug_50": "Drug 50"})
 
 report.blank_lines(after="param")
 ```

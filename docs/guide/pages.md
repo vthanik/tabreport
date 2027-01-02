@@ -14,9 +14,10 @@ ae = tr.data.adverse_events()
 arms = {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"}
 
 (
-    tr.Report(ae.head(9), row_labels="term", indent="indent_level")
+    tr.Report(ae.head(9), row_labels="term", indent="indent_level", columns=list(arms))
     .title("Table 14.3.2", "Adverse events")
-    .column_headers(arms, row_labels="Class\n  Term")
+    .column_headers(arms)
+    .row_labels(header="Class\n  Term")
     .page(size="a4", orientation="portrait", margins=0.75, fontsize=8)
 )
 ```
@@ -28,9 +29,10 @@ arms = {"placebo": "Placebo", "drug_50": "Drug 50", "drug_100": "Drug 100"}
 
 ```{.python .pages}
 report = (
-    tr.Report(ae, row_labels="term", indent="indent_level")
+    tr.Report(ae, row_labels="term", indent="indent_level", columns=list(arms))
     .title("Table 14.3.2", "Adverse events")
-    .column_headers(arms, row_labels="Class\n  Term")
+    .column_headers(arms)
+    .row_labels(header="Class\n  Term")
     .page_header(left="Study ABC-123", right="Page {page} of {pages}")
     .page_footer(left="Draft", right="{datetime}")
 )
@@ -45,20 +47,20 @@ brackets](placeholders.md) explains all such words.
 
 It goes on over several pages by itself, as in the pictures above:
 
-- Titles, column labels and footnotes are printed on every page, and every page ends with the bottom line of the
+- Titles, column headers and footnotes are printed on every page, and every page ends with the bottom line of the
   table.
-- If a page ends inside a section or a block of indented rows, the next page starts with its label and
+- If a page ends inside a row group or a block of indented rows, the next page starts with its label and
   `(continued)`. If a page starts with a new block, nothing is repeated.
-- A label never stands alone at the bottom of a page. A section, or a block of indented rows, with four rows or more
+- A label never stands alone at the bottom of a page. A row group, or a block of indented rows, with four rows or more
   never leaves only one of its rows on a page.
 
 To print another word instead of `(continued)`, or none:
 
 ```{.python .pages}
-report.texts({"(continued)": "(cont.)"})
+report.replace_text({"(continued)": "(cont.)"})
 ```
 
-`.texts({"(continued)": ""})` prints only the label.
+`.replace_text({"(continued)": ""})` prints only the label.
 
 Word and RTF files do the same. What prints once for its rows, such as a subject in a listing, prints again in the first
 row of the next page.
@@ -79,7 +81,7 @@ on the next one. Only a block that is longer than a whole page is divided.
 report.page_breaks(keep_together=True)
 ```
 
-A block is a section, or a row with the indented rows below it. In a table without sections and without an indent, name
+A block is a row group, or a row with the indented rows below it. In a table without row groups and without an indent, name
 the column whose rows belong together: `keep_together="subject"`.
 
 ## A table that is too wide
@@ -124,14 +126,16 @@ wide.page(width="100%")
 
 ## A table without rows
 
-A data frame without rows prints the column labels and the words `No data`. Your own words:
+A data frame without rows prints the column headers and the words `No data`. Your own words:
 
 ```python
-nobody = tr.Report(ae.head(0), row_labels="term").column_headers(arms)
+nobody = tr.Report(ae.head(0), row_labels="term", columns=list(arms)).column_headers(
+    arms
+)
 nobody.no_data("No subject had an adverse event.")
 ```
 
-`valign="middle"` puts them in the middle of the page, and `column_headers=False` leaves out the column labels:
+`valign="middle"` puts them in the middle of the page, and `column_headers=False` leaves out the column headers:
 
 ```{.python .pages}
 nobody.no_data(
@@ -140,4 +144,4 @@ nobody.no_data(
 ```
 
 This is for PDF, Word and RTF files. Excel, HTML, Markdown and PNG files have no page to fill, so there the words stand
-directly below the column labels or the titles. If only one of several pages has no data, only that page prints the words.
+directly below the column headers or the titles. If only one of several pages has no data, only that page prints the words.

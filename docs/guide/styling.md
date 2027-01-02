@@ -17,7 +17,7 @@ scores = pd.DataFrame(
 )
 
 report = (
-    tr.Report(scores, row_labels="country")
+    tr.Report(scores, row_labels="country", columns=["2022", "2023", "2024"])
     .column_headers({"2022": "2022", "2023": "2023", "2024": "2024"})
     .precision(".1f")
 )
@@ -26,7 +26,7 @@ report
 
 ## Rows and columns
 
-`rows=` takes the printed text of a row, and `columns=` the name or the label of a column. With both, the look is for
+`rows=` takes the printed text of a row, and `columns=` the name or the header of a column. With both, the look is for
 the cell where they meet:
 
 ```python
@@ -72,7 +72,7 @@ events = pd.DataFrame(
 )
 
 (
-    tr.Report(events, row_labels="term")
+    tr.Report(events, row_labels="term", columns=["drug"])
     .column_headers({"drug": "Drug"})
     .cells(rows={"percent": ">=20"}, columns="drug", bold=True, color="firebrick")
 )
@@ -107,7 +107,7 @@ To change one label, name it: `.column_headers(columns="2023", color="navy")`.
 
 ## Lines
 
-A table has three lines: above the column labels, below them, and below the table.
+A table has three lines: above the column headers, below them, and below the table.
 [`.borders()`](../reference/borders.md) names a line by its place.
 
 ```python

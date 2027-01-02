@@ -2,13 +2,13 @@
 
 It is for a table that knows which of its texts are names of statistics, such as one of
 [`tabsummary`](https://github.com/vthanik/tabsummary). In a data frame these names are your own text: change them with
-[`.texts()`](texts.md).
+[`.replace_text()`](replace_text.md).
 
 ## See also
 
-- [`Report.texts`](texts.md) prints another text in place of any other one.
-- [`Report.column_headers`](column_headers.md) changes the labels of the columns, also those of a comparison.
-- [`Report.row_groups`](row_groups.md) says where the names of the sections stand.
+- [`Report.replace_text`](replace_text.md) prints another text in place of any other one.
+- [`Report.column_headers`](column_headers.md) changes the column headers, also those of a comparison.
+- [`Report.row_groups`](row_groups.md) says how the names of the row groups look.
 
 ## Examples
 
@@ -26,7 +26,7 @@ people = pd.DataFrame(
         "age": [54, 61, 47, 66, 58, 71],
     }
 )
-study = ts.subject_data(people, id=ts.ROW, by="arm", labels={"sex": "Sex", "age": "Age"})
+study = ts.subject_data(people, one_row_per_subject=True, by="arm", labels={"sex": "Sex", "age": "Age"})
 table = study.table().add_summary("age", stats=["mean (sd)", "median"]).add_count("sex")
 report = tr.Report(table)
 print(report)
@@ -96,28 +96,6 @@ Sex
 
 If rows with different statistics would lose their names, only the most frequent one goes. The others stay, and a footnote
 of the table names the statistic that is gone: "n (%) where no other statistic is named."
-
-### `own_column=True`: a column for the names
-
-```{.python .skip}
-print(report.stat_labels(own_column=True))
-```
-
-```text
-────────────────────────────────────────────
-                       Drug        Placebo
-                       (N=3)        (N=3)
-────────────────────────────────────────────
-Age      Mean (SD)  54.0 (7.00)  65.0 (6.56)
-         Median     54.0         66.0
-
-Sex      n (%)
-  Men                1 (33.3)     2 (66.7)
-  Women              2 (66.7)     1 (33.3)
-────────────────────────────────────────────
-```
-
-The column is called `"statistic"`. Give it a label with `.column_headers({"statistic": "Statistic"})`.
 
 ### The same names in all tables
 

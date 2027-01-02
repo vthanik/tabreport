@@ -2,39 +2,11 @@
 
 ## See also
 
-- [`Report.cells`](cells.md) changes the text of cells that you choose by a condition.
-- [`Report.column_headers`](column_headers.md) names the columns.
 - [`Report.precision`](precision.md) sets the decimals.
-- [`Report.no_data`](no_data.md) sets the words of a table without rows.
+- [`Report.replace_text`](replace_text.md) prints another text in place of one in the table.
+- [`Theme`](theme.md) sets the same formats for all tables of a study.
 
 ## Examples
-
-### Print other words
-
-```python
-import tabreport as tr
-
-demo = tr.data.demographics()
-report = (
-    tr.Report(demo, row_labels="stat_label", row_groups="variable")
-    .title("Demographics")
-    .column_headers({"placebo": "Placebo", "drug_50": "Drug 50"})
-)
-
-report.replace_text({"Age (years)": "Age at first dose (years)", "Mean (SD)": "Mean ± SD"})
-```
-
-### Where a table goes on
-
-If a section goes on on the next page, its name is printed again with `(continued)`, as in
-[Page layout](../guide/pages.md#a-table-that-is-too-long). This prints `(cont.)` instead:
-
-```{.python .same}
-report.texts({"(continued)": "(cont.)"})
-```
-
-An empty text prints nothing in this place: `.texts({"(continued)": ""})` leaves only the name. In a label of several
-lines, the line goes and leaves no gap. So `.texts({"n (%)": ""})` takes "n (%)" out of all labels of the columns.
 
 ### A decimal comma
 
@@ -42,6 +14,8 @@ lines, the line goes and leaves no gap. So `.texts({"n (%)": ""})` takes "n (%)"
 
 ```python
 import pandas as pd
+
+import tabreport as tr
 
 doses = pd.DataFrame(
     {
@@ -59,7 +33,7 @@ reader's computer.
 
 A table of `tabsummary` takes the same step, before or after `tr.Report(table)`. There an interval gets a semicolon:
 `45,1; 80,2`. For all tables of a study, write the step into [your own theme](own_theme.md):
-`tr.Theme().texts(decimal_mark=",")`. A figure has to say it itself, `figure.texts(decimal_mark=",")`.
+`tr.Theme().formats(decimal_mark=",")`. A figure has to say it itself, `figure.formats(decimal_mark=",")`.
 
 ### Dates in another format
 
@@ -91,13 +65,13 @@ tr.Report(listing).formats(dates="%d%b%Y").formats(dates="%d%b%Y %H:%M")
 - The names of months and days are English on every computer.
 - For one column alone, use [`.precision()`](precision.md) with a function.
 - In a theme, the formats are for all tables of the study. Write both, because some listings have times:
-  `tr.Theme().texts(dates="%d%b%Y").texts(dates="%d%b%Y %H:%M")`. A table without dates stays as it is.
+  `tr.Theme().formats(dates="%d%b%Y").formats(dates="%d%b%Y %H:%M")`. A table without dates stays as it is.
 
 Dates that are text in the data stay as they are. Make dates of them first:
 
 ```{.python .error}
 text = pd.DataFrame({"subject": ["101"], "start": ["2027-01-02"]})
-tr.Report(text).texts(dates="%d%b%Y")._repr_html_()
+tr.Report(text).formats(dates="%d%b%Y")._repr_html_()
 ```
 
 ### When the cells are finished text
@@ -106,11 +80,5 @@ The report cannot know which of these texts are numbers, so it changes none:
 
 ```{.python .error}
 finished = pd.DataFrame({"row": ["Mean (SD)"], "drug": ["63.3 (9.1)"]})
-tr.Report(finished).texts(decimal_mark=",")._repr_html_()
-```
-
-### When nothing has this text
-
-```{.python .error}
-report.texts({"Mean(SD)": "Mean"})._repr_html_()
+tr.Report(finished).formats(decimal_mark=",")._repr_html_()
 ```

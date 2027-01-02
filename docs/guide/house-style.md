@@ -22,7 +22,12 @@ import tabreport as tr
 demo = tr.data.demographics()
 
 report = (
-    tr.Report(demo, row_labels="stat_label", row_groups="variable")
+    tr.Report(
+        demo,
+        row_labels="stat_label",
+        row_groups="variable",
+        columns=["placebo", "drug_50"],
+    )
     .title("Table 1", "Baseline characteristics")
     .column_headers(
         {"placebo": "Placebo", "drug_50": "Drug 50"}, n={"Placebo": 86, "Drug 50": 96}
@@ -47,7 +52,7 @@ What journals often ask for, and how you write it:
 | The width of one or two columns | `.page(width="89mm")` |
 | *n* and *P* in italics | `tr.markdown("Race, *n* (%)")` in a label, a title or a footnote |
 | A table for LaTeX | `.save("table-1.tex")`, see [LaTeX for an article](great-tables.md#latex-for-an-article) |
-| No number of subjects in the column labels | `.column_headers(n=False)` |
+| No number of subjects in the column headers | `.column_headers(n=False)` |
 | "N = 86" in place of "(N=86)" | `.column_headers(n_text="N = {n}")` |
 | Figures with 600 dots per inch | `.save("figure.docx", dpi=600)` |
 

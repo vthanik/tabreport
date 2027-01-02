@@ -44,7 +44,12 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(data, row_groups="subject", layout="tabular")
+    tr.Report(
+        data,
+        row_groups="subject",
+        columns=["taken", "planned", "actual", "value"],
+        layout="tabular",
+    )
     .title("Listing 16.2.5.1", "Drug Concentrations in Plasma", "Low Dose")
     .column_headers(
         {

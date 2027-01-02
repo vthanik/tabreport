@@ -1,7 +1,7 @@
 """Vital signs by visit
 
-Vital signs repeat the same statistics for each parameter and visit. Two section
-columns give two levels of labels.
+Vital signs repeat the same statistics for each parameter and visit. Two variables
+in `row_groups=` give two levels of names.
 """
 
 import tabreport as tr

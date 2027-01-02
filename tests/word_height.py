@@ -188,7 +188,7 @@ class WordFile:
 
 
 def rows_of(table):
-    """The texts of the rows below the column labels."""
+    """The texts of the rows below the column headers."""
     out = []
     for row in table.findall(W + "tr"):
         if row.find(f"{W}trPr/{W}tblHeader") is None:

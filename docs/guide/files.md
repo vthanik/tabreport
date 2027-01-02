@@ -30,7 +30,7 @@ A name that ends in `.xlsx` gives an Excel file:
 report.save("table-1.xlsx")
 ```
 
-The sheet looks like the table on paper: titles, labels over several columns, lines, colours, indented rows
+The sheet looks like the table on paper: titles, headers over several columns, lines, colours, indented rows
 and footnotes.
 
 | In the table | In Excel |
@@ -43,7 +43,7 @@ and footnotes.
 | A page for each value, from `pages=` | One sheet for each value, called `Table 14.1.2 F` if the title begins with a number such as "Table 14.1.2", "Table 14.1.2 A" or "Tabelle 14.1.2" |
 
 - A long or wide table is one table. The pages of the PDF do not count here.
-- If the table has more than 30 rows, the column labels stay in view while you scroll.
+- If the table has more than 30 rows, the column headers stay in view while you scroll.
 - The sheet has the paper size and margins of the report. When you print it, it is as wide as one page.
 - A column of numbers that you print with `.precision(",.0f")` stays a column of numbers, so `1,234` is the number 1234.
 - In a column of text, `1,234` can be a bit more than 1, as some countries write it. It is a number only if the column also
@@ -91,8 +91,15 @@ import tabreport as tr
 demo = tr.data.demographics()
 
 report = (
-    tr.Report(demo, row_labels="stat_label", row_groups="variable")
-    .column_headers({"placebo": "Placebo", "drug_50": "Drug 50"}, n={"Placebo": 86, "Drug 50": 96})
+    tr.Report(
+        demo,
+        row_labels="stat_label",
+        row_groups="variable",
+        columns=["placebo", "drug_50"],
+    )
+    .column_headers(
+        {"placebo": "Placebo", "drug_50": "Drug 50"}, n={"Placebo": 86, "Drug 50": 96}
+    )
     .row_labels(header="Statistic")
 )
 print(report.frame.head(4))
@@ -101,9 +108,9 @@ print(report.frame.head(4))
 It has one row for each row of the table, and every value is text, as it stands on the page:
 after `.precision()`, `.cells(text=)` and the choice of columns. Good to know:
 
-- The names of the columns are the printed labels. A label over several columns stands before them:
+- The names of the columns are the printed headers. A header over several columns stands before them:
   `Active drug | 50 mg`. If two labels are the same, the second one ends with `(2)`.
-- The label of a section is a row of its own, with its text in the first column. The value of a page from `pages=` is
+- The name of a row group is a row of its own, with its text in the first column. The value of a page from `pages=` is
   one too.
 - Empty lines, titles, footnotes and their marks are left out. So are the spaces that put
   the decimal points below each other.
