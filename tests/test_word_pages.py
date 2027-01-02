@@ -9,7 +9,7 @@ import re
 import pandas as pd
 import pytest
 from great_tables import GT
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 from readers import docx_parts, rtf_rows
 from seen import pages as pages_of_file
@@ -57,12 +57,14 @@ def drawn(report):
 def fits(raw):
     """How much of each page is free. Less than 0: Word would add a page.
 
-    A page with a row that Word may divide is left out: it must be full.
+    A page with a row that Word may divide is left out: it must be full, but for the
+    last one, where nothing follows.
     """
     out = []
-    for free, high, table in WordFile(raw).pages():
+    pages = list(WordFile(raw).pages())
+    for number, (free, high, table) in enumerate(pages, 1):
         if divided(table):
-            assert high > free - 5
+            assert high > free - 5 or (number == len(pages) and high <= free)
         else:
             out.append(free - high)
     return out
@@ -337,7 +339,9 @@ def test_a_great_tables_table_with_cells_over_several_rows(made):
     margin=st.floats(1.5, 3.2),
     together=st.booleans(),
 )
+@example(depths=[0, 0, 1, 2], lines=[1, 8, 5, 4], margin=3.1875, together=False)
 def test_random_nesting(depths, lines, margin, together, made):
+    """The example has a last page with a row that may be divided, and with room."""
     data = pd.DataFrame(
         {
             "x": [f"r{i}" + "\nx" * (lines[i] - 1) for i in range(len(depths))],
