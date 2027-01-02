@@ -350,7 +350,7 @@ class Draft(Around):
     counts: list[_counts.Counts | _counts.Said] = field(default_factory=list)
     then: list[_counts.Names] = field(default_factory=list)
     """The labels at the time of each ``n=``."""
-    row_text: tuple[str, ...] = _counts.LINES
+    row_text: tuple[str, ...] = _counts.BESIDE
     """How N prints inside the table. Empty: not at all."""
     after: tuple[str, ...] | None = None
     together: bool | tuple[str, ...] = False

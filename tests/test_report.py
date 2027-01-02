@@ -539,8 +539,8 @@ def test_a_name_above_the_number_of_subjects_stays_on_one_line_if_there_is_room(
     report = small(low=["1 (1.0)"], high=["0"]).column_headers(
         {"low": "Low Dose", "high": "High Dose"}, n={"Low Dose": 96, "High Dose": 72}
     )
-    assert lines_of(report, "low") == ["Low Dose", "(N=96)"]
-    assert lines_of(report, "high") == ["High Dose", "(N=72)"]
+    assert lines_of(report, "low") == ["Low Dose", "N=96"]
+    assert lines_of(report, "high") == ["High Dose", "N=72"]
     names = {f"c{i}": f"Treatment number {i} of the trial" for i in range(9)}
     many = small(**{name: ["1"] for name in names})
     many = many.column_headers(names, n=dict.fromkeys(names.values(), 5))

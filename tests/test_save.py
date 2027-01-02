@@ -163,7 +163,7 @@ def test_a_list_keeps_the_number_of_subjects_of_each_report():
     one = events(columns="n").column_headers({"n": "Drug"}, n={"Drug": 90})
     other = events(columns="n").column_headers({"n": "Drug"}, n={"Drug": 50})
     found = [t.header[0].cells[1].plain for t in pages(tr.Report([one, other]))]
-    assert found == ["Drug\n(N=90)", "Drug\n(N=50)"]
+    assert found == ["Drug\nN=90", "Drug\nN=50"]
 
 
 def test_a_list_in_a_list():

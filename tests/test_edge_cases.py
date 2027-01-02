@@ -292,8 +292,8 @@ def test_the_number_of_a_page_wins_over_that_of_every_page(turned):
     n = {("all", "Placebo"): 86, ("F", "Placebo"): 53, ("all", "Drug"): 96}
     n = dict(reversed(n.items())) if turned else n
     assert numbers(of_sexes(n)) == {
-        "placebo": ("(N=53)", "(N=86)"),
-        "drug": ("(N=96)", "(N=96)"),
+        "placebo": ("N=53", "N=86"),
+        "drug": ("N=96", "N=96"),
     }
 
 
@@ -305,7 +305,7 @@ def test_a_page_that_is_called_all_is_only_that_page():
         repr(report.column_headers(names, n={("all", "Placebo"): 86}))
     both = {("all", "Placebo"): 86, ("M", "Placebo"): 33}
     done = report.column_headers(names, n=both)
-    assert numbers(done) == {"placebo": ("(N=86)", "(N=33)")}
+    assert numbers(done) == {"placebo": ("N=86", "N=33")}
 
 
 def test_a_page_without_a_number_stops():
@@ -321,7 +321,7 @@ def test_a_table_of_counts_has_a_number_for_the_page_of_missing_values():
     )
     report = tr.Report(data, row_labels="stat", pages="SEX", columns=["placebo"])
     report = report.column_headers({"placebo": "Placebo"}, n=counts)
-    assert numbers(report) == {"placebo": ("(N=53)", "(N=33)")}
+    assert numbers(report) == {"placebo": ("N=53", "N=33")}
 
 
 def test_a_table_of_counts_can_have_the_groups_in_its_index():
@@ -330,7 +330,7 @@ def test_a_table_of_counts_can_have_the_groups_in_its_index():
     report = tr.Report(by_sex()[["placebo", "drug"]])
     names = {"placebo": "Placebo", "drug": "Drug"}
     done = report.column_headers(names, n=counts)
-    assert numbers(done) == {"placebo": ("(N=1)",), "drug": ("(N=2)",)}
+    assert numbers(done) == {"placebo": ("N=1",), "drug": ("N=2",)}
 
 
 def test_an_empty_table_with_pages():
@@ -354,7 +354,7 @@ def test_saved_values_say_the_page_and_its_numbers():
         by_sex()[["stat", "placebo", "SEX"]], row_labels="stat", pages="SEX"
     )
     report = report.column_headers({"placebo": "Placebo"}, n=n)
-    wanted = [["(N=53)"], ["53"], ["76.3"], ["(N=33)"], ["33"], ["73.4"]]
+    wanted = [["N=53"], ["53"], ["76.3"], ["N=33"], ["33"], ["73.4"]]
     first = ["SEX: F", "n", "Mean", "SEX: M", "n", "Mean"]
     for one in (report, report.title("Events, {SEX}")):
         assert one.frame.iloc[:, 0].tolist() == first

@@ -6,7 +6,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from copy import copy
 from typing import Any
 
-from ._counts import LINES, with_number
+from ._counts import BESIDE, beside, with_number
 from ._dates import Format
 from ._errors import InputError
 from ._frame import Frame, as_texts
@@ -31,14 +31,14 @@ def says_text(step: Step, name: str) -> bool:
 def text_of(steps: Iterable[Step]) -> tuple[str, ...]:
     """How the steps of a theme and of the user print N here. Empty: not at all.
 
-    Without a text of its own it follows that of the labels, but not the lines below
-    N there, such as "n (%)".
+    Without a text of its own it follows that of the headers, in brackets, but not the
+    lines below N there, such as "n (%)".
     """
-    labels, own, shown = LINES, None, True
+    labels, own, shown = BESIDE, None, True
     for step in steps:
         if says_text(step, "column_headers") and "columns" not in step.words:
             lines = lines_of(step.words["n_text"])
-            labels = (next(one for one in lines if "{n}" in one),)
+            labels = beside(one for one in lines if "{n}" in one)[:1]
         elif step.name == "row_groups":
             if "n_text" in step.words:
                 own, shown = tuple(lines_of(step.words["n_text"])), True
@@ -77,7 +77,7 @@ def filled(frame: Frame, numbers: Numbers) -> Frame:
     """The data that conditions see: a cell with N is neither empty nor a number."""
     out = copy(frame)
     out.columns = frame.columns | {
-        name: texts(frame, name, numbers, LINES) for name in numbers
+        name: texts(frame, name, numbers, BESIDE) for name in numbers
     }
     return out
 

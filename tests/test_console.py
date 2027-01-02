@@ -34,7 +34,7 @@ def test_a_report_prints_its_table() -> None:
             "                      Both",
             "             ───────────────────────",
             "               Placebo       Drug",
-            "               (N=86)       (N=9)",
+            "                N=86         N=9",
             "────────────────────────────────────",
             "Age",
             "  Mean (SD)  75.2 (8.59)   6.0 (8.1)",
@@ -116,12 +116,12 @@ def test_a_label_stands_beside_the_last_line_of_the_others() -> None:
     assert heads(three_lines("sex")) == [
         "          A         B",
         "        n (%)     n (%)",
-        "sex     (N=2)     (N=1)",
+        "sex      N=2       N=1",
     ]
     assert heads(three_lines("class\n  term")) == [
         "           A         B",
         "class    n (%)     n (%)",
-        "  term   (N=2)     (N=1)",
+        "  term    N=2       N=1",
     ]
 
 

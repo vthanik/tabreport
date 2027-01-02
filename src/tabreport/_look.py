@@ -357,7 +357,7 @@ class Steps:
                 - A table of counts, such as ``adsl.groupby("TRT01A").size()``.
                 - ``False``: no numbers.
             n_text: The text with the number, such as ``"N = {n}"`` or
-                ``"{n} subjects"``. Default: ``"(N={n})"``.
+                ``"{n} subjects"``. Default: ``"N={n}"``.
             bold: Whether the text is bold.
             italic: Whether the text is italic.
             underline: Whether the text is underlined.
@@ -392,7 +392,7 @@ class Steps:
             ... )
             ─────────────────────────────────
                          Drug A     Placebo
-                         (N=90)      (N=88)
+                          N=90        N=88
             ─────────────────────────────────
             Mean (SD)  63.3 (9.1)  61.1 (8.9)
             Median     64.0        61.0
@@ -517,7 +517,7 @@ class Steps:
             >>> tr.Report(table).stat_labels({"n (%)": "No. (%)"})  # doctest: +SKIP
             ─────────────────────────
                        A         B
-                     (N=2)     (N=1)
+                      N=2       N=1
             sex     No. (%)   No. (%)
             ─────────────────────────
             F       1 (50.0)  1 (100)

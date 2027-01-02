@@ -64,7 +64,7 @@ def subgroups(row_n=ROWS, **said):
 
 
 DEFAULT = [["Women", "(N=53)", "(N=35)"], ["Men", "(N=33)", "(N=37)"]]
-SPACED = [["Women", "N = 53", "N = 35"], ["Men", "N = 33", "N = 37"]]
+SPACED = [["Women", "(N = 53)", "(N = 35)"], ["Men", "(N = 33)", "(N = 37)"]]
 BARE = [["Women", "53", "35"], ["Men", "33", "37"]]
 NONE = [["Women"], ["Men"]]
 
@@ -111,7 +111,10 @@ def test_n_in_the_body_can_have_a_text_of_its_own():
     assert beside(bare.column_headers(n_text="N = {n}")) == BARE
     assert beside(report.theme(tr.Theme().row_groups(n_text="{n}"))) == BARE
     assert beside(tr.Report([by_sex()]).row_groups(n_text="{n}")) == BARE
-    assert beside(bare.row_groups(n_text="N = {n}")) == SPACED
+    assert beside(bare.row_groups(n_text="(N = {n})")) == SPACED
+    # This text is for this place, so it prints as it is written.
+    plain = bare.row_groups(n_text="N = {n}")
+    assert beside(plain)[0] == ["Women", "N = 53", "N = 35"]
 
 
 def test_n_in_the_body_can_go():
@@ -150,7 +153,7 @@ def test_rows_without_sections_have_the_same_words():
 
     assert sizes(report) == [["(N=53)", "(N=35)"], ["(N=33)", "(N=37)"]]
     said = report.column_headers(n_text="N = {n}")
-    assert sizes(said) == [["N = 53", "N = 35"], ["N = 33", "N = 37"]]
+    assert sizes(said) == [["(N = 53)", "(N = 35)"], ["(N = 33)", "(N = 37)"]]
     for bare in (
         report.row_groups(n_text="{n}"),
         report.theme(tr.Theme().row_groups(n_text="{n}")),
@@ -185,17 +188,20 @@ def test_n_behind_the_name_of_a_section():
     assert beside(report) == [["Women (N=53)"], ["Men (N=33)"]]
     words = tr.markdown("*N* = {n}")
     leaning = report.column_headers(n_text=words)
-    assert beside(leaning) == [["Women N = 53"], ["Men N = 33"]]
+    assert beside(leaning) == [["Women (N = 53)"], ["Men (N = 33)"]]
     row = next(r for r in pages(leaning)[0].body if r.kind == "group")
     italic = [p.text for p in row.cells[0].text if p.look and p.look.italic]
     assert italic == ["N"]
     column = tr.Report(by_sex(cells=cells, layout="tabular")).column_headers(
         n_text=words
     )
-    assert [row[0] for row in texts(column) if row[0]] == ["Women N = 53", "Men N = 33"]
+    assert [row[0] for row in texts(column) if row[0]] == [
+        "Women (N = 53)",
+        "Men (N = 33)",
+    ]
     assert beside(report.row_groups(n=False)) == NONE
     pytest.importorskip("great_tables")
-    assert "Women N = 53" in leaning.to_gt().as_raw_html()
+    assert "Women (N = 53)" in leaning.to_gt().as_raw_html()
 
 
 def test_different_n_beside_a_name_in_a_column_can_be_left_out():
@@ -234,9 +240,13 @@ def test_a_text_for_an_n_that_no_row_has_says_so():
     alone = tr.Report(by_sex(own_steps=[])).column_headers(n_text="N = {n}")
     assert beside(alone) == SPACED
     assert beside(tr.Report([alone]).column_headers(n_text="{n}")) == SPACED
-    assert beside(tr.Report([by_sex(own_steps=[])]).column_headers(n_text="{n}")) == (
-        BARE
-    )
+    assert beside(tr.Report([by_sex(own_steps=[])]).column_headers(n_text="{n}"))[
+        0
+    ] == [
+        "Women",
+        "(53)",
+        "(35)",
+    ]
 
 
 @pytest.mark.parametrize(

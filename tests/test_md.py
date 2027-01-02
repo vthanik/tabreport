@@ -112,13 +112,13 @@ def test_each_page_is_a_table_with_its_label_above_it_and_its_own_counts(made):
     assert lines(report, made)[3:] == [
         "**Sex: F**",
         "",
-        "| Statistic | Placebo<br/>(N=53) | Drug<br/>(N=1053) |",
+        "| Statistic | Placebo<br/>N=53 | Drug<br/>N=1053 |",
         "| :--- | :--- | :--- |",
         "| n | 5 | 7 |",
         "",
         "**Sex: M**",
         "",
-        "| Statistic | Placebo<br/>(N=33) | Drug<br/>(N=1033) |",
+        "| Statistic | Placebo<br/>N=33 | Drug<br/>N=1033 |",
         "| :--- | :--- | :--- |",
         "| n | 6 | 8 |",
     ]

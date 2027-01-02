@@ -62,7 +62,7 @@ def test_looks_indents_and_numbers_of_subjects():
     one = report(indent="level").cells(rows="Any", columns="p", background="#FFEE00")
     one = one.column_headers({"p": "Placebo", "d": "Drug"}, n={"p": 86, "d": 96})
     table = one.to_gt()
-    assert rows(table)[0] == ["", "Placebo (N=86)", "Drug (N=96)"]
+    assert rows(table)[0] == ["", "Placebo N=86", "Drug N=96"]
     cells = [n for n in read(table.as_raw_html()).walk() if n.tag in ("td", "th")]
     yellow = [n.text() for n in cells if "#FFEE00" in n.get("style")]
     assert yellow == ["7 (13.2)", "0"]

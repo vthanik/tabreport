@@ -198,8 +198,8 @@ def test_numbers_of_subjects_by_page():
     report = tr.Report(pd.DataFrame(SITES), pages="site", columns=["x", "n"])
     report = report.column_headers({"x": "x", "n": "n"}, n=n)
     first, second = pages(report)
-    assert [c.plain for c in first.header[1].cells] == ["x\n(N=8)", "n\n(N=9)"]
-    assert [c.plain for c in second.header[1].cells] == ["x\n(N=8)", "n\n(N=5)"]
+    assert [c.plain for c in first.header[1].cells] == ["x\nN=8", "n\nN=9"]
+    assert [c.plain for c in second.header[1].cells] == ["x\nN=8", "n\nN=5"]
 
 
 def test_a_number_of_subjects_that_is_wide_on_one_page_only():
@@ -207,7 +207,7 @@ def test_a_number_of_subjects_that_is_wide_on_one_page_only():
     report = tr.Report(pd.DataFrame(SITES), row_labels="x", pages="site", columns=["n"])
     report = report.column_headers({"n": "n"}, n=n)
     for table in pages(report):
-        assert table.widths[1] * 72 >= len("(N=123456789)") * 5.4 + 2 * 5.4
+        assert table.widths[1] * 72 >= len("N=123456789") * 5.4 + 2 * 5.4
 
 
 def test_the_same_section_on_two_pages_has_two_labels():

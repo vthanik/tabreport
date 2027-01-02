@@ -387,7 +387,7 @@ def test_the_label_above_the_row_labels():
     assert column_headers(named) == [["Term", "Placebo"]]
     # It names no column, so all columns are printed, and {n} still reaches them.
     counted = report.column_headers(n={"p": 5}).row_labels(header="Event")
-    assert column_headers(counted) == [["Event", "p\n(N=5)"]]
+    assert column_headers(counted) == [["Event", "p\nN=5"]]
     # A list hands it down to a table with labels of its own.
     listed = tr.Report([report.column_headers({"p": "Placebo"})])
     listed = listed.column_headers({"p": "P"}).row_labels(header="Event")

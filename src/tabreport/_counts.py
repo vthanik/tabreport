@@ -66,8 +66,18 @@ Node = str | Spanner
 """A column, or a label over columns."""
 Find = Callable[[Node, Leaf], Any]
 """Gives the number of a label on a page, or raises a `LookupError`."""
-LINES = ("(N={n})",)
-"""How N is printed if no step says it."""
+LINES = ("N={n}",)
+"""How N is printed in a column header if no step says it: on a line of its own."""
+BESIDE = ("(N={n})",)
+"""The same beside a name, on the same line: "Women (N=53)", "Arm: Drug (N=96)"."""
+
+
+def beside(lines: Iterable[str]) -> tuple[str, ...]:
+    """The text of the headers beside a name: N has brackets there, "Drug (N=96)"."""
+    return tuple(
+        like(one, f"({one})") if "{n}" in one and not {*one} & {*"()[]"} else one
+        for one in lines
+    )
 
 
 @dataclass(slots=True)
@@ -83,7 +93,7 @@ class _Found:
     of_pages: tuple[int, ...] = ()
     """The number of each page, if the treatment is on the pages."""
     hidden_pages: tuple[int, ...] = ()
-    page_lines: tuple[str, ...] = LINES
+    page_lines: tuple[str, ...] = BESIDE
     unknown: bool = False
     """Is the table empty, so that nobody knows which page a number is for?"""
 
@@ -104,7 +114,7 @@ class _Found:
             if node in self.hidden:
                 self.numbers.setdefault(node, self.hidden.pop(node))
         if one.lines is not None and one.columns is None:
-            self.page_lines = one.lines
+            self.page_lines = beside(one.lines)
             self.of_pages = self.of_pages or self.hidden_pages
 
 
