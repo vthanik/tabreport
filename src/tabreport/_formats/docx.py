@@ -356,7 +356,7 @@ class _Writer:
         made = (
             f'<w:tbl><w:tblPr><w:tblW w:w="{sum(widths)}" w:type="dxa"/>'
             f'{place}{line}<w:tblLayout w:type="fixed"/>'
-            f"{about}</w:tblPr>"
+            f"{'' if self.embedded else _marked(table)}{about}</w:tblPr>"
             f"<w:tblGrid>{grid}</w:tblGrid>{''.join(rows)}</w:tbl>"
         )
         return made if self.embedded else self.styled(made)
@@ -781,6 +781,20 @@ def _bookmark(name: str, number: int) -> str:
     return (
         f'<w:bookmarkStart w:id="{number}" w:name="{name}"/>'
         f'<w:bookmarkEnd w:id="{number}"/>'
+    )
+
+
+def _marked(table: Table) -> str:
+    """For a screen reader: the first rows are the header, the first column names rows.
+
+    Nothing looks different, because no style of a table stands behind it. In the file
+    of another program one can, so there it is not said.
+    """
+    row, column = bool(table.header), bool(table.labels)
+    value = 0x0600 + 0x0020 * row + 0x0080 * column  # the same, for an old Word
+    return (
+        f'<w:tblLook w:val="{value:04X}" w:firstRow="{row:d}" w:lastRow="0" '
+        f'w:firstColumn="{column:d}" w:lastColumn="0" w:noHBand="1" w:noVBand="1"/>'
     )
 
 

@@ -1,6 +1,7 @@
 """HTML and Word say which header belongs to which number, for people who hear it."""
 
 import re
+import zipfile
 
 import pandas as pd
 import pytest
@@ -8,6 +9,7 @@ from great_tables import GT
 from heard import heard
 
 import tabreport as tr
+from tabreport._formats.docx import fragment as embedded
 from tabreport._formats.html import fragment
 
 # Two visits, two variables, two statistics. Every number stands there once.
@@ -103,7 +105,7 @@ def test_each_outer_group_is_a_part_of_the_table():
 
 
 def long(visits=3, terms=9):
-    """Each number tells its visit, term and grade: 10203 is the first, second, third."""
+    """Each number tells its visit, term and grade: 10203 is 1, 2 and 3."""
     rows = [
         (f"Visit {v}", f"Term {t}", f"Grade {g}", str(v * 10000 + t * 100 + g))
         for v in range(1, visits + 1)
@@ -170,3 +172,31 @@ def test_quarto_gets_no_marks_for_another_format():
     html = fragment(tr.Report(DATA, **GROUPS)._ready()[0].whole(), converted=True)
     assert "headers=" not in html and " id=" not in html
     assert "<th" not in html[html.index("<tbody") :]
+
+
+def _look(report, path):
+    report.save(path / "a.docx")
+    with zipfile.ZipFile(path / "a.docx") as file:
+        xml = file.read("word/document.xml").decode()
+    said = re.search(r"<w:tblPr>.*?</w:tblPr>", xml)[0]
+    # The order is that of the standard, else Word repairs the file.
+    order = ["w:tblLayout", "w:tblLook", "w:tblCaption"]
+    found = [said.index(one) for one in order if one in said]
+    assert found == sorted(found) and len(found) >= 2
+    look = dict(re.findall(r'w:(\w+)="(\w+)"', re.search(r"<w:tblLook[^>]*>", said)[0]))
+    return look
+
+
+def test_word_marks_the_header_rows_and_the_row_labels(tmp_path):
+    named = _look(tr.Report(DATA, **GROUPS).title("T"), tmp_path)
+    assert (named["firstRow"], named["firstColumn"]) == ("1", "1")
+    assert named["val"] == "06A0"  # the same for an old Word
+    bare = _look(tr.Report(DATA), tmp_path)
+    assert (bare["firstRow"], bare["firstColumn"]) == ("1", "0")
+    assert bare["val"] == "0620"
+
+
+def test_a_table_in_the_word_file_of_another_program_has_no_such_marks():
+    """There a style of that file could print the first column bold."""
+    xml = embedded(tr.Report(DATA, **GROUPS)._ready()[0].whole(), lambda *_: "")
+    assert re.findall(r"<w:tblLook[^>]*>", xml) == ['<w:tblLook w:val="0000"/>']
