@@ -545,8 +545,10 @@ class Draft(Around):
             return error
         every = [self.names[n] for n in (self.host, *self.source.row_groups)]
         known = dict.fromkeys(t.strip() for own in every for t in own if t.strip())
+        kinds = {"row_groups()": "row group", "row_labels()": "row label"}
+        what = kinds.get(step, "row")
         return InputError(
-            f"{step}: there is no row {name!r}. {nearest(name, [*more, *known])}"
+            f"{step}: there is no {what} {name!r}. {nearest(name, [*more, *known])}"
         )
 
     def _by_text(self, name: str) -> tuple[list[bool], str | None]:
@@ -778,8 +780,11 @@ def _cells(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> Non
     if "visible" in words:
         _show(draft, words["visible"], rows, named, masks if "when" in words else None)
     if "text" in words:
+        # The names at the left are no cells, unless columns= means them.
+        values = {*draft.spread(draft.values)}
         for name, mask in masks.items():
-            _replace(draft, name, mask, words["text"])
+            if named is not None or name in values:
+                _replace(draft, name, mask, words["text"])
     look = look_of(words)
     for name in ("width", "wrap"):
         if name in words:
@@ -1202,10 +1207,12 @@ def _group_look(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -
     whole = {name for name, mask in places if name in source.row_groups and all(mask)}
     if "repeat" in words:
         aside = whole & draft.in_column
-        if not aside and not draft.of_theme:
+        above = [] if words.get("names") is None else sorted(whole - aside)
+        if (above or not aside) and not draft.of_theme:
+            which = f"the names of {above[0]!r} stand" if above else "these names stand"
             raise InputError(
-                f"{step}: repeat= is for names in a column of their own, one line for "
-                'each row. Write layout="tabular" where the table is made.'
+                f"{step}: repeat= needs a column for the names, and {which} above "
+                'their rows. Write layout="tabular" where the table is made.'
             )
         draft.repeated = (
             draft.repeated | aside if words["repeat"] else draft.repeated - aside
@@ -1381,12 +1388,13 @@ def _texts(draft: Draft) -> None:
 
 def _renamed(texts: Sequence[str], new: Mapping[str, str]) -> list[str]:
     """All changes at the same time, so a swap is a swap."""
-    return [
-        text.replace(text.strip(), new[text.strip()])
-        if text.strip() and text.strip() in new
-        else text
-        for text in texts
-    ]
+    out = []
+    for text in texts:
+        old = text.strip()
+        words = new.get(old, text) if old else text
+        # The spaces before a name can be its indent.
+        out.append(words if words is text else like(words, text.replace(old, words)))
+    return out
 
 
 def _page_breaks(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
@@ -1512,18 +1520,17 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
     run({"precision": _precision})
     # A new text wins over the decimals, wherever the two steps stand.
     run({"cells": _cells})
-    above = _row_places(draft) if draft.changes else []
-    rows = _row_paths(draft, above)
     run({"replace_text": EVERY["replace_text"]})
     _texts(draft)
-    _names_stay.check(rows, _row_paths(draft, above), "row")
+    if draft.texts != draft.names:
+        _check_rows(draft)
     _check_neighbours(draft)
     now = _column_paths(draft)
     with_numbers = draft.values  # The text above the row labels misleads nobody.
     _names_stay.check(
         {name: named[name] for name in with_numbers},
         {name: now[name] for name in with_numbers},
-        "column",
+        lambda _: "column",
     )
     for name, parts in source.joined.items():
         each = zip(*(draft.texts[part] for part in parts), strict=True)
@@ -1551,8 +1558,9 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
 
 def _column_paths(draft: Draft) -> dict[str, tuple[str, ...]]:
     """What stands above the numbers of each column, the highest text first."""
+    label = draft.label
     return {
-        name: (*draft.paths.get(name, ()), draft.label(name))
+        name: tuple(map(_names_stay.plain, (*draft.paths.get(name, ()), label(name))))
         for name in {**dict.fromkeys(draft.wanted), **dict.fromkeys(draft.frame.names)}
     }
 
@@ -1570,20 +1578,39 @@ def _row_places(draft: Draft) -> list[tuple[int, ...]]:
     return out
 
 
+def _check_rows(draft: Draft) -> None:
+    """Each row keeps its name, and the values of a column do not change places."""
+    source = draft.source
+    above = _row_places(draft)
+    old, new = (_row_paths(draft, above, x) for x in (draft.names, draft.texts))
+    pages, outer = len(source.pages), len(source.pages) + len(source.row_groups)
+    _names_stay.check(
+        old,
+        new,
+        lambda at: "page" if at < pages else "row group" if at < outer else "row",
+    )
+    for name in draft.spread(draft.printed) if draft.changes else ():
+        if name != source.row_labels:
+            _names_stay.check_values(draft.names[name], draft.changes)
+
+
 def _row_paths(
-    draft: Draft, above: Sequence[tuple[int, ...]]
+    draft: Draft,
+    above: Sequence[tuple[int, ...]],
+    texts: Mapping[str, Sequence[str]],
 ) -> dict[int, tuple[str, ...]]:
-    """What stands before the numbers of each row, the page and the sections first.
+    """What stands before the numbers of each row, the page and the row groups first.
 
     In a list without row labels the first column holds values, and no names.
     """
+    plain = _names_stay.plain
     source = draft.source
     if source.row_labels is None:
         above = [()] * len(above)
-    outer = [draft.texts[name] for name in (*source.pages, *source.row_groups)]
-    label = draft.texts[draft.host]
+    outer = [texts[name] for name in (*source.pages, *source.row_groups)]
+    label = texts[draft.host]
     return {
-        i: (*(own[i].strip() for own in outer), *(label[j].strip() for j in places))
+        i: (*(plain(own[i]) for own in outer), *(plain(label[j]) for j in places))
         for i, places in enumerate(above)
         if i not in source.empty_rows and (outer or places)
     }

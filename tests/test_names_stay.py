@@ -2,6 +2,7 @@
 
 import pandas as pd
 import pytest
+from seen import texts
 
 import tabreport as tr
 
@@ -98,7 +99,9 @@ def test_the_same_row_in_two_sections_is_fine():
     )
     made = tr.Report(data, row_labels="row", row_groups="visit")
     assert "Male" in str(made.replace_text({"Other": "Male"}))
-    with pytest.raises(tr.ReportError, match="'Week 2' is the name of another row"):
+    with pytest.raises(
+        tr.ReportError, match="'Week 2' is the name of another row group"
+    ):
         str(made.replace_text({"Week 1": "Week 2", "Week 2": "Week 1"}))
 
 
@@ -118,3 +121,107 @@ def test_a_list_with_the_same_name_in_many_rows_is_fine():
     data = pd.DataFrame({"id": ["1", "1", "2"], "event": ["Rash", "Rash", "Cough"]})
     text = str(tr.Report(data, row_labels="id").replace_text({"1": "Subject 1"}))
     assert text.count("Subject 1") >= 1
+
+
+def test_the_text_above_the_row_labels_may_be_the_name_of_a_column():
+    """No numbers stand below it, so nobody can read them as those of another one."""
+    made = report().row_labels(header="Active")
+    assert str(made).count("Active") == 2
+
+
+@pytest.mark.parametrize(
+    ("one", "other"),
+    [
+        ("Active\n10 mg", "Placebo\n0 mg"),
+        ("Active (N=5)", "Placebo (N=6)"),
+        ("Active (N={n})", "Placebo"),
+        ("ACTIVE", "PLACEBO"),
+        ("Active ", " Placebo"),
+        (tr.markdown("**Active**"), tr.markdown("**Placebo**")),
+        ("active\n10 mg", "Drug"),
+    ],
+)
+def test_a_name_with_something_beside_it_is_still_that_name(one, other):
+    made = report().column_headers({"Placebo": one, "Active": other})
+    with pytest.raises(tr.ReportError, match="'Active' is the name of another column"):
+        str(made)
+    rows = pd.DataFrame({"arm": ["Placebo", "Active"], "n": ["1", "2"]})
+    made = tr.Report(rows, row_labels="arm")
+    with pytest.raises(tr.ReportError, match="'Active' is the name of another row"):
+        str(made.replace_text({"Placebo": one, "Active": other}))
+
+
+def test_a_name_with_something_beside_it_is_fine_if_the_name_itself_stays():
+    words = {"Placebo": "Active\n10 mg", "Active": "Active\n20 mg"}
+    assert str(report().column_headers(words)).count("Active") == 2
+
+
+def test_columns_with_a_space_at_the_end_are_the_same():
+    with pytest.raises(tr.ReportError, match="would both print as 'Drug'"):
+        str(report().column_headers({"Placebo": "Drug", "Active": "Drug "}))
+
+
+def test_headers_may_be_empty():
+    assert "Male" in str(report().column_headers({"Placebo": "", "Active": ""}))
+
+
+def test_names_from_a_merge_may_stand_below_their_headers():
+    data = pd.DataFrame({"row": ["a"], "n": ["1"], "n_trt": ["2"]})
+    over = {"Placebo": {"n": "n"}, "Active": {"n_trt": "n"}}
+    assert str(tr.Report(data, row_labels="row").column_headers(over)).count(" n") == 2
+    swap = {"Placebo": {"n": "n_trt"}, "Active": {"n_trt": "n"}}
+    with pytest.raises(tr.ReportError, match="is the name of another column"):
+        str(tr.Report(data, row_labels="row").column_headers(swap))
+
+
+def test_a_cell_step_cannot_give_a_row_the_name_of_another_one():
+    with pytest.raises(tr.ReportError, match="would both print as 'Female'"):
+        str(report().cells(rows="Male", columns="row", text="Female"))
+
+
+CLASSES = pd.DataFrame(
+    {
+        "term": ["Nervous system", "Headache", "Skin", "Rash"],
+        "deep": [0, 1, 0, 1],
+        "n": ["8", "7", "5", "3"],
+    }
+)
+
+
+def test_a_text_for_a_row_leaves_its_name():
+    assert texts(report().cells(rows="Male", text="-"))[0] == ["Male", "-", "-"]
+    assert texts(tr.Report(FRAME).cells(rows="Male", text="-"))[0] == ["-", "-", "-"]
+
+
+def test_rows_below_different_rows_cannot_swap():
+    made = tr.Report(CLASSES, row_labels="term", indent="deep")
+    with pytest.raises(tr.ReportError, match="'Rash' is the name of another row"):
+        str(made.replace_text({"Headache": "Rash", "Rash": "Headache"}))
+
+
+def test_the_values_of_a_list_cannot_swap():
+    data = pd.DataFrame({"id": ["01", "02", "03"], "sex": ["M", "F", "U"]})
+    for made in (tr.Report(data), tr.Report(data, row_labels="id")):
+        with pytest.raises(tr.ReportError, match="'M' and 'F' would change places"):
+            str(made.replace_text({"M": "F", "F": "M"}))
+        both = made.replace_text({"U": "Unknown", "M": "Male", "F": "Female"})
+        assert "Unknown" in str(both)
+        assert str(made.replace_text({"U": "F"})).count("F") == 2
+
+
+def test_notes_may_change_places():
+    made = report().add_footnote("One.").add_footnote("Two.")
+    assert "Two.\nOne." in str(made.replace_text({"One.": "Two.", "Two.": "One."}))
+
+
+def test_an_empty_list_has_no_names():
+    made = tr.Report(FRAME.iloc[:0], row_labels="row").no_data("Nobody.")
+    assert "Nobody." in str(made.column_headers({"Placebo": "Drug"}))
+
+
+def test_the_message_names_both_texts():
+    with pytest.raises(tr.ReportError, match=r"^'Male' and 'Female' would both"):
+        str(report().replace_text({"Male": "Person", "Female": "Person"}))
+    pages = tr.Report(FRAME.assign(arm=["A", "B"]), row_labels="row", pages="arm")
+    with pytest.raises(tr.ReportError, match="'B' is the name of another page"):
+        str(pages.replace_text({"A": "B", "B": "A"}))
