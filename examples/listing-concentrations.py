@@ -44,10 +44,14 @@ data = pd.DataFrame(
 )  # fmt: skip
 
 report = (
-    tr.Report(data, sections="subject")
+    tr.Report(
+        data,
+        row_groups="subject",
+        columns=["taken", "planned", "actual", "value"],
+        layout="tabular",
+    )
     .title("Listing 16.2.5.1", "Drug Concentrations in Plasma", "Low Dose")
-    .section_labels(own_column=True)
-    .column_labels(
+    .column_headers(
         {
             "subject": "Subject",
             "taken": "Sample taken",

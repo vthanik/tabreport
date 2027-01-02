@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?827674aa">
+      <link rel="stylesheet" href="../style.css?c476d99b">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -716,7 +716,7 @@
   <span class="md-ellipsis">
     
   
-  Column labels and numbers of subjects
+  Column headers and numbers of subjects
 
     
   </span>
@@ -3258,7 +3258,7 @@
   <span class="md-ellipsis">
     
   
-  Labels over columns
+  Headers over columns
 
     
   </span>
@@ -4176,7 +4176,7 @@
   <span class="md-ellipsis">
     
   
-  Labels
+  Headers and labels
 
     
   </span>
@@ -4198,7 +4198,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Labels
+  Headers and labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4212,14 +4212,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/column_labels.html" class="md-nav__link">
+      <a href="../reference/column_headers.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_labels
+  Report.column_headers
 
     
   </span>
@@ -4266,14 +4266,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/section_labels.html" class="md-nav__link">
+      <a href="../reference/row_groups.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.section_labels
+  Report.row_groups
 
     
   </span>
@@ -4333,6 +4333,8 @@
       
         
           
+        
+      
         
       
         
@@ -4513,14 +4515,41 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/texts.html" class="md-nav__link">
+      <a href="../reference/replace_text.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.texts
+  Report.replace_text
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/formats.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.formats
 
     
   </span>
@@ -5494,8 +5523,7 @@
 <h1 id="marked-laboratory-abnormalities">Marked laboratory abnormalities<a class="headerlink" href="#marked-laboratory-abnormalities" title="Permanent link">&para;</a></h1>
 <p>This table lists the limits that matter for liver safety. Each cell gives the subjects
 above the limit and the subjects tested. The numbers come from the public CDISC pilot study.</p>
-<p><code>.section_labels(own_column=True)</code> prints each test once, in its own column, and leaves the
-repeats blank.</p>
+<p><code>layout="tabular"</code> prints each test once, in its own column, and leaves the repeats blank.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">tabreport</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tr</span>
@@ -5516,18 +5544,15 @@ repeats blank.</p>
 </code></pre></div>
 <p>Make the table:</p>
 <div class="highlight"><pre><span></span><code><span class="n">report</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"criterion"</span><span class="p">,</span> <span class="n">sections</span><span class="o">=</span><span class="s2">"test"</span><span class="p">)</span>
+    <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"criterion"</span><span class="p">,</span> <span class="n">row_groups</span><span class="o">=</span><span class="s2">"test"</span><span class="p">,</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"tabular"</span><span class="p">)</span>
     <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Table 14.3.4.4"</span><span class="p">,</span> <span class="s2">"Marked Laboratory Abnormalities"</span><span class="p">,</span> <span class="s2">"Safety Population"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">section_labels</span><span class="p">(</span><span class="n">own_column</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">column_labels</span><span class="p">(</span>
-        <span class="p">{</span>
+    <span class="o">.</span><span class="n">column_headers</span><span class="p">({</span>
             <span class="s2">"test"</span><span class="p">:</span> <span class="s2">"Lab Test"</span><span class="p">,</span>
             <span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span>
             <span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"Drug 50"</span><span class="p">,</span>
             <span class="s2">"drug_100"</span><span class="p">:</span> <span class="s2">"Drug 100"</span><span class="p">,</span>
-        <span class="p">},</span>
-        <span class="n">row_labels</span><span class="o">=</span><span class="s2">"Limit"</span><span class="p">,</span>
-    <span class="p">)</span>
+        <span class="p">})</span>
+    <span class="o">.</span><span class="n">row_labels</span><span class="p">(</span><span class="n">header</span><span class="o">=</span><span class="s2">"Limit"</span><span class="p">)</span>
     <span class="o">.</span><span class="n">add_footnote</span><span class="p">(</span>
         <span class="s2">"Each cell shows subjects above the limit / subjects with a result after baseline."</span><span class="p">,</span>
         <span class="s2">"ULN = upper limit of normal."</span><span class="p">,</span>
@@ -5543,7 +5568,7 @@ repeats blank.</p>
     <span class="s2">"lab-marked.md"</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
-<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);line-height:1.2"><div style="min-height:1.2em;white-space:pre-wrap;grid-column:1/4;justify-self:center;width:100%;max-width:9in;overflow-wrap:anywhere;font-weight:bold;text-align:center">Table 14.3.4.4</div><div style="min-height:1.2em;white-space:pre-wrap;grid-column:1/4;justify-self:center;width:100%;max-width:9in;overflow-wrap:anywhere;font-weight:bold;text-align:center">Marked Laboratory Abnormalities</div><div style="min-height:1.2em;white-space:pre-wrap;grid-column:1/4;justify-self:center;width:100%;max-width:9in;overflow-wrap:anywhere;font-weight:bold;text-align:center">Safety Population</div><div style="min-height:1.2em;white-space:pre-wrap;grid-column:2/4;justify-self:start;width:100%;max-width:7.41875in;overflow-wrap:anywhere;text-align:left"></div><table class="is-made" data-quarto-disable-processing="true" aria-label="Table 14.3.4.4 Marked Laboratory Abnormalities Safety Population" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums;grid-column:2"><colgroup><col style="width:2.126in"><col style="width:1.012in"><col style="width:0.900in"><col style="width:0.900in"><col style="width:0.900in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Lab Test</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Limit</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Drug 50</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Drug 100</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Alanine aminotransferase</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">&gt; 3 x ULN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">2/84</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">0/91</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">1/72</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;height:1.2em"></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">&gt; 5 x ULN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">0/84</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">0/91</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">0/72</td></tr><tr style="background:none"><td colspan="5" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;height:1.2em"></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Aspartate aminotransferase</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">&gt; 3 x ULN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">2/84</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">1/91</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">1/72</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;height:1.2em"></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">&gt; 5 x ULN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">0/84</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">0/91</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">0/72</td></tr><tr style="background:none"><td colspan="5" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;height:1.2em"></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Alkaline phosphatase</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">&gt; 1.5 x ULN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">3/84</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">1/91</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">1/72</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;height:1.2em"></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">&gt; 2 x ULN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">3/84</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">0/91</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">1/72</td></tr><tr style="background:none"><td colspan="5" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;height:1.2em"></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Bilirubin</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">&gt; 1.5 x ULN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">1/84</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">1/90</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">3/72</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">&gt; 2 x ULN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">1/84</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">0/90</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">1/72</td></tr></tbody><tfoot><tr style="background:none"><td colspan="5" style="padding:3px 0 0;border:0;text-align:left"><div style="min-height:1.2em;white-space:pre-wrap;text-align:left">Each cell shows subjects above the limit / subjects with a result after baseline.</div><div style="min-height:1.2em;white-space:pre-wrap;text-align:left">ULN = upper limit of normal.</div></td></tr></tfoot></table></div></div></div>
+<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);line-height:1.2"><div style="min-height:1.2em;white-space:pre-wrap;grid-column:1/4;justify-self:center;width:100%;max-width:9in;overflow-wrap:anywhere;font-weight:bold;text-align:center">Table 14.3.4.4</div><div style="min-height:1.2em;white-space:pre-wrap;grid-column:1/4;justify-self:center;width:100%;max-width:9in;overflow-wrap:anywhere;font-weight:bold;text-align:center">Marked Laboratory Abnormalities</div><div style="min-height:1.2em;white-space:pre-wrap;grid-column:1/4;justify-self:center;width:100%;max-width:9in;overflow-wrap:anywhere;font-weight:bold;text-align:center">Safety Population</div><div style="min-height:1.2em;white-space:pre-wrap;grid-column:2/4;justify-self:start;width:100%;max-width:7.41875in;overflow-wrap:anywhere;text-align:left"></div><table class="is-made" data-quarto-disable-processing="true" aria-label="Table 14.3.4.4 Marked Laboratory Abnormalities Safety Population" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums;grid-column:2"><colgroup><col style="width:2.126in"><col style="width:1.012in"><col style="width:0.900in"><col style="width:0.900in"><col style="width:0.900in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" id="t04fa7f0f-0h0-0" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Lab Test</th><th scope="col" id="t04fa7f0f-0h0-1" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Limit</th><th scope="col" id="t04fa7f0f-0h0-2" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo</th><th scope="col" id="t04fa7f0f-0h0-3" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Drug 50</th><th scope="col" id="t04fa7f0f-0h0-4" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Drug 100</th></tr></thead><tbody><tr style="background:none"><th scope="row" id="t04fa7f0f-0r0-0" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Alanine aminotransferase</th><th scope="row" id="t04fa7f0f-0r0-1" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">&gt; 3 x ULN</th><td headers="t04fa7f0f-0r0-0 t04fa7f0f-0r0-1 t04fa7f0f-0h0-2" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">2/84</td><td headers="t04fa7f0f-0r0-0 t04fa7f0f-0r0-1 t04fa7f0f-0h0-3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">0/91</td><td headers="t04fa7f0f-0r0-0 t04fa7f0f-0r0-1 t04fa7f0f-0h0-4" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">1/72</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;height:1.2em"></td><th scope="row" id="t04fa7f0f-0r1-1" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">&gt; 5 x ULN</th><td headers="t04fa7f0f-0r0-0 t04fa7f0f-0r1-1 t04fa7f0f-0h0-2" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">0/84</td><td headers="t04fa7f0f-0r0-0 t04fa7f0f-0r1-1 t04fa7f0f-0h0-3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">0/91</td><td headers="t04fa7f0f-0r0-0 t04fa7f0f-0r1-1 t04fa7f0f-0h0-4" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">0/72</td></tr><tr style="background:none"><td colspan="5" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;height:1.2em"></td></tr><tr style="background:none"><th scope="row" id="t04fa7f0f-0r3-0" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Aspartate aminotransferase</th><th scope="row" id="t04fa7f0f-0r3-1" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">&gt; 3 x ULN</th><td headers="t04fa7f0f-0r3-0 t04fa7f0f-0r3-1 t04fa7f0f-0h0-2" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">2/84</td><td headers="t04fa7f0f-0r3-0 t04fa7f0f-0r3-1 t04fa7f0f-0h0-3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">1/91</td><td headers="t04fa7f0f-0r3-0 t04fa7f0f-0r3-1 t04fa7f0f-0h0-4" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">1/72</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;height:1.2em"></td><th scope="row" id="t04fa7f0f-0r4-1" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">&gt; 5 x ULN</th><td headers="t04fa7f0f-0r3-0 t04fa7f0f-0r4-1 t04fa7f0f-0h0-2" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">0/84</td><td headers="t04fa7f0f-0r3-0 t04fa7f0f-0r4-1 t04fa7f0f-0h0-3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">0/91</td><td headers="t04fa7f0f-0r3-0 t04fa7f0f-0r4-1 t04fa7f0f-0h0-4" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">0/72</td></tr><tr style="background:none"><td colspan="5" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;height:1.2em"></td></tr><tr style="background:none"><th scope="row" id="t04fa7f0f-0r6-0" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Alkaline phosphatase</th><th scope="row" id="t04fa7f0f-0r6-1" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">&gt; 1.5 x ULN</th><td headers="t04fa7f0f-0r6-0 t04fa7f0f-0r6-1 t04fa7f0f-0h0-2" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">3/84</td><td headers="t04fa7f0f-0r6-0 t04fa7f0f-0r6-1 t04fa7f0f-0h0-3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">1/91</td><td headers="t04fa7f0f-0r6-0 t04fa7f0f-0r6-1 t04fa7f0f-0h0-4" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">1/72</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;height:1.2em"></td><th scope="row" id="t04fa7f0f-0r7-1" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">&gt; 2 x ULN</th><td headers="t04fa7f0f-0r6-0 t04fa7f0f-0r7-1 t04fa7f0f-0h0-2" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">3/84</td><td headers="t04fa7f0f-0r6-0 t04fa7f0f-0r7-1 t04fa7f0f-0h0-3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">0/91</td><td headers="t04fa7f0f-0r6-0 t04fa7f0f-0r7-1 t04fa7f0f-0h0-4" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">1/72</td></tr><tr style="background:none"><td colspan="5" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;height:1.2em"></td></tr><tr style="background:none"><th scope="row" id="t04fa7f0f-0r9-0" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Bilirubin</th><th scope="row" id="t04fa7f0f-0r9-1" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">&gt; 1.5 x ULN</th><td headers="t04fa7f0f-0r9-0 t04fa7f0f-0r9-1 t04fa7f0f-0h0-2" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">1/84</td><td headers="t04fa7f0f-0r9-0 t04fa7f0f-0r9-1 t04fa7f0f-0h0-3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">1/90</td><td headers="t04fa7f0f-0r9-0 t04fa7f0f-0r9-1 t04fa7f0f-0h0-4" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap">3/72</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></td><th scope="row" id="t04fa7f0f-0r10-1" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">&gt; 2 x ULN</th><td headers="t04fa7f0f-0r9-0 t04fa7f0f-0r10-1 t04fa7f0f-0h0-2" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">1/84</td><td headers="t04fa7f0f-0r9-0 t04fa7f0f-0r10-1 t04fa7f0f-0h0-3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">0/90</td><td headers="t04fa7f0f-0r9-0 t04fa7f0f-0r10-1 t04fa7f0f-0h0-4" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">1/72</td></tr></tbody><tfoot><tr style="background:none"><td headers="" colspan="5" style="padding:3px 0 0;border:0;text-align:left"><div style="min-height:1.2em;white-space:pre-wrap;text-align:left">Each cell shows subjects above the limit / subjects with a result after baseline.</div><div style="min-height:1.2em;white-space:pre-wrap;text-align:left">ULN = upper limit of normal.</div></td></tr></tfoot></table></div></div></div>
 <p class="files">Download it as <a href="lab-marked.pdf" download>PDF</a>
 <a href="lab-marked.docx" download>Word</a>
 <a href="lab-marked.rtf" download>RTF</a>

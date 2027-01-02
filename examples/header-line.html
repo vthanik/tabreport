@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Some companies print a table with a single line, under the column labels.">
+        <meta name="description" content="Some companies print a table with a single line, under the column headers.">
       
       
       
@@ -31,7 +31,7 @@
     
     
       
-        <title>One line under the column labels - tabreport</title>
+        <title>One line under the column headers - tabreport</title>
       
     
     
@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?827674aa">
+      <link rel="stylesheet" href="../style.css?c476d99b">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -716,7 +716,7 @@
   <span class="md-ellipsis">
     
   
-  Column labels and numbers of subjects
+  Column headers and numbers of subjects
 
     
   </span>
@@ -3248,7 +3248,7 @@
   <span class="md-ellipsis">
     
   
-  Labels over columns
+  Headers over columns
 
     
   </span>
@@ -4176,7 +4176,7 @@
   <span class="md-ellipsis">
     
   
-  Labels
+  Headers and labels
 
     
   </span>
@@ -4198,7 +4198,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Labels
+  Headers and labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4212,14 +4212,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/column_labels.html" class="md-nav__link">
+      <a href="../reference/column_headers.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_labels
+  Report.column_headers
 
     
   </span>
@@ -4266,14 +4266,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/section_labels.html" class="md-nav__link">
+      <a href="../reference/row_groups.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.section_labels
+  Report.row_groups
 
     
   </span>
@@ -4333,6 +4333,8 @@
       
         
           
+        
+      
         
       
         
@@ -4513,14 +4515,41 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/texts.html" class="md-nav__link">
+      <a href="../reference/replace_text.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.texts
+  Report.replace_text
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/formats.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.formats
 
     
   </span>
@@ -5518,8 +5547,8 @@
   
 
 
-<h1 id="one-line-under-the-column-labels">One line under the column labels<a class="headerlink" href="#one-line-under-the-column-labels" title="Permanent link">&para;</a></h1>
-<p>Some companies print a table with a single line, under the column labels.</p>
+<h1 id="one-line-under-the-column-headers">One line under the column headers<a class="headerlink" href="#one-line-under-the-column-headers" title="Permanent link">&para;</a></h1>
+<p>Some companies print a table with a single line, under the column headers.</p>
 <p>A house style is a function that takes a report and gives it back. Write it once, and
 put it into every table with <code>.pipe()</code>. <code>{page}</code>, <code>{pages}</code>, <code>{program}</code> and
 <code>{datetime}</code> are filled in when the file is made.</p>
@@ -5529,12 +5558,12 @@ put it into every table with <code>.pipe()</code>. <code>{page}</code>, <code>{p
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">one_line</span><span class="p">(</span><span class="n">report</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""A house style: one line under the column labels and nothing in bold."""</span>
+<span class="w">    </span><span class="sd">"""A house style: one line under the column headers and nothing in bold."""</span>
     <span class="k">return</span> <span class="p">(</span>
-        <span class="n">report</span><span class="o">.</span><span class="n">borders</span><span class="p">(</span><span class="s2">"above column labels"</span><span class="p">,</span> <span class="s2">"below table"</span><span class="p">,</span> <span class="n">visible</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">report</span><span class="o">.</span><span class="n">borders</span><span class="p">(</span><span class="s2">"above column headers"</span><span class="p">,</span> <span class="s2">"below table"</span><span class="p">,</span> <span class="n">visible</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
         <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="n">bold</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-        <span class="o">.</span><span class="n">column_labels</span><span class="p">(</span><span class="n">bold</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-        <span class="o">.</span><span class="n">section_labels</span><span class="p">(</span><span class="n">bold</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">column_headers</span><span class="p">(</span><span class="n">bold</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">row_groups</span><span class="p">(</span><span class="n">bold</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
         <span class="o">.</span><span class="n">page_header</span><span class="p">(</span>
             <span class="n">left</span><span class="o">=</span><span class="p">[</span><span class="s2">"Protocol: ABC-123"</span><span class="p">,</span> <span class="s2">"Population: Safety"</span><span class="p">],</span>
             <span class="n">right</span><span class="o">=</span><span class="p">[</span><span class="s2">"Page </span><span class="si">{page}</span><span class="s2"> of </span><span class="si">{pages}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"Data as of: 01JAN2026"</span><span class="p">],</span>
@@ -5544,10 +5573,10 @@ put it into every table with <code>.pipe()</code>. <code>{page}</code>, <code>{p
 </code></pre></div>
 <p>Make the table:</p>
 <div class="highlight"><pre><span></span><code><span class="n">report</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">,</span> <span class="n">sections</span><span class="o">=</span><span class="s2">"variable"</span><span class="p">)</span>
+    <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">,</span> <span class="n">row_groups</span><span class="o">=</span><span class="s2">"variable"</span><span class="p">)</span>
     <span class="o">.</span><span class="n">pipe</span><span class="p">(</span><span class="n">one_line</span><span class="p">)</span>
     <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Table 14.1.12"</span><span class="p">,</span> <span class="s2">"Summary of Demographic Characteristics"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">column_labels</span><span class="p">(</span>
+    <span class="o">.</span><span class="n">column_headers</span><span class="p">(</span>
         <span class="p">{</span>
             <span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span>
             <span class="s2">"Active treatment"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"Drug 50"</span><span class="p">,</span> <span class="s2">"drug_100"</span><span class="p">:</span> <span class="s2">"Drug 100"</span><span class="p">},</span>

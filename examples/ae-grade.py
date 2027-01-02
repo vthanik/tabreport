@@ -38,8 +38,7 @@ report = (
         "Safety Population",
     )
     .row_labels(width=2.1)
-    .column_labels(
-        {
+    .column_headers({
             "Placebo": {
                 "placebo_any": "Any grade",
                 "placebo_3_4": "Grade 3-4",
@@ -55,10 +54,8 @@ report = (
                 "drug_100_3_4": "Grade 3-4",
                 "drug_100_5": "Grade 5",
             },
-        },
-        n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72},
-        row_labels="System organ class\n  Preferred term",
-    )
+        }, n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72})
+    .row_labels(header="System organ class\n  Preferred term")
     .cells(columns=["Placebo", "Drug 50", "Drug 100"], width=0.75)
     .page(fontsize=8)
 )

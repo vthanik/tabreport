@@ -17,7 +17,7 @@
       
       
       
-        <link rel="prev" href="./texts.html">
+        <link rel="prev" href="./formats.html">
       
       
         <link rel="next" href="./themes/index.html">
@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?827674aa">
+      <link rel="stylesheet" href="../style.css?c476d99b">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -714,7 +714,7 @@
   <span class="md-ellipsis">
     
   
-  Column labels and numbers of subjects
+  Column headers and numbers of subjects
 
     
   </span>
@@ -3237,7 +3237,7 @@
   <span class="md-ellipsis">
     
   
-  Labels over columns
+  Headers over columns
 
     
   </span>
@@ -4162,7 +4162,7 @@
   <span class="md-ellipsis">
     
   
-  Labels
+  Headers and labels
 
     
   </span>
@@ -4184,7 +4184,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Labels
+  Headers and labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4198,14 +4198,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./column_labels.html" class="md-nav__link">
+      <a href="./column_headers.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_labels
+  Report.column_headers
 
     
   </span>
@@ -4252,14 +4252,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./section_labels.html" class="md-nav__link">
+      <a href="./row_groups.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.section_labels
+  Report.row_groups
 
     
   </span>
@@ -4321,6 +4321,8 @@
       
         
           
+        
+      
         
       
         
@@ -4501,14 +4503,41 @@
   
   
     <li class="md-nav__item">
-      <a href="./texts.html" class="md-nav__link">
+      <a href="./replace_text.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.texts
+  Report.replace_text
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./formats.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.formats
 
     
   </span>
@@ -4665,10 +4694,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#without-the-column-labels" class="md-nav__link">
+  <a href="#without-the-column-headers" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Without the column labels
+        Without the column headers
       </span>
     </span>
   </a>
@@ -5556,10 +5585,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#without-the-column-labels" class="md-nav__link">
+  <a href="#without-the-column-headers" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Without the column labels
+        Without the column headers
       </span>
     </span>
   </a>
@@ -5740,6 +5769,8 @@
       
         
       
+        
+      
     
     
     
@@ -5772,7 +5803,7 @@
 
 
 <h1 id="tabreportreportno_data"><code>tabreport.Report.no_data</code><a class="headerlink" href="#tabreportreportno_data" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>no_data</strong>(<span><b>text</b>: <i>str | None</i> = None,</span><span>*,</span><span><b>valign</b>: <i>Literal["top", "middle"] | None</i> = None,</span><span><b>column_labels</b>: <i>bool | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L896-L948">[source]</a></code></div>
+<div class="call"><code>Report.<strong>no_data</strong>(<span><b>text</b>: <i>str | None</i> = None,</span><span>*,</span><span><b>valign</b>: <i>Literal["top", "middle"] | None</i> = None,</span><span><b>column_headers</b>: <i>bool | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L927-L979">[source]</a></code></div>
 
 <p>Say what a page without data prints, and where.</p>
 <p>It is for pages that have no row at all. All other pages stay as they are, and
@@ -5785,14 +5816,14 @@ second call changes only what it names.</p>
 <dd>The words on the page. They go on in the next line where the page
 ends.</dd>
 <dt><code>valign</code> <span class="kind"><code>"top"</code> or <code>"middle"</code></span> <span class="default">Default: <code>"top"</code></span></dt>
-<dd><code>"top"</code> puts the text directly below the column labels.
+<dd><code>"top"</code> puts the text directly below the column headers.
 <code>"middle"</code> puts it in the middle of the free room, between the column
 labels and the footnotes. It is for PDF, Word and RTF files: in Excel,
 HTML, Markdown, LaTeX and PNG files, in notebooks and in a part of
 <a href="one_page.html"><code>one_page()</code></a> there is no page to fill, so there the text always stands
 directly below.</dd>
-<dt><code>column_labels</code> <span class="kind"><code>bool</code></span> <span class="default">Default: <code>True</code></span></dt>
-<dd><code>False</code> leaves out the column labels and the lines of
+<dt><code>column_headers</code> <span class="kind"><code>bool</code></span> <span class="default">Default: <code>True</code></span></dt>
+<dd><code>False</code> leaves out the column headers and the lines of
 the table on such a page. Titles, the page label, footnotes, page header
 and page footer stay.</dd>
 </dl>
@@ -5809,11 +5840,11 @@ and page footer stay.</dd>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../guide/pages.html#a-table-without-rows">A table without rows</a> in the guide.</li>
-<li><a href="texts.html"><code>Report.texts</code></a> changes the other words of a table.</li>
+<li><a href="replace_text.html"><code>Report.replace_text</code></a> changes the other words of a table.</li>
 </ul>
 <h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
 <h3 id="your-own-words">Your own words<a class="headerlink" href="#your-own-words" title="Permanent link">&para;</a></h3>
-<p>They stand below the column labels:</p>
+<p>They stand below the column headers:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tabreport</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tr</span>
 
@@ -5821,22 +5852,22 @@ and page footer stay.</dd>
 <span class="n">report</span> <span class="o">=</span> <span class="p">(</span>
     <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">deaths</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"term"</span><span class="p">)</span>
     <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Table 14.3.1.9"</span><span class="p">,</span> <span class="s2">"Adverse Events Leading to Death"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">column_labels</span><span class="p">({</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"drug"</span><span class="p">:</span> <span class="s2">"Drug"</span><span class="p">})</span>
+    <span class="o">.</span><span class="n">column_headers</span><span class="p">({</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"drug"</span><span class="p">:</span> <span class="s2">"Drug"</span><span class="p">})</span>
     <span class="o">.</span><span class="n">add_footnote</span><span class="p">(</span><span class="s2">"Safety population."</span><span class="p">)</span>
 <span class="p">)</span>
 
 <span class="n">report</span><span class="o">.</span><span class="n">no_data</span><span class="p">(</span><span class="s2">"No subject had an event."</span><span class="p">)</span>
 </code></pre></div>
-<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);line-height:1.2"><div style="min-height:1.2em;white-space:pre-wrap;grid-column:1/4;justify-self:center;width:100%;max-width:9in;overflow-wrap:anywhere;font-weight:bold;text-align:center">Table 14.3.1.9</div><div style="min-height:1.2em;white-space:pre-wrap;grid-column:1/4;justify-self:center;width:100%;max-width:9in;overflow-wrap:anywhere;font-weight:bold;text-align:center">Adverse Events Leading to Death</div><div style="min-height:1.2em;white-space:pre-wrap;grid-column:2/4;justify-self:start;width:100%;max-width:5.46389in;overflow-wrap:anywhere;text-align:left"></div><table class="is-made" data-quarto-disable-processing="true" aria-label="Table 14.3.1.9 Adverse Events Leading to Death" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums;grid-column:2"><colgroup><col style="width:0.372in"><col style="width:0.920in"><col style="width:0.635in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Drug</th></tr></thead><tbody><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">No subject had an event.</td></tr></tbody><tfoot><tr style="background:none"><td colspan="3" style="padding:3px 0 0;border:0;text-align:left"><div style="min-height:1.2em;white-space:pre-wrap;text-align:left">Safety population.</div></td></tr></tfoot></table></div></div></div>
+<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);line-height:1.2"><div style="min-height:1.2em;white-space:pre-wrap;grid-column:1/4;justify-self:center;width:100%;max-width:9in;overflow-wrap:anywhere;font-weight:bold;text-align:center">Table 14.3.1.9</div><div style="min-height:1.2em;white-space:pre-wrap;grid-column:1/4;justify-self:center;width:100%;max-width:9in;overflow-wrap:anywhere;font-weight:bold;text-align:center">Adverse Events Leading to Death</div><div style="min-height:1.2em;white-space:pre-wrap;grid-column:2/4;justify-self:start;width:100%;max-width:5.46389in;overflow-wrap:anywhere;text-align:left"></div><table class="is-made" data-quarto-disable-processing="true" aria-label="Table 14.3.1.9 Adverse Events Leading to Death" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums;grid-column:2"><colgroup><col style="width:0.372in"><col style="width:0.920in"><col style="width:0.635in"></colgroup><thead style="border:0;"><tr style="background:none"><td style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></td><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Drug</th></tr></thead><tbody><tr style="background:none"><th colspan="3" scope="row" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">No subject had an event.</th></tr></tbody><tfoot><tr style="background:none"><td headers="" colspan="3" style="padding:3px 0 0;border:0;text-align:left"><div style="min-height:1.2em;white-space:pre-wrap;text-align:left">Safety population.</div></td></tr></tfoot></table></div></div></div>
 <h3 id="in-the-middle-of-the-page">In the middle of the page<a class="headerlink" href="#in-the-middle-of-the-page" title="Permanent link">&para;</a></h3>
 <p>This is what PDF, Word and RTF files print:</p>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">no_data</span><span class="p">(</span><span class="s2">"No subject had an event."</span><span class="p">,</span> <span class="n">valign</span><span class="o">=</span><span class="s2">"middle"</span><span class="p">)</span>
 </code></pre></div>
 <img class="sheet" src="no_data-1-1.png" alt="Page 1 of 1" width="236">
-<p>Excel, HTML, Markdown and PNG files have no page to fill. There the words stand directly below the column labels.</p>
-<h3 id="without-the-column-labels">Without the column labels<a class="headerlink" href="#without-the-column-labels" title="Permanent link">&para;</a></h3>
-<p>The column labels go, and with them the lines of the table. Titles and footnotes stay where they are:</p>
-<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">no_data</span><span class="p">(</span><span class="s2">"No subject had an event."</span><span class="p">,</span> <span class="n">valign</span><span class="o">=</span><span class="s2">"middle"</span><span class="p">,</span> <span class="n">column_labels</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<p>Excel, HTML, Markdown and PNG files have no page to fill. There the words stand directly below the column headers.</p>
+<h3 id="without-the-column-headers">Without the column headers<a class="headerlink" href="#without-the-column-headers" title="Permanent link">&para;</a></h3>
+<p>The column headers go, and with them the lines of the table. Titles and footnotes stay where they are:</p>
+<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">no_data</span><span class="p">(</span><span class="s2">"No subject had an event."</span><span class="p">,</span> <span class="n">valign</span><span class="o">=</span><span class="s2">"middle"</span><span class="p">,</span> <span class="n">column_headers</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div>
 <img class="sheet" src="no_data-2-1.png" alt="Page 1 of 1" width="236">
 <h3 id="for-several-tables">For several tables<a class="headerlink" href="#for-several-tables" title="Permanent link">&para;</a></h3>
@@ -5885,7 +5916,7 @@ and page footer stay.</dd>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="./texts.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Report.texts">
+          <a href="./formats.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Report.formats">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
@@ -5895,7 +5926,7 @@ and page footer stay.</dd>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Report.texts
+                Report.formats
               </div>
             </div>
           </a>

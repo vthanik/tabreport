@@ -8,16 +8,16 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Print another text, a decimal comma, or dates in another format.">
+        <meta name="description" content="Print numbers with a decimal comma, or dates in another format.">
       
       
       
-        <link rel="canonical" href="https://vthanik.github.io/tabreport/reference/texts.html">
+        <link rel="canonical" href="https://vthanik.github.io/tabreport/reference/formats.html">
       
       
       
       
-        <link rel="prev" href="./blank_lines.html">
+        <link rel="prev" href="./replace_text.html">
       
       
         <link rel="next" href="./no_data.html">
@@ -31,7 +31,7 @@
     
     
       
-        <title>Report.texts - tabreport</title>
+        <title>Report.formats - tabreport</title>
       
     
     
@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?827674aa">
+      <link rel="stylesheet" href="../style.css?c476d99b">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -123,7 +123,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Report.texts
+              Report.formats
             
           </span>
         </div>
@@ -714,7 +714,7 @@
   <span class="md-ellipsis">
     
   
-  Column labels and numbers of subjects
+  Column headers and numbers of subjects
 
     
   </span>
@@ -3237,7 +3237,7 @@
   <span class="md-ellipsis">
     
   
-  Labels over columns
+  Headers over columns
 
     
   </span>
@@ -4162,7 +4162,7 @@
   <span class="md-ellipsis">
     
   
-  Labels
+  Headers and labels
 
     
   </span>
@@ -4184,7 +4184,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Labels
+  Headers and labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4198,14 +4198,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./column_labels.html" class="md-nav__link">
+      <a href="./column_headers.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_labels
+  Report.column_headers
 
     
   </span>
@@ -4252,14 +4252,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./section_labels.html" class="md-nav__link">
+      <a href="./row_groups.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.section_labels
+  Report.row_groups
 
     
   </span>
@@ -4321,6 +4321,8 @@
       
         
           
+        
+      
         
       
         
@@ -4498,6 +4500,33 @@
                   
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="./replace_text.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.replace_text
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
     
   
   
@@ -4517,7 +4546,7 @@
   <span class="md-ellipsis">
     
   
-  Report.texts
+  Report.formats
 
     
   </span>
@@ -4527,14 +4556,14 @@
           <span class="md-nav__icon md-icon"></span>
         </label>
       
-      <a href="texts.html" class="md-nav__link md-nav__link--active">
+      <a href="formats.html" class="md-nav__link md-nav__link--active">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.texts
+  Report.formats
 
     
   </span>
@@ -4616,28 +4645,6 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#print-other-words" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Print other words
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#where-a-table-goes-on" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Where a table goes on
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#a-decimal-comma" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4664,17 +4671,6 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         When the cells are finished text
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#when-nothing-has-this-text" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        When nothing has this text
       </span>
     </span>
   </a>
@@ -5545,28 +5541,6 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#print-other-words" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Print other words
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#where-a-table-goes-on" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Where a table goes on
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#a-decimal-comma" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5593,17 +5567,6 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         When the cells are finished text
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#when-nothing-has-this-text" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        When nothing has this text
       </span>
     </span>
   </a>
@@ -5762,6 +5725,8 @@
       
         
       
+        
+      
     
     
     
@@ -5793,21 +5758,13 @@
   
 
 
-<h1 id="tabreportreporttexts"><code>tabreport.Report.texts</code><a class="headerlink" href="#tabreportreporttexts" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>texts</strong>(<span><b>changes</b>: <i>Mapping[str, str] | None</i> = None,</span><span>*,</span><span><b>decimal_mark</b>: <i>Literal[".", ","] | None</i> = None,</span><span><b>dates</b>: <i>str | Callable[[Any], str] | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L812-L894">[source]</a></code></div>
+<h1 id="tabreportreportformats"><code>tabreport.Report.formats</code><a class="headerlink" href="#tabreportreportformats" title="Permanent link">&para;</a></h1>
+<div class="call"><code>Report.<strong>formats</strong>(<span>*,</span><span><b>decimal_mark</b>: <i>Literal[".", ","] | None</i> = None,</span><span><b>dates</b>: <i>str | Callable[[Any], str] | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L876-L925">[source]</a></code></div>
 
-<p>Print another text, a decimal comma, or dates in another format.</p>
+<p>Print numbers with a decimal comma, or dates in another format.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <div class="parameters">
 <dl>
-<dt><code>changes</code> <span class="kind"><code>dict</code></span></dt>
-<dd>The printed text and the new one. The text can be a whole cell, a
-row label, a column label or one line of it, a footnote, or
-<code>"(continued)"</code> for a table that goes on on the next page. An empty
-text takes a footnote away. All changes of one call are made at the same
-time, so two texts can change places. A table of tabsummary explains its
-short forms, such as <code>"NE"</code>. They also change inside a cell,
-<code>61.0 (NE)</code>, and in their explanation.</dd>
 <dt><code>decimal_mark</code> <span class="kind"><code>"."</code> or <code>","</code></span></dt>
 <dd><code>","</code> prints 1,5 and not 1.5. This is for numbers: columns
 of numbers in your data, the formats of <a href="precision.html"><code>precision()</code></a>, and the cells
@@ -5825,47 +5782,27 @@ that are text in your data stay as they are.</dd>
 </dl>
 </div>
 <h2 id="returns">Returns<a class="headerlink" href="#returns" title="Permanent link">&para;</a></h2>
-<p>A new report with the new texts.</p>
+<p>A new report with these formats.</p>
 <h2 id="raises">Raises<a class="headerlink" href="#raises" title="Permanent link">&para;</a></h2>
 <div class="parameters">
 <dl>
 <dt><a href="errors.html"><code>ReportError</code></a></dt>
-<dd>If nothing in the table has this text, or if the table has
-only finished text and no numbers for <code>decimal_mark=</code>, or no dates
-for <code>dates=</code>.</dd>
+<dd>If the table has only finished text and no numbers for
+<code>decimal_mark=</code>, or no dates for <code>dates=</code>.</dd>
 </dl>
 </div>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="cells.html"><code>Report.cells</code></a> changes the text of cells that you choose by a condition.</li>
-<li><a href="column_labels.html"><code>Report.column_labels</code></a> names the columns.</li>
 <li><a href="precision.html"><code>Report.precision</code></a> sets the decimals.</li>
-<li><a href="no_data.html"><code>Report.no_data</code></a> sets the words of a table without rows.</li>
+<li><a href="replace_text.html"><code>Report.replace_text</code></a> prints another text in place of one in the table.</li>
+<li><a href="theme.html"><code>Theme</code></a> sets the same formats for all tables of a study.</li>
 </ul>
 <h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
-<h3 id="print-other-words">Print other words<a class="headerlink" href="#print-other-words" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">tabreport</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tr</span>
-
-<span class="n">demo</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">demographics</span><span class="p">()</span>
-<span class="n">report</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">,</span> <span class="n">sections</span><span class="o">=</span><span class="s2">"variable"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Demographics"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">column_labels</span><span class="p">({</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"Drug 50"</span><span class="p">})</span>
-<span class="p">)</span>
-
-<span class="n">report</span><span class="o">.</span><span class="n">texts</span><span class="p">({</span><span class="s2">"Age (years)"</span><span class="p">:</span> <span class="s2">"Age at first dose (years)"</span><span class="p">,</span> <span class="s2">"Mean (SD)"</span><span class="p">:</span> <span class="s2">"Mean ± SD"</span><span class="p">})</span>
-</code></pre></div>
-<div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);line-height:1.2"><div style="min-height:1.2em;white-space:pre-wrap;grid-column:1/4;justify-self:center;width:100%;max-width:9in;overflow-wrap:anywhere;font-weight:bold;text-align:center">Demographics</div><div style="min-height:1.2em;white-space:pre-wrap;grid-column:2/4;justify-self:start;width:100%;max-width:7.0625in;overflow-wrap:anywhere;text-align:left"></div><table class="is-made" data-quarto-disable-processing="true" aria-label="Demographics" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums;grid-column:2"><colgroup><col style="width:3.253in"><col style="width:0.936in"><col style="width:0.936in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4);height:1.2em"></th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Placebo</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Drug 50</th></tr></thead><tbody><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:bold;white-space:pre-wrap">Age at first dose (years)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">n</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">86       </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">96       </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Mean ± SD</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">75.2 (8.59)</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">76.0 (8.11)</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Median</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">76.0     </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">78.0     </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Q1, Q3</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">69.3, 81.8 </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">71.0, 82.0 </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Min, Max</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">52,   89  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">51,   88  </span></td></tr><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;height:1.2em"></td></tr><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:bold;white-space:pre-wrap">Sex, n (%)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">F</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">53 (61.6)  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">55 (57.3)  </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">M</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">33 (38.4)  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">41 (42.7)  </span></td></tr><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;height:1.2em"></td></tr><tr style="background:none"><td colspan="3" style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:bold;white-space:pre-wrap">Race, n (%)</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">WHITE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">78 (90.7)  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre">90 (93.8)  </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">BLACK OR AFRICAN AMERICAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre"> 8 ( 9.3)  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre"> 6 ( 6.3)  </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">ASIAN</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre"> 0 ( 0.0)  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre"> 0 ( 0.0)  </span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 11.794pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">AMERICAN INDIAN OR ALASKA NATIVE</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre"> 0 ( 0.0)  </span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:8.4ch;text-align:left;white-space:pre"> 0 ( 0.0)  </span></td></tr></tbody></table></div></div></div>
-<h3 id="where-a-table-goes-on">Where a table goes on<a class="headerlink" href="#where-a-table-goes-on" title="Permanent link">&para;</a></h3>
-<p>If a section goes on on the next page, its name is printed again with <code>(continued)</code>, as in
-<a href="../guide/pages.html#a-table-that-is-too-long">Page layout</a>. This prints <code>(cont.)</code> instead:</p>
-<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">texts</span><span class="p">({</span><span class="s2">"(continued)"</span><span class="p">:</span> <span class="s2">"(cont.)"</span><span class="p">})</span>
-</code></pre></div>
-<p>An empty text prints nothing in this place: <code>.texts({"(continued)": ""})</code> leaves only the name. In a label of several
-lines, the line goes and leaves no gap. So <code>.texts({"n (%)": ""})</code> takes "n (%)" out of all labels of the columns.</p>
 <h3 id="a-decimal-comma">A decimal comma<a class="headerlink" href="#a-decimal-comma" title="Permanent link">&para;</a></h3>
 <p><code>decimal_mark=","</code> prints 1,5 instead of 1.5. The thousands then have a point.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">tabreport</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tr</span>
 
 <span class="n">doses</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
     <span class="p">{</span>
@@ -5875,14 +5812,14 @@ lines, the line goes and leaves no gap. So <code>.texts({"n (%)": ""})</code> ta
     <span class="p">}</span>
 <span class="p">)</span>
 
-<span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">doses</span><span class="p">)</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="s2">",.2f"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"mean"</span><span class="p">)</span><span class="o">.</span><span class="n">texts</span><span class="p">(</span><span class="n">decimal_mark</span><span class="o">=</span><span class="s2">","</span><span class="p">)</span>
+<span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">doses</span><span class="p">)</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="s2">",.2f"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"mean"</span><span class="p">)</span><span class="o">.</span><span class="n">formats</span><span class="p">(</span><span class="n">decimal_mark</span><span class="o">=</span><span class="s2">","</span><span class="p">)</span>
 </code></pre></div>
 <div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:1.140in"><col style="width:0.812in"><col style="width:0.786in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">drug</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">subjects</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:center;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">mean</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">Cream 10.5%</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre">  86</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap"><span style="display:inline-block;min-width:6.9ch;text-align:left;white-space:pre">    1,25</span></td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">Tablet</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:4ch;text-align:left;white-space:pre">1240</span></td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:center;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)"><span style="display:inline-block;min-width:6.9ch;text-align:left;white-space:pre">1.234,50</span></td></tr></tbody></table></div></div>
 <p>Only numbers change, so <code>Cream 10.5%</code> stays. In Excel a number stays a number, and Excel prints it with the mark of the
 reader's computer.</p>
 <p>A table of <code>tabsummary</code> takes the same step, before or after <code>tr.Report(table)</code>. There an interval gets a semicolon:
 <code>45,1; 80,2</code>. For all tables of a study, write the step into <a href="own_theme.html">your own theme</a>:
-<code>tr.Theme().texts(decimal_mark=",")</code>. A figure has to say it itself, <code>figure.texts(decimal_mark=",")</code>.</p>
+<code>tr.Theme().formats(decimal_mark=",")</code>. A figure has to say it itself, <code>figure.formats(decimal_mark=",")</code>.</p>
 <h3 id="dates-in-another-format">Dates in another format<a class="headerlink" href="#dates-in-another-format" title="Permanent link">&para;</a></h3>
 <p>Dates print as <code>2027-01-02</code>. <code>dates=</code> prints them as your study does:</p>
 <div class="highlight"><pre><span></span><code><span class="n">listing</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
@@ -5893,7 +5830,7 @@ reader's computer.</p>
     <span class="p">}</span>
 <span class="p">)</span>
 
-<span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">listing</span><span class="p">)</span><span class="o">.</span><span class="n">texts</span><span class="p">(</span><span class="n">dates</span><span class="o">=</span><span class="s2">"</span><span class="si">%d</span><span class="s2">%b%Y"</span><span class="p">)</span><span class="o">.</span><span class="n">texts</span><span class="p">(</span><span class="n">dates</span><span class="o">=</span><span class="s2">"</span><span class="si">%d</span><span class="s2">%b%Y %H:%M"</span><span class="p">)</span>
+<span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">listing</span><span class="p">)</span><span class="o">.</span><span class="n">formats</span><span class="p">(</span><span class="n">dates</span><span class="o">=</span><span class="s2">"</span><span class="si">%d</span><span class="s2">%b%Y"</span><span class="p">)</span><span class="o">.</span><span class="n">formats</span><span class="p">(</span><span class="n">dates</span><span class="o">=</span><span class="s2">"</span><span class="si">%d</span><span class="s2">%b%Y %H:%M"</span><span class="p">)</span>
 </code></pre></div>
 <div class="made"><div class="tabreport" style="overflow-x:auto;scrollbar-width:none;padding:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><table class="is-made" data-quarto-disable-processing="true" style="display:table;border-collapse:collapse;border:0;margin:0 auto;width:auto;table-layout:auto;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Noto Sans','Liberation Sans','Helvetica Neue',Arial,sans-serif;font-size:10pt;font-variant-numeric:tabular-nums"><colgroup><col style="width:0.723in"><col style="width:0.954in"><col style="width:1.398in"></colgroup><thead style="border:0;"><tr style="background:none"><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">subject</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">start</th><th scope="col" style="padding:3pt 5.4pt 3pt 5.4pt;border:0;text-align:left;vertical-align:bottom;font-weight:bold;white-space:pre-wrap;border-top:0.75pt solid light-dark(#212529,#CACFD4);border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">dose</th></tr></thead><tbody><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">101</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">02Jan2027</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap">02Jan2027 09:05</td></tr><tr style="background:none"><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">102</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">15Jan2027</td><td style="padding:1pt 5.4pt 1pt 5.4pt;border:0;text-align:left;vertical-align:top;font-weight:normal;white-space:pre-wrap;border-bottom:0.75pt solid light-dark(#212529,#CACFD4)">15Jan2027 14:30</td></tr></tbody></table></div></div>
 <table>
@@ -5933,23 +5870,19 @@ reader's computer.</p>
 <li>The names of months and days are English on every computer.</li>
 <li>For one column alone, use <a href="precision.html"><code>.precision()</code></a> with a function.</li>
 <li>In a theme, the formats are for all tables of the study. Write both, because some listings have times:
-  <code>tr.Theme().texts(dates="%d%b%Y").texts(dates="%d%b%Y %H:%M")</code>. A table without dates stays as it is.</li>
+  <code>tr.Theme().formats(dates="%d%b%Y").formats(dates="%d%b%Y %H:%M")</code>. A table without dates stays as it is.</li>
 </ul>
 <p>Dates that are text in the data stay as they are. Make dates of them first:</p>
 <div class="highlight"><pre><span></span><code><span class="n">text</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"subject"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"101"</span><span class="p">],</span> <span class="s2">"start"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2027-01-02"</span><span class="p">]})</span>
-<span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">text</span><span class="p">)</span><span class="o">.</span><span class="n">texts</span><span class="p">(</span><span class="n">dates</span><span class="o">=</span><span class="s2">"</span><span class="si">%d</span><span class="s2">%b%Y"</span><span class="p">)</span><span class="o">.</span><span class="n">_repr_html_</span><span class="p">()</span>
+<span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">text</span><span class="p">)</span><span class="o">.</span><span class="n">formats</span><span class="p">(</span><span class="n">dates</span><span class="o">=</span><span class="s2">"</span><span class="si">%d</span><span class="s2">%b%Y"</span><span class="p">)</span><span class="o">.</span><span class="n">_repr_html_</span><span class="p">()</span>
 </code></pre></div>
-<p class="says">InputError: texts(): this table has no column of dates, so dates= changes nothing. If a column holds dates as text, make dates of it first, with pandas.to_datetime(...).<br></p>
+<p class="says">InputError: formats(): this table has no column of dates, so dates= changes nothing. If a column holds dates as text, make dates of it first, with pandas.to_datetime(...).<br></p>
 <h3 id="when-the-cells-are-finished-text">When the cells are finished text<a class="headerlink" href="#when-the-cells-are-finished-text" title="Permanent link">&para;</a></h3>
 <p>The report cannot know which of these texts are numbers, so it changes none:</p>
 <div class="highlight"><pre><span></span><code><span class="n">finished</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"row"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Mean (SD)"</span><span class="p">],</span> <span class="s2">"drug"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"63.3 (9.1)"</span><span class="p">]})</span>
-<span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">finished</span><span class="p">)</span><span class="o">.</span><span class="n">texts</span><span class="p">(</span><span class="n">decimal_mark</span><span class="o">=</span><span class="s2">","</span><span class="p">)</span><span class="o">.</span><span class="n">_repr_html_</span><span class="p">()</span>
+<span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">finished</span><span class="p">)</span><span class="o">.</span><span class="n">formats</span><span class="p">(</span><span class="n">decimal_mark</span><span class="o">=</span><span class="s2">","</span><span class="p">)</span><span class="o">.</span><span class="n">_repr_html_</span><span class="p">()</span>
 </code></pre></div>
-<p class="says">InputError: texts(): this table has no column of numbers, so decimal_mark= changes nothing. Its cells are finished text: write the comma where they are made.<br></p>
-<h3 id="when-nothing-has-this-text">When nothing has this text<a class="headerlink" href="#when-nothing-has-this-text" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">texts</span><span class="p">({</span><span class="s2">"Mean(SD)"</span><span class="p">:</span> <span class="s2">"Mean"</span><span class="p">})</span><span class="o">.</span><span class="n">_repr_html_</span><span class="p">()</span>
-</code></pre></div>
-<p class="says">InputError: texts(): no cell, label or note is &#x27;Mean(SD)&#x27;. Did you mean &#x27;Mean (SD)&#x27;?<br></p>
+<p class="says">InputError: formats(): this table has no column of numbers, so decimal_mark= changes nothing. Its cells are finished text: write the comma where they are made.<br></p>
 
 
 
@@ -5986,7 +5919,7 @@ reader's computer.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="./blank_lines.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Report.blank_lines">
+          <a href="./replace_text.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Report.replace_text">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
@@ -5996,7 +5929,7 @@ reader's computer.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Report.blank_lines
+                Report.replace_text
               </div>
             </div>
           </a>

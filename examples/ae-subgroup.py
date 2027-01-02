@@ -31,15 +31,12 @@ subjects = {
 report = (
     tr.Report(data, row_labels="category")
     .title("Table 14.3.1.6", "Adverse Events by Age Group", "Safety Population")
-    .column_labels(
-        {
+    .column_headers({
             "Placebo": {"placebo_lt65": "< 65 years", "placebo_ge65": "≥ 65 years"},
             "Drug 50": {"drug_50_lt65": "< 65 years", "drug_50_ge65": "≥ 65 years"},
             "Drug 100": {"drug_100_lt65": "< 65 years", "drug_100_ge65": "≥ 65 years"},
-        },
-        n=subjects,
-        row_labels="Category",
-    )
+        }, n=subjects)
+    .row_labels(header="Category")
 )
 
 report.save(

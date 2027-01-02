@@ -55,10 +55,15 @@ data.loc[numbers["value"] < numbers["low"], "flag"] = "Low"
 data.loc[numbers["value"] > numbers["high"], "flag"] = "High"
 
 report = (
-    tr.Report(data, sections=["subject", "arm"], pages="test")
+    tr.Report(
+        data,
+        row_groups=["subject", "arm"],
+        pages="test",
+        columns=["visit", "date", "day", "value", "flag", "low", "high"],
+        layout="tabular",
+    )
     .title("Listing 16.2.8.1", "Laboratory Values", "Safety Population")
-    .section_labels(own_column=True)
-    .column_labels(
+    .column_headers(
         {
             "test": "",
             "subject": "Subject",

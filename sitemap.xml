@@ -217,13 +217,16 @@
         <loc>https://vthanik.github.io/tabreport/reference/cells.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabreport/reference/column_labels.html</loc>
+        <loc>https://vthanik.github.io/tabreport/reference/column_headers.html</loc>
       </url>
       <url>
         <loc>https://vthanik.github.io/tabreport/reference/data.html</loc>
       </url>
       <url>
         <loc>https://vthanik.github.io/tabreport/reference/errors.html</loc>
+      </url>
+      <url>
+        <loc>https://vthanik.github.io/tabreport/reference/formats.html</loc>
       </url>
       <url>
         <loc>https://vthanik.github.io/tabreport/reference/frame.html</loc>
@@ -277,7 +280,13 @@
         <loc>https://vthanik.github.io/tabreport/reference/precision.html</loc>
       </url>
       <url>
+        <loc>https://vthanik.github.io/tabreport/reference/replace_text.html</loc>
+      </url>
+      <url>
         <loc>https://vthanik.github.io/tabreport/reference/report.html</loc>
+      </url>
+      <url>
+        <loc>https://vthanik.github.io/tabreport/reference/row_groups.html</loc>
       </url>
       <url>
         <loc>https://vthanik.github.io/tabreport/reference/row_labels.html</loc>
@@ -289,16 +298,10 @@
         <loc>https://vthanik.github.io/tabreport/reference/saving/index.html</loc>
       </url>
       <url>
-        <loc>https://vthanik.github.io/tabreport/reference/section_labels.html</loc>
-      </url>
-      <url>
         <loc>https://vthanik.github.io/tabreport/reference/starting/index.html</loc>
       </url>
       <url>
         <loc>https://vthanik.github.io/tabreport/reference/stat_labels.html</loc>
-      </url>
-      <url>
-        <loc>https://vthanik.github.io/tabreport/reference/texts.html</loc>
       </url>
       <url>
         <loc>https://vthanik.github.io/tabreport/reference/texts/index.html</loc>

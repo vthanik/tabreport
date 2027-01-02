@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?827674aa">
+      <link rel="stylesheet" href="../style.css?c476d99b">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -716,7 +716,7 @@
   <span class="md-ellipsis">
     
   
-  Column labels and numbers of subjects
+  Column headers and numbers of subjects
 
     
   </span>
@@ -3258,7 +3258,7 @@
   <span class="md-ellipsis">
     
   
-  Labels over columns
+  Headers over columns
 
     
   </span>
@@ -4176,7 +4176,7 @@
   <span class="md-ellipsis">
     
   
-  Labels
+  Headers and labels
 
     
   </span>
@@ -4198,7 +4198,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Labels
+  Headers and labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4212,14 +4212,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/column_labels.html" class="md-nav__link">
+      <a href="../reference/column_headers.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_labels
+  Report.column_headers
 
     
   </span>
@@ -4266,14 +4266,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/section_labels.html" class="md-nav__link">
+      <a href="../reference/row_groups.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.section_labels
+  Report.row_groups
 
     
   </span>
@@ -4333,6 +4333,8 @@
       
         
           
+        
+      
         
       
         
@@ -4513,14 +4515,41 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/texts.html" class="md-nav__link">
+      <a href="../reference/replace_text.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.texts
+  Report.replace_text
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/formats.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.formats
 
     
   </span>
@@ -5504,7 +5533,7 @@
 <h1 id="a-listing-that-keeps-each-subject-together">A listing that keeps each subject together<a class="headerlink" href="#a-listing-that-keeps-each-subject-together" title="Permanent link">&para;</a></h1>
 <p>With <code>keep_together=True</code>, a page ends only after the last record of a subject: a subject
 that does not fit moves to the next page as a whole.</p>
-<p>The titles, the column labels and the footnotes are on every page. The records are made up
+<p>The titles, the column headers and the footnotes are on every page. The records are made up
 for this example.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
@@ -5530,10 +5559,9 @@ for this example.</p>
 </code></pre></div>
 <p>Make the table:</p>
 <div class="highlight"><pre><span></span><code><span class="n">report</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">sections</span><span class="o">=</span><span class="p">[</span><span class="s2">"subject"</span><span class="p">,</span> <span class="s2">"arm"</span><span class="p">])</span>
+    <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">row_groups</span><span class="o">=</span><span class="p">[</span><span class="s2">"subject"</span><span class="p">,</span> <span class="s2">"arm"</span><span class="p">],</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"tabular"</span><span class="p">)</span>
     <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Listing 16.2.7.2"</span><span class="p">,</span> <span class="s2">"Adverse Events by Subject"</span><span class="p">,</span> <span class="s2">"Safety Population"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">section_labels</span><span class="p">(</span><span class="n">own_column</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">column_labels</span><span class="p">(</span>
+    <span class="o">.</span><span class="n">column_headers</span><span class="p">(</span>
         <span class="p">{</span>
             <span class="s2">"subject"</span><span class="p">:</span> <span class="s2">"Subject"</span><span class="p">,</span>
             <span class="s2">"arm"</span><span class="p">:</span> <span class="s2">"Arm"</span><span class="p">,</span>

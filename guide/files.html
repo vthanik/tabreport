@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?827674aa">
+      <link rel="stylesheet" href="../style.css?c476d99b">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -717,7 +717,7 @@
   <span class="md-ellipsis">
     
   
-  Column labels and numbers of subjects
+  Column headers and numbers of subjects
 
     
   </span>
@@ -3416,7 +3416,7 @@
   <span class="md-ellipsis">
     
   
-  Labels over columns
+  Headers over columns
 
     
   </span>
@@ -4334,7 +4334,7 @@
   <span class="md-ellipsis">
     
   
-  Labels
+  Headers and labels
 
     
   </span>
@@ -4356,7 +4356,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Labels
+  Headers and labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4370,14 +4370,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/column_labels.html" class="md-nav__link">
+      <a href="../reference/column_headers.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_labels
+  Report.column_headers
 
     
   </span>
@@ -4424,14 +4424,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/section_labels.html" class="md-nav__link">
+      <a href="../reference/row_groups.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.section_labels
+  Report.row_groups
 
     
   </span>
@@ -4491,6 +4491,8 @@
       
         
           
+        
+      
         
       
         
@@ -4671,14 +4673,41 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/texts.html" class="md-nav__link">
+      <a href="../reference/replace_text.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.texts
+  Report.replace_text
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/formats.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.formats
 
     
   </span>
@@ -5778,7 +5807,7 @@ made, your old files stay as they are.</p>
 <p>A name that ends in <code>.xlsx</code> gives an Excel file:</p>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"table-1.xlsx"</span><span class="p">)</span>
 </code></pre></div>
-<p>The sheet looks like the table on paper: titles, labels over several columns, lines, colours, indented rows
+<p>The sheet looks like the table on paper: titles, headers over several columns, lines, colours, indented rows
 and footnotes.</p>
 <table>
 <thead>
@@ -5816,7 +5845,7 @@ and footnotes.</p>
 </table>
 <ul>
 <li>A long or wide table is one table. The pages of the PDF do not count here.</li>
-<li>If the table has more than 30 rows, the column labels stay in view while you scroll.</li>
+<li>If the table has more than 30 rows, the column headers stay in view while you scroll.</li>
 <li>The sheet has the paper size and margins of the report. When you print it, it is as wide as one page.</li>
 <li>A column of numbers that you print with <code>.precision(",.0f")</code> stays a column of numbers, so <code>1,234</code> is the number 1234.</li>
 <li>In a column of text, <code>1,234</code> can be a bit more than 1, as some countries write it. It is a number only if the column also
@@ -5852,11 +5881,16 @@ that, they need the printed values as data, and not as a page. <code>.frame</cod
 <span class="n">demo</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">demographics</span><span class="p">()</span>
 
 <span class="n">report</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">,</span> <span class="n">sections</span><span class="o">=</span><span class="s2">"variable"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">column_labels</span><span class="p">(</span>
-        <span class="p">{</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"Drug 50"</span><span class="p">},</span> <span class="n">n</span><span class="o">=</span><span class="p">{</span><span class="s2">"Placebo"</span><span class="p">:</span> <span class="mi">86</span><span class="p">,</span> <span class="s2">"Drug 50"</span><span class="p">:</span> <span class="mi">96</span><span class="p">},</span>
-        <span class="n">row_labels</span><span class="o">=</span><span class="s2">"Statistic"</span><span class="p">,</span>
+    <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span>
+        <span class="n">demo</span><span class="p">,</span>
+        <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">,</span>
+        <span class="n">row_groups</span><span class="o">=</span><span class="s2">"variable"</span><span class="p">,</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"placebo"</span><span class="p">,</span> <span class="s2">"drug_50"</span><span class="p">],</span>
     <span class="p">)</span>
+    <span class="o">.</span><span class="n">column_headers</span><span class="p">(</span>
+        <span class="p">{</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"Drug 50"</span><span class="p">},</span> <span class="n">n</span><span class="o">=</span><span class="p">{</span><span class="s2">"Placebo"</span><span class="p">:</span> <span class="mi">86</span><span class="p">,</span> <span class="s2">"Drug 50"</span><span class="p">:</span> <span class="mi">96</span><span class="p">}</span>
+    <span class="p">)</span>
+    <span class="o">.</span><span class="n">row_labels</span><span class="p">(</span><span class="n">header</span><span class="o">=</span><span class="s2">"Statistic"</span><span class="p">)</span>
 <span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">frame</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
 </code></pre></div>
@@ -5864,9 +5898,9 @@ that, they need the printed values as data, and not as a page. <code>.frame</cod
 <p>It has one row for each row of the table, and every value is text, as it stands on the page:
 after <code>.precision()</code>, <code>.cells(text=)</code> and the choice of columns. Good to know:</p>
 <ul>
-<li>The names of the columns are the printed labels. A label over several columns stands before them:
+<li>The names of the columns are the printed headers. A header over several columns stands before them:
   <code>Active drug | 50 mg</code>. If two labels are the same, the second one ends with <code>(2)</code>.</li>
-<li>The label of a section is a row of its own, with its text in the first column. The value of a page from <code>pages=</code> is
+<li>The name of a row group is a row of its own, with its text in the first column. The value of a page from <code>pages=</code> is
   one too.</li>
 <li>Empty lines, titles, footnotes and their marks are left out. So are the spaces that put
   the decimal points below each other.</li>

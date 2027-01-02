@@ -31,8 +31,7 @@ report = (
         "Adverse Events by System Organ Class, Preferred Term and Worst Severity",
         "Safety Population",
     )
-    .column_labels(
-        {
+    .column_headers({
             "Placebo": {
                 "placebo_mild": "Mild",
                 "placebo_moderate": "Moderate",
@@ -48,10 +47,8 @@ report = (
                 "drug_100_moderate": "Moderate",
                 "drug_100_severe": "Severe",
             },
-        },
-        n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72},
-        row_labels="System organ class\n  Preferred term",
-    )
+        }, n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72})
+    .row_labels(header="System organ class\n  Preferred term")
     .page(fontsize=8)
 )
 

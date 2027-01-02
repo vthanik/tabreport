@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?827674aa">
+      <link rel="stylesheet" href="../style.css?c476d99b">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -714,7 +714,7 @@
   <span class="md-ellipsis">
     
   
-  Column labels and numbers of subjects
+  Column headers and numbers of subjects
 
     
   </span>
@@ -3237,7 +3237,7 @@
   <span class="md-ellipsis">
     
   
-  Labels over columns
+  Headers over columns
 
     
   </span>
@@ -4327,7 +4327,7 @@
   <span class="md-ellipsis">
     
   
-  Labels
+  Headers and labels
 
     
   </span>
@@ -4349,7 +4349,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Labels
+  Headers and labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4363,14 +4363,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./column_labels.html" class="md-nav__link">
+      <a href="./column_headers.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_labels
+  Report.column_headers
 
     
   </span>
@@ -4417,14 +4417,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./section_labels.html" class="md-nav__link">
+      <a href="./row_groups.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.section_labels
+  Report.row_groups
 
     
   </span>
@@ -4484,6 +4484,8 @@
       
         
           
+        
+      
         
       
         
@@ -4664,14 +4666,41 @@
   
   
     <li class="md-nav__item">
-      <a href="./texts.html" class="md-nav__link">
+      <a href="./replace_text.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.texts
+  Report.replace_text
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./formats.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.formats
 
     
   </span>
@@ -5820,9 +5849,14 @@ in <a href="page_header.html"><code>page_header()</code></a>.</dd>
 
 <span class="n">demo</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">demographics</span><span class="p">()</span>
 <span class="n">report</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">,</span> <span class="n">sections</span><span class="o">=</span><span class="s2">"variable"</span><span class="p">)</span>
+    <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span>
+        <span class="n">demo</span><span class="p">,</span>
+        <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">,</span>
+        <span class="n">row_groups</span><span class="o">=</span><span class="s2">"variable"</span><span class="p">,</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"placebo"</span><span class="p">,</span> <span class="s2">"drug_50"</span><span class="p">],</span>
+    <span class="p">)</span>
     <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Demographics"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">column_labels</span><span class="p">({</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"Drug 50"</span><span class="p">})</span>
+    <span class="o">.</span><span class="n">column_headers</span><span class="p">({</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"Drug 50"</span><span class="p">})</span>
 <span class="p">)</span>
 
 <span class="n">report</span><span class="o">.</span><span class="n">page_footer</span><span class="p">(</span><span class="n">left</span><span class="o">=</span><span class="s2">"</span><span class="si">{program}</span><span class="s2">"</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="s2">"</span><span class="si">{datetime}</span><span class="s2">"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
@@ -5852,7 +5886,9 @@ in <a href="page_header.html"><code>page_header()</code></a>.</dd>
 <p><code>visible=False</code> is useful if <a href="own_theme.html">your theme</a> has a page footer and one table needs none:</p>
 <div class="highlight"><pre><span></span><code><span class="n">ours</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Theme</span><span class="p">()</span><span class="o">.</span><span class="n">page_footer</span><span class="p">(</span><span class="n">left</span><span class="o">=</span><span class="s2">"Made on </span><span class="si">{datetime}</span><span class="s2"> UTC"</span><span class="p">)</span>
 
-<span class="n">age</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">demo</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">)</span><span class="o">.</span><span class="n">column_labels</span><span class="p">({</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">})</span>
+<span class="n">age</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span>
+    <span class="n">demo</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"placebo"</span><span class="p">]</span>
+<span class="p">)</span><span class="o">.</span><span class="n">column_headers</span><span class="p">({</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">})</span>
 <span class="n">age</span><span class="o">.</span><span class="n">theme</span><span class="p">(</span><span class="n">ours</span><span class="p">)</span><span class="o">.</span><span class="n">page_footer</span><span class="p">(</span><span class="n">visible</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div>
 <img class="sheet" src="page_footer-4-1.png" alt="Page 1 of 1" width="187">
@@ -5913,13 +5949,13 @@ in <a href="page_header.html"><code>page_header()</code></a>.</dd>
         
         
           
-          <a href="./labels/index.html" class="md-footer__link md-footer__link--next" aria-label="Next: Labels">
+          <a href="./labels/index.html" class="md-footer__link md-footer__link--next" aria-label="Next: Headers and labels">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Labels
+                Headers and labels
               </div>
             </div>
             <div class="md-footer__button md-icon">

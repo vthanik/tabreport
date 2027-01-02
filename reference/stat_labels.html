@@ -17,7 +17,7 @@
       
       
       
-        <link rel="prev" href="./section_labels.html">
+        <link rel="prev" href="./row_groups.html">
       
       
         <link rel="next" href="./look/index.html">
@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?827674aa">
+      <link rel="stylesheet" href="../style.css?c476d99b">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -714,7 +714,7 @@
   <span class="md-ellipsis">
     
   
-  Column labels and numbers of subjects
+  Column headers and numbers of subjects
 
     
   </span>
@@ -3237,7 +3237,7 @@
   <span class="md-ellipsis">
     
   
-  Labels over columns
+  Headers over columns
 
     
   </span>
@@ -4164,7 +4164,7 @@
   <span class="md-ellipsis">
     
   
-  Labels
+  Headers and labels
 
     
   </span>
@@ -4186,7 +4186,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Labels
+  Headers and labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4200,14 +4200,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./column_labels.html" class="md-nav__link">
+      <a href="./column_headers.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_labels
+  Report.column_headers
 
     
   </span>
@@ -4254,14 +4254,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./section_labels.html" class="md-nav__link">
+      <a href="./row_groups.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.section_labels
+  Report.row_groups
 
     
   </span>
@@ -4418,17 +4418,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#own_columntrue-a-column-for-the-names" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code>own_column=True</code>: a column for the names
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#the-same-names-in-all-tables" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4484,6 +4473,8 @@
       
         
           
+        
+      
         
       
         
@@ -4664,14 +4655,41 @@
   
   
     <li class="md-nav__item">
-      <a href="./texts.html" class="md-nav__link">
+      <a href="./replace_text.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.texts
+  Report.replace_text
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./formats.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.formats
 
     
   </span>
@@ -5556,17 +5574,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#own_columntrue-a-column-for-the-names" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code>own_column=True</code>: a column for the names
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#the-same-names-in-all-tables" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5745,7 +5752,7 @@
           
   
   <span class="md-ellipsis">
-    Labels
+    Headers and labels
   </span>
 
         </a>
@@ -5768,7 +5775,7 @@
 
 
 <h1 id="tabreportreportstat_labels"><code>tabreport.Report.stat_labels</code><a class="headerlink" href="#tabreportreportstat_labels" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>stat_labels</strong>(<span><b>names</b>: <i>Mapping[str, str] | None</i> = None,</span><span>*,</span><span><b>visible</b>: <i>bool | None</i> = None,</span><span><b>own_column</b>: <i>bool | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L469-L523">[source]</a></code></div>
+<div class="call"><code>Report.<strong>stat_labels</strong>(<span><b>names</b>: <i>Mapping[str, str] | None</i> = None,</span><span>*,</span><span><b>visible</b>: <i>bool | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L483-L529">[source]</a></code></div>
 
 <p>Say how the names of the statistics print, such as "n (%)" and "Mean (SD)".</p>
 <p>It is for the tables of tabsummary, which know these names. A number always
@@ -5783,10 +5790,6 @@ keeps a name: a row that is called only "Mean (SD)" is never without it.</p>
 <dd><code>False</code> leaves the name out behind another one and below a
 treatment: "Severity" in place of "Severity, n (%)". Of different
 statistics only the most frequent one goes, and a footnote names it.</dd>
-<dt><code>own_column</code> <span class="kind"><code>bool</code></span></dt>
-<dd><code>True</code> prints the names in a column of their own, beside the
-row labels. In <code>.column_labels()</code> and <code>.cells()</code> this column is
-called <code>"statistic"</code>.</dd>
 </dl>
 </div>
 <h2 id="returns">Returns<a class="headerlink" href="#returns" title="Permanent link">&para;</a></h2>
@@ -5802,12 +5805,12 @@ theme, such a name is skipped.</dd>
 </div>
 <p>It is for a table that knows which of its texts are names of statistics, such as one of
 <a href="https://github.com/vthanik/tabsummary"><code>tabsummary</code></a>. In a data frame these names are your own text: change them with
-<a href="texts.html"><code>.texts()</code></a>.</p>
+<a href="replace_text.html"><code>.replace_text()</code></a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="texts.html"><code>Report.texts</code></a> prints another text in place of any other one.</li>
-<li><a href="column_labels.html"><code>Report.column_labels</code></a> changes the labels of the columns, also those of a comparison.</li>
-<li><a href="section_labels.html"><code>Report.section_labels</code></a> says where the names of the sections stand.</li>
+<li><a href="replace_text.html"><code>Report.replace_text</code></a> prints another text in place of any other one.</li>
+<li><a href="column_headers.html"><code>Report.column_headers</code></a> changes the column headers, also those of a comparison.</li>
+<li><a href="row_groups.html"><code>Report.row_groups</code></a> says how the names of the row groups look.</li>
 </ul>
 <h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
 <p>All examples continue with this table:</p>
@@ -5822,7 +5825,7 @@ theme, such a name is skipped.</dd>
         <span class="s2">"age"</span><span class="p">:</span> <span class="p">[</span><span class="mi">54</span><span class="p">,</span> <span class="mi">61</span><span class="p">,</span> <span class="mi">47</span><span class="p">,</span> <span class="mi">66</span><span class="p">,</span> <span class="mi">58</span><span class="p">,</span> <span class="mi">71</span><span class="p">],</span>
     <span class="p">}</span>
 <span class="p">)</span>
-<span class="n">study</span> <span class="o">=</span> <span class="n">ts</span><span class="o">.</span><span class="n">subject_data</span><span class="p">(</span><span class="n">people</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="n">ts</span><span class="o">.</span><span class="n">ROW</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"arm"</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="p">{</span><span class="s2">"sex"</span><span class="p">:</span> <span class="s2">"Sex"</span><span class="p">,</span> <span class="s2">"age"</span><span class="p">:</span> <span class="s2">"Age"</span><span class="p">})</span>
+<span class="n">study</span> <span class="o">=</span> <span class="n">ts</span><span class="o">.</span><span class="n">subject_data</span><span class="p">(</span><span class="n">people</span><span class="p">,</span> <span class="n">one_row_per_subject</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"arm"</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="p">{</span><span class="s2">"sex"</span><span class="p">:</span> <span class="s2">"Sex"</span><span class="p">,</span> <span class="s2">"age"</span><span class="p">:</span> <span class="s2">"Age"</span><span class="p">})</span>
 <span class="n">table</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">table</span><span class="p">()</span><span class="o">.</span><span class="n">add_summary</span><span class="p">(</span><span class="s2">"age"</span><span class="p">,</span> <span class="n">stats</span><span class="o">=</span><span class="p">[</span><span class="s2">"mean (sd)"</span><span class="p">,</span> <span class="s2">"median"</span><span class="p">])</span><span class="o">.</span><span class="n">add_count</span><span class="p">(</span><span class="s2">"sex"</span><span class="p">)</span>
 <span class="n">report</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="p">)</span>
@@ -5877,22 +5880,6 @@ Sex
 </code></pre></div>
 <p>If rows with different statistics would lose their names, only the most frequent one goes. The others stay, and a footnote
 of the table names the statistic that is gone: "n (%) where no other statistic is named."</p>
-<h3 id="own_columntrue-a-column-for-the-names"><code>own_column=True</code>: a column for the names<a class="headerlink" href="#own_columntrue-a-column-for-the-names" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">stat_labels</span><span class="p">(</span><span class="n">own_column</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code>────────────────────────────────────────────
-                       Drug        Placebo
-                       (N=3)        (N=3)
-────────────────────────────────────────────
-Age      Mean (SD)  54.0 (7.00)  65.0 (6.56)
-         Median     54.0         66.0
-
-Sex      n (%)
-  Men                1 (33.3)     2 (66.7)
-  Women              2 (66.7)     1 (33.3)
-────────────────────────────────────────────
-</code></pre></div>
-<p>The column is called <code>"statistic"</code>. Give it a label with <code>.column_labels({"statistic": "Statistic"})</code>.</p>
 <h3 id="the-same-names-in-all-tables">The same names in all tables<a class="headerlink" href="#the-same-names-in-all-tables" title="Permanent link">&para;</a></h3>
 <p>Put the step into your theme. A table without this statistic stays as it is:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">tabreport</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tr</span>
@@ -5904,7 +5891,7 @@ Sex      n (%)
 <div class="highlight"><pre><span></span><code><span class="n">frame</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">demographics</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"stat_label"</span><span class="p">)</span><span class="o">.</span><span class="n">stat_labels</span><span class="p">(</span><span class="n">visible</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
 </code></pre></div>
-<p class="says">InputError: stat_labels(): this table does not say which of its texts are names of statistics. Write the text itself: .texts({&quot;Mean (SD)&quot;: &quot;Mean&quot;}).<br></p>
+<p class="says">InputError: stat_labels(): this table does not say which of its texts are names of statistics. Write the text itself: .replace_text({&quot;Mean (SD)&quot;: &quot;Mean&quot;}).<br></p>
 
 
 
@@ -5941,7 +5928,7 @@ Sex      n (%)
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="./section_labels.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Report.section_labels">
+          <a href="./row_groups.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Report.row_groups">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
@@ -5951,7 +5938,7 @@ Sex      n (%)
                 Previous
               </span>
               <div class="md-ellipsis">
-                Report.section_labels
+                Report.row_groups
               </div>
             </div>
           </a>

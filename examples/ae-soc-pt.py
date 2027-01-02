@@ -14,22 +14,19 @@ import tabreport as tr
 data = tr.data.adverse_events()
 
 report = (
-    tr.Report(data, row_labels="term", indent="indent_level")
+    tr.Report(data, row_labels="term", indent="indent_level", columns=["placebo", "drug_50", "drug_100", "Total"])
     .title(
         "Table 14.3.1.2",
         "Adverse Events by System Organ Class and Preferred Term",
         "Safety Population",
     )
-    .column_labels(
-        {
+    .column_headers({
             "placebo": "Placebo",
             "drug_50": "Drug 50",
             "drug_100": "Drug 100",
             "Total": "Total",
-        },
-        n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72, "Total": 254},
-        row_labels="System Organ Class\n  Preferred Term",
-    )
+        }, n={"Placebo": 86, "Drug 50": 96, "Drug 100": 72, "Total": 254})
+    .row_labels(header="System Organ Class\n  Preferred Term")
     .add_footnote("A subject is counted once in each row.")
     .cells(rows={"row_type": "soc"}, bold=True)
     .page_breaks(keep_together=True)

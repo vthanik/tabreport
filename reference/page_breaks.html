@@ -63,7 +63,7 @@
       
     
     
-      <link rel="stylesheet" href="../style.css?827674aa">
+      <link rel="stylesheet" href="../style.css?c476d99b">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -714,7 +714,7 @@
   <span class="md-ellipsis">
     
   
-  Column labels and numbers of subjects
+  Column headers and numbers of subjects
 
     
   </span>
@@ -3237,7 +3237,7 @@
   <span class="md-ellipsis">
     
   
-  Labels over columns
+  Headers over columns
 
     
   </span>
@@ -4162,7 +4162,7 @@
   <span class="md-ellipsis">
     
   
-  Labels
+  Headers and labels
 
     
   </span>
@@ -4184,7 +4184,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Labels
+  Headers and labels
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -4198,14 +4198,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./column_labels.html" class="md-nav__link">
+      <a href="./column_headers.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.column_labels
+  Report.column_headers
 
     
   </span>
@@ -4252,14 +4252,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./section_labels.html" class="md-nav__link">
+      <a href="./row_groups.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.section_labels
+  Report.row_groups
 
     
   </span>
@@ -4319,6 +4319,8 @@
       
         
           
+        
+      
         
       
         
@@ -4499,14 +4501,41 @@
   
   
     <li class="md-nav__item">
-      <a href="./texts.html" class="md-nav__link">
+      <a href="./replace_text.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Report.texts
+  Report.replace_text
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./formats.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Report.formats
 
     
   </span>
@@ -4905,10 +4934,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#keep-sections-on-one-page" class="md-nav__link">
+  <a href="#keep-row-groups-on-one-page" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Keep sections on one page
+        Keep row groups on one page
       </span>
     </span>
   </a>
@@ -5523,10 +5552,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#keep-sections-on-one-page" class="md-nav__link">
+  <a href="#keep-row-groups-on-one-page" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Keep sections on one page
+        Keep row groups on one page
       </span>
     </span>
   </a>
@@ -5742,7 +5771,7 @@
 
 
 <h1 id="tabreportreportpage_breaks"><code>tabreport.Report.page_breaks</code><a class="headerlink" href="#tabreportreportpage_breaks" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>page_breaks</strong>(<span>*,</span><span><b>keep_together</b>: <i>bool | str | Sequence[str] | None</i> = None,</span><span><b>column_groups</b>: <i>Sequence[Sequence[str]] | None</i> = None,</span><span><b>repeat_columns</b>: <i>str | Sequence[str] | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L1061-L1111">[source]</a></code></div>
+<div class="call"><code>Report.<strong>page_breaks</strong>(<span>*,</span><span><b>keep_together</b>: <i>bool | str | Sequence[str] | None</i> = None,</span><span><b>column_groups</b>: <i>Sequence[Sequence[str]] | None</i> = None,</span><span><b>repeat_columns</b>: <i>str | Sequence[str] | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L1092-L1142">[source]</a></code></div>
 
 <p>Say where a long or wide table goes on on the next page.</p>
 <p>Without this step a page ends where it is full, and never directly below the
@@ -5779,33 +5808,37 @@ together. Only a block that is longer than a page is divided.</dd>
 <li><a href="../guide/pages.html#where-a-page-may-end">Where a page may end</a> in the guide.</li>
 </ul>
 <h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
-<h3 id="keep-sections-on-one-page">Keep sections on one page<a class="headerlink" href="#keep-sections-on-one-page" title="Permanent link">&para;</a></h3>
+<h3 id="keep-row-groups-on-one-page">Keep row groups on one page<a class="headerlink" href="#keep-row-groups-on-one-page" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">tabreport</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tr</span>
 
 <span class="n">events</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">adverse_events</span><span class="p">()</span>
 <span class="n">arms</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"placebo"</span><span class="p">:</span> <span class="s2">"Placebo"</span><span class="p">,</span> <span class="s2">"drug_50"</span><span class="p">:</span> <span class="s2">"Drug 50"</span><span class="p">,</span> <span class="s2">"drug_100"</span><span class="p">:</span> <span class="s2">"Drug 100"</span><span class="p">}</span>
-<span class="n">report</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">events</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"term"</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="s2">"indent_level"</span><span class="p">)</span><span class="o">.</span><span class="n">column_labels</span><span class="p">(</span><span class="n">arms</span><span class="p">)</span>
+<span class="n">report</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span>
+    <span class="n">events</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"term"</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="s2">"indent_level"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">arms</span><span class="p">)</span>
+<span class="p">)</span><span class="o">.</span><span class="n">column_headers</span><span class="p">(</span><span class="n">arms</span><span class="p">)</span>
 
 <span class="n">report</span><span class="o">.</span><span class="n">page_breaks</span><span class="p">(</span><span class="n">keep_together</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
 <img class="sheet" src="page_breaks-0-1.png" alt="Page 1 of 2" width="643"><img class="sheet" src="page_breaks-0-2.png" alt="Page 2 of 2" width="643">
-<p>A report without sections and indents does not say which rows belong together. Name a column: its rows with the same
+<p>A report without row groups and indents does not say which rows belong together. Name a column: its rows with the same
 value stay on one page. Here it is the system organ class, which the table does not print:</p>
-<div class="highlight"><pre><span></span><code><span class="n">flat</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">events</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"term"</span><span class="p">)</span><span class="o">.</span><span class="n">column_labels</span><span class="p">(</span><span class="n">arms</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">flat</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">events</span><span class="p">,</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"term"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">arms</span><span class="p">))</span><span class="o">.</span><span class="n">column_headers</span><span class="p">(</span><span class="n">arms</span><span class="p">)</span>
 
 <span class="n">flat</span><span class="o">.</span><span class="n">page_breaks</span><span class="p">(</span><span class="n">keep_together</span><span class="o">=</span><span class="s2">"soc"</span><span class="p">)</span>
 </code></pre></div>
 <img class="sheet" src="page_breaks-1-1.png" alt="Page 1 of 2" width="643"><img class="sheet" src="page_breaks-1-2.png" alt="Page 2 of 2" width="643">
 <h3 id="choose-the-columns-of-each-page">Choose the columns of each page<a class="headerlink" href="#choose-the-columns-of-each-page" title="Permanent link">&para;</a></h3>
 <p>The row labels are printed on both:</p>
-<div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">events</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">9</span><span class="p">),</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"term"</span><span class="p">)</span><span class="o">.</span><span class="n">column_labels</span><span class="p">(</span><span class="n">arms</span><span class="p">)</span><span class="o">.</span><span class="n">page_breaks</span><span class="p">(</span>
-    <span class="n">column_groups</span><span class="o">=</span><span class="p">[[</span><span class="s2">"placebo"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"drug_50"</span><span class="p">,</span> <span class="s2">"drug_100"</span><span class="p">]]</span>
-<span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">events</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">9</span><span class="p">),</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"term"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">arms</span><span class="p">))</span><span class="o">.</span><span class="n">column_headers</span><span class="p">(</span>
+    <span class="n">arms</span>
+<span class="p">)</span><span class="o">.</span><span class="n">page_breaks</span><span class="p">(</span><span class="n">column_groups</span><span class="o">=</span><span class="p">[[</span><span class="s2">"placebo"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"drug_50"</span><span class="p">,</span> <span class="s2">"drug_100"</span><span class="p">]])</span>
 </code></pre></div>
 <img class="sheet" src="page_breaks-2-1.png" alt="Page 1 of 2" width="482"><img class="sheet" src="page_breaks-2-2.png" alt="Page 2 of 2" width="563">
 <h3 id="repeat-a-column">Repeat a column<a class="headerlink" href="#repeat-a-column" title="Permanent link">&para;</a></h3>
 <p><code>repeat_columns=</code> names the columns that each page starts with. Here each page has the placebo group to compare with:</p>
-<div class="highlight"><pre><span></span><code><span class="n">wide</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">events</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">9</span><span class="p">),</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"term"</span><span class="p">)</span><span class="o">.</span><span class="n">column_labels</span><span class="p">(</span><span class="n">arms</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">wide</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">Report</span><span class="p">(</span><span class="n">events</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">9</span><span class="p">),</span> <span class="n">row_labels</span><span class="o">=</span><span class="s2">"term"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">arms</span><span class="p">))</span><span class="o">.</span><span class="n">column_headers</span><span class="p">(</span>
+    <span class="n">arms</span>
+<span class="p">)</span>
 
 <span class="n">wide</span><span class="o">.</span><span class="n">page_breaks</span><span class="p">(</span>
     <span class="n">column_groups</span><span class="o">=</span><span class="p">[[</span><span class="s2">"drug_50"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"drug_100"</span><span class="p">]],</span> <span class="n">repeat_columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"term"</span><span class="p">,</span> <span class="s2">"placebo"</span><span class="p">]</span>

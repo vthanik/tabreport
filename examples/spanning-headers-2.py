@@ -26,17 +26,14 @@ subjects = {
 report = (
     tr.Report(data, row_labels="stat_label")
     .title("Table 14.1.10", "Age by Study")
-    .column_labels(
-        {
+    .column_headers({
             "Study 1": {"a1": "Active", "p1": "Placebo"},
             "Study 2": {"a2": "Active", "p2": "Placebo"},
-        },
-        n=subjects,
-        row_labels="Statistic",
-    )
-    .column_labels(columns=["a1", "p1", "a2", "p2"], italic=True)
-    .column_labels(columns="Study 1", color="navy")
-    .column_labels(columns="Study 2", color="darkred")
+        }, n=subjects)
+    .row_labels(header="Statistic")
+    .column_headers(columns=["a1", "p1", "a2", "p2"], italic=True)
+    .column_headers(columns="Study 1", color="navy")
+    .column_headers(columns="Study 2", color="darkred")
     .add_footnote("Dose reduced after week 4.", columns="a2")
 )
 
