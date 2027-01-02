@@ -9,7 +9,7 @@ import pandas as pd
 import pdfplumber
 import pytest
 import same
-from seen import Told, pages, table_of
+from seen import Told, looks, pages, table_of
 
 import tabreport as tr
 from tabreport._align import NBSP, align
@@ -569,3 +569,34 @@ def test_an_interval_without_an_upper_limit_moves_no_other_cell(half):
         text.rstrip(NBSP) for text in with_whole[1:]
     ]
     assert with_half[0].startswith("(19.00")
+
+
+def test_a_side_for_all_cells_leaves_the_row_labels():
+    """A row label is no cell: ``row_labels(align=)`` is for its side."""
+    data = pd.DataFrame({"g": ["Sex", "Sex"], "l": ["F", "Male"], "Drug": ["1", "22"]})
+    for layout in ("compact", "tabular"):
+        report = tr.Report(data, row_labels="l", row_groups="g", layout=layout)
+        now = str(report.cells(align="right")).split("\n")
+        labels = [line.index("F") for line in now if "F " in line]
+        males = [line.index("Male") for line in now if "Male" in line]
+        assert labels == males, layout
+        ends = {len(line.rstrip()) for line in now if line.rstrip()[-1:] in ("1", "2")}
+        assert len(ends) == 1, layout
+
+
+def test_a_side_for_a_row_leaves_its_label():
+    data = pd.DataFrame({"l": ["F", "Male"], "Drug": ["1", "22"]})
+    now = str(tr.Report(data, row_labels="l").cells(rows="F", align="right"))
+    assert [line[0] for line in now.split("\n") if "1" in line] == ["F"]
+
+
+def test_a_side_for_the_named_column_of_row_labels_moves_them():
+    data = pd.DataFrame({"l": ["F", "Male"], "Drug": ["1", "22"]})
+    now = str(tr.Report(data, row_labels="l").cells(columns="l", align="right"))
+    assert "   F" in now
+
+
+def test_bold_for_all_cells_still_means_the_row_labels_too():
+    data = pd.DataFrame({"l": ["F", "Male"], "Drug": ["1", "22"]})
+    made = tr.Report(data, row_labels="l").cells(bold=True, align="right")
+    assert looks(made, "bold") == [[True, True], [True, True]]

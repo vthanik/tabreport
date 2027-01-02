@@ -658,7 +658,8 @@ class Steps:
             background: Colour behind the text.
             fontsize: Size of the text in points.
             align: ``"left"``, ``"center"``, ``"right"``, or ``"decimal"`` to put the
-                decimal points of the numbers below each other.
+                decimal points of the numbers below each other. Row labels keep their
+                side: it is set by ``row_labels(align=)``.
             width: Width of the columns: inches, or text such as ``"15%"``, ``"20mm"``.
                 A dictionary gives each column its own width:
                 ``{"drug": "20%", "placebo": 1.5}``.

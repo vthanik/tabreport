@@ -850,6 +850,15 @@ def _cells(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> Non
         its = tuple(draft.columns({"columns": name}, step) or ())
         its_look = {"width": as_width(width)}
         draft.change(styles=(*draft.says.styles, Style(its_look, its)))
+    if "align" in look and named is None:
+        # A row label is no cell, and ``row_labels(align=)`` sets its side.
+        side, numbers = {"align": look.pop("align")}, draft.values
+        where = (
+            Style(side, tuple(numbers))
+            if whole
+            else Style(side, cells={n: m for n, m in masks.items() if n in numbers})
+        )
+        draft.change(styles=(*draft.says.styles, where))
     if look and whole:
         names = None if named is None else tuple(named)
         draft.change(styles=(*draft.says.styles, Style(look, names)))

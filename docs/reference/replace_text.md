@@ -40,7 +40,8 @@ If a row group goes on on the next page, its name is printed again with `(contin
 report.replace_text({"(continued)": "(cont.)"})
 ```
 
-An empty text prints nothing in this place: `.replace_text({"(continued)": ""})` leaves only the name.
+An empty text prints nothing in this place: `.replace_text({"(continued)": ""})` leaves only the name. With `layout="tabular"`
+the name of a row group stands in a column of its own. It is printed again on each page, always without this word.
 
 A text in a column header has its own step, [`.column_headers()`](column_headers.md). For the name of a statistic in a
 table of `tabsummary`, write [`.stat_labels({"n (%)": ""})`](stat_labels.md).
