@@ -549,3 +549,23 @@ def test_the_reference_of_a_model_is_no_text_column(theme, word):
     data = pd.DataFrame({"row": ["no", "yes"], "x": [word, "2.02 (1.08, 3.78)"]})
     table = table_of(tr.Report(data, row_labels="row").theme(theme))
     assert table.header[-1].cells[1].look.align == "center"
+
+
+@pytest.mark.parametrize("half", ["(19.00, NE)", "(19.00; NR)", "(19.00 to NE)"])
+def test_an_interval_without_an_upper_limit_moves_no_other_cell(half):
+    whole = re.sub("N[ER]", "20.00", half)
+    others = [
+        "12.40",
+        whole.replace("19", "14"),
+        whole.replace("19", "7"),
+        "26.8 (12.1)",
+    ]
+
+    def begins(text):
+        return align([text, *others], [0] * 5, len)
+
+    with_half, with_whole = begins(half), begins(whole)
+    assert [text.rstrip(NBSP) for text in with_half[1:]] == [
+        text.rstrip(NBSP) for text in with_whole[1:]
+    ]
+    assert with_half[0].startswith("(19.00")

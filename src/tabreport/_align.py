@@ -26,6 +26,11 @@ _PARTS = re.compile(
     r"([<>=]?[-+\u2212]?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)?)(?:(\.)([0-9]*))?"
 )
 
+_OPEN_END = re.compile(
+    rf"(?:[,;]|[ {NBSP}]to)[ {NBSP}]*(?:{'|'.join(sorted(MARKERS))})[)\]]"
+)
+"""The end of an interval without an upper limit, such as "(19.00, NE)"."""
+
 _OTHER = re.compile(r"[0-9],(?![0-9]{3}(?![0-9]))[0-9]")
 """A text with the other mark, such as "1,5" in a column with points."""
 
@@ -156,7 +161,8 @@ def _split(text: str) -> _Split:
         parts = _PARTS.fullmatch(one[0])
         assert parts is not None
         numbers.append(_Number(parts[1], parts[2] or "", parts[3] or ""))
-    if len(numbers) == 1 and between[0] in ("(", "["):
+    alone = len(numbers) == 1 and not _OPEN_END.match(between[1])
+    if alone and between[0] in ("(", "["):
         numbers[0].whole = between[0] + numbers[0].whole
         between[0] = ""
     return _Split(numbers, tuple(between), [one[0] for one in found])
