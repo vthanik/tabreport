@@ -1,5 +1,6 @@
 """HTML and Word say which header belongs to which number, for people who hear it."""
 
+import math
 import re
 import zipfile
 
@@ -53,6 +54,7 @@ def test_one_line_of_headers_and_no_groups():
         ("SD", "a"): "11", ("SD", "b"): "21",
     }  # fmt: skip
     assert 'scope="row"' in html and "headers=" not in html  # no more than needed
+    assert ' id="' not in html  # two such tables on a web page would share it
 
 
 def test_a_header_over_several_columns():
@@ -65,6 +67,56 @@ def test_a_header_over_several_columns():
         ("Sex", "F", "Dose", "Low"): "12", ("Sex", "F", "Dose", "High"): "22",
         ("Sex", "M", "Dose", "Low"): "13", ("Sex", "M", "Dose", "High"): "23",
     }  # fmt: skip
+
+
+def test_a_header_over_some_columns_does_not_hold_for_the_next_one():
+    """Also without groups, where only ``scope`` says it."""
+    few = pd.DataFrame({"s": ["SD"], "a": ["1"], "b": ["2"], "c": ["3"], "d": ["4"]})
+    for more, first in (({}, ()), ({"row_groups": "g"}, ("All",))):
+        report = tr.Report(few.assign(g="All") if more else few, row_labels="s", **more)
+        report = report.column_headers({"Dose": {"a": "Low", "b": "High"}})
+        assert heard(report._repr_html_()) == {
+            (*first, "SD", "Dose", "Low"): "1", (*first, "SD", "Dose", "High"): "2",
+            (*first, "SD", "c"): "3", (*first, "SD", "d"): "4",
+        }  # fmt: skip
+        report = report.column_headers({"Safety": {"c": "Any", "d": "None"}})
+        assert heard(report._repr_html_()) == {
+            (*first, "SD", "Dose", "Low"): "1", (*first, "SD", "Dose", "High"): "2",
+            (*first, "SD", "Safety", "Any"): "3", (*first, "SD", "Safety", "None"): "4",
+        }  # fmt: skip
+
+
+def test_groups_without_row_labels():
+    few = DATA.iloc[[0, 4]].drop(columns=["variable", "stat"])
+    html = tr.Report(few, row_groups="visit")._repr_html_()
+    assert heard(html) == {
+        ("Week 4", "a"): "10", ("Week 4", "b"): "20",
+        ("Week 8", "a"): "14", ("Week 8", "b"): "24",
+    }  # fmt: skip
+    assert html.count(" headers=") == 4  # none for the empty line between the visits
+
+
+def test_a_group_of_one_row_with_its_own_name_on_one_line():
+    """The name of the group before it does not hold for it."""
+    data = pd.DataFrame(
+        {
+            "class": ["Eye", "Eye", "Skin"], "term": ["Red", "Dry", "Skin"],
+            "a": ["1", "2", "3"],
+        }
+    )  # fmt: skip
+    report = tr.Report(data, row_groups="class", row_labels="term")
+    assert heard(report._repr_html_()) == {
+        ("Eye", "Red", "a"): "1", ("Eye", "Dry", "a"): "2", ("Skin", "a"): "3",
+    }  # fmt: skip
+
+
+def test_an_empty_cell_of_results_has_its_headers_too():
+    """A reader who stops there hears where it is."""
+    data = DATA.assign(a=["", *DATA["a"][1:]])
+    html = tr.Report(data, **GROUPS)._repr_html_()
+    row = next(r for r in html.split("<tr")[1:] if ">Mean<" in r)
+    heads = re.findall(r'<td[^>]* headers="([^"]+)"', row)
+    assert [len(one.split()) for one in heads] == [4, 4]
 
 
 def test_an_indented_row_belongs_to_the_row_above_it():
@@ -104,13 +156,13 @@ def test_each_outer_group_is_a_part_of_the_table():
     assert html.count('scope="rowgroup"') == 6  # 2 visits and 4 variables
 
 
-def long(visits=3, terms=9):
+def long(visits=3, terms=9, grades=5):
     """Each number tells its visit, term and grade: 10203 is 1, 2 and 3."""
     rows = [
         (f"Visit {v}", f"Term {t}", f"Grade {g}", str(v * 10000 + t * 100 + g))
         for v in range(1, visits + 1)
         for t in range(1, terms + 1)
-        for g in range(1, 6)
+        for g in range(1, grades + 1)
     ]
     return pd.DataFrame(rows, columns=["visit", "variable", "stat", "a"])
 
@@ -124,19 +176,20 @@ def _check_long(seen):
         assert all(x.split(" (")[0] == x.removesuffix(" (continued)") for x in labels)
 
 
-@pytest.mark.parametrize("layout", ["compact", "tabular"])
-def test_each_page_of_a_long_table_on_a_screen(layout):
+@pytest.mark.parametrize("sizes", [(3, 9, 5), (2, 3, 77)])
+@pytest.mark.parametrize("layout", ["compact", "tabular", {"variable": "tabular"}])
+def test_each_page_of_a_long_table_on_a_screen(layout, sizes):
     """The label of a page before is hidden, so the one printed again counts."""
-    html = tr.Report(long(), **GROUPS, layout=layout)._repr_html_()
+    html = tr.Report(long(*sizes), **GROUPS, layout=layout)._repr_html_()
     pages = html.count("<tbody")
     assert pages > 2 and "trp-again" in html
     seen = [heard(html, page) for page in range(1, pages + 1)]
     for one in seen:
         _check_long(one)
-    assert sum(map(len, seen)) == 3 * 9 * 5
+    assert sum(map(len, seen)) == math.prod(sizes)
     whole = heard(html)
     _check_long(whole)
-    assert len(whole) == 3 * 9 * 5
+    assert len(whole) == math.prod(sizes)
 
 
 def test_a_page_that_starts_with_an_indented_row():
@@ -159,7 +212,9 @@ def test_the_stub_and_the_groups_of_great_tables():
     gt = GT(DATA.assign(row=DATA["visit"] + DATA["stat"]).iloc[:4],
             rowname_col="stat", groupname_col="variable")  # fmt: skip
     gt = gt.cols_hide(["visit", "row"]).tab_spanner("Dose", ["a", "b"])
+    gt = gt.tab_header("A title", "No header of a column")
     assert heard(tr.Report(gt)._repr_html_()) == {
+        (): "No header of a column",  # the title stands for itself
         ("Age", "Mean", "Dose", "a"): "10", ("Age", "Mean", "Dose", "b"): "20",
         ("Age", "SD", "Dose", "a"): "11", ("Age", "SD", "Dose", "b"): "21",
         ("Sex", "F", "Dose", "a"): "12", ("Sex", "F", "Dose", "b"): "22",
@@ -194,6 +249,8 @@ def test_word_marks_the_header_rows_and_the_row_labels(tmp_path):
     bare = _look(tr.Report(DATA), tmp_path)
     assert (bare["firstRow"], bare["firstColumn"]) == ("1", "0")
     assert bare["val"] == "0620"
+    none = tr.Report(DATA, **GROUPS).column_headers(visible=False)
+    assert _look(none, tmp_path)["firstRow"] == "0"
 
 
 def test_a_table_in_the_word_file_of_another_program_has_no_such_marks():

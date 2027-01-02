@@ -80,8 +80,9 @@ def _reaches(head: Node, cell: Node) -> bool:
     over = over and cell.column < head.column + head.wide
     if head.scope == "row":
         return beside and head.row <= cell.row < head.row + head.high
-    if head.scope in ("col", "colgroup"):
+    if head.scope == "col":
         return over and head.row < cell.row
+    # "colgroup" would hold for all columns, which stand in one <colgroup> here.
     assert head.scope == "rowgroup"
     below = (head.row, head.column) < (cell.row, cell.column)
     return head.part == cell.part and below and head.column <= cell.column
@@ -97,6 +98,7 @@ def heard(html: str, page: int | None = None) -> dict[tuple[str, ...], str]:
     cells = reader.cells
     for one in cells if page else ():
         one.hidden = one.part not in (0, page) or one.mark == "trp-gap"
+    assert all(one.said for one in cells if one.tag == "th"), "an empty header"
     named = {one.id: one for one in cells if one.id}
     assert len(named) == sum(one.id is not None for one in cells), "an id twice"
     out: dict[tuple[str, ...], str] = {}
@@ -105,7 +107,7 @@ def heard(html: str, page: int | None = None) -> dict[tuple[str, ...], str]:
             continue
         if cell.headers is None:
             heads = [x for x in cells if x.tag == "th" and _reaches(x, cell)]
-            heads.sort(key=lambda x: (x.scope in ("col", "colgroup"), x.row, x.column))
+            heads.sort(key=lambda x: (x.scope == "col", x.row, x.column))
         else:
             heads = [named[one] for one in cell.headers]
             assert all(one.tag == "th" for one in heads)

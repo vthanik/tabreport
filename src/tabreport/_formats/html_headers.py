@@ -19,9 +19,12 @@ Place = tuple[int, int]
 
 
 def plain(row: Row, tag: str = "td") -> Marks:
-    """Cells that no header names."""
-    scope = {True: ' scope="colgroup"', False: ' scope="col"'}
-    return [(tag, scope[c.columns > 1] if tag == "th" else "") for c in row.cells]
+    """Cells that no header names.
+
+    A header over several columns is a ``col`` too. ``colgroup`` would hold for all
+    columns of the table, because they stand in one ``<colgroup>``.
+    """
+    return [(tag, ' scope="col"' * (tag == "th"))] * len(row.cells)
 
 
 class Headers:
@@ -72,7 +75,9 @@ class Headers:
         row, mark = first or self.table.body[y], "a" if first else ""
         cells = _places(row)
         own = {x: self._id((y, x), mark) for x, c in cells if self._is_label(y, x, c)}
-        heads = [p for p in row.heads if not first or self._is_above(p)]
+        heads = self.table.body[y].heads
+        if first:  # It has the names in columns itself.
+            heads = tuple(place for place in heads if self._is_above(place))
         over = []
         for place in heads:  # from the outside, as they are heard
             over += [self._id(place), *([again[place]] if place in again else [])]
@@ -81,7 +86,7 @@ class Headers:
         for x, cell in cells:
             if x in own:
                 out.append(self._label(scope, own[x]))
-            elif self.linked and cell.plain.strip():
+            elif self.linked and (cell.plain.strip() or self._is_result(row, x)):
                 names = " ".join((*over, *own.values(), *self.columns[x]))
                 out.append(("td", f' headers="{names}"'))
             else:
@@ -120,6 +125,10 @@ class Headers:
         row = self.table.body[place[0]]
         return row.kind == "group" or place[1] >= self.table.labels - 1
 
+    def _is_result(self, row: Row, x: int) -> bool:
+        """Also if it is empty: a reader who stops there must hear where it is."""
+        return row.kind == "body" and x >= self.table.labels
+
     def _is_label(self, y: int, x: int, cell: Cell) -> bool:
         return bool(cell.plain.strip()) and (
             x < self.table.labels or (y, x) in self.named
@@ -136,4 +145,4 @@ def _places(row: Row) -> list[tuple[int, Cell]]:
 
 
 def _is_header(row: Row, cell: Cell) -> bool:
-    return row.kind not in ("blank", "title") and bool(cell.plain.strip())
+    return row.kind != "title" and bool(cell.plain.strip())
