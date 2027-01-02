@@ -50,7 +50,7 @@ report = (
         columns=["taken", "planned", "actual", "value"],
         layout="tabular",
     )
-    .title("Listing 16.2.5.1", "Drug Concentrations in Plasma", "Low Dose")
+    .title("Listing 16.2.5.1", "Drug Concentrations in Plasma", "Xanomeline Low Dose")
     .column_headers(
         {
             "subject": "Subject",
