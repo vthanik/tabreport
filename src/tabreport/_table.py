@@ -70,6 +70,9 @@ class Source:
     """The columns to print, in this order. None: all."""
     layout: str | Mapping[str, str] = "compact"
     """Where the names of the row groups stand, for all or by group."""
+    header_over: str | None = None
+    """The column that ``.row_labels(header=)`` heads, if it is not that of the row
+    labels: the first one of those that an object in ``layout="tabular"`` has."""
     numbers: tuple[Mapping[str, Stats], ...] | None = None
     """For each row, the numbers behind its cells, by column."""
     own_decimals: tuple[Mapping[str, Collection[str]], ...] = ()
@@ -225,6 +228,11 @@ class Source:
                     f"Report(): variables has {len(each)} name(s) for {name!r}, and "
                     f"the data have {self.frame.height} rows."
                 )
+        if self.header_over is not None and self.header_over not in self.row_groups:
+            raise InputError(
+                f"Report(): header_over names {self.header_over!r}, which is not in "
+                "row_groups=."
+            )
         for word in ("empty_rows", "wide_rows"):
             held = getattr(self, word)
             if isinstance(held, str) or not {*held} <= {*range(self.frame.height)}:
@@ -662,7 +670,9 @@ def _flat(
 
 def _row_header(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
     if "header" in words:
-        draft.labels[draft.host] = words["header"]
+        # One text heads all of these columns, so the last one has none of its own.
+        draft.labels[draft.host] = ""
+        draft.labels[draft.source.header_over or draft.host] = words["header"]
 
 
 def _precision(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
@@ -1246,7 +1256,7 @@ def _headers(draft: Draft) -> dict[str, Callable[[str], str]]:
     def of_column(name: str, line: str | None = None) -> Callable[[str], str]:
         def write(new: str) -> str:
             text = new if line is None else _swapped(draft.label(name), line, new)
-            if name == draft.host:
+            if name == (draft.source.header_over or draft.host):
                 return f".row_labels(header={text!r})"
             return f".column_headers({{{name!r}: {text!r}}})"
 
@@ -1386,6 +1396,20 @@ def _texts(draft: Draft) -> None:
         draft.texts[name] = _within(draft.texts[name], draft.words)
 
 
+def _headers_of_theme(draft: Draft) -> None:
+    """A theme is for many tables, so it cannot name their columns as a table does."""
+    new = {old: text for old, text in draft.changes.items() if old not in draft.asked}
+
+    def changed(text: str) -> str:
+        return new.get(text) or "\n".join(new.get(x, x) for x in text.split("\n"))
+
+    for name in (*draft.printed, *draft.source.row_groups, *draft.source.pages):
+        if (text := changed(before := draft.label(name))) != before:
+            draft.labels[name] = text
+    for name, path in draft.paths.items():
+        draft.paths[name] = tuple(map(changed, path))
+
+
 def _renamed(texts: Sequence[str], new: Mapping[str, str]) -> list[str]:
     """All changes at the same time, so a swap is a swap."""
     out = []
@@ -1496,6 +1520,7 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
     run({"column_headers": _labels})
     ordered = _short_forms(draft, ordered)
     draft.asked = {old.strip() for old in new_texts(rest)}
+    _headers_of_theme(draft)
     run({"row_labels": _row_header})
     dates = [
         words[word]
@@ -1514,6 +1539,11 @@ def settings(source: Source, steps: Sequence[Step]) -> Settings:
         _commas(draft, asked=any("decimal_mark" in one.words for one in rest))
     for i in source.empty_rows:  # Only no_data() says what they print.
         draft.texts[draft.host][i] = ""
+    if not draft.row_text:  # A line that held only N goes with it.
+        for i, sizes in enumerate(zip(*source.row_n.values(), strict=True)):
+            shown = (n for n in draft.printed if n not in draft.in_column)
+            texts = (draft.texts[name][i].strip() for name in shown)
+            draft.gone_rows[i] = any(n is not None for n in sizes) and not any(texts)
     draft.names = {name: [*texts] for name, texts in draft.texts.items()}
     if base == "journal":
         _p_values(draft)
@@ -1869,7 +1899,10 @@ def _gathered(draft: Draft, rows: Sequence[int]) -> tuple[int, ...]:
     """The rows of each section together, in the order in which the sections begin.
 
     Inside a section the order stays. Rows without a section name are no section.
+    An object that says what its rows are has them in their order.
     """
+    if draft.source.told:
+        return tuple(rows)
     names = draft.source.row_groups
     first: dict[tuple[str | int, ...], int] = {}
     places: dict[int, list[int]] = {}
