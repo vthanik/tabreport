@@ -20,7 +20,7 @@ ONLY_HERE = {
     "listing-disposition", "listing-concentrations", "listing-adverse-events",
     "listing-laboratory", "listing-ecg",
 }  # fmt: skip
-BRACKETS = {"header-line", "page-by", "time-to-event"}
+BRACKETS = {"header-line", "lab-shift", "page-by", "time-to-event"}
 """Here R prints "(N=86)" as we do."""
 APART = {"ae-grade", "listing-concentrations"}
 """Here R prints an empty line between the blocks."""

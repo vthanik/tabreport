@@ -600,3 +600,16 @@ def test_bold_for_all_cells_still_means_the_row_labels_too():
     data = pd.DataFrame({"l": ["F", "Male"], "Drug": ["1", "22"]})
     made = tr.Report(data, row_labels="l").cells(bold=True, align="right")
     assert looks(made, "bold") == [[True, True], [True, True]]
+
+
+def test_a_side_for_some_rows_also_moves_a_column_that_joins_two():
+    class Listing:
+        def __tabreport__(self, **words):
+            data = pd.DataFrame(
+                {"id": ["1", "2"], "soc": ["Heart", "Skin"], "term": ["Angina", "Rash"]}
+            )
+            return {"data": data, "joined": {"event": ["soc", "term"]}}
+
+    report = tr.Report(Listing()).cells(rows={"id": "2"}, align="right")
+    first, second = (row.cells[-1].look.align for row in table_of(report).body)
+    assert (first, second) == ("left", "right")

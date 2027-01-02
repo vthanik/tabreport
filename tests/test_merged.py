@@ -134,7 +134,8 @@ def rtf_meaning(raw):
 
 def test_rtf_says_the_same_as_r(lines_as_in_r):
     ours = rtf_meaning(open_ended(rtf.render([merged_table()]).decode("ascii")))
-    theirs = rtf_meaning((HERE / "merged.rtf").read_text())
+    theirs = (HERE / "merged.rtf").read_text().replace("\\brdrtbl", "\\brdrnone")
+    theirs = rtf_meaning(theirs)
     # The titles stand before these 7 rows.
     for a, b in zip(ours[-7:], theirs[-7:], strict=True):
         assert a == b

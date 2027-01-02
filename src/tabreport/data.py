@@ -51,7 +51,9 @@ def adverse_events() -> pd.DataFrame | pl.DataFrame:
     """Return adverse events by system organ class and preferred term.
 
     Each row is a system organ class or one of its preferred terms, with the number and
-    percentage of subjects in each treatment group.
+    percentage of subjects in each treatment group. Only the ten most frequent classes
+    and their five most frequent terms are there, and the counts of a class and of all
+    events cover only these terms.
 
     Returns:
         A data frame. ``term`` holds the text, ``soc`` the class it belongs to, and

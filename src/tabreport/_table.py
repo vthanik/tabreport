@@ -850,6 +850,12 @@ def _cells(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> Non
         its = tuple(draft.columns({"columns": name}, step) or ())
         its_look = {"width": as_width(width)}
         draft.change(styles=(*draft.says.styles, Style(its_look, its)))
+    for part, home in draft.home.items():
+        if part in masks:
+            both = zip(
+                masks.pop(part), masks.get(home, ()) or _none(draft), strict=True
+            )
+            masks[home] = tuple(a or b for a, b in both)
     if "align" in look and named is None:
         # A row label is no cell, and ``row_labels(align=)`` sets its side.
         side, numbers = {"align": look.pop("align")}, draft.values
@@ -863,12 +869,6 @@ def _cells(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> Non
         names = None if named is None else tuple(named)
         draft.change(styles=(*draft.says.styles, Style(look, names)))
     elif look:
-        for part, home in draft.home.items():
-            if part in masks:
-                both = zip(
-                    masks.pop(part), masks.get(home, ()) or _none(draft), strict=True
-                )
-                masks[home] = tuple(a or b for a, b in both)
         draft.change(styles=(*draft.says.styles, Style(look, cells=masks)))
 
 

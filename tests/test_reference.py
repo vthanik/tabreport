@@ -59,7 +59,9 @@ def test_word_is_the_same_as_r(name, made, lines_as_in_r, size_as_in_r, blocks_a
         if name == "ae":
             text = text.replace("<w:keepNext/>", "")
             ours[part] = ours[part].replace("<w:keepNext/>", "")
-        assert open_ended(ours[part]).rstrip("\n") == text.rstrip("\n"), part
+        assert open_ended(ours[part]).rstrip("\n") == open_ended(text).rstrip("\n"), (
+            part
+        )
 
 
 @pytest.mark.parametrize("name", TABLES)

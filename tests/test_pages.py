@@ -550,3 +550,12 @@ def test_one_empty_line_stands_between_the_title_and_the_label_of_the_page():
     # Each of them alone keeps its empty lines.
     assert printed(report) == ["", "sex: F", ""]
     assert printed(tr.Report(data).title("Table 1")) == ["", "Table 1", ""]
+
+
+def test_a_page_header_of_two_lines_starts_as_high_as_in_rtf():
+    """In Word it started a line lower, and the table had room for fewer rows."""
+    report = rows_of(groups(3)).page_header(left=["A", "B"])
+    xml = docx_parts(made(report, "docx"))["word/document.xml"]
+    text = made(report, "rtf").decode("ascii")
+    (word,) = set(re.findall(r'w:header="(\d+)"', xml))
+    assert re.findall(r"\\headery(\d+)", text) == [word]

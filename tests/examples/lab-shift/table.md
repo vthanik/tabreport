@@ -3,7 +3,7 @@
 # Laboratory Shift from Baseline to Worst Value after Baseline
 # Safety Population
 
-| Lab Test<br/>&nbsp;&nbsp;Baseline | Placebo<br/>N=86<br/>Low | Placebo<br/>N=86<br/>Normal | Placebo<br/>N=86<br/>High | Drug 100<br/>N=72<br/>Low | Drug 100<br/>N=72<br/>Normal | Drug 100<br/>N=72<br/>High |
+| Lab Test<br/>&nbsp;&nbsp;Baseline | Placebo<br/>(N=86)<br/>Low | Placebo<br/>(N=86)<br/>Normal | Placebo<br/>(N=86)<br/>High | Drug 100<br/>(N=72)<br/>Low | Drug 100<br/>(N=72)<br/>Normal | Drug 100<br/>(N=72)<br/>High |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Alanine aminotransferase** | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; |
 | &nbsp;&nbsp;Low | 0       |  0         | 0         | 0         |  0        | 0         |

@@ -925,3 +925,49 @@ def test_a_journal_title_that_is_only_a_number_is_bold():
     for lines in (("Table 1",), ("Table 1", "")):
         (title,) = table_of(small().theme("journal").title(*lines)).titles
         assert title.look.bold
+
+
+def _lines_above(report):
+    """The kind of each printed row, and if a line stands above all its cells."""
+    rows = table_of(report).body
+    return [
+        (row.kind, {cell.look.border_top is not None for cell in row.cells})
+        for row in rows
+    ]
+
+
+@pytest.mark.parametrize("where", ["all", "between rows"])
+def test_lines_between_rows_are_also_at_group_headers_and_empty_rows(where):
+    """No line stood below "Age" or around the empty row before "Sex"."""
+    data = pd.DataFrame(
+        {
+            "what": ["Age", "Age", "Sex"],
+            "stat": ["n", "Mean", "F"],
+            "a": ["3", "40", "2"],
+        }
+    )
+    report = tr.Report(data, row_labels="stat", row_groups="what").borders(where)
+    got = _lines_above(report)
+    assert [kind for kind, _ in got] == [
+        "group",
+        "body",
+        "body",
+        "blank",
+        "group",
+        "body",
+    ]
+    # The first row is below the line of the header.
+    assert [line for _, line in got] == [{False}, *[{True}] * 5]
+
+
+def test_a_line_between_row_groups_stays_above_their_headers():
+    data = pd.DataFrame(
+        {
+            "what": ["Age", "Age", "Sex"],
+            "stat": ["n", "Mean", "F"],
+            "a": ["3", "40", "2"],
+        }
+    )
+    report = tr.Report(data, row_labels="stat", row_groups="what")
+    got = _lines_above(report.borders("between row groups"))
+    assert {kind for kind, line in got if line == {True}} == {"group"}

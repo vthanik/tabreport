@@ -419,7 +419,8 @@ class _Writer:
             for kind in ("header", "footer")
             if (name := self.names.get(self.edge(self.table, kind)))
         )
-        head = max(360, top - round(page.font_size * 28))
+        lines = max(1, len(self.table.page_header))
+        head = max(360, top - round(page.font_size * 28) * lines)
         return (
             f"<w:sectPr>{ends}"
             f'<w:pgSz w:w="{width}" w:h="{height}"{turned}/>'

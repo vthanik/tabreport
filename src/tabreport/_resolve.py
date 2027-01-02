@@ -1121,16 +1121,18 @@ def _make_room(
 
 
 def _empty(sides: Sequence[Align | None], lines: Mapping[str, Border]) -> Row:
-    """An empty row. The lines beside and between the columns go on through it."""
+    """An empty row. The lines of the table go on through it."""
     left, right, between = (lines.get(name) for name in ("left", "right", "columns"))
+    top = lines.get("rows")
     if not between:
-        look = lined(PLAIN, left=left, right=right)
+        look = lined(PLAIN, top=top, left=left, right=right)
         return Row((Cell((), look, len(sides)),), "blank")
     cells = [
         Cell(
             (Piece("" if k else NBSP),),
             lined(
                 Look(align=side),
+                top=top,
                 left=between if k else left,
                 right=right if k == len(sides) - 1 else None,
             ),
@@ -1180,7 +1182,8 @@ def _body(
         return marks.add(known[key], "body", column.name, i) if mark else known[key]
 
     def look_of(k: int, look: Look, i: int, begins: bool) -> Look:
-        first, last = i == part.start, i == part.stop - 1
+        # A group header can stand above the first row with data.
+        first, last = i == part.start and not out, i == part.stop - 1
         key = (id(look), k, first, last, begins)
         done = finished.get(key)
         if done is None:
@@ -1194,6 +1197,7 @@ def _body(
             finished[key] = done
         return done
 
+    out: list[Row] = []
     kept: list[Look] = []  # Their id() is a key, so they must stay alive.
     grouped = any(style.part == "group" for style in says.styles)
     named = bool(found.starts) or host.own_indent
@@ -1308,7 +1312,6 @@ def _body(
         names = [last[k] for k, own in aside if own[i] != columns[k].texts[i]]
         return (*over, *names, *(printed[k] for k in found.above[i] if k in printed))
 
-    out: list[Row] = []
     for i in range(part.start, part.stop):
         if i > part.start and found.run[i] != found.run[i - 1]:
             sides = [c.looks[i].align for c in columns]
@@ -1319,13 +1322,15 @@ def _body(
                 name = says.in_rows[level]
                 text = pieces(found.texts[level][i], f"column {name!r}")
                 text = marks.add(text, "group", level, i)
-                top = lines.get("groups") if begins else None
+                top = above if not out else lines.get("groups" if begins else "rows")
                 cells, begins = label_of(i, level, text, top=top), False
                 over = under(i, level)
                 higher = tuple(stands[k] for k in levels_of(i, level))
                 row = Row(cells, "group", True, under=over, heads=higher)
                 if more is not None:
-                    row_ = replace(row, cells=label_of(i, level, text, alone=True))
+                    top = lines.get("rows") if level else None
+                    cells = label_of(i, level, text, alone=True, top=top)
+                    row_ = replace(row, cells=cells)
                     open_[level] = continued(row_, more)
                 stands[level] = len(out), 0
                 out.append(row)

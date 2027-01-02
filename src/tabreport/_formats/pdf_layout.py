@@ -201,8 +201,7 @@ def lay_out(table: Table, file: Word | None = None) -> Layout:
     # The page header stands in the margin. If that is too small, the table moves
     # down, as in Word.
     count = len(table.page_header)
-    lines = min(1, count) if word else count
-    page_top = max(18.0, top - 1.4 * page.font_size * lines)
+    page_top = max(18.0, top - 1.4 * page.font_size * count)
     end = _LOW if word else 0.0
     if count:
         above_ = _height(page_edge(table, table.page_header, word=word))
