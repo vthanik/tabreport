@@ -125,7 +125,7 @@ print(table.row_groups(n_text="{n}"))
 ```text
 ────────────────────────────
           Drug      Placebo
-Sex       (N=3)      (N=3)
+Sex        N=3        N=3
   Rash    n (%)      n (%)
 ────────────────────────────
 Men         1          2
@@ -152,7 +152,7 @@ print(table.row_groups(n=False))
 ```text
 ────────────────────────────
           Drug      Placebo
-Sex       (N=3)      (N=3)
+Sex        N=3        N=3
   Rash    n (%)      n (%)
 ────────────────────────────
 Men

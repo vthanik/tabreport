@@ -84,7 +84,7 @@ If a row group has a number of subjects for each treatment, its name is a row wi
 treatments:
 
 ```latex
-\textbf{Women} & \textbf{(N=53)} & \textbf{(N=35)} \\
+\textbf{Women} & \textbf{N=53} & \textbf{N=35} \\
 \hspace*{1em}Any event & 40 (75.5) & 33 (94.3) \\
 ```
 

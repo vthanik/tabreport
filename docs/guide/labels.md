@@ -82,7 +82,7 @@ The numbers are counted again for each page, here for women and for men.
 
 ### Write N in another way
 
-`n_text=` is the text with the number. Without it, you get "(N=86)":
+`n_text=` is the text with the number. Without it, you get "N=86":
 
 ```python
 counted = report.column_headers(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})

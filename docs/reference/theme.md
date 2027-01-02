@@ -29,6 +29,15 @@ report = (
 report.theme("journal")
 ```
 
+### The layout of the FDA safety guide
+
+`"fda"` has a line between two blocks of rows, and the title is one bold line at the left. [One look for all
+tables](../guide/house-style.md#the-layout-of-the-fda-safety-guide) says more:
+
+```python
+report.row_labels(header="Characteristic").theme("fda")
+```
+
 ### A step wins over the theme
 
 It does not matter which of the two you write first:

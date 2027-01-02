@@ -151,7 +151,7 @@ tr.Report(SexTable()).cells(when={"percent": ">=50"}, bold=True)
   print at the moment: `{"names": {}, "visible": True}`. Then a step
   [`.stat_labels()`](stat_labels.md) calls `__tabreport__(stat_labels=...)` with the new words.
 - `"section_cells"` is not needed. It holds texts for the row with the name of a row group, or its number of subjects:
-  `{"visit": {"placebo": [53, 53]}}`. A number prints as "(N=53)", or in the text that the user gives with `n_text=`. A
+  `{"visit": {"placebo": [53, 53]}}`. A number prints as "N=53", or in the text that the user gives with `n_text=`. A
   text prints as it is. The first name is the column of the row groups, the second one the column
   in which the text stands. If it is the column of the row groups too, the text stands directly behind the name. The list
   has one text for each row of the data, and all rows of a row group have the same one. If the names stand in a column
@@ -168,7 +168,7 @@ tr.Report(SexTable()).cells(when={"percent": ">=50"}, bold=True)
 - `"labels"` is not needed. It holds the printed text of a column, also for `pages=` and `row_groups=`: `{"sex": "Sex"}` prints "Sex: F"
   above a page, and with an empty text only "F".
 - `"own_steps"` is not needed. It holds the steps that your object needs by itself, before every other step, each as
-  `("column_headers", (), {"n_text": "(N={n})\nn (%)"})`. A line below N in this text, here "n (%)", stays if the user
+  `("column_headers", (), {"n_text": "N={n}\nn (%)"})`. A line below N in this text, here "n (%)", stays if the user
   writes another `n_text=` or `n=False`. In a list of reports the steps of the list win over your steps.
 - `"find_rows"` is not needed. It holds a function that gives the numbers of the rows with a name, for names that no row
   prints: `.cells(rows="Any event")`. The first row has the number 0.

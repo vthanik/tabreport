@@ -119,6 +119,7 @@ report.borders("below column headers", linestyle="double").borders(
 |---|---|
 | `"above column headers"`, `"below column headers"`, `"below table"` | the three lines of every table |
 | `"between column headers"` | below a header that stands over several columns |
+| `"between row groups"` | between two blocks of rows, as in the theme `"fda"` |
 | `"between rows"`, `"between columns"` | between all rows, or all columns |
 | `"above footnotes"` | above the footnotes |
 | `"left"`, `"right"` | at the sides of the table |

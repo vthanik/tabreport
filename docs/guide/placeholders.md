@@ -61,7 +61,7 @@ time, so print one sheet at a time if you need the total of one table.
 
 ## The number of subjects
 
-`{n}` stands for the number in `n_text=`. If you say nothing, the text is `(N={n})`.
+`{n}` stands for the number in `n_text=`. If you say nothing, the text is `N={n}`, on a line of its own.
 
 ```python
 report.column_headers(n={"Placebo": 86, "Drug 50": 96}, n_text="N={n}")

@@ -40,7 +40,7 @@ report
 
 ### `n=`: print the numbers of subjects
 
-`n=` takes the numbers by the printed header. Without `n_text=` they look like "(N=86)":
+`n=` takes the numbers by the printed header. Without `n_text=` they look like "N=86":
 
 ```python
 report.column_headers(n={"Placebo": 86, "50 mg": 96, "100 mg": 72})
@@ -58,7 +58,8 @@ report.column_headers(n={"Placebo": 86, "Active drug": 168})
 
 | You want | You write |
 |---|---|
-| (N=86) | nothing, this is the default |
+| N=86 | nothing, this is the default |
+| (N=86) | `n_text="(N={n})"` |
 | N = 86 | `n_text="N = {n}"` |
 | n=86 | `n_text="n={n}"` |
 | 86 subjects | `n_text="{n} subjects"` |

@@ -1,26 +1,59 @@
 # One look for all tables
 
-A theme is the look of a table: font, lines, paper and empty lines. There are two, and you can make your own.
+A theme is the look of a table: font, lines, paper and empty lines. There are three, and you can make your own.
 
-| | `"clinical"`, the default | `"journal"` |
-|---|---|---|
-| Font | Courier New, 9 points | Times New Roman, 10 points |
-| Paper | Landscape | Portrait |
-| Lines | Three | Three |
-| Empty line between blocks | Yes | No |
-| `.title("Table 1", "Baseline characteristics")` | Two lines in the middle, bold | One line: **Table 1.** Baseline characteristics |
-| Title of a figure | Above | Below |
-| Numbers | The decimal points stand below each other | The brackets stand below each other |
-| Notes | At the bottom of the page | Directly below the table |
-| P-values of `tabsummary` | as it prints them, such as `0.0123` | `0.35`, and three decimals below 0.10: `0.049`, `<0.001` |
+| | `"clinical"`, the default | `"fda"` | `"journal"` |
+|---|---|---|---|
+| Use it for | Study reports | The layout of the FDA safety guide | Articles |
+| Font | Courier New, 9 points | Arial, 9 points | Times New Roman, 10 points |
+| Paper | Landscape | Landscape | Portrait |
+| Lines | Above and below the column headers, below the table | The same, and one between two blocks of rows | The same as `"clinical"` |
+| Empty line between blocks | Yes | No, the line stands there | No |
+| `.title("Table 1", "Baseline characteristics")` | Two lines in the middle, bold | One line at the left, bold: **Table 1. Baseline characteristics** | One line: **Table 1.** Baseline characteristics |
+| Title of a figure | Above | Above | Below |
+| Number of subjects in the column header | `N=86` | `N=86` | `(N=86)` |
+| Numbers | The decimal points stand below each other | At the right of the column | The brackets stand below each other |
+| Notes | At the bottom of the page | Directly below the table, 8 points | Directly below the table |
+| P-values of `tabsummary` | as it prints them, such as `0.0123` | The same as `"clinical"` | `0.35`, and three decimals below 0.10: `0.049`, `<0.001` |
 
-## The look of a journal article
+## The layout of the FDA safety guide
+
+`"fda"` follows the tables in [Standard Safety Tables and Figures: Integrated
+Guide](https://www.fda.gov/media/187065/download), version 2.0, of the FDA. In this guide the name of the drug, the
+dose, N and `n (%)` stand on lines of their own, and the column of the row labels has a header:
 
 ```python
 import tabreport as tr
 
 demo = tr.data.demographics()
 
+safety = (
+    tr.Report(
+        demo,
+        row_labels="stat_label",
+        row_groups="variable",
+        columns=["drug_50", "placebo"],
+    )
+    .title("Table 2", "Baseline demographics, safety population")
+    .row_labels(header="Characteristic")
+    .column_headers(
+        {"drug_50": "Drug\n50 mg", "placebo": "Placebo"}, n={"drug_50": 96, "placebo": 86}
+    )
+    .add_footnote("Source: ADSL.")
+)
+safety.theme("fda")
+```
+
+The theme sets the look. You write the words: the title, the header "Characteristic", the dose and the source.
+
+!!! note "The FDA has not checked this theme"
+
+    The guide is written for the reviewers at the FDA. It does not say that a company must use these layouts. Your
+    statistical analysis plan decides.
+
+## The look of a journal article
+
+```python
 report = (
     tr.Report(
         demo,
@@ -74,7 +107,7 @@ ours = (
 report.theme(ours)
 ```
 
-- `tr.Theme("journal")` starts from the theme for a journal.
+- `tr.Theme("journal")` starts from the theme for a journal, and `tr.Theme("fda")` from that of the FDA guide.
 - A theme lies below all other steps, wherever you write it: a step of the report that says something else wins.
 - What belongs to one table, such as the words of a title or the names of rows, cannot stand in a theme.
 - A footnote in a theme stands below every table, as the last line:

@@ -108,6 +108,7 @@ report.save("demographics.pdf", "demographics.docx", "demographics.rtf", "demogr
 | Lines at the edge of the paper | `.page_header(left=, center=, right=)`, `.page_footer(...)` |
 | Page breaks | `.page_breaks(keep_together=True)`, see `references/pages.md` |
 | The look of a journal article | `.theme("journal")` |
+| The layout of the FDA safety guide | `.theme("fda")`, and `.row_labels(header="Characteristic")` for the header at the left. The FDA has not checked it |
 | The font, or one look for all tables | `.theme(tr.Theme().font("Arial", fontsize=9))` |
 | A plot with titles and footnotes | `tr.Report(plot).title(...)`, with `width=` or `height=` if needed |
 | A figure and a table on one page | `tr.one_page([figure, table])` |
