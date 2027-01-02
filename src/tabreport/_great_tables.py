@@ -182,8 +182,11 @@ def lay_out(source: Styled, says: Settings, screen: bool = False) -> tuple[Table
 
 def _stub(html: HtmlTable) -> int:
     """How many columns hold the names of the rows. At least the first does."""
-    ends = [c.column + c.columns for r in html.rows for c in r.cells if c.stub]
-    return min(max([1, *ends]), html.count - 1)
+    return min(max([1, *_stubs(html)]), html.count - 1)
+
+
+def _stubs(html: HtmlTable) -> list[int]:
+    return [c.column + c.columns for r in html.rows for c in r.cells if c.stub]
 
 
 class _Sheet:
@@ -430,6 +433,7 @@ class _Sheet:
                     widths=tuple(width / 72 for width in widths),
                     header=head,
                     body=(*body, *foot),
+                    labels=max(_stubs(self.html), default=0),
                     foot=len(foot),
                     panel=number,
                 )
@@ -456,11 +460,13 @@ class _Sheet:
             group.append(new if _begins(row) or not i else group[-1])
         more = words(self.says)
         above = parents(list(map(_depth, source)), list(map(_begins, source)))
+        main = max(0, _stub(self.html) - 1)
         out = []
         for i, one in enumerate(body):
             open_ = [k for k in (group[i], *above[i]) if k is not None and k != i]
             under = tuple(continued(body[k], more) for k in open_)
-            out.append(replace(one, under=under))
+            places = ((k, 0 if k == group[i] else main) for k in open_)
+            out.append(replace(one, under=under, heads=tuple(places)))
         return out
 
     def rows(

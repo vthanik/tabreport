@@ -1915,6 +1915,7 @@ def _finished(draft: Draft) -> Settings:
             for leaf, size in zip(leaves, of_pages or [""] * len(leaves), strict=True)
         ),
         indent=_indent(draft),
+        row_labels=source.row_labels,
         groups=source.row_groups,
         in_column=draft.in_column,
         repeated=frozenset(draft.repeated),

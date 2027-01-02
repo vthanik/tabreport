@@ -138,6 +138,7 @@ class Settings:
     """Are the labels printed?"""
     leaves: tuple[Leaf, ...] = (Leaf(()),)
     indent: tuple[int, ...] | None = None
+    row_labels: str | None = None
     groups: tuple[str, ...] = ()
     """The section columns, from the outer to the inner one."""
     in_column: frozenset[str] = frozenset()

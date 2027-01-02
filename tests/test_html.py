@@ -178,7 +178,7 @@ def test_quarto_warns_about_latex(quarto):
 def test_lines_under_two_labels_do_not_touch():
     report = EXAMPLES["lab-shift"]()
     top = re.search(r"<thead.*?</tr>", report._repr_html_())[0]
-    cells = re.findall(r'<th[^>]* style="([^"]*)">(.*?)</th>', top)
+    cells = re.findall(r'<t[hd][^>]* style="([^"]*)">(.*?)</t[hd]>', top)
     lined = [cell for cell in cells if "border-bottom" in "".join(cell)]
     assert len(lined) == 2
     for look, inside in lined:

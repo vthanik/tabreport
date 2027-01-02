@@ -27,6 +27,7 @@ from .._model import (
     Text,
 )
 from . import above, beyond, inset
+from .html_headers import Headers, Marks, plain
 from .html_pages import Pages, Part, around
 
 _GENERIC = {"sans": "sans-serif", "serif": "serif", "mono": "monospace"}
@@ -128,14 +129,24 @@ def _table(
         caption = "".join(_line(line) for line in lines)
         caption = f'<caption style="{_TITLES}">{caption}</caption>'
     short = not converted
+    heard = Headers(table, header)
+    if converted:
+        # Another tool would print the row labels bold.
+        top = [plain(row, "td" if row.kind == "blank" else "th") for row in header]
+    else:
+        top = [heard.top(y) for y in range(len(header))]
     head = "".join(
-        _row(row, table, "td" if row.kind == "blank" else "th", short and inset(row))
-        for row in header
+        _row(row, table, marks, short and inset(row))
+        for row, marks in zip(header, top, strict=True)
     )
-    inner = "".join(
-        _figure(row.cells[0]) if figure else _row(row, table, "td") for row in body
-    )
-    inner = _parts(table, pages) if pages else f"<tbody>{inner}</tbody>"
+    if figure:
+        inner = f"<tbody>{''.join(_figure(row.cells[0]) for row in body)}</tbody>"
+    elif converted:
+        inner = (
+            f"<tbody>{''.join(_row(row, table, plain(row)) for row in body)}</tbody>"
+        )
+    else:
+        inner = _parts(table, pages, heard) if pages else _body(table, heard)
     notes = _notes(table)
     parts = [caption, "" if figure else f"<colgroup>{columns}</colgroup>"]
     parts += [f'<thead style="border:0;">{head}</thead>'] if head else []
@@ -224,7 +235,17 @@ def _widths(table: Table) -> list[float]:
     ]
 
 
-def _parts(table: Table, pages: Sequence[Part]) -> str:
+def _body(table: Table, heard: Headers) -> str:
+    """The body, with each outer group in a part of its own."""
+    parts: list[list[str]] = [[]]
+    for y, row in enumerate(table.body):
+        if row.kind == "group" and not row.heads and parts[-1]:
+            parts.append([])
+        parts[-1].append(_row(row, table, heard.body(y)))
+    return "".join(f"<tbody>{''.join(part)}</tbody>" for part in parts)
+
+
+def _parts(table: Table, pages: Sequence[Part], heard: Headers) -> str:
     """The body, with the rows of each page in a part of their own.
 
     A page starts with the labels that are still open, and without an empty line.
@@ -235,16 +256,24 @@ def _parts(table: Table, pages: Sequence[Part]) -> str:
         gaps = 0
         while part.start and rows[gaps].kind == "blank":
             gaps += 1
-        inner = [_row(row, table, "td", mark="again") for row in rows[gaps].under]
+        top = part.start + gaps
+        labels, ids = heard.again(top)
+        inner = [
+            _row(row, table, marks, mark="again")
+            for row, marks in zip(rows[gaps].under, labels, strict=True)
+        ]
         if part.start and (first := rows[gaps].first):
-            inner.append(_row(first, table, "td", mark="again"))
+            inner.append(_row(first, table, heard.body(top, ids, first), mark="again"))
             gaps += 1
-        inner += [_row(row, table, "td", mark="gap") for row in rows[:gaps]]
-        inner += [_row(row, table, "td") for row in rows[gaps:]]
+        for y, row in enumerate(rows):
+            mark = "gap" if y < gaps else ""
+            inner.append(_row(row, table, heard.body(part.start + y, ids), mark=mark))
         cut = "" if part is pages[-1] else " trp-cut"
         out.append(f'<tbody class="{part.name}{cut}">{"".join(inner)}</tbody>')
     if table.foot:
-        foot = "".join(_row(row, table, "td") for row in table.body[-table.foot :])
+        foot = "".join(
+            _row(row, table, plain(row)) for row in table.body[-table.foot :]
+        )
         out.append(f'<tbody class="trp-on">{foot}</tbody>')
     return "".join(out)
 
@@ -312,22 +341,28 @@ def _line(line: Line, place: Mapping[str, str] = {}) -> str:
     return f'<div style="{_css(look)}">{_text(line.text, line.look)}</div>'
 
 
-def _row(row: Row, table: Table, tag: str, short: bool = False, mark: str = "") -> str:
-    """One row.
+def _row(
+    row: Row, table: Table, marks: Marks, short: bool = False, mark: str = ""
+) -> str:
+    """One row. ``marks``: the tag and the attributes of each cell.
 
     ``mark``: "again" is a row that only a page has, and "gap" one that a page does
     not start with.
     """
     cells = "".join(
-        _cell(cell, row, table, tag, short) for cell in row.cells if cell.rows > 0
+        _cell(cell, row, table, one, short)
+        for cell, one in zip(row.cells, marks, strict=True)
+        if cell.rows > 0
     )
     name = f'class="trp-{mark}" ' if mark else ""
     look = "background:none;display:none" if mark == "again" else "background:none"
     return f'<tr {name}style="{look}">{cells}</tr>'
 
 
-def _cell(cell: Cell, row: Row, table: Table, tag: str, short: bool) -> str:
-    own = cell.look
+def _cell(
+    cell: Cell, row: Row, table: Table, mark: tuple[str, str], short: bool
+) -> str:
+    (tag, says), own = mark, cell.look
     side = table.page.pad_side
     pads = [
         1.0 if own.pad_top is None else own.pad_top,
@@ -354,8 +389,6 @@ def _cell(cell: Cell, row: Row, table: Table, tag: str, short: bool) -> str:
         look["height"] = "1.2em"
     spans = f' colspan="{cell.columns}"' if cell.columns > 1 else ""
     spans += f' rowspan="{cell.rows}"' if cell.rows > 1 else ""
-    if tag == "th":
-        spans += f' scope="{"colgroup" if cell.columns > 1 else "col"}"'
     text = _text(cell.text, own)
     if cell.room and own.align == "center" and cell.plain.strip():
         if cell.text[0].script and not cell.text[0].text.strip():
@@ -372,7 +405,7 @@ def _cell(cell: Cell, row: Row, table: Table, tag: str, short: bool) -> str:
         look["padding"] = " ".join(f"{pad:g}pt" for pad in (*pads[:2], 0, pads[3]))
         look["vertical-align"] = "bottom"
         text = f'<div style="{_css(line)}">{text}</div>'
-    return f'<{tag}{spans} style="{_css(look)}">{text}</{tag}>'
+    return f'<{tag}{spans}{says} style="{_css(look)}">{text}</{tag}>'
 
 
 def _too_long(cell: Cell, page: Page) -> bool:

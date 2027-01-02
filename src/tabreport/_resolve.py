@@ -285,10 +285,17 @@ def resolve(
                         at for at, one in enumerate(some) if one.name in says.commas
                     ),
                     repeated=bool(says.repeated),
+                    labels=_labels(says, some),
                     panel=number,
                 )
             )
     return tuple(out)
+
+
+def _labels(says: Settings, columns: Sequence[_Column]) -> int:
+    """How many of the first columns name the rows."""
+    names = {*says.in_column, says.row_labels}
+    return next((k for k, c in enumerate(columns) if c.name not in names), len(columns))
 
 
 def frame(says: Settings, titles: Sequence[Text], notes: Sequence[Text] = ()) -> Table:
@@ -1186,12 +1193,16 @@ def _body(
     open_: dict[int, Row] = {}
     """The same for the labels, by level."""
 
+    def levels_of(i: int, level: int) -> list[int]:
+        """The levels above this one that have a label at this row."""
+        levels = enumerate(found.texts[:level])
+        return [k for k, own in levels if own[i].strip()]
+
     def under(i: int, level: int) -> tuple[Row, ...]:
         """What is printed again above a row, or above a label of this level."""
         if more is None or found.flat[i]:
             return ()
-        levels = enumerate(found.texts[:level])
-        return tuple(open_[k] for k, own in levels if own[i].strip())
+        return tuple(open_[k] for k in levels_of(i, level))
 
     def cells_of(i: int) -> tuple[Cell, ...]:
         looks = [column.looks[i] for column in columns]
@@ -1268,6 +1279,23 @@ def _body(
             cells.append(Cell(beside[k], own))
         return tuple(cells)
 
+    main = next((k for k, c in enumerate(columns) if c is host), None)
+    aside = [
+        (k, found.names[c.name]) for k, c in enumerate(columns) if c.name in found.names
+    ]
+    stands: dict[int, tuple[int, int]] = {}
+    """Where the label of each level stands, and below where that of each row."""
+    printed: dict[int, tuple[int, int]] = {}
+    last: dict[int, tuple[int, int]] = {}
+    """And the last name in each column of groups."""
+
+    def heads(i: int) -> tuple[tuple[int, int], ...]:
+        """The labels that hold for a row and stand above it."""
+        levels = [] if found.flat[i] else levels_of(i, len(found.texts))
+        over = [stands[k] for k in levels]
+        names = [last[k] for k, own in aside if own[i] != columns[k].texts[i]]
+        return (*over, *names, *(printed[k] for k in found.above[i] if k in printed))
+
     out: list[Row] = []
     for i in range(part.start, part.stop):
         if i > part.start and found.run[i] != found.run[i - 1]:
@@ -1279,18 +1307,26 @@ def _body(
                 text = pieces(found.texts[level][i], f"column {name!r}")
                 text = marks.add(text, "group", level, i)
                 cells = label_of(i, level, text)
-                row = Row(cells, "group", True, under=under(i, level))
+                over = under(i, level)
+                higher = tuple(stands[k] for k in levels_of(i, level))
+                row = Row(cells, "group", True, under=over, heads=higher)
                 if more is not None:
                     row_ = replace(row, cells=label_of(i, level, text, alone=True))
                     open_[level] = continued(row_, more)
+                stands[level] = len(out), 0
                 out.append(row)
         over = rows_above(i)
         if i == part.start:
-            out += over
+            for k in found.above[i] if over else ():
+                printed[k] = len(out), main or 0
+                out.append(again[k])
         row = Row(cells_of(i), "body", found.keep[i])
         whole = (*under(i, len(found.texts)), *over)
         first = None if over else as_first(i, row)
-        out.append(replace(row, under=whole, first=first))
+        last |= {k: (len(out), k) for k, _ in aside if columns[k].texts[i].strip()}
+        if main is not None:
+            printed[i] = len(out), main
+        out.append(replace(row, under=whole, first=first, heads=heads(i)))
     out[-1] = replace(out[-1], keep=False)
     return tuple(out)
 

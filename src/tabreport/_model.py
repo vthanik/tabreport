@@ -143,6 +143,9 @@ class Row:
     """The labels to print again if this row starts a page."""
     first: Row | None = field(default=None, repr=False, compare=False)
     """The same row with the names of its groups, if it needs them to start a page."""
+    heads: tuple[tuple[int, int], ...] = field(default=(), repr=False, compare=False)
+    """The labels above this row that hold for it too, from the outside: the row of the
+    body and the column where each stands. Like `under`, but all on one page."""
     divided: bool = field(default=False, repr=False, compare=False)
     """It is longer than a page, so Word may end a page inside it."""
 
@@ -269,6 +272,8 @@ class Table:
     repeated: bool = False
     """Do the names stand on every line? Then Excel gets no empty rows, which would end
     a filter."""
+    labels: int = 0
+    """How many of the first columns name the rows."""
     foot: int = 0
     """How many of the last rows of the body are notes, as ``great_tables`` has them."""
     strips: tuple[Strip, ...] = ()
