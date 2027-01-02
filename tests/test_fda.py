@@ -233,3 +233,83 @@ def test_the_header_of_the_row_labels_keeps_its_side():
     # A step that names it moves it.
     moved = named.column_headers(columns="label", align="right")
     assert table_of(moved).header[-1].cells[0].look.align == "right"
+
+
+def long(rows=90):
+    names = ["Any", *(f"Event {i}" for i in range(rows))]
+    data = {"label": names, "drug": ["1"] * len(names)}
+    return tr.Report(pd.DataFrame(data), row_labels="label").add_footnote("My source.")
+
+
+def test_notes_are_below_a_short_table_and_at_the_foot_of_each_page(tmp_path):
+    """The reader of page 1 of 3 did not see what the abbreviations mean."""
+    path = tmp_path / "t.pdf"
+    for rows, several in ((5, False), (90, True)):
+        long(rows).theme("fda").save(path)
+        with pdfplumber.open(path) as pdf:
+            tops = [
+                word["top"]
+                for page in pdf.pages
+                for word in page.extract_words()
+                if word["text"] == "source."
+            ]
+            assert len(tops) == len(pdf.pages) and (len(pdf.pages) > 1) == several
+            assert (min(tops) > pdf.pages[0].height / 2) == several
+
+
+def test_notes_are_small_but_not_larger_than_the_table():
+    def size(report):
+        (table,) = pages(report.theme("fda"))
+        return table.body[-1].cells[0].look.size
+
+    assert size(long(3)) == 8
+    assert size(long(3).page(fontsize=12)) == 8
+    assert size(long(3).page(fontsize=7)) == 7
+    assert size(long(3).page(fontsize=7).add_footnote(fontsize=8)) == 8
+
+
+@pytest.mark.parametrize(
+    ("first", "joined"),
+    [
+        *(("Table 2", True), ("Figure 14.1.1", True), ("Table 3 A", True)),
+        *(("Demographics", False), ("Adverse events", False)),
+        *(("Subjects with 2 events", False), ("Table 2. Ages", False)),
+    ],
+)
+def test_only_a_number_stands_on_the_line_of_the_title(first, joined):
+    table = table_of(blocks().title(first, "Safety population").theme("fda"))
+    assert len(table.titles) == (1 if joined else 2)
+
+
+def test_headers_of_group_columns_keep_their_side_too():
+    named = groups(layout="tabular").column_headers(align="center")
+    looks = [cell.look.align for cell in table_of(named).header[-1].cells]
+    assert looks == ["left", "left", "left", "center"]
+
+
+def test_a_typed_header_without_n_has_each_line_once():
+    report = (
+        blocks()
+        .column_headers({"drug": "Drug\nn (%)"})
+        .column_headers(n={"drug": 96, "placebo": 86}, n_text="N={n}\nn (%)")
+    )
+    assert column_headers(report)[0][1:] == [
+        "Drug\nn (%)\nN=96",
+        "placebo\nN=86\nn (%)",
+    ]
+
+
+def test_n_for_a_column_that_the_step_does_not_name():
+    """It said: no label is called 'placebo'. Did you mean 'placebo'?"""
+    report = blocks().column_headers({"drug": "Drug"}, n={"drug": 96, "placebo": 86})
+    with pytest.raises(tr.ReportError, match=r"'placebo' is not one of them.*own"):
+        str(report)
+
+
+def test_a_group_at_the_top_of_a_later_page_has_no_line_of_its_own():
+    """It has the line below the headers. Two lines would touch each other."""
+    data = GROUPS.rename(columns={"sex": "part"}).assign(sex=["A", "A", "B", "B", "B"])
+    shown = tr.Report(data, row_labels="stat", row_groups="sex", pages="part")
+    for page in pages(shown.theme("fda")):
+        assert page.body[0].kind == "group"
+        assert not any(cell.look.border_top for cell in page.body[0].cells)

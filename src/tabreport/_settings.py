@@ -164,8 +164,9 @@ class Settings:
     blocks: tuple[int, ...] | None = None
     """For each row, the block that a page break should not divide."""
     titles: tuple[str, ...] = ()
-    title_in_line: bool = False
-    """The first two lines of the title on one line: ``Table 1. Age by arm``."""
+    title_in_line: bool | Literal["number"] = False
+    """The first two lines of the title on one line: ``Table 1. Age by arm``.
+    ``"number"``: only if the first one is a number, such as "Table 1"."""
     title_below: bool = False
     """The title of a figure stands below it, as in articles."""
     notes: tuple[str, ...] = ()
@@ -192,8 +193,9 @@ class Settings:
     width: float | str | None = None
     """Of the table: inches, or a share of the text width such as ``"100%"``."""
     place: Align | None = None
-    footnote_place: Literal["page", "table"] = "page"
-    """Below what the notes stand. On a screen there is only the table."""
+    footnote_place: Literal["page", "table", "one page"] = "page"
+    """Below what the notes stand. On a screen there is only the table. ``"one page"``:
+    below the table, and at the foot of every page if it has several."""
     thousands: frozenset[str] = frozenset()
     """Columns of numbers that we printed with a comma between the thousands."""
     commas: frozenset[str] = frozenset()

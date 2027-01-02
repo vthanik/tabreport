@@ -155,8 +155,9 @@ M    1 (33.3)  1 (50.0)
 ───────────────────────
 ```
 
-The numbers inside the table, such as "Women (N=53)", take the same text. `n=False` does not remove them, because they are
-the 100% of the rows below them. [`.row_groups()`](row_groups.md) changes or removes only these numbers.
+The number beside a name, such as "Women (N=53)" inside the table or "Drug (N=96)" above a page, takes the same text and
+gets brackets: with `n_text="N = {n}"` it is "Women (N = 53)". `n=False` does not remove the numbers inside the table,
+because they are the 100% of the rows below them. [`.row_groups()`](row_groups.md) changes or removes only these numbers.
 
 ### Print other numbers on each page
 

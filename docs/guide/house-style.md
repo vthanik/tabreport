@@ -9,11 +9,11 @@ A theme is the look of a table: font, lines, paper and empty lines. There are th
 | Paper | Landscape | Landscape | Portrait |
 | Lines | Above and below the column headers, below the table | The same, and one between two blocks of rows | The same as `"clinical"` |
 | Empty line between blocks | Yes | No, the line stands there | No |
-| `.title("Table 1", "Baseline characteristics")` | Two lines in the middle, bold | One line at the left, bold: **Table 1. Baseline characteristics** | One line: **Table 1.** Baseline characteristics |
+| `.title("Table 1", "Baseline characteristics")` | Two lines in the middle, bold | One line at the left, bold: **Table 1. Baseline characteristics**. Without a number: two lines | One line: **Table 1.** Baseline characteristics |
 | Title of a figure | Above | Above | Below |
 | Number of subjects in the column header | `N=86` | `N=86` | `(N=86)` |
 | Numbers | The decimal points stand below each other | At the right of the column | The brackets stand below each other |
-| Notes | At the bottom of the page | Directly below the table, 8 points | Directly below the table |
+| Notes | At the bottom of the page | 8 points. Directly below a table of one page, at the bottom of every page of a longer one | Directly below the table |
 | P-values of `tabsummary` | as it prints them, such as `0.0123` | The same as `"clinical"` | `0.35`, and three decimals below 0.10: `0.049`, `<0.001` |
 
 ## The layout of the FDA safety guide
@@ -45,6 +45,9 @@ safety.theme("fda")
 ```
 
 The theme sets the look. You write the words: the title, the header "Characteristic", the dose and the source.
+
+In a LaTeX file and with `.to_gt()`, the lines between the blocks are those of `great_tables`: every name of a row group has
+one above and below it in LaTeX, and there is none in HTML.
 
 !!! note "The FDA has not checked this theme"
 

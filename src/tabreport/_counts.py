@@ -190,13 +190,14 @@ def _printed(
     if all("{n}" in one for one in lines):
         lines = (*lines, *below)
     numbers = found.numbers.get(node, ())
+    own = lines_of(label)  # a whole header can be typed, with the "n (%)" below N
     if not holds_n(label):
         if not numbers and node in found.hidden and below:
             return (with_number(below, 0),) * pages
-        return tuple(with_number(lines, n) for n in numbers)
+        new = [one for one in lines if one not in own]
+        return tuple(with_number(new, n) for n in numbers)
     if not numbers and not found.unknown and "header" not in draft.hidden:
         raise _no_number(label)
-    own = lines_of(label)  # a whole header can be typed, with the "n (%)" below N
     rest = [one for one in lines if "{n}" not in one and one not in own]
     return tuple(
         joined([filled(label, as_text(n, "n=")), *_with(rest, n)]) for n in numbers
@@ -604,6 +605,12 @@ def _check_used(
                 f"column_headers(): {taken[0][-1]!r} is the name of a column with its "
                 "own number of subjects, so it cannot be a header over several "
                 "columns. Write another text."
+            )
+        if name in known and not pages:
+            raise InputError(
+                f"{WHERE} is only for the columns that the same step names, and "
+                f"{name!r} is not one of them. Write n= in a step of its own: "
+                ".column_headers(n={...})."
             )
         raise InputError(
             f"{WHERE} has a number for {name!r}, and no label {where}is "

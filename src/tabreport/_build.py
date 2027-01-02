@@ -276,6 +276,10 @@ def begin_with(draft: Around, base: str) -> None:
         _fda(draft)
 
 
+SMALL = Style({"size": 8.0}, part="footnote")
+"""The notes of "fda". They are never larger than the table."""
+
+
 def _fda(draft: Around) -> None:
     """The tables of "Standard Safety Tables and Figures: Integrated Guide" 2.0."""
     line = Border(color="#000000")
@@ -287,11 +291,11 @@ def _fda(draft: Around) -> None:
         lines=dict.fromkeys((*DEFAULT, "groups"), line),
         width="100%",
         numbers="right",
-        footnote_place="table",
-        title_in_line=True,
+        footnote_place="one page",
+        title_in_line="number",
         styles=(
             Style({"align": "left", "bold": True}, part="title"),
-            Style({"size": 8.0}, part="footnote"),
+            SMALL,
         ),
     )
 
@@ -331,6 +335,11 @@ def finish(draft: Around) -> Settings:
         "listed": draft.listed,
         "theme_notes": tuple(draft.theme_notes),
     }
+    if (size := draft.says.page.font_size) < SMALL.settings["size"]:
+        small = replace(SMALL, settings={"size": size})
+        changes["styles"] = tuple(
+            small if one is SMALL else one for one in draft.says.styles
+        )
     if "footnote" in hidden:
         changes |= {"notes": (), "theme_notes": (), "marked": ()}
         changes |= {"short": {}, "listed": {}}

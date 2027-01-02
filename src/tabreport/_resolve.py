@@ -319,6 +319,14 @@ def frame(says: Settings, titles: Sequence[Text], notes: Sequence[Text] = ()) ->
     )
 
 
+def is_number(title: str) -> bool:
+    """Is it the number of a table, as "Table 2", "Figure 14.1.1" and "Table 3 A" are?
+
+    An empty line counts too: the title has no number.
+    """
+    return bool(re.fullmatch(r"\s*(\S+\s+(?=\S*\d)\S+(\s\w)?\s*)?", title))
+
+
 def _in_line(
     says: Settings, titles: Sequence[Text], base: Look
 ) -> tuple[Sequence[Text], list[Look]]:
@@ -328,6 +336,8 @@ def _in_line(
     """
     looks = line_looks(says, "title", base, len(titles))
     if not says.title_in_line or len(titles) < 2:
+        return titles, looks
+    if says.title_in_line == "number" and not is_number(_plain(titles[0])):
         return titles, looks
     if not _plain(titles[0]).strip():
         return titles[1:], looks[1:]
@@ -1303,7 +1313,7 @@ def _body(
         if i > part.start and found.run[i] != found.run[i - 1]:
             sides = [c.looks[i].align for c in columns]
             out.append(replace(_empty(sides, lines), keep=found.keep[i - 1]))
-        begins = i > part.start and order[i] in says.ruled
+        begins = order[i] in says.ruled
         for level, starts in enumerate(found.starts):
             if starts[i]:
                 name = says.in_rows[level]

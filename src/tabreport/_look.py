@@ -357,14 +357,17 @@ class Steps:
                 - A table of counts, such as ``adsl.groupby("TRT01A").size()``.
                 - ``False``: no numbers.
             n_text: The text with the number, such as ``"N = {n}"`` or
-                ``"{n} subjects"``. Default: ``"N={n}"``.
+                ``"{n} subjects"``. Default: ``"N={n}"``. Beside a name it stands in
+                brackets: "Women (N=53)".
             bold: Whether the text is bold.
             italic: Whether the text is italic.
             underline: Whether the text is underlined.
             color: Colour of the text: a name such as ``"navy"``, or ``"#1F4E79"``.
             background: Colour behind the text.
             fontsize: Size of the text in points.
-            align: Where the text stands: ``"left"``, ``"center"`` or ``"right"``.
+            align: Where the text stands: ``"left"``, ``"center"`` or ``"right"``. The
+                headers of the row labels and row groups stay above their text, unless
+                ``columns=`` names them.
             valign: ``"top"``, ``"middle"`` or ``"bottom"`` of the header row.
             visible: ``False`` prints no column headers.
 

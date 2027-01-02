@@ -64,15 +64,15 @@ def test_the_frame_holds_what_is_printed(library):
 
 def test_numbers_have_no_spaces_that_line_them_up():
     got = demo().frame
-    assert "6 (6.3)" in list(got["Drug 50 N=96"])
+    assert "6 (6.3)" in list(got["Drug 50 (N=96)"])
     assert not any("\u00a0" in cell for row in rows(got) for cell in row)
 
 
 def test_the_upper_labels_stand_before_the_lower_ones():
     assert list(spans().frame.columns) == [
         "Statistic",
-        *("Treatment | Placebo N=86", "Treatment | Active drug | 50 mg N=96"),
-        *("Treatment | Active drug | 100 mg N=72", "Total N=254"),
+        *("Treatment | Placebo (N=86)", "Treatment | Active drug | 50 mg (N=96)"),
+        *("Treatment | Active drug | 100 mg (N=72)", "Total (N=254)"),
     ]
 
 
@@ -272,7 +272,7 @@ def test_one_file_for_each_table(plot, tmp_path):
     # The figure is number 2, and has no values.
     assert names == ["all-1.csv", "all-3.csv", "all.docx", "all.md"]
     assert '"Placebo Mean"' in (tmp_path / "all-1.csv").read_text("utf-8-sig")
-    assert f'"Placebo N={SAFETY["Placebo"]}"' in (tmp_path / "all-3.csv").read_text(
+    assert f'"Placebo (N={SAFETY["Placebo"]})"' in (tmp_path / "all-3.csv").read_text(
         "utf-8-sig"
     )
     two = tr.Report([lab(), demo()])

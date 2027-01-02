@@ -120,7 +120,8 @@ def on_one_line(texts: Iterable[str], between: str = " | ") -> str:
 
 
 def _line(text: str) -> str:
-    """Text on one line, without spaces at its ends."""
+    """Text on one line, without spaces at its ends. N gets brackets: "Drug (N=96)"."""
+    text = re.sub(r"(?<=\S)\s*\n(N\s?=\s?\d+)(?=\n|$)", r" (\1)", text)
     return re.sub(r"\s*\n\s*", " ", text).replace("\u00a0", " ").strip()
 
 

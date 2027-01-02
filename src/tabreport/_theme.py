@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
+from difflib import get_close_matches
 from typing import TYPE_CHECKING, Any, Literal, NamedTuple
 
 from ._bands import program
@@ -179,7 +180,9 @@ def check_font(name: str) -> None:
 def check_theme(theme: Any) -> None:
     if isinstance(theme, Theme) or theme in BASES:
         return
-    raise InputError(f"theme(): {theme!r} is not a theme. Use {_KNOWN}.")
+    meant = get_close_matches(str(theme).lower(), BASES, 1)
+    hint = f"Did you mean {meant[0]!r}? " if meant else ""
+    raise InputError(f"theme(): {theme!r} is not a theme. {hint}Use {_KNOWN}.")
 
 
 def for_study(theme: Theme | str) -> Theme:

@@ -74,7 +74,12 @@ class Ready:
             assert self.data is not None
             tables = resolve(self.data, says, grows=grows)
         below = self.figure is not None and says.title_below
-        if says.footnote_place == "table" or below:
+        place = says.footnote_place
+        if place == "one page":
+            from ._formats.pdf_layout import pages_in
+
+            place = "page" if any(pages_in(t) > 1 for t in tables) else "table"
+        if place == "table" or below:
             tables = tuple(map(notes_below, tables))
         if says.empty_place == "middle" and not grows:
             from ._formats.pdf_layout import filled

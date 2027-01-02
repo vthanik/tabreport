@@ -227,14 +227,23 @@ def lay_out(table: Table, file: Word | None = None) -> Layout:
     return Layout(first, later, pages, notes, start, top, page_top, foot, room)
 
 
+def _tried(table: Table) -> Layout | None:
+    """The layout, also for a font that a PDF cannot take and a Word file can."""
+    for font in dict.fromkeys((table.page.font, basic(table.page.font))):
+        with contextlib.suppress(ReportError):
+            return lay_out(replace(table, page=replace(table.page, font=font)))
+    return None
+
+
+def pages_in(table: Table) -> int:
+    """The number of pages of the table, with its notes at the foot of each."""
+    made = _tried(table) if table.notes else None
+    return len(made.pages) if made else 1
+
+
 def filled(table: Table) -> Table:
     """A page without data: its words stand in the middle of the free room."""
-    made = None
-    for font in dict.fromkeys((table.page.font, basic(table.page.font))):
-        # A Word file can have a font that a PDF cannot take.
-        with contextlib.suppress(ReportError):
-            made = lay_out(replace(table, page=replace(table.page, font=font)))
-            break
+    made = _tried(table)
     if made is None or len(made.pages) > 1:  # Full without it, or too full.
         return table
     words, *rest = table.body

@@ -103,7 +103,7 @@ counted.column_headers(n_text="N = {n}")
 Each of them has an example on the page of
 [`.column_headers()`](../reference/column_headers.md#n_text-write-n-in-another-way).
 
-A table of tabsummary can have numbers inside the table too, such as "Women (N=53)". They take the same text.
+A table of tabsummary can have numbers inside the table too, such as "Women (N=53)". They take the same text, in brackets.
 [`.row_groups()`](../reference/row_groups.md#n_text-write-n-beside-a-name-in-another-way) gives them a text of
 their own, or removes them.
 

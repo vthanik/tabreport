@@ -362,3 +362,10 @@ def test_another_line_below_n_takes_the_place_of_the_one_of_the_table():
         "Placebo\nN = 86\nSubjects",
         "Drug\nN = 72\nSubjects",
     ]
+
+
+def test_n_beside_a_group_stands_where_the_numbers_stand():
+    (page,) = pages(tr.Report(by_sex()).theme("fda"))
+    rows = [row for row in page.body if row.kind == "group"]
+    assert rows
+    assert {cell.look.align for row in rows for cell in row.cells[1:]} == {"right"}

@@ -45,4 +45,4 @@ report.theme(ours)
 report.theme(ours).blank_lines(visible=True)
 ```
 
-The theme `"journal"` has no empty lines either.
+The themes `"journal"` and `"fda"` have no empty lines either.

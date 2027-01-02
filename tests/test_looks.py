@@ -811,7 +811,9 @@ def test_what_has_no_place_in_a_theme(make, message):
 
 
 def test_no_theme_has_this_name():
-    with pytest.raises(tr.ReportError, match=r"'journals' is not a theme\. Use"):
+    with pytest.raises(
+        tr.ReportError, match=r"'journals' is not a theme.*mean 'journal'"
+    ):
         small().theme("journals")
     with pytest.raises(tr.ReportError, match="no theme 'lancet'"):
         tr.Theme("lancet")

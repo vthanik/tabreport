@@ -146,7 +146,7 @@ def label_look(says: Settings, name: str, side: str) -> Look:
     for style in says.styles:
         if style.part == "header" and style.hits(name):
             said = style.settings
-            if style.columns is None and name in says.heads:
+            if style.columns is None and (name in says.heads or name in says.groups):
                 said = {k: v for k, v in said.items() if k != "align"}
             look = laid(look, said)
     return look
