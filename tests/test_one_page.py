@@ -334,11 +334,9 @@ def test_a_table_beside_a_figure_wraps_its_text_first(plot, made):
     assert text.count("sentence") == 5
 
 
-@pytest.mark.parametrize(("lines", "most_rows"), [(False, 22), (True, 22)])
+@pytest.mark.parametrize(("lines", "most_rows"), [(False, 23), (True, 22)])
 def test_a_page_that_is_just_full_stays_one_page(made, lines, most_rows):
-    """The lines of a grid need as much room as the empty line above the notes that a
-    table without lines has.
-    """
+    """The lines of a grid need the room of one row."""
 
     def pages(rows):
         report = tr.one_page([table(3), table(rows)]).title("A", "B").add_footnote("N")
@@ -353,8 +351,8 @@ def test_a_page_that_is_just_full_stays_one_page(made, lines, most_rows):
         except tr.ReportError:
             break
         most = rows
-    # 36 lines of 13 pt. The titles have 4, the note 2, and the first rows 3. There is a
-    # gap, a spare line, and 2 headers of 17.5 pt.
+    # 468 pt. The titles have 4 lines of 11.3 pt, the note 2, and there is a spare one.
+    # A row counts as 13 pt here. The first table has 3, and there is a gap and 2 headers.
     assert most == most_rows
 
 
