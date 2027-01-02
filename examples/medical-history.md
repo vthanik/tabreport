@@ -3,7 +3,7 @@
 # Medical History
 # Safety Population
 
-| System organ class<br/>&nbsp;&nbsp;Preferred term | Placebo<br/>(N=86) | Drug 50<br/>(N=96) | Drug 100<br/>(N=72) | Total<br/>(N=254) |
+| System organ class<br/>&nbsp;&nbsp;Preferred term | Placebo<br/>N=86 | Drug 50<br/>N=96 | Drug 100<br/>N=72 | Total<br/>N=254 |
 | :--- | :---: | :---: | :---: | :---: |
 | **Surgical and medical procedures** | **45 (52.3)** | **68 (70.8)** | **46 (63.9)** | **159 (62.6)** |
 | &nbsp;&nbsp;Hysterectomy |  9 (10.5) | 16 (16.7) |  9 (12.5) |  34 (13.4) |

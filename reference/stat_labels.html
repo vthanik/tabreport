@@ -5775,7 +5775,7 @@
 
 
 <h1 id="tabreportreportstat_labels"><code>tabreport.Report.stat_labels</code><a class="headerlink" href="#tabreportreportstat_labels" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>stat_labels</strong>(<span><b>names</b>: <i>Mapping[str, str] | None</i> = None,</span><span>*,</span><span><b>visible</b>: <i>bool | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L483-L529">[source]</a></code></div>
+<div class="call"><code>Report.<strong>stat_labels</strong>(<span><b>names</b>: <i>Mapping[str, str] | None</i> = None,</span><span>*,</span><span><b>visible</b>: <i>bool | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L486-L532">[source]</a></code></div>
 
 <p>Say how the names of the statistics print, such as "n (%)" and "Mean (SD)".</p>
 <p>It is for the tables of tabsummary, which know these names. A number always
@@ -5832,7 +5832,7 @@ theme, such a name is skipped.</dd>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code>─────────────────────────────────────
                 Drug        Placebo
-                (N=3)        (N=3)
+                 N=3          N=3
 ─────────────────────────────────────
 Age
   Mean (SD)  54.0 (7.00)  65.0 (6.56)
@@ -5849,7 +5849,7 @@ Sex, n (%)
 </code></pre></div>
 <div class="highlight"><pre><span></span><code>─────────────────────────────────────
                 Drug        Placebo
-                (N=3)        (N=3)
+                 N=3          N=3
 ─────────────────────────────────────
 Age
   Mean ± SD  54.0 (7.00)  65.0 (6.56)
@@ -5867,7 +5867,7 @@ rows are called:</p>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code>─────────────────────────────────────
                 Drug        Placebo
-                (N=3)        (N=3)
+                 N=3          N=3
 ─────────────────────────────────────
 Age
   Mean (SD)  54.0 (7.00)  65.0 (6.56)

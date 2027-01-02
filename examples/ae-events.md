@@ -3,7 +3,7 @@
 # Subjects with Adverse Events and Number of Events
 # Safety Population
 
-| System organ class<br/>&nbsp;&nbsp;Preferred term | Placebo<br/>(N=86)<br/>n (%) | Placebo<br/>(N=86)<br/>E | Drug 50<br/>(N=96)<br/>n (%) | Drug 50<br/>(N=96)<br/>E | Drug 100<br/>(N=72)<br/>n (%) | Drug 100<br/>(N=72)<br/>E |
+| System organ class<br/>&nbsp;&nbsp;Preferred term | Placebo<br/>N=86<br/>n (%) | Placebo<br/>N=86<br/>E | Drug 50<br/>N=96<br/>n (%) | Drug 50<br/>N=96<br/>E | Drug 100<br/>N=72<br/>n (%) | Drug 100<br/>N=72<br/>E |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | Any adverse event | 65 (75.6) | 281 | 84 (87.5) | 427 | 68 (94.4) | 414 |
 | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; |

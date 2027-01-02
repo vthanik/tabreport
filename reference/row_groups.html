@@ -5863,7 +5863,7 @@
 
 
 <h1 id="tabreportreportrow_groups"><code>tabreport.Report.row_groups</code><a class="headerlink" href="#tabreportreportrow_groups" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>row_groups</strong>(<span><b>names</b>: <i>str | Sequence[str] | None</i> = None,</span><span>*,</span><span><b>repeat</b>: <i>bool | None</i> = None,</span><span><b>n</b>: <i>bool | None</i> = None,</span><span><b>n_text</b>: <i>str | None</i> = None,</span><span><b>bold</b>: <i>bool | None</i> = None,</span><span><b>italic</b>: <i>bool | None</i> = None,</span><span><b>underline</b>: <i>bool | None</i> = None,</span><span><b>color</b>: <i>str | None</i> = None,</span><span><b>background</b>: <i>str | None</i> = None,</span><span><b>fontsize</b>: <i>float | None</i> = None,</span><span><b>align</b>: <i>Literal["left", "center", "right"] | None</i> = None,</span><span><b>visible</b>: <i>bool | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L531-L612">[source]</a></code></div>
+<div class="call"><code>Report.<strong>row_groups</strong>(<span><b>names</b>: <i>str | Sequence[str] | None</i> = None,</span><span>*,</span><span><b>repeat</b>: <i>bool | None</i> = None,</span><span><b>n</b>: <i>bool | None</i> = None,</span><span><b>n_text</b>: <i>str | None</i> = None,</span><span><b>bold</b>: <i>bool | None</i> = None,</span><span><b>italic</b>: <i>bool | None</i> = None,</span><span><b>underline</b>: <i>bool | None</i> = None,</span><span><b>color</b>: <i>str | None</i> = None,</span><span><b>background</b>: <i>str | None</i> = None,</span><span><b>fontsize</b>: <i>float | None</i> = None,</span><span><b>align</b>: <i>Literal["left", "center", "right"] | None</i> = None,</span><span><b>visible</b>: <i>bool | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L534-L615">[source]</a></code></div>
 
 <p>Say how the names of the row groups look.</p>
 <p>A row group is a name with rows below it: a visit of <code>row_groups="visit"</code>, or
@@ -6030,7 +6030,7 @@ Women     N = 2      N = 1
 </code></pre></div>
 <div class="highlight"><pre><span></span><code>────────────────────────────
           Drug      Placebo
-Sex       (N=3)      (N=3)
+Sex        N=3        N=3
   Rash    n (%)      n (%)
 ────────────────────────────
 Men         1          2
@@ -6050,7 +6050,7 @@ write the step in a <a href="own_theme.html">theme</a>.</p>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code>────────────────────────────
           Drug      Placebo
-Sex       (N=3)      (N=3)
+Sex        N=3        N=3
   Rash    n (%)      n (%)
 ────────────────────────────
 Men

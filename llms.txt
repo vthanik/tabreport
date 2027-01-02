@@ -16,7 +16,7 @@
 - [Files](https://vthanik.github.io/tabreport/guide/files.html): .save() writes one or more files. The end of the name decides the kind of file.
 - [Tables from great_tables](https://vthanik.github.io/tabreport/guide/great-tables.html): great_tables is a Python package that makes tables for web pages. Give a finished table to tr.Report(), and save it with .save("table.pdf", "table.docx").
 - [Groups of rows](https://vthanik.github.io/tabreport/guide/groups.html): Clinical tables come in row groups: a test, then a visit, then the numbers. There are three ways to print the names of the row groups.
-- [One look for all tables](https://vthanik.github.io/tabreport/guide/house-style.html): A theme is the look of a table: font, lines, paper and empty lines. There are two, and you can make your own.
+- [One look for all tables](https://vthanik.github.io/tabreport/guide/house-style.html): A theme is the look of a table: font, lines, paper and empty lines. There are three, and you can make your own.
 - [Installation](https://vthanik.github.io/tabreport/guide/install.html): tabreport is not on PyPI yet, so you install it from GitHub. You do this once for each project.
 - [Column headers and numbers of subjects](https://vthanik.github.io/tabreport/guide/labels.html): .column_headers() names the columns. A header over several columns is a dictionary inside the dictionary.
 - [What it does not do](https://vthanik.github.io/tabreport/guide/limits.html): What tabreport does not do, such as calculating, sorting and Arabic text in a PDF, and what to use instead.

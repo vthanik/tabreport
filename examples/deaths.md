@@ -3,7 +3,7 @@
 # Summary of Deaths
 # Safety Population
 
-| Category<br/>&nbsp;&nbsp;Cause of death | Placebo<br/>(N=86) | Drug 50<br/>(N=96) | Drug 100<br/>(N=72) | Total<br/>(N=254) |
+| Category<br/>&nbsp;&nbsp;Cause of death | Placebo<br/>N=86 | Drug 50<br/>N=96 | Drug 100<br/>N=72 | Total<br/>N=254 |
 | :--- | :---: | :---: | :---: | :---: |
 | Subjects who died | 2 (2.3) | 1 (1.0) | 0 | 3 (1.2) |
 | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; |

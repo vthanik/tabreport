@@ -1,7 +1,7 @@
 
 # Listing 16.2.5.1
 # Drug Concentrations in Plasma
-# Low Dose
+# Xanomeline Low Dose
 
 | Subject | Sample taken | Hours after the dose<br/>Planned | Hours after the dose<br/>Actual | Concentration<br/>(ug/mL) |
 | :--- | :--- | :---: | :---: | :---: |

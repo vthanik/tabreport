@@ -5,7 +5,7 @@
 
 **Sex: F**
 
-| Visit<br/>&nbsp;&nbsp;Statistic | Placebo<br/>(N=53) | Drug 50<br/>(N=55) | Drug 100<br/>(N=35) | Total<br/>(N=143) |
+| Visit<br/>&nbsp;&nbsp;Statistic | Placebo<br/>N=53 | Drug 50<br/>N=55 | Drug 100<br/>N=35 | Total<br/>N=143 |
 | :--- | :---: | :---: | :---: | :---: |
 | **Baseline** | &nbsp; | &nbsp; | &nbsp; | &nbsp; |
 | &nbsp;&nbsp;n |  52          |  55          |  35          | 142          |
@@ -21,7 +21,7 @@
 
 **Sex: M**
 
-| Visit<br/>&nbsp;&nbsp;Statistic | Placebo<br/>(N=33) | Drug 50<br/>(N=41) | Drug 100<br/>(N=37) | Total<br/>(N=111) |
+| Visit<br/>&nbsp;&nbsp;Statistic | Placebo<br/>N=33 | Drug 50<br/>N=41 | Drug 100<br/>N=37 | Total<br/>N=111 |
 | :--- | :---: | :---: | :---: | :---: |
 | **Baseline** | &nbsp; | &nbsp; | &nbsp; | &nbsp; |
 | &nbsp;&nbsp;n |  33          |  41          |  37          | 111          |

@@ -3,7 +3,7 @@
 # Adverse Events by System Organ Class, Preferred Term and Worst Severity
 # Safety Population
 
-| System organ class<br/>&nbsp;&nbsp;Preferred term | Placebo<br/>(N=86)<br/>Mild | Placebo<br/>(N=86)<br/>Moderate | Placebo<br/>(N=86)<br/>Severe | Drug 50<br/>(N=96)<br/>Mild | Drug 50<br/>(N=96)<br/>Moderate | Drug 50<br/>(N=96)<br/>Severe | Drug 100<br/>(N=72)<br/>Mild | Drug 100<br/>(N=72)<br/>Moderate | Drug 100<br/>(N=72)<br/>Severe |
+| System organ class<br/>&nbsp;&nbsp;Preferred term | Placebo<br/>N=86<br/>Mild | Placebo<br/>N=86<br/>Moderate | Placebo<br/>N=86<br/>Severe | Drug 50<br/>N=96<br/>Mild | Drug 50<br/>N=96<br/>Moderate | Drug 50<br/>N=96<br/>Severe | Drug 100<br/>N=72<br/>Mild | Drug 100<br/>N=72<br/>Moderate | Drug 100<br/>N=72<br/>Severe |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Any adverse event | 36 (41.9) | 24 (27.9) | 5 (5.8) | 21 (21.9) | 47 (49.0) | 16 (16.7) | 20 (27.8) | 40 (55.6) | 8 (11.1) |
 | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; |

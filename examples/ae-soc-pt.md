@@ -3,7 +3,7 @@
 # Adverse Events by System Organ Class and Preferred Term
 # Safety Population
 
-| System Organ Class<br/>&nbsp;&nbsp;Preferred Term | Placebo<br/>(N=86) | Drug 50<br/>(N=96) | Drug 100<br/>(N=72) | Total<br/>(N=254) |
+| System Organ Class<br/>&nbsp;&nbsp;Preferred Term | Placebo<br/>N=86 | Drug 50<br/>N=96 | Drug 100<br/>N=72 | Total<br/>N=254 |
 | :--- | :---: | :---: | :---: | :---: |
 | TOTAL SUBJECTS WITH AN EVENT | 52 (60.5) | 81 (84.4) | 66 (91.7) | 199 (78.3) |
 | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; |

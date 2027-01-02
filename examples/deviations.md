@@ -3,7 +3,7 @@
 # Major Protocol Deviations
 # Safety Population
 
-| Category<br/>&nbsp;&nbsp;Deviation | Placebo<br/>(N=86) | Drug 50<br/>(N=96) | Drug 100<br/>(N=72) | Total<br/>(N=254) |
+| Category<br/>&nbsp;&nbsp;Deviation | Placebo<br/>N=86 | Drug 50<br/>N=96 | Drug 100<br/>N=72 | Total<br/>N=254 |
 | :--- | :---: | :---: | :---: | :---: |
 | **Any deviation** | &nbsp; | &nbsp; | &nbsp; | &nbsp; |
 | &nbsp;&nbsp;Subjects with at least one | 19 (22.1) | 27 (28.1) | 18 (25.0) | 64 (25.2) |

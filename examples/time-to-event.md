@@ -3,7 +3,7 @@
 # Time to First Event
 # Full Analysis Set
 
-| Parameter<br/>&nbsp;&nbsp;Statistic | Placebo<br/>(N=86) | Drug 100<br/>(N=72) |
+| Parameter<br/>&nbsp;&nbsp;Statistic | Placebo<br/>N=86 | Drug 100<br/>N=72 |
 | :--- | :---: | :---: |
 | **Subjects** | &nbsp; | &nbsp; |
 | &nbsp;&nbsp;With event | 52 (60.5) | 31 (43.1) |

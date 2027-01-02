@@ -73,9 +73,9 @@
   <text x="613.5" y="249" class="name" text-anchor="middle">Number of subjects</text>
   </g>
   <text x="704" y="249" class="step">.column_headers(n=)</text>
-  <text x="216" y="249" class="b" text-anchor="middle">(N=53)</text>
-  <text x="326" y="249" class="b" text-anchor="middle">(N=55)</text>
-  <text x="436" y="249" class="b" text-anchor="middle">(N=35)</text>
+  <text x="216" y="249" class="b" text-anchor="middle">N=53</text>
+  <text x="326" y="249" class="b" text-anchor="middle">N=55</text>
+  <text x="436" y="249" class="b" text-anchor="middle">N=35</text>
 
   <g class="data">
   <rect class="wash" x="6" y="272" width="488" height="28" rx="4"/>

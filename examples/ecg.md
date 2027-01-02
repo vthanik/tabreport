@@ -3,7 +3,7 @@
 # QTcF Interval by Category
 # Safety Population
 
-| Parameter<br/>&nbsp;&nbsp;Category | Placebo<br/>(N=86) | Drug 50<br/>(N=96) | Drug 100<br/>(N=72) |
+| Parameter<br/>&nbsp;&nbsp;Category | Placebo<br/>N=86 | Drug 50<br/>N=96 | Drug 100<br/>N=72 |
 | :--- | :---: | :---: | :---: |
 | **Worst QTcF after baseline** | &nbsp; | &nbsp; | &nbsp; |
 | &nbsp;&nbsp;≤ 450 ms | 79 (91.9) | 85 (88.5) | 62 (86.1) |

@@ -7,7 +7,7 @@ Population: Safety |  | Data as of: 01JAN2026
 # Table 14.1.12
 # Summary of Demographic Characteristics
 
-|  | Placebo<br/>(N=86) | Active treatment<br/>Drug 50<br/>(N=96) | Active treatment<br/>Drug 100<br/>(N=72) | Total<br/>(N=254) |
+|  | Placebo<br/>N=86 | Active treatment<br/>Drug 50<br/>N=96 | Active treatment<br/>Drug 100<br/>N=72 | Total<br/>N=254 |
 | :--- | :---: | :---: | :---: | :---: |
 | Age (years) | &nbsp; | &nbsp; | &nbsp; | &nbsp; |
 | &nbsp;&nbsp;n | 86          | 96          | 72          | 254          |
@@ -33,4 +33,4 @@ Note: SD = standard deviation.
 
 ----
 
-build_site.py 02JAN2027 09:26:50 |  | 
+build_site.py 02JAN2027 12:33:42 |  | 

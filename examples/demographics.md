@@ -3,7 +3,7 @@
 # Demographic and Baseline Characteristics
 # Safety Population
 
-| Parameter<br/>&nbsp;&nbsp;Statistic | Placebo<br/>(N=86) | Drug 50<br/>(N=96) | Drug 100<br/>(N=72) | Total<br/>(N=254) |
+| Parameter<br/>&nbsp;&nbsp;Statistic | Placebo<br/>N=86 | Drug 50<br/>N=96 | Drug 100<br/>N=72 | Total<br/>N=254 |
 | :--- | :---: | :---: | :---: | :---: |
 | **Age (years)** | &nbsp; | &nbsp; | &nbsp; | &nbsp; |
 | &nbsp;&nbsp;n | 86          | 96          | 72          | 254          |

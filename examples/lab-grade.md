@@ -3,7 +3,7 @@
 # Laboratory Results by Worst Grade
 # Safety Population
 
-| Lab Test<br/>&nbsp;&nbsp;Worst Grade | Placebo<br/>(N=86) | Drug 50<br/>(N=96) | Drug 100<br/>(N=72) |
+| Lab Test<br/>&nbsp;&nbsp;Worst Grade | Placebo<br/>N=86 | Drug 50<br/>N=96 | Drug 100<br/>N=72 |
 | :--- | :---: | :---: | :---: |
 | **Alanine aminotransferase** | &nbsp; | &nbsp; | &nbsp; |
 | &nbsp;&nbsp;Grade 0 | 77 (89.5) | 84 (87.5) | 61 (84.7) |

@@ -6030,7 +6030,7 @@ arguments and the steps:</p>
   print at the moment: <code>{"names": {}, "visible": True}</code>. Then a step
   <a href="stat_labels.html"><code>.stat_labels()</code></a> calls <code>__tabreport__(stat_labels=...)</code> with the new words.</li>
 <li><code>"section_cells"</code> is not needed. It holds texts for the row with the name of a row group, or its number of subjects:
-  <code>{"visit": {"placebo": [53, 53]}}</code>. A number prints as "(N=53)", or in the text that the user gives with <code>n_text=</code>. A
+  <code>{"visit": {"placebo": [53, 53]}}</code>. A number prints as "N=53", or in the text that the user gives with <code>n_text=</code>. A
   text prints as it is. The first name is the column of the row groups, the second one the column
   in which the text stands. If it is the column of the row groups too, the text stands directly behind the name. The list
   has one text for each row of the data, and all rows of a row group have the same one. If the names stand in a column
@@ -6047,7 +6047,7 @@ arguments and the steps:</p>
 <li><code>"labels"</code> is not needed. It holds the printed text of a column, also for <code>pages=</code> and <code>row_groups=</code>: <code>{"sex": "Sex"}</code> prints "Sex: F"
   above a page, and with an empty text only "F".</li>
 <li><code>"own_steps"</code> is not needed. It holds the steps that your object needs by itself, before every other step, each as
-  <code>("column_headers", (), {"n_text": "(N={n})\nn (%)"})</code>. A line below N in this text, here "n (%)", stays if the user
+  <code>("column_headers", (), {"n_text": "N={n}\nn (%)"})</code>. A line below N in this text, here "n (%)", stays if the user
   writes another <code>n_text=</code> or <code>n=False</code>. In a list of reports the steps of the list win over your steps.</li>
 <li><code>"find_rows"</code> is not needed. It holds a function that gives the numbers of the rows with a name, for names that no row
   prints: <code>.cells(rows="Any event")</code>. The first row has the number 0.</li>

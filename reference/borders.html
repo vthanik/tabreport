@@ -5781,7 +5781,7 @@
 
 
 <h1 id="tabreportreportborders"><code>tabreport.Report.borders</code><a class="headerlink" href="#tabreportreportborders" title="Permanent link">&para;</a></h1>
-<div class="call"><code>Report.<strong>borders</strong>(<span>*<b>where</b>: <i>str</i>,</span><span><b>rows</b>: <i>str | Sequence[str] | Mapping[str, Any] | None</i> = None,</span><span><b>columns</b>: <i>str | Sequence[str] | None</i> = None,</span><span><b>linestyle</b>: <i>Literal["solid", "dashed", "dotted", "double", "dashdot"] | None</i> = None,</span><span><b>linewidth</b>: <i>float | None</i> = None,</span><span><b>color</b>: <i>str | None</i> = None,</span><span><b>visible</b>: <i>bool | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L714-L778">[source]</a></code></div>
+<div class="call"><code>Report.<strong>borders</strong>(<span>*<b>where</b>: <i>str</i>,</span><span><b>rows</b>: <i>str | Sequence[str] | Mapping[str, Any] | None</i> = None,</span><span><b>columns</b>: <i>str | Sequence[str] | None</i> = None,</span><span><b>linestyle</b>: <i>Literal["solid", "dashed", "dotted", "double", "dashdot"] | None</i> = None,</span><span><b>linewidth</b>: <i>float | None</i> = None,</span><span><b>color</b>: <i>str | None</i> = None,</span><span><b>visible</b>: <i>bool | None</i> = None,</span>) → <i>Self</i><a class="source" href="https://github.com/vthanik/tabreport/blob/main/src/tabreport/_words.py#L717-L782">[source]</a></code></div>
 
 <p>Draw, change or remove lines.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
@@ -5790,8 +5790,8 @@
 <dt><code>*where</code> <span class="kind"><code>str</code></span></dt>
 <dd>The lines of the table: <code>"above column headers"</code>,
 <code>"between column headers"</code>, <code>"below column headers"</code>,
-<code>"between rows"</code>, <code>"between columns"</code>, <code>"below table"</code>,
-<code>"above footnotes"</code>, <code>"left"</code>, <code>"right"</code>,
+<code>"between rows"</code>, <code>"between row groups"</code>, <code>"between columns"</code>,
+<code>"below table"</code>, <code>"above footnotes"</code>, <code>"left"</code>, <code>"right"</code>,
 <code>"around"</code> or <code>"all"</code>. With <code>rows=</code> or <code>columns=</code>: <code>"above"</code>,
 <code>"below"</code>, <code>"left"</code>, <code>"right"</code> or <code>"around"</code>. Without a place,
 all lines that the table has.</dd>
@@ -5858,7 +5858,7 @@ all lines that the table has.</dd>
 <h3 id="when-there-is-no-such-place">When there is no such place<a class="headerlink" href="#when-there-is-no-such-place" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">report</span><span class="o">.</span><span class="n">borders</span><span class="p">(</span><span class="s2">"top"</span><span class="p">)</span>
 </code></pre></div>
-<p class="says">InputError: borders(): there is no line &#x27;top&#x27;. Known are: &#x27;above column headers&#x27;, &#x27;between column headers&#x27;, &#x27;below column headers&#x27;, &#x27;between rows&#x27;, &#x27;between columns&#x27;, &#x27;below table&#x27;, &#x27;above footnotes&#x27;, &#x27;left&#x27;, &#x27;right&#x27;, &#x27;around&#x27;, &#x27;all&#x27;.<br></p>
+<p class="says">InputError: borders(): there is no line &#x27;top&#x27;. Known are: &#x27;above column headers&#x27;, &#x27;between column headers&#x27;, &#x27;below column headers&#x27;, &#x27;between rows&#x27;, &#x27;between row groups&#x27;, &#x27;between columns&#x27;, &#x27;below table&#x27;, &#x27;above footnotes&#x27;, &#x27;left&#x27;, &#x27;right&#x27;, &#x27;around&#x27;, &#x27;all&#x27;.<br></p>
 
 
 

@@ -3,7 +3,7 @@
 # Prior Medication by Drug Class
 # Safety Population
 
-| Drug class<br/>&nbsp;&nbsp;Drug | Placebo<br/>(N=86) | Drug 50<br/>(N=96) | Drug 100<br/>(N=72) | Total<br/>(N=254) |
+| Drug class<br/>&nbsp;&nbsp;Drug | Placebo<br/>N=86 | Drug 50<br/>N=96 | Drug 100<br/>N=72 | Total<br/>N=254 |
 | :--- | :---: | :---: | :---: | :---: |
 | Any prior medication | 38 (44.2) | 35 (36.5) | 18 (25.0) | 91 (35.8) |
 | &nbsp; | &nbsp; | &nbsp; | &nbsp; | &nbsp; |
