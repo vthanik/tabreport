@@ -89,7 +89,10 @@ def _one(table: GT) -> str:
         warnings.simplefilter("always")
         text = table.as_latex()
     if any("Styles" in str(one.message) for one in lost):
-        warn("A .tex file has no colours and no underlined or slanted cells.")
+        warn(
+            "A .tex file has no colours, no lines of borders() and no underlined or "
+            "slanted cells."
+        )
     for old, new in _CHANGES:
         text = re.sub(old, new, text)
     text = _TABLE.sub(_measured, text).translate(_SIGNS)

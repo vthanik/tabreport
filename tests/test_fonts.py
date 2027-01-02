@@ -4,10 +4,11 @@ import io
 import re
 import zipfile
 
+import matplotlib.pyplot as plt
 import pandas as pd
 import pdfplumber
 import pytest
-from readers import pdf_words
+from readers import docx_parts, pdf_words
 
 import tabreport as tr
 from tabreport import _measure
@@ -184,6 +185,26 @@ def test_a_pdf_has_the_line_height_that_word_takes_from_the_font(fonts, made):
     report = tr.Report(NUMBERS).theme(font("House Sans", 10))
     found = words(made(report, "pdf"))
     assert found["b"]["top"] - found["a"]["top"] == pytest.approx(14, abs=0.01)
+
+
+@pytest.mark.parametrize("notes", [1, 12])
+def test_a_figure_leaves_room_for_the_lines_of_a_high_font(fonts, made, notes):
+    """Lines were counted as in Arial: with Verdana, Word needed 469 of 468 points."""
+    for style in ("Regular", "Bold"):
+        fonts("House High", style, line=(1.0, -0.3, 0.1))
+    figure, axes = plt.subplots(figsize=(6, 6))
+    axes.plot([1, 3, 2])
+    report = tr.Report(figure).theme(font("House High", 10)).title("Figure 1", "Title")
+    report = report.add_footnote(*[f"Note {i}" for i in range(notes)])
+    with pytest.warns(tr.ReportWarning, match="only names the font"):
+        parts = docx_parts(made(report.page_footer(left="{program}"), "docx"))
+    body = parts["word/document.xml"]
+    high = int(re.search(r'<w:trHeight w:val="(\d+)" w:hRule="exact"', body)[1]) / 20
+    lines = len(re.findall("<w:tr>", body)) - 1
+    lines += len(re.findall("<w:p>", parts["word/footer1.xml"]))
+    assert lines >= notes + 2
+    assert high + lines * 14 + 1 <= 468
+    plt.close(figure)
 
 
 def test_a_font_whose_letters_have_one_width_counts_as_courier(fonts):

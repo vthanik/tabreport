@@ -430,6 +430,20 @@ def test_a_row_is_as_high_as_its_text_in_every_format():
             assert "trHeight" not in docx_parts(made(page, "docx"))["word/document.xml"]
 
 
+@pytest.mark.parametrize("lines", [0, 1, 2])
+def test_the_page_footer_ends_at_the_bottom_margin(lines):
+    # R puts it into the margin, so the comparison with R leaves this number out.
+    report = rows_of(groups(4))
+    if lines:
+        report = report.page_footer(left="\n".join(["Study", "Draft"][:lines]))
+    rtf = made(report, "rtf").decode("ascii")
+    word = docx_parts(made(report, "docx"))["word/document.xml"]
+    assert "\\margb1440" in rtf
+    assert set(re.findall(r"\\footery(\d+)", rtf)) <= {"1440"}
+    assert ("\\footery" in rtf) is bool(lines)
+    assert set(re.findall(r'w:(?:footer|bottom)="(\d+)"', word)) == {"1440"}
+
+
 def test_no_row_runs_over_two_pages_in_rtf():
     # Word put the first line of a long text on one page and the rest on the next.
     text = made(rows_of(groups(40)), "rtf").decode("ascii")

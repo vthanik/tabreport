@@ -17,7 +17,7 @@ from typing import Any
 
 from ._bands import program
 from ._errors import InputError
-from ._measure import basic, em
+from ._measure import basic, em, generic
 from ._model import Align, Cell, Image, Line, Look, Page, Piece, Row, Table
 from ._picture import image_size
 from ._resolve import frame
@@ -314,7 +314,24 @@ def room(around: Table) -> tuple[float, float]:
 
 def _line_height(font: str, size: float) -> float:
     """A line of text in Word, in points: whole twentieths, as a file counts them."""
-    return round(size * (1.1328 if basic(font) == "Courier New" else 1.1499) * 20) / 20
+    return round(size * max(_from_file(font), _of_ours(font)) * 20) / 20
+
+
+def _of_ours(font: str) -> float:
+    """Our three fonts need this much. An RTF file has one of them in every case."""
+    return 1.1328 if basic(font) == "Courier New" else 1.1499
+
+
+def _from_file(font: str) -> float:
+    """What another font needs: 1.215 for Verdana. Word takes it from the same table."""
+    from ._formats.pdf_fonts import face, installed
+
+    if generic(font):
+        return 0.0
+    if not installed(font):
+        return 1.33  # nobody knows: as Segoe UI, the highest of the usual fonts
+    its = face(font, False, False)
+    return its.above + its.below + its.gap
 
 
 def _height(one: Line, page: Page, room: float) -> float:

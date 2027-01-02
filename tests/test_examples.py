@@ -1,11 +1,12 @@
 """The tables of 36 example articles of the R package are the same in Python.
 
-Five differences are allowed: one empty line between a title and the label of a page, no
-"(continued)" behind the title of the second panel, no names of panels in Markdown,
-which has no pages, no gap before a closing bracket, and a gap between the lines below
-two labels. The number of an output is not compared. The files of `lab-shift` were
-corrected by hand: R rounded 1.25 to 1.2, here it is 1.3, and N stands on a line of its
-own. In those of `page-header` the program is `t_ae.py`.
+Besides what `same.open_ended` names, five differences are allowed: one empty line
+between a title and the label of a page, no "(continued)" behind the title of the second
+panel, no names of panels in Markdown, which has no pages, no gap before a closing
+bracket, and a gap between the lines below two labels. The number of an output is not
+compared. The files of `lab-shift` were corrected by hand: R rounded 1.25 to 1.2, here
+it is 1.3, and N stands on a line of its own. In those of `page-header` the program is
+`t_ae.py`.
 """
 
 import re

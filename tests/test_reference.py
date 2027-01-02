@@ -4,9 +4,11 @@ In the files of R, tools/half_up.py has rounded a half up, as SAS does. The only
 differences allowed here are the name of the program that made the file, one empty line
 in place of two between a title and the label of a page, no "(continued)" behind the
 title of the second panel of a wide table, the names of panels in Markdown, where each
-page value has a table of its own, the gap between the lines below two labels, and the
-line at the end of each page of a long table. R can divide a block that is longer than a
-page after some rows, so the marks that keep rows together are not compared there.
+page value has a table of its own, the gap between the lines below two labels, the line
+at the end of each page of a long table, and what `same.open_ended` names, such as the
+place of the page footer (test_pages.py checks ours). R can divide a block that is
+longer than a page after some rows, so the marks that keep rows together are not
+compared there.
 """
 
 import re

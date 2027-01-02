@@ -28,5 +28,9 @@ git ls-files tests/reference tests/examples tests/extra tests/figures |
   while read -r file; do
     if [ -f "$NEW/$file" ]; then cp "$NEW/$file" "$file"; else echo "R no longer makes $file"; fi
   done
+git ls-files tests/reference tests/examples tests/extra tests/figures |
+  while read -r file; do [ -f "$NEW/$file" ] || exit 1; done || gone=1
 git diff --stat -- tests/reference tests/examples tests/extra tests/figures | tail -1
 echo "All files of R, also those without a test: $NEW/tests"
+# A file that R no longer makes stays as it was, and its test would say nothing.
+exit "${gone:-0}"
