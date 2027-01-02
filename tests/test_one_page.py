@@ -352,7 +352,7 @@ def test_a_page_that_is_just_full_stays_one_page(made, lines, most_rows):
             break
         most = rows
     # 468 pt. The titles have 4 lines of 11.3 pt, the note 2, and there is a spare one.
-    # A row counts as 13 pt here. The first table has 3, and there is a gap and 2 headers.
+    # A row counts as 13 pt here. The first table has 3. There is a gap, and 2 headers.
     assert most == most_rows
 
 
