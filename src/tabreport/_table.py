@@ -253,11 +253,8 @@ class Source:
                     f"{nearest(name, groups)}"
                 )
         aside = [name for name in groups if name in self.in_column]
-        if (
-            inner := [n for n in groups[groups.index(aside[0]) :] if n not in aside]
-            if (aside)
-            else []
-        ):
+        below = groups[groups.index(aside[0]) :] if aside else ()
+        if inner := [name for name in below if name not in aside]:
             more = {name: "tabular" for name in (*aside, *inner)}
             raise InputError(
                 f"Report(): {aside[0]!r} has a column of its own, so {inner[0]!r} "
@@ -417,6 +414,14 @@ class Draft(Around):
         """The columns with the numbers: neither row labels nor sections."""
         aside = {self.source.row_labels, *self.in_column}
         return [name for name in self.printed if name not in aside]
+
+    @property
+    def heads(self) -> list[str]:
+        """The columns that ``row_labels(header=)`` heads, from the left."""
+        if (first := self.source.header_over) is None:
+            return [self.host]
+        groups = self.source.row_groups
+        return [*groups[groups.index(first) :], self.host]
 
     def label(self, name: str, said: bool = True) -> str:
         """The label of a column. Without ``said``: the one that no step changed."""
@@ -670,9 +675,17 @@ def _flat(
 
 def _row_header(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
     if "header" in words:
-        # One text heads all of these columns, so the last one has none of its own.
-        draft.labels[draft.host] = ""
-        draft.labels[draft.source.header_over or draft.host] = words["header"]
+        said, heads = words["header"], draft.heads
+        texts = [said] if isinstance(said, str) else [*said]
+        if not 0 < len(texts) <= len(heads):
+            raise InputError(
+                f"row_labels(): header= has {len(texts)} texts, and the row labels "
+                f"have {len(heads)} column(s). For a row group or a column of "
+                "numbers write .column_headers()."
+            )
+        # One text heads all of these columns, so the others have none of their own.
+        draft.labels |= dict.fromkeys(heads, "")
+        draft.labels |= zip(heads, texts, strict=False)
 
 
 def _precision(draft: Draft, args: tuple[Any, ...], words: Mapping[str, Any]) -> None:
@@ -1256,8 +1269,10 @@ def _headers(draft: Draft) -> dict[str, Callable[[str], str]]:
     def of_column(name: str, line: str | None = None) -> Callable[[str], str]:
         def write(new: str) -> str:
             text = new if line is None else _swapped(draft.label(name), line, new)
-            if name == (draft.source.header_over or draft.host):
-                return f".row_labels(header={text!r})"
+            if name in (heads := draft.heads):
+                texts = [text if one == name else draft.label(one) for one in heads]
+                only = text if name == heads[0] and not any(texts[1:]) else texts
+                return f".row_labels(header={only!r})"
             return f".column_headers({{{name!r}: {text!r}}})"
 
         return write

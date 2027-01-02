@@ -412,7 +412,7 @@ class Steps:
         self,
         names: str | Sequence[str] | None = None,
         *,
-        header: str | None = None,
+        header: str | Sequence[str] | None = None,
         bold: bool | None = None,
         italic: bool | None = None,
         underline: bool | None = None,
@@ -431,7 +431,9 @@ class Steps:
         Args:
             names: The row labels that the look is for, such as ``"Women"``. In a table
                 of tabsummary a variable means all its rows: ``"SEX"``. Default: all.
-            header: The text above the row labels, such as ``"Characteristic"``.
+            header: The text above the row labels, such as ``"Characteristic"``. A
+                table of tabsummary with ``layout="tabular"`` has several columns here,
+                and a list gives each one its text: ``["Characteristic", "Level"]``.
             bold: Whether the text is bold.
             italic: Whether the text is italic.
             underline: Whether the text is underlined.

@@ -359,6 +359,13 @@ def text(value: Any, where: str) -> None:
         raise InputError(f"{where} takes text, not {value!r}.")
 
 
+def _headers(value: Any, where: str) -> None:
+    """One text, or a list with one for each column."""
+    many = isinstance(value, list | tuple) and value
+    for one in value if many else (value,):
+        text(one, where)
+
+
 _WIDTH = re.compile(r"\s*(\d+(?:\.\d+)?|\.\d+)\s*(%|mm|cm|in|pt)\s*")
 _INCHES = {"in": 1.0, "mm": 1 / 25.4, "cm": 1 / 2.54, "pt": 1 / 72}
 
@@ -509,7 +516,7 @@ CHECKS: Mapping[str, Callable[[Any, str], object]] = {
     "row_groups.names": _left,
     "row_groups.repeat": yes_or_no,
     "row_labels.names": _left,
-    "row_labels.header": text,
+    "row_labels.header": _headers,
     "no_data.text": text,
     "no_data.valign": one_of("top", "middle"),
     "no_data.column_headers": yes_or_no,
