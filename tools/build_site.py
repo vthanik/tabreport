@@ -118,7 +118,7 @@ REFERENCE = {
         "title add_footnote page_header page_footer",
     ),
     "labels": (
-        "Labels",
+        "Headers and labels",
         "Name the columns, the rows, the row groups and the statistics.",
         "column_headers row_labels row_groups stat_labels",
     ),
